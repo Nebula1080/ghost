@@ -884,6 +884,7 @@ const Core = (() => {
         if (['primary', 'special', 'heavy'].includes(v)) return has(it.ammo, v) ? ['ammo'] : null;
         if (['titan', 'hunter', 'warlock'].includes(v)) return has(it.equippable, v) ? ['equippable'] : null;
         if (v === 'crafted') return it.crafted ? ['crafted'] : null;
+        if (v === 'new') return it.isNew ? ['new'] : null;
         if (['breaker', 'champion', 'antichampion'].includes(v)) return anyBreaker(it) ? ['breaker'] : null;
         if (v === 'intrinsicbreaker') return it.breaker ? ['breaker'] : null;
         if (v === 'artifactbreaker') return it.abreaker ? ['breaker'] : null;
@@ -979,6 +980,17 @@ const Core = (() => {
       }
       case 'text': default: {
         const needle = t.key === 'text' ? v : (t.key + ':' + v);
+        // plain words for an item's own flags and rarity match the item, like the matching is: term
+        // ("crafted" found only perks that mention crafting, not the crafted weapons: user report 2026-11-28)
+        if (t.key === 'text') {
+          const w = norm(v);
+          if (w === 'crafted' && it.crafted) return ['crafted'];
+          if (w === 'locked' && it.locked) return ['locked'];
+          if (/^masterwork(ed)?$/.test(w) && (it.mwTier ?? 0) >= 10) return ['mw'];
+          if (w === 'holofoil' && it.holofoil) return ['holofoil'];
+          if (w === 'new' && it.isNew) return ['new'];
+          if (/^(exotic|legendary|rare|uncommon|common)$/.test(w) && norm(it.rarity) === w) return ['rarity'];
+        }
         if (has(it.name, needle)) return ['name'];
         if (has(it.type, needle)) return ['type'];
         if (has(it.frame, needle)) return ['frame'];
