@@ -355,7 +355,7 @@ nav.views button.on{color:var(--text);border-bottom-color:var(--accent)}
 .row2{margin-top:10px;font-size:12.5px}
 .row2 input{width:56px;background:var(--well);border:1px solid var(--raise);padding:4px 6px;color:var(--text)}
 .setup-foot{display:flex;gap:10px;align-items:center;padding-top:16px;flex-wrap:wrap}
-.rev-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.rev-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .rev-list{display:flex;flex-direction:column;gap:3px;max-height:none}
 .rev{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border-left:3px solid var(--rc);padding:5px 9px;cursor:pointer;flex-wrap:wrap}
 .rev:hover{background:var(--raise)}
@@ -853,7 +853,7 @@ async function switchProfile(id) {
   toast(`Switched to ${activeProfile().name}.`);
 }
 async function deleteProfileData(pid) {
-  for (const k of ['vault', 'edits', 'panes', 'clean', 'compare', 'builds', 'perkRatings']) LS.del(pkey(pid, k));
+  for (const k of ['vault', 'edits', 'panes', 'clean', 'compare', 'builds', 'perkRatings', 'seen']) LS.del(pkey(pid, k));
   if (!S.db) return;
   const del = async path => { try { await S.db.doc(path).delete(); } catch {} };
   try {
@@ -871,14 +871,26 @@ function setVault(weapons, armor, fromDb) {
   });
   Core.applyDefs(all, D);
   S.weapons = weapons; S.armor = armor; S.items = all; S.byId = new Map(all.map(i => [i.id, i]));
+  markNew(all);
   refreshEffective();
+}
+// ---------- new items (2026-11-28): the items Ghost saw for the first time in the latest vault load that brought any.
+// The first load of a profile is the baseline (nothing new). Per profile in localStorage PK('seen'): {ids, newIds, at}.
+function markNew(all) {
+  const s = LS.get(PK('seen')); const ok = x => typeof x === 'string' && /^\d{1,20}$/.test(x);
+  const ids = new Set(Array.isArray(s?.ids) ? s.ids.filter(ok) : []);
+  let newIds = new Set(Array.isArray(s?.newIds) ? s.newIds.filter(x => ok(x) && ids.has(x)) : []), at = Number.isFinite(s?.at) ? s.at : 0;
+  const fresh = all.filter(it => !ids.has(it.id)).map(it => it.id);
+  if (fresh.length) { if (ids.size) { newIds = new Set(fresh); at = Date.now(); } fresh.forEach(id => ids.add(id)); LS.set(PK('seen'), { ids: [...ids].slice(-25000), newIds: [...newIds], at }); }
+  S.newAt = at; S.newCount = 0;
+  all.forEach(it => { it.isNew = newIds.has(it.id); if (it.isNew) S.newCount++; });
 }
 function refreshEffective() { S.items.forEach(it => { it.tag = effTag(it); it.notes = effNotes(it); }); }
 // Ghost's own ratings (DIM wish list + Aegis's Endgame Analysis + perk ratings); see the Ratings section below
 function applyRatings() { S.items.forEach(it => Core.rateGhost(it, D, RT, UR, RCMAP)); }
 
 async function saveVault() {
-  const strip = it => { const o = { ...it }; delete o.breaker; delete o.rating; delete o.pve; delete o.pvp; delete o.perkRel; delete o.why; delete o.tag; delete o.notes; return o; };
+  const strip = it => { const o = { ...it }; delete o.isNew; delete o.breaker; delete o.rating; delete o.pve; delete o.pvp; delete o.perkRel; delete o.why; delete o.tag; delete o.notes; return o; };
   const all = S.items.map(strip);
   if (!S.db) { LS.set(PK('vault'), { weapon: S.weapons.map(strip), armor: S.armor.map(strip) }); return; }
   // pack into chunks under 200KB
@@ -1278,7 +1290,7 @@ function renderPanes() {
 }
 
 // quick filter chips (mostly for phones): toggle a term in the pane's search
-const QUICK = [['is:weapon', 'Weapons'], ['is:armor', 'Armor'], ['is:dupe', 'Dupes'], ['tag:none', 'Untagged'], ['-tag:junk', 'Not junk'], ['is:exotic', 'Exotic'], ['is:crafted', 'Crafted'], ['is:breaker', 'Breaker'], ['is:pending', 'Unsent']];
+const QUICK = [['is:new', 'New'], ['is:weapon', 'Weapons'], ['is:armor', 'Armor'], ['is:dupe', 'Dupes'], ['tag:none', 'Untagged'], ['-tag:junk', 'Not junk'], ['is:exotic', 'Exotic'], ['is:crafted', 'Crafted'], ['is:breaker', 'Breaker'], ['is:pending', 'Unsent']];
 const toks = q => (q.match(/(?:[^\s"]+|"[^"]*")+/g) || []);
 const hasTok = (q, t) => toks(q).some(x => x.toLowerCase() === t);
 function toggleTok(q, t) { const list = toks(q); return (hasTok(q, t) ? list.filter(x => x.toLowerCase() !== t) : [...list, t]).join(' '); }
@@ -1297,8 +1309,81 @@ function markPaneChip() {
   c.querySelector('.pchip.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 $('#panes').addEventListener('scroll', () => { clearTimeout(markPaneChip.t); markPaneChip.t = setTimeout(markPaneChip, 80); }, { passive: true });
+// ---------- search suggestions (2026-11-28, user request): two or three completions for the word being typed ----------
+// Keys (perk:, type:…), is: flags and values from the open vault (perk, item, type, frame, set, source names). Tab or a
+// tap completes; ↑ ↓ pick, Enter takes a picked one, Esc closes. Everything shown goes through esc().
+const SUG_IS = ['weapon', 'armor', 'exotic', 'legendary', 'crafted', 'new', 'locked', 'unlocked', 'dupe', 'masterwork', 'catalyst', 'nocatalyst', 'holofoil', 'breaker', 'shieldpiercing', 'disruption', 'stagger', 'setbonus', 'tagged', 'hasnotes', 'pending', 'rated', 'unrated', 'solar', 'arc', 'void', 'stasis', 'strand', 'kinetic', 'primary', 'special', 'heavy', 'vault', 'equipped', 'titan', 'hunter', 'warlock'];
+const SUG_KEYS = [['is:', 'flag'], ['perk:', 'perk'], ['type:', 'item type'], ['frame:', 'frame / archetype'], ['element:', 'element'], ['tag:', 'DIM tag'], ['notes:', 'notes'], ['name:', 'item name'], ['source:', 'source'], ['set:', 'armor set'], ['breaker:', 'champion breaker'], ['ammo:', 'ammo'], ['desc:', 'perk text'], ['stat:', 'stat'], ['rating>=', 'Ghost rating'], ['pve>=', 'PvE rating'], ['pvp>=', 'PvP rating'], ['power>=', 'power'], ['tier>=', 'gear tier'], ['season>=', 'season'], ['total>=', 'armor total'], ['sort:', 'sort order']];
+let SUGV = null;
+function sugValues() {
+  if (SUGV && SUGV.n === S.items.length && SUGV.at === S.newAt) return SUGV;
+  const u = f => [...new Set(S.items.flatMap(f).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  SUGV = { n: S.items.length, at: S.newAt, perk: u(i => i.perks.filter(p => !p.j).map(p => p.n)), type: u(i => [i.type]), frame: u(i => [i.frame]), element: u(i => [i.element]),
+    name: u(i => [i.name]), set: u(i => [i.set]), source: u(i => [i.source ? Core.sourceName(i.source) : '']), stat: u(i => Object.keys(i.stats)),
+    tag: ['favorite', 'keep', 'junk', 'infuse', 'archive', 'none'], ammo: ['primary', 'special', 'heavy'], breaker: ['shieldpiercing', 'disruption', 'stagger', 'none'], sort: Object.keys(SORT_LABELS) };
+  SUGV.exactperk = SUGV.perksel = SUGV.perk; SUGV.archetype = SUGV.frame; SUGV.basestat = SUGV.stat; SUGV.exactname = SUGV.name;
+  return SUGV;
+}
+const sugQ = s => /[\s:"]/.test(s) ? `"${s.replace(/"/g, '')}"` : s;
+function suggestFor(tok) {
+  const neg = /^-/.test(tok) ? '-' : '', t = tok.replace(/^-/, ''); const out = []; const add = (s, d) => { if (out.length < 3 && !out.some(x => x[0] === s)) out.push([s, d]); };
+  const m = /^([a-z]+):"?([^"]*)$/i.exec(t);
+  if (m) {
+    const key = m[1].toLowerCase(), v = Core.norm(m[2]); const list = key === 'is' ? SUG_IS : sugValues()[key]; if (!list) return out;
+    for (const pass of [x => Core.norm(x).startsWith(v), x => Core.norm(x).includes(v)]) for (const x of list) if (pass(x)) add(neg + key + ':' + sugQ(x), key === 'is' ? 'flag' : '');
+    return out.filter(x => x[0] !== neg + t);
+  }
+  const low = Core.norm(t); if (low.length < 2) return out;
+  for (const x of SUG_IS) if (x.startsWith(low)) add(neg + 'is:' + x, 'flag');
+  for (const [k, d] of SUG_KEYS) if (k.startsWith(low)) add(neg + k, d);
+  const V = sugValues();
+  for (const [key, list] of [['type', V.type], ['frame', V.frame], ['set', V.set], ['perk', V.perk], ['name', V.name]]) for (const x of list) if (Core.norm(x).startsWith(low)) add(neg + key + ':' + sugQ(x), key);
+  return out;
+}
+const SUG = { el: null, inp: null, list: [], i: -1 };
+function sugBox() {
+  if (SUG.el) return SUG.el;
+  SUG.el = document.createElement('div'); SUG.el.id = 'sugg'; SUG.el.hidden = true; SUG.el.setAttribute('role', 'listbox'); document.body.appendChild(SUG.el);
+  // pointerdown + preventDefault keeps focus in the search box (mouse and touch)
+  SUG.el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-si]'); if (b) { e.preventDefault(); sugPick(+b.dataset.si); } });
+  return SUG.el;
+}
+function sugToken(inp) {
+  const pos = inp.selectionStart ?? inp.value.length, before = inp.value.slice(0, pos);
+  const openQ = (before.match(/"/g) || []).length % 2 === 1;
+  const start = openQ ? before.lastIndexOf(' ', before.lastIndexOf('"')) + 1 : before.lastIndexOf(' ') + 1;
+  return { start, end: pos, tok: before.slice(start) };
+}
+function sugShow(inp) {
+  const box = sugBox(); const { tok } = sugToken(inp);
+  SUG.inp = inp; SUG.list = tok && document.activeElement === inp ? suggestFor(tok) : []; SUG.i = -1;
+  if (!SUG.list.length) { box.hidden = true; return; }
+  const r = inp.getBoundingClientRect(); box.style.left = Math.max(4, r.left) + 'px'; box.style.top = (r.bottom + 2) + 'px'; box.style.width = Math.max(220, r.width) + 'px';
+  box.innerHTML = SUG.list.map(([s, d], i) => `<div class="sgi" data-si="${i}" role="option"><code>${esc(s)}</code>${d ? `<small>${esc(d)}</small>` : ''}</div>`).join('') + '<div class="sgh">Tab or tap to complete</div>';
+  box.hidden = false;
+}
+function sugPick(i) {
+  const inp = SUG.inp, s = SUG.list[i]; if (!inp || !s) return;
+  const { start, end } = sugToken(inp); const rest = inp.value.slice(end).replace(/^[^\s]*/, '').replace(/^ /, '');
+  const ins = /[:<>=]$/.test(s[0]) ? s[0] : s[0] + ' ';
+  inp.value = inp.value.slice(0, start) + ins + rest; const p = start + ins.length; inp.setSelectionRange(p, p);
+  inp.dispatchEvent(new Event('input', { bubbles: true })); sugShow(inp);
+}
+function attachSuggest(inp) {
+  if (!inp || inp.dataset.sug) return; inp.dataset.sug = '1'; inp.setAttribute('autocomplete', 'off');
+  inp.addEventListener('input', () => sugShow(inp)); inp.addEventListener('focus', () => sugShow(inp));
+  inp.addEventListener('blur', () => setTimeout(() => { if (SUG.inp === inp && SUG.el) SUG.el.hidden = true; }, 150));
+  inp.addEventListener('keydown', e => {
+    if (!SUG.el || SUG.el.hidden || SUG.inp !== inp) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); SUG.i = (SUG.i + (e.key === 'ArrowDown' ? 1 : SUG.list.length - 1)) % SUG.list.length; SUG.el.querySelectorAll('.sgi').forEach((x, k) => x.classList.toggle('on', k === SUG.i)); }
+    else if (e.key === 'Tab') { e.preventDefault(); sugPick(SUG.i < 0 ? 0 : SUG.i); }
+    else if (e.key === 'Enter' && SUG.i >= 0) { e.preventDefault(); sugPick(SUG.i); }
+    else if (e.key === 'Escape') SUG.el.hidden = true;
+  });
+}
+document.addEventListener('scroll', () => { if (SUG.el && !SUG.el.hidden && SUG.inp) sugShow(SUG.inp); }, { capture: true, passive: true });
 function bindPane(el, p) {
-  const qin = el.querySelector('.qin'); let t;
+  const qin = el.querySelector('.qin'); let t; attachSuggest(qin);
   el.querySelector('.msort').onclick = () => el.classList.toggle('ctl-open');
   el.querySelectorAll('.qc').forEach(b => b.onclick = () => { p.q = toggleTok(p.q, b.dataset.qt); qin.value = p.q; el.querySelectorAll('.qc').forEach(x => x.classList.toggle('on', hasTok(p.q, x.dataset.qt))); S.limits[p.id] = 0; savePanes(); refreshBodies(); });
   qin.oninput = () => { clearTimeout(t); t = setTimeout(() => { p.q = qin.value; S.limits[p.id] = 0; el.querySelectorAll('.qc').forEach(x => x.classList.toggle('on', hasTok(p.q, x.dataset.qt))); savePanes(); refreshBodies(); }, 220); };
@@ -1509,7 +1594,7 @@ function cardHtml(it, hits, paneIdx, sortKey) {
   return `<div class="card" data-id="${esc(it.id)}"${el && el !== 'transparent' ? ` data-el="1"` : ''} style="--rc:${rarityColor(it.rarity)};--el:${el || 'transparent'}">${pend}
     ${itemIcon(it)}
     <div class="cmain">
-      <div class="top"><span class="nm f${H('name')}">${esc(it.name)}</span>${it.tag ? `<span class="tagi f${H('tag')}" title="Tag: ${esc(TAG_LABEL[it.tag] || it.tag)}">${TAG_ICON[it.tag] || ''} ${esc(TAG_LABEL[it.tag] || it.tag)}</span>` : ''}<span class="grow"></span><span class="others">${others}</span>${rating}</div>
+      <div class="top"><span class="nm f${H('name')}">${esc(it.name)}</span>${it.isNew ? '<span class="newb" title="New since your previous vault load">New</span>' : ''}${it.tag ? `<span class="tagi f${H('tag')}" title="Tag: ${esc(TAG_LABEL[it.tag] || it.tag)}">${TAG_ICON[it.tag] || ''} ${esc(TAG_LABEL[it.tag] || it.tag)}</span>` : ''}<span class="grow"></span><span class="others">${others}</span>${rating}</div>
       <div class="sub">${sub.join('')}</div>
       ${it.kind === 'weapon' ? '' : stripHtml + armorModsHtml(it, sk, hits) + perkHtml}
       ${statHtml ? `<div class="stats">${statHtml}</div>` : ''}
@@ -2130,6 +2215,7 @@ function openHelp() {
     ['<code>set:"smoke jumper"</code> <code>is:setbonus</code> <code>set:none</code> <code>sort:set</code>', 'Armor set bonuses'],
     ['<code>desc:"damage"</code> <code>clarity:reload</code>', 'Search the Bungie, Clarity and Data Compendium text of an item’s perks and mods'],
     ['<code>is:crafted</code> <code>is:locked</code> <code>is:vault</code> <code>is:masterwork</code> <code>is:holofoil</code> <code>is:pending</code>', 'Flags (<code>is:pending</code> = edited here, not yet in DIM)'],
+    ['<code>is:new</code>', 'Items new since your previous vault load (also marked New on cards; plain words like <code>crafted</code>, <code>locked</code>, <code>exotic</code> work too)'],
     ['<code>is:catalyst</code> <code>is:nocatalyst</code>', 'Exotic weapons with their catalyst applied / not applied yet'],
     ['<code>mw:handling</code> <code>mwtier&gt;=5</code>', 'Masterwork stat and masterwork tier'],
     ['<code>-tag:junk</code> <code>not:is:locked</code>', 'Put <code>-</code> in front of a term to exclude it'],
@@ -3458,8 +3544,8 @@ const CLEAN_KEYS = {
 };
 const CLEAN_RANK = { weapon: [['rating', 'Rating (PvE + PvP)'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season'], ['kills', 'Kills']], armor: [['total', 'Stat total'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season']] };
 const CL = {
-  setup: { kind: 'weapon', keys: { weapon: ['type', 'frame', 'element'], armor: ['class', 'type', 'frame'] }, rank: { weapon: 'rating', armor: 'total' }, keep: 1, filter: '', exoticsByName: true, protectTags: true, protectLocked: true, onlyNeeded: true },
-  dec: {},        // itemId -> 'keep' | 'infuse' | 'trash' (explicit choices; otherwise the suggestion applies)
+  setup: { kind: 'weapon', keys: { weapon: ['type', 'frame', 'element'], armor: ['class', 'type', 'frame'] }, rank: { weapon: 'rating', armor: 'total' }, keep: 1, filter: '', exoticsByName: true, protectTags: true, protectLocked: true, protectCrafted: false, onlyNew: false, onlyNeeded: true },
+  dec: {},        // itemId -> 'favorite' | 'keep' | 'infuse' | 'trash' (explicit choices; otherwise the suggestion applies)
   gi: 0, step: 'setup',
 };
 const CL_DEFAULT = JSON.stringify(CL.setup);
@@ -3481,9 +3567,9 @@ async function loadCleanFromDb() { if (!S.db) return; try { const v = await dbGe
 const cleanKey = (it, k) => k === 'slot' ? (it.category || '—') : k === 'class' ? (it.equippable || '—') : k === 'tertiary' ? (it.tertiary || '—') : Core.groupKey(it, k) || '—';
 function cleanRankVal(it, r) { const v = r === 'total' ? Core.findStat(it.stats, 'total')[1] : r === 'rating' ? it.rating : it[r]; return v == null ? -Infinity : v; }
 // Infuse = stays in the vault as infusion fuel (DIM tag infuse), kept apart from items you keep to use (2026-11-21)
-const CL_DECS = ['keep', 'infuse', 'trash'];
+const CL_DECS = ['favorite', 'keep', 'infuse', 'trash'];
 const cleanDecs = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, d]) => /^\d{1,20}$/.test(id) && CL_DECS.includes(d)));
-const isProtected = it => (CL.setup.protectTags && (it.tag === 'favorite' || it.tag === 'keep')) || (CL.setup.protectLocked && it.locked);
+const isProtected = it => (CL.setup.protectTags && (it.tag === 'favorite' || it.tag === 'keep')) || (CL.setup.protectLocked && it.locked) || (CL.setup.protectCrafted && it.crafted);
 function cleanGroups() {
   const st = CL.setup, kind = st.kind;
   let items = S.items.filter(i => i.kind === kind);
@@ -3505,12 +3591,14 @@ function cleanGroups() {
     g.sugg = {};
     for (const it of g.items) {
       if (it.tag === 'infuse') { g.sugg[it.id] = 'infuse'; continue; }
-      if (isProtected(it)) { g.sugg[it.id] = 'keep'; kept++; continue; }
+      if (isProtected(it)) { g.sugg[it.id] = it.tag === 'favorite' ? 'favorite' : 'keep'; kept++; continue; }
       g.sugg[it.id] = kept < st.keep ? 'keep' : 'trash'; if (g.sugg[it.id] === 'keep') kept++;
     }
     g.needs = g.items.some(i => g.sugg[i.id] === 'trash');
   }
-  const shown = st.onlyNeeded ? groups.filter(g => g.needs) : groups;
+  for (const g of groups) g.hasNew = g.items.some(i => i.isNew);
+  // only new items: the groups that hold a new drop, shown with everything it competes with
+  const shown = groups.filter(g => (!st.onlyNeeded || g.needs) && (!st.onlyNew || g.hasNew));
   shown.sort((a, b) => b.items.length - a.items.length || a.key.localeCompare(b.key));
   return { groups: shown, all: groups, total: items.length, rank };
 }
@@ -3539,7 +3627,7 @@ function renderClean() {
     <div class="clean-body">
       <div class="gnav"><button class="btn" id="clPrev" aria-label="Previous group" ${CL.gi ? '' : 'disabled'}>${ICO.prev}<span class="lfull"> Previous</span></button>
         <button class="btn" id="clKeepAll">Keep all</button><button class="btn" id="clReset"><span class="lfull">Use suggestions</span><span class="lshort">Suggested</span></button><button class="btn" id="clTrashRest"><span class="lfull">Keep best ${CL.setup.keep}, trash rest</span><span class="lshort">Best ${CL.setup.keep} only</span></button>
-        <span class="grow"></span><span class="stat-pill hint-desk">Keys: K keep · I infuse · T trash · ← → groups</span><span class="stat-pill hint-touch">Swipe right to keep, left to trash, or tap Infuse</span>
+        <span class="grow"></span><span class="stat-pill hint-desk">Keys: F favorite · K keep · I infuse · T trash · ← → groups</span><span class="stat-pill hint-touch">Swipe right to keep, left to trash, or tap Favorite / Infuse</span>
         <button class="btn primary" id="clNext" aria-label="${CL.gi < G.groups.length - 1 ? 'Next group' : 'Review'}"><span class="lfull">${CL.gi < G.groups.length - 1 ? 'Next group' : 'Review'} </span>${ICO.next}</button></div>
       <div class="tiles">${g.items.map((it, i) => cleanTile(it, g, i)).join('')}</div>
     </div>`;
@@ -3577,13 +3665,13 @@ function cleanTile(it, g, i) {
   const sk = socketsCard(it, new Set());
   const stats = kind === 'armor' ? `<div class="stats">${Core.STAT_ORDER.filter(k => k in it.stats).map(k => `<span>${k} <b>${it.stats[k]}</b></span>`).join('')}${'Total' in it.stats ? `<span>Total <b>${it.stats.Total}</b></span>` : ''}</div>` : '';
   const slam = CL.slam === it.id && motionOK(); if (slam) CL.slam = null;
-  return `<div class="tile ${d}" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}"><span class="stamp${slam ? ' slam' : ''}">${d === 'keep' ? 'KEEP' : d === 'infuse' ? 'INFUSE' : 'TRASH'}</span>
-    <div class="tile-h">${itemIcon(it, 44)}<span class="tn">${esc(it.name)}<br><span class="rank">#${i + 1}</span></span><span class="rv"${r === 'rating' ? rbdAttr(it) : ''}>${rv === -Infinity ? '–' : rv}</span></div>
+  return `<div class="tile ${d}" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}"><span class="stamp${slam ? ' slam' : ''}">${{ favorite: 'FAVORITE', keep: 'KEEP', infuse: 'INFUSE' }[d] || 'TRASH'}</span>
+    <div class="tile-h">${itemIcon(it, 44)}<span class="tn">${esc(it.name)}${it.isNew ? ' <span class="newb">New</span>' : ''}<br><span class="rank">#${i + 1}</span></span><span class="rv"${r === 'rating' ? rbdAttr(it) : ''}>${rv === -Infinity ? '–' : rv}</span></div>
     <div class="tile-b">
       <div class="sub">${it.element ? `<span class="cfield">${elIcon(it.element)}${esc(it.element)}</span>` : ''}${it.tier != null ? `<span>Tier ${it.tier}</span>` : ''}${it.power != null ? `<span>${ICO.power} ${it.power}</span>` : ''}${it.tag ? `<span>${TAG_ICON[it.tag] || ''} ${esc(TAG_LABEL[it.tag] || it.tag)}</span>` : ''}${it.locked ? `<span title="Locked in game">${ICO.lock}</span>` : ''}${Core.anyBreaker(it) ? breakerChips(it) : ''}</div>
       ${sk}${stats}${it.notes ? `<div class="note">${esc(it.notes)}</div>` : ''}
     </div>
-    <div class="tile-f"><button class="dec keep${d === 'keep' ? ' on' : ''}" data-dec="keep">Keep</button><button class="dec infuse${d === 'infuse' ? ' on' : ''}" data-dec="infuse" title="Keep in the vault as infusion fuel">Infuse</button><button class="dec trash${d === 'trash' ? ' on' : ''}" data-dec="trash">Trash</button>
+    <div class="tile-f"><button class="dec favorite${d === 'favorite' ? ' on' : ''}" data-dec="favorite" title="Keep and tag favorite in DIM">Favorite</button><button class="dec keep${d === 'keep' ? ' on' : ''}" data-dec="keep">Keep</button><button class="dec infuse${d === 'infuse' ? ' on' : ''}" data-dec="infuse" title="Keep in the vault as infusion fuel">Infuse</button><button class="dec trash${d === 'trash' ? ' on' : ''}" data-dec="trash">Trash</button>
       <span class="sugg">${CL.dec[it.id] ? 'Your choice' : prot ? 'Protected' : 'Suggested'}</span></div>
   </div>`;
 }
@@ -3603,6 +3691,8 @@ function renderCleanSetup(v) {
         <label class="check${st.exoticsByName ? ' on' : ''}"><input type="checkbox" data-opt="exoticsByName" ${st.exoticsByName ? 'checked' : ''}> Exotics: compare copies of the same exotic only</label>
         <label class="check${st.protectTags ? ' on' : ''}"><input type="checkbox" data-opt="protectTags" ${st.protectTags ? 'checked' : ''}> Always keep items tagged favorite or keep</label>
         <label class="check${st.protectLocked ? ' on' : ''}"><input type="checkbox" data-opt="protectLocked" ${st.protectLocked ? 'checked' : ''}> Always keep locked items</label>
+        <label class="check${st.protectCrafted ? ' on' : ''}"><input type="checkbox" data-opt="protectCrafted" ${st.protectCrafted ? 'checked' : ''}> Always keep crafted weapons</label>
+        <label class="check${st.onlyNew ? ' on' : ''}"><input type="checkbox" data-opt="onlyNew" ${st.onlyNew ? 'checked' : ''} ${S.newCount ? '' : 'disabled'}> Only groups with new items <span class="cknote">${S.newCount ? `${S.newCount} new${S.newAt ? ' since ' + esc(new Date(S.newAt).toLocaleDateString()) : ''}` : 'none yet: new drops show up after your next vault load'}</span></label>
         <label class="check${st.onlyNeeded ? ' on' : ''}"><input type="checkbox" data-opt="onlyNeeded" ${st.onlyNeeded ? 'checked' : ''}> Skip groups where nothing would be trashed</label></div></section>
       <section class="vsec"><div class="vlabel">Only items matching</div><div class="vbody"><input class="qin" id="clFilter" spellcheck="false" placeholder="optional search, e.g. -is:crafted season:<20" value="${esc(st.filter)}"></div></section>
       <div class="setup-foot"><span class="stat-pill">${G.total} ${kind === 'weapon' ? 'weapons' : 'armor pieces'} → <b>${G.groups.length}</b> groups to review (${G.all.length} groups in all)${Object.keys(CL.dec).length ? ` · ${Object.keys(CL.dec).length} choices saved` : ''}</span>
@@ -3613,23 +3703,24 @@ function renderCleanSetup(v) {
   v.querySelectorAll('[data-rank]').forEach(b => b.onclick = () => { st.rank[kind] = b.dataset.rank; saveClean(); renderClean(); });
   v.querySelectorAll('[data-opt]').forEach(c => c.onchange = () => { st[c.dataset.opt] = c.checked; saveClean(); renderClean(); });
   $('#clKeep').onchange = e => { st.keep = Math.max(0, Math.min(20, +e.target.value || 0)); saveClean(); renderClean(); };
+  attachSuggest($('#clFilter'));
   let ft; $('#clFilter').oninput = e => { clearTimeout(ft); ft = setTimeout(() => { st.filter = e.target.value; saveClean(); const pos = e.target.selectionStart; renderClean(); const n = $('#clFilter'); n.focus(); n.setSelectionRange(pos, pos); }, 350); };
   $('#clStart').onclick = () => { CL.step = 'groups'; CL.gi = 0; saveClean(); renderClean(); };
-  const cc = $('#clClear'); if (cc) cc.onclick = () => { CL.dec = {}; saveClean(); renderClean(); toast('Cleared your keep / infuse / trash choices.'); };
+  const cc = $('#clClear'); if (cc) cc.onclick = () => { CL.dec = {}; saveClean(); renderClean(); toast('Cleared your favorite / keep / infuse / trash choices.'); };
 }
 function renderCleanReview(v, G) {
-  const keep = [], infuse = [], trash = [];
-  for (const g of G.groups) for (const it of g.items) { const d = decOf(it, g); (d === 'trash' ? trash : d === 'infuse' ? infuse : keep).push(it); }
-  const newTag = (it, d) => d === 'trash' ? 'junk' : d === 'infuse' ? 'infuse' : (it.tag === 'favorite' ? 'favorite' : 'keep');
-  const changes = [...keep.map(it => [it, 'keep']), ...infuse.map(it => [it, 'infuse']), ...trash.map(it => [it, 'trash'])].filter(([it, d]) => it.tag !== newTag(it, d));
+  const fav = [], keep = [], infuse = [], trash = [];
+  for (const g of G.groups) for (const it of g.items) { const d = decOf(it, g); (d === 'trash' ? trash : d === 'infuse' ? infuse : d === 'favorite' ? fav : keep).push(it); }
+  const newTag = (it, d) => ({ trash: 'junk', infuse: 'infuse', favorite: 'favorite' })[d] || 'keep';
+  const changes = [...fav.map(it => [it, 'favorite']), ...keep.map(it => [it, 'keep']), ...infuse.map(it => [it, 'infuse']), ...trash.map(it => [it, 'trash'])].filter(([it, d]) => it.tag !== newTag(it, d));
   const list = (arr, cls) => arr.length ? `<div class="rev-list">${arr.map(it => `<div class="rev ${cls}" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}"><span class="tn">${esc(it.name)}</span><span class="stat-pill">${esc(it.type)}${it.frame ? ' · ' + esc(it.frame) : ''}${it.tier != null ? ' · T' + it.tier : ''}${it.power != null ? ' · ' + ICO.power + ' ' + it.power : ''}</span></div>`).join('')}</div>` : '<div class="stat-pill">None.</div>';
-  v.innerHTML = `<div class="band"><div class="eyebrow">Clean up · review</div><h1><span class="k">${keep.length}</span> keep · <span class="i">${infuse.length}</span> infuse · <span class="t">${trash.length}</span> trash</h1>
-      <p>Applying sets the DIM tag: <b>keep</b> (favorites stay favorite), <b>infuse</b> (stays in the vault as infusion fuel) or <b>junk</b>. Nothing is deleted. Then use <b>Export to DIM</b>, import the CSV in DIM, and use the copied DIM search to find the junk items and dismantle them in game.</p></div>
+  v.innerHTML = `<div class="band"><div class="eyebrow">Clean up · review</div><h1><span class="fv">${fav.length}</span> favorite · <span class="k">${keep.length}</span> keep · <span class="i">${infuse.length}</span> infuse · <span class="t">${trash.length}</span> trash</h1>
+      <p>Applying sets the DIM tag: <b>favorite</b>, <b>keep</b>, <b>infuse</b> (stays in the vault as infusion fuel) or <b>junk</b>. Nothing is deleted. Then use <b>Export to DIM</b>, import the CSV in DIM, and use the copied DIM search to find the junk items and dismantle them in game.</p></div>
     <div class="clean-body">
       <div class="gnav rgnav"><button class="btn" id="clBack">← Back to groups</button><button class="btn" id="clSetup2">Setup</button><span class="grow"></span>
         <button class="btn" id="clCopyT" ${trash.length ? '' : 'disabled'}>Copy DIM search: trash</button>
         <button class="btn primary" id="clApply" ${changes.length ? '' : 'disabled'}>Apply ${changes.length} tag change${changes.length === 1 ? '' : 's'}</button></div>
-      <div class="rev-cols"><div><div class="vlabel h2">Trash · ${trash.length}</div>${list(trash, 'trash')}</div><div><div class="vlabel h2">Infuse · ${infuse.length}</div>${list(infuse, 'infuse')}</div><div><div class="vlabel h2">Keep · ${keep.length}</div>${list(keep, 'keep')}</div></div>
+      <div class="rev-cols"><div><div class="vlabel h2">Trash · ${trash.length}</div>${list(trash, 'trash')}</div><div><div class="vlabel h2">Infuse · ${infuse.length}</div>${list(infuse, 'infuse')}</div><div><div class="vlabel h2">Keep · ${keep.length}</div>${list(keep, 'keep')}</div><div><div class="vlabel h2">Favorite · ${fav.length}</div>${list(fav, 'favorite')}</div></div>
     </div>`;
   v.querySelectorAll('.rev').forEach(r => r.onclick = () => openItem(r.dataset.id, null));
   $('#clBack').onclick = () => { CL.step = 'groups'; saveClean(); renderClean(); };
@@ -3642,7 +3733,7 @@ document.addEventListener('keydown', e => {
   if (VIEW !== 'clean' || CL.step !== 'groups' || e.target.closest('input,textarea,select') || $('#drawer').classList.contains('open')) return;
   if (e.key === 'ArrowRight') $('#clNext')?.click();
   else if (e.key === 'ArrowLeft') $('#clPrev')?.click();
-  else if ({ k: 1, i: 1, t: 1 }[e.key] && CL.hover) document.querySelector(`#clean .tile[data-id="${CL.hover}"] [data-dec=${{ k: 'keep', i: 'infuse', t: 'trash' }[e.key]}]`)?.click();
+  else if ({ f: 1, k: 1, i: 1, t: 1 }[e.key] && CL.hover) document.querySelector(`#clean .tile[data-id="${CL.hover}"] [data-dec=${{ f: 'favorite', k: 'keep', i: 'infuse', t: 'trash' }[e.key]}]`)?.click();
 });
 
 // ---------- header ----------
