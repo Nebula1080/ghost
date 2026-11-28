@@ -1154,3 +1154,18 @@ a{color:var(--light)}
 @media (max-width:760px){.llist{padding:10px 12px 40px}.lbody{gap:14px;padding:12px}.lmods{grid-template-columns:repeat(7,34px)}.syndr{width:100%}}
 .bglist{display:grid;gap:6px;margin:10px 0}.bglo{display:grid;grid-template-columns:52px minmax(120px,180px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;background:var(--bg2);border:1px solid var(--line)}.bglo .lset{flex-wrap:wrap}
 @media (max-width:760px){.bglo{grid-template-columns:52px minmax(0,1fr)}.bglo .lset{grid-column:1/-1}}
+/* loadouts on phones: DIM's mobile layout, every loadout in full: name, actions, subclass grid, weapons, armor
+   with its mods and stat totals, mods, artifact; icons share the width in even columns */
+@media (max-width:760px){
+  .llist{gap:14px}.lwrap{border-bottom:1px solid var(--line);padding-bottom:6px}
+  .lrow{display:block;padding:12px 2px 6px;background:none;border:0;cursor:default}.lrow .lemb,.lrow .lset,.lrow .lloop{display:none}
+  .lname b{font-size:22px}.lacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.lacts .btn{padding:10px 4px;min-height:44px}
+  .lbody{display:grid;gap:14px;background:none;border:0;padding:6px 2px 10px}.lcol{min-width:0}
+  .lsub{display:grid;grid-template-columns:22% minmax(0,1fr);gap:8px;align-items:start}.lemb.big{width:auto;aspect-ratio:1;margin:12%}.lemb.big .ic{width:70%;height:70%}
+  .lsubg{grid-template-columns:repeat(5,minmax(0,1fr))}.lsubg .ic{width:100%;height:auto;aspect-ratio:1}
+  .lbody .lset{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.lbody .lcol:nth-child(2) .lset{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .lbody .lpic,.lbody .lacol{width:100%}.lbody .lpic .itm,.lbody .lpic.none{width:100%;height:auto;aspect-ratio:1;--is:100%}
+  .lmm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;width:100%}.lmod.xs .ic{width:100%;height:auto;aspect-ratio:1}
+  .lstats{flex-wrap:wrap;gap:6px 12px}
+  .lmods,.lart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:none}.lmods .lmod,.lmods .lmod .ic,.lart .ic{width:100%;height:auto;aspect-ratio:1}
+}

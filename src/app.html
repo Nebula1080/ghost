@@ -2338,7 +2338,7 @@ const STAT_AB = { Health: 'HP', Melee: 'MEL', Grenade: 'GRN', Super: 'SUP', Clas
 function renderBuildList(v) {
   const rows = BLD.list.map(b => {
     const sc = scAll(b); const pieces = Core.buildPieces(b, D, S.byId); const syn = IX ? Core.synergy(pieces, IX, D, b.el) : { links: [] };
-    const st = Core.buildStats(b, D, S.byId); const open = BOPEN === b.id;
+    const st = Core.buildStats(b, D, S.byId); const open = BOPEN === b.id || isMobile();   // phones: every loadout shown in full, like DIM
     const ws = Core.W_SLOTS.map(s => S.byId.get(b.w?.[s]?.id)); const as = Core.A_SLOTS.map(s => S.byId.get(b.a?.[s]?.id));
     const pic = (it, n) => it ? `<span class="lpic" title="${esc(it.name)}">${iIcon(it, n)}${it.power != null ? `<b>${it.power}</b>` : ''}</span>` : `<span class="lpic none" style="--is:${n}px"></span>`;
     const loop = typeof shareLoopOf === 'function' && IX ? shareLoopOf(b, pieces, syn) : [];
@@ -2367,12 +2367,12 @@ function renderBuildList(v) {
     </div>`;
     return `<div class="lwrap open">${head}${body}</div>`;
   }).join('');
-  v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Loadouts</h1><p>${BLD.list.length} build${BLD.list.length === 1 ? '' : 's'}. Tap one to unfold it; Edit opens the build maker.</p></div>
+  v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Loadouts</h1><p>${BLD.list.length} build${BLD.list.length === 1 ? '' : 's'}. ${isMobile() ? 'Edit opens the build maker.' : 'Tap one to unfold it; Edit opens the build maker.'}</p></div>
       <div class="band-actions"><button class="btn primary" id="bNew">+ New build</button><button class="btn" id="bImp">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng">Bungie loadouts</button>' : ''}</div></div></div>
     <div class="llist">${rows}</div>`;
   bindBuildList(v);
   const bb = v.querySelector('#bBng'); if (bb) bb.onclick = openBungieLoadouts;
-  v.querySelectorAll('[data-lopen]').forEach(r => { const go = e => { if (e.target.closest('[data-lact]')) return; BOPEN = BOPEN === r.dataset.lopen ? null : r.dataset.lopen; renderBuilds(); };
+  v.querySelectorAll('[data-lopen]').forEach(r => { const go = e => { if (e.target.closest('[data-lact]') || isMobile()) return; BOPEN = BOPEN === r.dataset.lopen ? null : r.dataset.lopen; renderBuilds(); };
     r.onclick = go; r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; });
   v.querySelectorAll('[data-lact]').forEach(x => x.onclick = e => { e.stopPropagation(); const b = BLD.list.find(y => y.id === x.dataset.lb); if (!b) return; const a = x.dataset.lact;
     if (a === 'dim') return openDimLink(b); if (a === 'share') return openShareImage(b); if (a === 'equip') return equipBuild(b);
