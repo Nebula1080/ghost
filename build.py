@@ -125,7 +125,7 @@ if (ixd / 'glossary.json').exists():
     gfiles = [ixd / 'glossary.json'] + sorted((ixd / 'glossary').glob('*.json')) if (ixd / 'glossary').exists() else [ixd / 'glossary.json']
     for f in gfiles:
         for tid, t in json.loads(f.read_text(encoding='utf-8')).get('terms', {}).items():
-            ix['t'].setdefault(tid, {k: t[k] for k in ('l', 'kind', 'el', 'def', 'dr', 'isa', 'nat', 'also') if t.get(k) is not None})
+            ix['t'].setdefault(tid, {k: t[k] for k in ('l', 'kind', 'el', 'def', 'dr', 'isa', 'nat', 'also', 'pick', 'q', 'src') if t.get(k) is not None})
     done = set()
     for f in sorted((ixd / 'pieces').glob('*.json')) if (ixd / 'pieces').exists() else []:
         for r in json.loads(f.read_text(encoding='utf-8')):
@@ -163,7 +163,9 @@ if defs_path.exists():
     # replace every icon path with its index in the sheet and ship the sheet next to the page.
     # Prefers the WebP sheet (Pillow); falls back to the PNG from tools/build-sprite.ps1.
     # In CI (no data/raw cache) the committed data/sprite-index.json stands in for data/raw/icons/list.json.
-    lst = next((p for p in [root / 'data/raw/icons/list.json', root / 'data/sprite-index.json'] if p.exists()), None)
+    # tools/append-sprite.py grows the committed index (and sheet) without the cache, so the longer list wins
+    lsts = [p for p in [root / 'data/raw/icons/list.json', root / 'data/sprite-index.json'] if p.exists()]
+    lst = max(lsts, key=lambda p: len(json.loads(p.read_text(encoding='utf-8')))) if lsts else None
     spr = next((p for p in [root / 'data/sprite.webp', root / 'data/sprite.png'] if p.exists()), None)
     if lst and spr:
         tails = json.loads(lst.read_text(encoding='utf-8'))

@@ -434,4 +434,37 @@ t('artifact-only siphons: flagged, not part of the build, left out of the DIM li
   const mods = C.dimLoadout(b, D, new Map(), 'x').parameters.mods; const h = n => D.am.head.find(x => x[0] === n)[3];
   assert.ok(mods.includes(h('Harmonic Siphon')) && !mods.includes(h('Arc/Stasis Dual Siphon')));
 });
+t('in-game loadouts (Bungie): parsed, turned into a build, and matched exactly against Ghost builds', () => {
+  const DS = { ...D, sock: JSON.parse(fs.readFileSync(__dirname + '/../data/sockets.json', 'utf8')) };
+  const sc = DS.sub.warlock.solar; const h = (k, nm) => sc.s[k].find(x => x.n === nm).h;
+  const hash = Object.keys(DS.sock.a).find(x => DS.sock.lay[DS.sock.a[x]][0][1] === 'g' && DS.sock.lay[DS.sock.a[x]][1][1] === 's');
+  const lay = DS.sock.lay[DS.sock.a[hash]];
+  const helm = { id: '6917529000000000031', kind: 'armor', type: 'Helmet', category: 'Helmet', hash, tier: 5, rarity: 'Legendary', name: 'H', perks: [], stats: {}, base: { Health: 10 } };
+  const plugs = []; plugs[lay[0][0]] = DS.am.general.find(x => x[0] === 'Super Mod')[3]; plugs[lay[1][0]] = DS.am.head.find(x => x[0] === 'Harmonic Siphon')[3];
+  const resp = { characterLoadouts: { data: { '2305843009300000001': { loadouts: [
+    { items: [{ itemInstanceId: '6917529000000000030', plugItemHashes: [h('super', 'Daybreak'), h('melee', 'Incinerator Snap'), h('aspects', 'Heat Rises'), h('fragments', 'Ember of Searing')] }, { itemInstanceId: helm.id, plugItemHashes: plugs.map(x => x || 2166136261) }] },
+    { items: [{ itemInstanceId: '0', plugItemHashes: [] }] } ] } } } };
+  const lo = C.apiLoadouts(resp);
+  assert.strictEqual(lo.length, 1, 'empty loadout slots are dropped');
+  const subs = [{ id: '6917529000000000030', cid: '2305843009300000001', hash: sc.h, plugs: [] }], chars = [{ id: '2305843009300000001', cls: 'Warlock' }];
+  const g = C.normBuild(C.fromBungieLoadout(lo[0], subs, chars, DS, [helm]), DS);
+  assert.strictEqual(g.cls, 'warlock'); assert.strictEqual(g.el, 'solar');
+  assert.strictEqual(g.sub.super, h('super', 'Daybreak')); assert.deepStrictEqual(g.sub.fragments, [h('fragments', 'Ember of Searing')]);
+  assert.strictEqual(g.a.head.id, helm.id); assert.ok(g.mods.head.includes('Super Mod') && g.mods.head.includes('Harmonic Siphon'), 'mods by socket index');
+  const by = new Map([[helm.id, helm]]);
+  const mine = C.normBuild({ cls: 'warlock', el: 'solar', sub: { super: g.sub.super, melee: g.sub.melee, aspects: g.sub.aspects, fragments: g.sub.fragments }, a: { head: { id: helm.id, hash } }, mods: { head: g.mods.head.slice() } }, DS);
+  assert.ok(C.sameLoadout(mine, g, DS, by), 'same choices, items and mods match');
+  const other = structuredClone(mine); other.mods.head = other.mods.head.map(n => n === 'Super Mod' ? 'Grenade Mod' : n);
+  assert.ok(!C.sameLoadout(other, g, DS, by), 'one different mod is not a match');
+});
+t('pickups: a created Firesprite gives grenade energy to the grenade (glossary pick)', () => {
+  const ix = { t: { firesprite: { l: 'Firesprite', kind: 'object', pick: ['grenadeenergy'], def: 'x', q: 'q', src: 'compendium:solar' }, grenadeenergy: { l: 'Grenade energy', kind: 'energy' }, scorch: { l: 'Scorch', kind: 'debuff' } },
+    p: { 'sub:emberofsearing': [{ do: 'creates', t: 'firesprite', q: 'creates a Firesprite', s: 'bungie' }] } };
+  const sc = D.sub.warlock.solar; const h = (k, nm) => sc.s[k].find(x => x.n === nm).h;
+  const b = C.normBuild({ cls: 'warlock', el: 'solar', sub: { grenade: h('grenade', 'Healing Grenade'), aspects: [h('aspects', 'Heat Rises'), h('aspects', 'Touch of Flame')], fragments: [h('fragments', 'Ember of Searing')] } }, D);
+  const pieces = C.buildPieces(b, D, new Map()); const syn = C.ixEval(pieces, ix, D, 'solar');
+  const l = syn.links.find(x => x.t === 'grenadeenergy' && pieces[x.from].n === 'Ember of Searing' && pieces[x.to].n === 'Healing Grenade');
+  assert.ok(l, 'Ember of Searing → grenade energy (via its Firesprite) → Healing Grenade');
+  assert.strictEqual(l.pf.pick, 'firesprite');
+});
 console.log(n, 'build tests passed');

@@ -73,7 +73,10 @@
    ],
    "def": "A Solar elemental pickup that grants grenade energy when collected.",
    "q": "Solar Elemental Pickup Grants 11.25% Grenade Ability Energy on Pickup.",
-   "src": "compendium:solar"
+   "src": "compendium:solar",
+   "pick": [
+    "grenadeenergy"
+   ]
   },
   "sunspot": {
    "l": "Sunspot",
@@ -112,7 +115,8 @@
    "q": "Blinded Combatants are disoriented, rendering them unable to attack or use abilities for 10 seconds.",
    "src": "compendium:arc"
   },
-  "amplified": {"nat": "arc", 
+  "amplified": {
+   "nat": "arc",
    "l": "Amplified",
    "kind": "buff",
    "el": "arc",
@@ -134,7 +138,12 @@
    ],
    "def": "An Arc elemental pickup that seeks you out and grants grenade, melee and class ability energy.",
    "q": "Grants 11.25% Grenade, and Melee Ability Energy, and 13.5% Class Ability Energy on pickup.",
-   "src": "compendium:arc"
+   "src": "compendium:arc",
+   "pick": [
+    "grenadeenergy",
+    "meleeenergy",
+    "classenergy"
+   ]
   },
   "boltcharge": {
    "l": "Bolt Charge",
@@ -238,7 +247,10 @@
    ],
    "def": "A Void elemental pickup that grants class ability energy when collected.",
    "q": "Void Elemental Pickup. Grants 11.25% Class Ability Energy on Pickup.",
-   "src": "compendium:void"
+   "src": "compendium:void",
+   "pick": [
+    "classenergy"
+   ]
   },
   "voidsoul": {
    "l": "Void Soul",
@@ -315,7 +327,10 @@
    ],
    "def": "A Stasis elemental pickup created by shattering or killing slowed/frozen enemies; it grants melee energy.",
    "q": "Stasis Elemental Pickup: Stasis Shards grant Melee Ability Energy on pickup.",
-   "src": "compendium:stasis"
+   "src": "compendium:stasis",
+   "pick": [
+    "meleeenergy"
+   ]
   },
   "frostarmor": {
    "l": "Frost Armor",
@@ -438,7 +453,9 @@
   "orbofpower": {
    "l": "Orb of Power",
    "kind": "object",
-   "also": ["resource"],
+   "also": [
+    "resource"
+   ],
    "el": "",
    "aka": [
     "orbs of power",
@@ -448,7 +465,10 @@
    ],
    "def": "A pickup created by kills and mods that grants Super energy (and Armor Charge with Armor Charge mods).",
    "q": "creates an Orb of Power that grants 2.5% Super Energy",
-   "src": "compendium:arc"
+   "src": "compendium:arc",
+   "pick": [
+    "superenergy"
+   ]
   },
   "armorcharge": {
    "l": "Armor Charge",
@@ -600,7 +620,8 @@
    "q": "While airborne, jump a second time to reach greater heights.",
    "src": "sub:highjump"
   },
-  "finisher": {"nat": true, 
+  "finisher": {
+   "nat": true,
    "l": "Finisher",
    "kind": "ability",
    "el": "",
@@ -744,7 +765,8 @@
    "q": "Stunning prevents the Champion from attacking, moving, or using any abilities.",
    "src": "compendium:game-mechanics"
   },
-  "airborne": {"nat": true, 
+  "airborne": {
+   "nat": true,
    "l": "Airborne",
    "kind": "state",
    "el": "",
@@ -757,7 +779,8 @@
    "q": "While airborne, jump a second time to reach greater heights.",
    "src": "sub:highjump"
   },
-  "criticalhealth": {"nat": true, 
+  "criticalhealth": {
+   "nat": true,
    "l": "Critical health",
    "kind": "state",
    "el": "",

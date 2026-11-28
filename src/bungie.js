@@ -18,8 +18,9 @@ const Bungie = (() => {
     /^\/Platform\/User\/GetMembershipsForCurrentUser\/$/,
     /^\/Platform\/Destiny2\/[1-6]\/Profile\/\d{1,20}\/$/,
   ];
-  // profiles, profile inventory, characters, character inventories + equipment, instances, stats, sockets, reusable plugs
-  const PROFILE_COMPONENTS = '100,102,200,201,205,300,304,305,310';
+  // profiles, profile inventory, characters, character inventories + equipment, character loadouts (206, the in-game
+  // loadout slots: read only), instances, stats, sockets, reusable plugs
+  const PROFILE_COMPONENTS = '100,102,200,201,205,206,300,304,305,310';
   // the only write actions, with Bungie's documented minimum gap between actions per user (ms)
   const WRITES = {
     plug: { path: '/Platform/Destiny2/Actions/Items/InsertSocketPlugFree/', gap: 500 },

@@ -1291,6 +1291,10 @@ const Core = (() => {
         for (const [t, sl] of Object.entries(ENERGY_ABIL)) if (sl === pc.slot) fx.push({ i, e: { do: 'uses', t }, implicit: 1 });
       }
     });
+    // pickups: picking one up gives what the glossary says (a Firesprite grants grenade energy, an Orb of Power Super
+    // energy), so the piece that creates it also feeds whatever spends that energy; it inherits the creator's conditions
+    for (const f of [...fx]) { const tm = ix?.t?.[f.e.t]; if (!PROVIDE.has(f.e.do) || !Array.isArray(tm?.pick)) continue;
+      for (const p of tm.pick) if (ix.t[p]) fx.push({ i: f.i, e: { do: 'grants', t: p, on: `picking up a ${tm.l}`, q: tm.q, s: String(tm.src || '').startsWith('compendium') ? 'compendium' : 'bungie', ...(f.e.if ? { if: f.e.if } : {}), ...(f.e.perk ? { perk: f.e.perk } : {}) }, key: (f.key || 'x') + '>pick:' + p, pick: f.e.t, ...(f.implicit ? { implicit: 1 } : {}) }); }
     const abilEl = Object.fromEntries(pieces.filter(p => p.g === 'subclass' && p.el && ABIL_TERM[p.slot]).map(p => [p.slot, p.el]));
     // a weapon's own perks (Physic, Golden Tricorn…) look at that weapon's element; anything else at every weapon in the build
     const wOk = (w, f) => { const own = pieces[f?.i]?.g === 'weapon' && pieces[f.i].it ? new Set([norm(pieces[f.i].it.element)]) : wEls;
@@ -1535,6 +1539,51 @@ const Core = (() => {
     return { base, cd: Math.round(secs * curve * 10) / 10, scalar: curve, applied, src: rec ? 'clarity' : 'compendium', ...(slot === 'super' ? { activeRegen: rec?.[2] ?? null, duration: rec?.[3] ?? null } : { chunk: rec ? rec[2] : fb[1], charges: rec?.[3] || null }) };
   }
   // armor mods a slot can take (its own list + general) and their energy cost
+  // ---------- in-game loadouts (Bungie sign-in, component 206 CharacterLoadouts; read only) ----------
+  // apiLoadouts: [{cid, idx, items: [{id, plugs: [plug hash per socket index | 0]}]}], empty slots dropped.
+  function apiLoadouts(resp) {
+    const out = [];
+    for (const [cid, v] of Object.entries(resp?.characterLoadouts?.data || {})) {
+      if (!ID_RE.test(cid)) continue;
+      (Array.isArray(v?.loadouts) ? v.loadouts : []).slice(0, 20).forEach((lo, idx) => {
+        const items = (Array.isArray(lo?.items) ? lo.items : []).slice(0, 20).map(x => ({ id: String(x?.itemInstanceId ?? ''), plugs: (Array.isArray(x?.plugItemHashes) ? x.plugItemHashes : []).slice(0, 32).map(h => Number.isInteger(h) && h > 0 && h < 2 ** 32 ? h : 0) }))
+          .filter(x => ID_RE.test(x.id) && !/^0+$/.test(x.id));
+        if (items.length) out.push({ cid, idx, items });
+      });
+    }
+    return out;
+  }
+  // one in-game loadout as a Ghost build: the subclass item's plugs become its choices, items match by instance id,
+  // each armor piece's plugs become its mods per socket (plugItemHashes are indexed by socket index)
+  function fromBungieLoadout(lo, subs, chars, defs, items) {
+    const CLS = { Titan: 'titan', Hunter: 'hunter', Warlock: 'warlock' }; const cls = CLS[(chars || []).find(c => c.id === lo.cid)?.cls] || 'warlock';
+    const byId = new Map((items || []).map(i => [String(i.id), i]));
+    const modName = new Map(); for (const l of Object.values(defs?.am || {})) for (const m of l) modName.set(m[3], m[0]);
+    for (const l of Object.values(defs?.sock?.m || {})) for (const m of l) if (!modName.has(m[3])) modName.set(m[3], m[0]);
+    const b = { name: `In-game loadout ${lo.idx + 1}`, cls, el: 'solar', sub: { aspects: [], fragments: [] }, w: {}, a: {}, mods: {} };
+    for (const x of lo.items) {
+      const sub = (subs || []).find(s => s.id === x.id);
+      if (sub) {
+        const el = Object.entries(defs?.sub?.[cls] || {}).find(([, sc]) => sc.h === sub.hash)?.[0]; if (!el) continue; b.el = el; const sc = defs.sub[cls][el];
+        for (const h of x.plugs) { if (!h) continue; const k = SUB_SINGLE.find(k => findSub(sc, k, h)); if (k) b.sub[k] = h; else if (findSub(sc, 'aspects', h)) b.sub.aspects.push(h); else if (findSub(sc, 'fragments', h)) b.sub.fragments.push(h); }
+        continue;
+      }
+      const it = byId.get(x.id); if (!it) continue; const ref = { id: String(it.id), hash: String(it.hash || ''), name: it.name };
+      if (it.kind === 'weapon') { const s = weaponSlot(it); if (s) b.w[s] = ref; }
+      else if (it.kind === 'armor') { const s = armorSlot(it); if (!s) continue; b.a[s] = ref; b.mods[s] = modLayout(it.hash, defs, tuneTier(it)).map(([si]) => si >= 0 ? modName.get(x.plugs[si]) || null : null); }
+    }
+    return b;
+  }
+  // what makes two builds the same loadout: class, subclass and its choices, the items, and the mods each armor piece
+  // ends up with (the build's mod, else the one on the piece). The jump is compared only when the build sets one.
+  function loadoutSig(b, defs, byId, withJump = true) {
+    const subs = [...SUB_SINGLE.filter(k => withJump || k !== 'movement').map(k => b?.sub?.[k] || 0), ...[...(b?.sub?.aspects || [])].sort(), '|', ...[...(b?.sub?.fragments || [])].sort()];
+    const ids = [...W_SLOTS.map(s => b?.w?.[s]?.id || ''), ...A_SLOTS.map(s => b?.a?.[s]?.id || '')];
+    const mods = A_SLOTS.map(s => { const it = byId?.get(b?.a?.[s]?.id); const ap = it ? armorParts(it, defs, s) : null; const lay = modLayout(b?.a?.[s]?.hash, defs, tuneTier(it));
+      return lay.map((_, i) => { const n = b?.mods?.[s]?.[i]; return n === MOD_NONE ? '' : (n || ap?.inserted?.[i] || ''); }).filter(Boolean).sort().join(','); });
+    return JSON.stringify([b?.cls, subOf(b, defs)?.h || 0, subs, ids, mods]);
+  }
+  const sameLoadout = (ghost, game, defs, byId) => { const j = !!ghost?.sub?.movement; return loadoutSig(ghost, defs, byId, j) === loadoutSig(game, defs, byId, j); };
   // ---------- gameplay loops (share image) ----------
   // Closed cycles in the interaction graph: piece A gives a term to piece B … and the last piece feeds A again
   // (Healing Grenade → cure → Ember of Benevolence → grenade energy → Healing Grenade). Each cycle is found once (from
@@ -1968,7 +2017,7 @@ const Core = (() => {
   }
 
   return { LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
