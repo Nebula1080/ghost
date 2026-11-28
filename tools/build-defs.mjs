@@ -156,6 +156,7 @@ function plugType(cat, it) {
   const nw = /^v\d+\.new\.[a-z0-9_]+\.([a-z_]+)$/.exec(cat);
   if (nw) return nw[1] === 'masterwork' ? (it?.itemTypeDisplayName === 'Trait' ? 't' : '') : ({ blades: 'b', guards: 'm', grips: 'm', forms: 'w', stat_upgrades: 'w', perk_upgrades: 'w', cosmetics: 'w' }[nw[1]] || '');
   if (/^enhancements\./.test(cat)) return 'a';
+  if (/armor_tiering\.plugs\.tuning/.test(cat)) return 'a';   // Tier 5 tuning mods (+X / -Y, Balanced Tuning)
   return '';
 }
 // pi: normName -> [iconTail, typeCode, bungieDescription, hash]. Names used by both sides (e.g. "Demolitionist" is a

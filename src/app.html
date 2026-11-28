@@ -1007,7 +1007,7 @@ async function loadFromBungie(pick) {
     }
     const resp = await BG.profile(m.type, m.id);
     const { weapons, armor, chars, subs } = Core.apiToItems(resp, window.VS_APIDEFS);
-    LS.set(BCTX_KEY, { type: Number(m.type), id: String(m.id), chars, subs });
+    LS.set(BCTX_KEY, { type: Number(m.type), id: String(m.id), chars, subs, lo: Core.apiLoadouts(resp) }); BNG_CACHE = null;
     if (!weapons.length && !armor.length) { toast('Bungie returned no weapons or armor for this account.', 6000); return; }
     routeParsed([{ kind: 'weapon', items: weapons }, { kind: 'armor', items: armor }], [`From Bungie: ${weapons.length} weapons, ${armor.length} armor`]);
   } catch (e) { toast(e?.message || 'Couldn’t load your vault from Bungie.', 7000); }
@@ -2261,7 +2261,7 @@ function importDimBuild() {
     if (r.err || !r.lo || typeof r.lo !== 'object') { e.textContent = ERR[r.err] || ERR.url; e.hidden = false; return; }
     const { b: raw, missing, unplaced } = Core.fromDimLoadout(r.lo, D, S.items);
     const b = validBuild({ ...raw, id: uid() }); if (!b) { e.textContent = ERR.url; e.hidden = false; return; }
-    BLD.list.push(b); BLD.cur = b.id; saveBuilds(); closeModal(); renderBuilds();
+    BLD.list.push(b); BLD.cur = b.id; BVIEW = 'edit'; saveBuilds(); closeModal(); renderBuilds();
     const notes = [missing.length ? `${missing.length} item${missing.length === 1 ? '' : 's'} not in your vault` : '', unplaced.length ? `${unplaced.length} mod${unplaced.length === 1 ? '' : 's'} had no free socket (${unplaced.slice(0, 3).join(', ')}${unplaced.length > 3 ? '…' : ''})` : ''].filter(Boolean);
     toast(`Imported “${b.name}”${notes.length ? ': ' + notes.join('; ') : ''}.`, notes.length ? 6000 : 2600);
   };
@@ -2269,7 +2269,7 @@ function importDimBuild() {
 function newBuild(from) {
   if (BLD.list.length >= BLD_MAX) return toast(`Up to ${BLD_MAX} builds. Delete one first.`);
   const b = from ? validBuild({ ...structuredClone(from), id: uid(), name: (from.name + ' copy').slice(0, 60) }) : validBuild({ id: uid(), name: `Build ${BLD.list.length + 1}`, cls: defaultClass(), el: 'solar' });
-  BLD.list.push(b); BLD.cur = b.id; saveBuilds(); renderBuilds();
+  BLD.list.push(b); BLD.cur = b.id; BVIEW = 'edit'; saveBuilds(); renderBuilds();
 }
 const iIcon = (it, size) => `<span class="iwrap" style="--rc:${rarityColor(it.rarity)}">${itemIcon(it, size)}</span>`;
 const itemRef = it => ({ id: it.id, hash: it.hash, name: it.name });
@@ -2300,6 +2300,86 @@ function fxHtml(pc, f, extra = '') {
   return `<b>${esc(pc.n)}</b> <small>${esc(VERB[e.do] || e.do)} ${esc(IX?.t?.[e.t]?.l || e.t)}${e.by ? ' through ' + esc(IX?.t?.[e.by]?.l || e.by) : ''}${e.perk ? ' · ' + esc(e.perk) : ''} · ${esc(src)}</small>${e.on ? `<span class="son">${esc(e.on)}</span>` : ''}${conds.length ? `<span class="son">only with ${esc(conds.join(' + '))}</span>` : ''}${e.pay ? `<span class="spay">${esc(e.pay)}</span>` : ''}<q>${esc(e.q)}</q>${e.pq && e.pq !== e.q ? `<q>${esc(e.pq)}</q>` : ''}${e.amt ? `<span class="son">${esc(e.amt)}% vs ${esc((e.vs || ['all']).map(v => Core.DR_VS[v] || v).join(', '))}</span>` : ''}${e.dmg ? `<span class="son">counts as ${esc(e.dmg.map(x => IX?.t?.[x]?.l || x).join(' + '))}</span>` : ''}${e.from ? `<span class="son">only from ${esc(e.from.map(x => IX?.t?.[x]?.l || x).join(' or '))}</span>` : ''}${e.note ? `<span class="snote2">${esc(e.note)}</span>` : ''}${extra}`;
 }
 
+// ---------- in-game loadouts (Bungie sign-in) ----------
+// The in-game loadout slots come with the profile (component 206). Each one can be added as a build, and a build
+// that matches one exactly (subclass choices, items, mods) carries an "In game" marker.
+let BNG_CACHE = null;
+function bngLoadouts() {
+  const c = bctx(); if (!c || !Array.isArray(c.lo) || !S.items.length) return [];
+  if (BNG_CACHE?.src === c.lo && BNG_CACHE.n === S.items.length) return BNG_CACHE.list;
+  const list = c.lo.map(lo => ({ lo, b: Core.normBuild(Core.fromBungieLoadout(lo, c.subs, c.chars, D, S.items), D), cls: c.chars.find(x => x.id === lo.cid)?.cls || '' }));
+  BNG_CACHE = { src: c.lo, n: S.items.length, list }; return list;
+}
+function bngMatchOf(b) {
+  const hit = bngLoadouts().find(x => Core.sameLoadout(b, x.b, D, S.byId));
+  return hit ? { label: `In game: loadout ${hit.lo.idx + 1}`, title: `Matches your in-game loadout ${hit.lo.idx + 1} on your ${hit.cls} exactly (subclass, items and mods)` } : null;
+}
+function openBungieLoadouts() {
+  const list = bngLoadouts();
+  const row = x => { const ghost = BLD.list.find(b => Core.sameLoadout(b, x.b, D, S.byId)); const sc = scAll(x.b);
+    const items = [...Core.W_SLOTS.map(s => S.byId.get(x.b.w?.[s]?.id)), ...Core.A_SLOTS.map(s => S.byId.get(x.b.a?.[s]?.id))].filter(Boolean);
+    return `<div class="bglo"><span class="lemb" style="--ec:${EL_COL[x.b.el] || 'var(--accent)'}">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span><span class="lname"><b>Loadout ${x.lo.idx + 1}</b><small>${esc(x.cls)} · ${esc(sc?.n || 'no subclass')}</small></span>
+      <span class="lset">${items.map(it => iIcon(it, 34)).join('')}</span>${ghost ? `<span class="lsync" title="Same subclass choices, items and mods">Matches “${esc(ghost.name)}”</span>` : `<button class="btn" data-bga="${esc(x.lo.cid)}:${x.lo.idx}">Add as build</button>`}</div>`; };
+  modal(`<h2>In-game loadouts</h2><p class="snote">Your loadout slots from Bungie (read only). Add one as a build; a build that matches one exactly shows “In game” in your list. Refresh from Bungie to pick up changes made in game.</p>
+    <div class="bglist">${list.length ? list.map(row).join('') : '<p class="snote">No in-game loadouts found. Load your vault with Bungie sign-in first.</p>'}</div>
+    <div class="msheet"><button class="btn" data-close>Close</button></div>`);
+  $('#modalBox').querySelectorAll('[data-bga]').forEach(btn => btn.onclick = () => {
+    if (BLD.list.length >= BLD_MAX) return toast(`Up to ${BLD_MAX} builds. Delete one first.`);
+    const [cid, idx] = btn.dataset.bga.split(':'); const x = list.find(y => y.lo.cid === cid && y.lo.idx === +idx); if (!x) return;
+    const b = validBuild({ ...structuredClone(x.b), name: `${x.cls} loadout ${x.lo.idx + 1}`.trim(), id: uid() }); if (!b) return;
+    BLD.list.push(b); saveBuilds(); toast(`Added “${b.name}”.`); openBungieLoadouts(); renderBuilds(); });
+}
+// ---------- loadouts list (2026-11-28, prototype C chosen by the user) ----------
+// Every build is one compact row (subclass, weapons, armor, the gameplay loop, actions); the open one unfolds into a
+// DIM-style row (subclass grid, weapons, armor with its mods and stat totals, all mods, artifact). Edit opens the
+// build maker; Synergies opens it with the interactions drawer out.
+let BVIEW = 'list', SYNOPEN = false, BOPEN = null;
+const STAT_AB = { Health: 'HP', Melee: 'MEL', Grenade: 'GRN', Super: 'SUP', Class: 'CLS', Weapons: 'WPN' };
+function renderBuildList(v) {
+  const rows = BLD.list.map(b => {
+    const sc = scAll(b); const pieces = Core.buildPieces(b, D, S.byId); const syn = IX ? Core.synergy(pieces, IX, D, b.el) : { links: [] };
+    const st = Core.buildStats(b, D, S.byId); const open = BOPEN === b.id;
+    const ws = Core.W_SLOTS.map(s => S.byId.get(b.w?.[s]?.id)); const as = Core.A_SLOTS.map(s => S.byId.get(b.a?.[s]?.id));
+    const pic = (it, n) => it ? `<span class="lpic" title="${esc(it.name)}">${iIcon(it, n)}${it.power != null ? `<b>${it.power}</b>` : ''}</span>` : `<span class="lpic none" style="--is:${n}px"></span>`;
+    const loop = typeof shareLoopOf === 'function' && IX ? shareLoopOf(b, pieces, syn) : [];
+    const loopHtml = loop.length >= 2 ? `<span class="lloop" title="${esc(loop.map(s => s.n).join(' → ') + ' → back')}">${loop.map((s, i) => `${i ? '<i>→</i>' : ''}${pieceIcon(pieces.find(p => p.n === s.n) || { n: s.n }, b)}`).join('')}<i>↺</i></span>` : '<span class="lloop faint">no loop yet</span>';
+    const sync = bungieMatch(b);
+    const acts = `${BG?.signedIn?.() && buildChar(b).length ? `<button class="btn" data-lact="equip" data-lb="${esc(b.id)}">Equip</button>` : ''}<button class="btn" data-lact="dim" data-lb="${esc(b.id)}">Send to DIM</button><button class="btn" data-lact="share" data-lb="${esc(b.id)}">Share image</button><button class="btn primary" data-lact="syn" data-lb="${esc(b.id)}">Synergies</button><button class="btn" data-lact="edit" data-lb="${esc(b.id)}">Edit</button>`;
+    const head = `<div class="lrow${open ? ' open' : ''}" data-lopen="${esc(b.id)}" tabindex="0" role="button" aria-expanded="${open}" style="--ec:${EL_COL[b.el] || 'var(--accent)'}">
+      <span class="lemb">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span>
+      <span class="lname"><b>${esc(b.name)}</b><small>${esc(sc?.n || '')} · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · ${st.total} stats${sync ? ` · <span class="lsync" title="${esc(sync.title)}">${esc(sync.label)}</span>` : ''}</small></span>
+      <span class="lset">${ws.map(it => pic(it, 40)).join('')}</span><span class="lset">${as.map(it => pic(it, 40)).join('')}</span>${loopHtml}<span class="lacts">${acts}</span></div>`;
+    if (!open) return head;
+    // the unfolded DIM-style row
+    const subs = [...['super', 'classAbility', 'movement', 'melee', 'grenade'].map(k => subPick(b, k, b.sub?.[k])), ...(b.sub?.aspects || []).map(h => subPick(b, 'aspects', h)), ...(b.sub?.fragments || []).map(h => subPick(b, 'fragments', h))].filter(Boolean);
+    const modsOf = s => { const it = S.byId.get(b.a?.[s]?.id); const ap = it ? Core.armorParts(it, D, s) : null; const lay = Core.modLayout(b.a?.[s]?.hash, D, Core.tuneTier(it)); const ms = b.mods?.[s] || [];
+      return lay.map((_, i) => ms[i] === Core.MOD_NONE ? null : ms[i] || ap?.inserted?.[i]).filter(Boolean).map(n => ({ n, s })); };
+    const allMods = Core.A_SLOTS.flatMap(modsOf);
+    const modIc = (m, cls = '') => `<span class="lmod${cls}${Core.modLocked(m.n, D) ? ' locked' : ''}" title="${esc(m.n)}${Core.modLocked(m.n, D) ? ' (locked)' : ''}">${plugIcon(m.n, 'sq', pIdx(m.n, 'armor'))}${cls ? '' : `<b>${Core.modCost(m.n, m.s, D) || ''}</b>`}</span>`;
+    const art = Core.artOf(b, D);
+    const body = `<div class="lbody" style="--ec:${EL_COL[b.el] || 'var(--accent)'}">
+      <div class="lcol"><p class="lh">Subclass</p><div class="lsub"><span class="lemb big">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span><div class="lsubg">${subs.map(a => `<span title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}</span>`).join('')}</div></div></div>
+      <div class="lcol"><p class="lh">Weapons</p><div class="lset">${ws.map(it => pic(it, 56)).join('')}</div></div>
+      <div class="lcol"><p class="lh">Armor</p><div class="lset">${Core.A_SLOTS.map((s, k) => `<span class="lacol">${pic(as[k], 56)}<span class="lmm">${modsOf(s).slice(0, 5).map(m => modIc(m, ' xs')).join('')}</span></span>`).join('')}</div>
+        <div class="lstats"><span>Total <b>${st.total}</b></span>${Core.STAT_ORDER.map(k => `<span title="${esc(k)}">${STAT_AB[k]} <b>${st.stats[k].total}</b></span>`).join('')}</div></div>
+      <div class="lcol"><p class="lh">Mods</p><div class="lmods">${allMods.map(m => modIc(m)).join('') || '<small class="faint">No mods</small>'}</div></div>
+      <div class="lcol"><p class="lh">Artifact</p>${art ? `<div class="lart"><span title="${esc(art.n)}">${plugIcon(art.n, 'sq', art.i)}</span>${Core.artSlots(b.art, art).flat().filter(Boolean).map(p => `<span title="${esc(p[1])}">${plugIcon(p[1], 'sq', p[4])}</span>`).join('')}</div>` : '<small class="faint">No artifact</small>'}</div>
+    </div>`;
+    return `<div class="lwrap open">${head}${body}</div>`;
+  }).join('');
+  v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Loadouts</h1><p>${BLD.list.length} build${BLD.list.length === 1 ? '' : 's'}. Tap one to unfold it; Edit opens the build maker.</p></div>
+      <div class="band-actions"><button class="btn primary" id="bNew">+ New build</button><button class="btn" id="bImp">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng">Bungie loadouts</button>' : ''}</div></div></div>
+    <div class="llist">${rows}</div>`;
+  bindBuildList(v);
+  const bb = v.querySelector('#bBng'); if (bb) bb.onclick = openBungieLoadouts;
+  v.querySelectorAll('[data-lopen]').forEach(r => { const go = e => { if (e.target.closest('[data-lact]')) return; BOPEN = BOPEN === r.dataset.lopen ? null : r.dataset.lopen; renderBuilds(); };
+    r.onclick = go; r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; });
+  v.querySelectorAll('[data-lact]').forEach(x => x.onclick = e => { e.stopPropagation(); const b = BLD.list.find(y => y.id === x.dataset.lb); if (!b) return; const a = x.dataset.lact;
+    if (a === 'dim') return openDimLink(b); if (a === 'share') return openShareImage(b); if (a === 'equip') return equipBuild(b);
+    BLD.cur = b.id; BVIEW = 'edit'; SYNOPEN = a === 'syn'; saveBuilds(); renderBuilds(); window.scrollTo?.(0, 0); });
+}
+// in-game loadouts (Bungie sign-in) that match a build exactly: same subclass choices, the same items and the same mods
+function bungieMatch(b) { return typeof bngMatchOf === 'function' ? bngMatchOf(b) : null; }
 function renderBuilds() {
   const v = $('#builds');
   const list = `<div class="blist" role="tablist">${BLD.list.map(x => `<button class="tab${x.id === BLD.cur ? ' on' : ''}" data-bid="${esc(x.id)}" role="tab">${esc(x.name)}</button>`).join('')}<button class="tab add" id="bNew">+ New build</button><button class="tab add" id="bImp" title="Import a loadout from DIM">Import from DIM</button></div>`;
@@ -2310,6 +2390,7 @@ function renderBuilds() {
       <div class="empty"><b>No builds yet</b><span>${S.items.length ? 'Start one with the button above.' : 'Load your vault first to pick weapons and armor; you can already plan the subclass.'}</span><button class="btn" id="bNew2">+ New build</button><button class="btn" id="bImp2">Import from DIM</button></div>`;
     bindBuildList(v); $('#bNew2').onclick = () => newBuild(); $('#bImp2').onclick = importDimBuild; return;
   }
+  if (BVIEW === 'list') return renderBuildList(v);
   Core.normBuild(b, D);
   const sc = scAll(b);
   const pieces = Core.buildPieces(b, D, S.byId);
@@ -2377,11 +2458,15 @@ function renderBuilds() {
   const T = new Map(); const term = t => { if (!T.has(t)) T.set(t, { t, prov: new Set(), use: new Set() }); return T.get(t); };
   for (const f of syn.fx) if (f.ok && !f.implicit && ['creates', 'applies', 'grants'].includes(f.e.do)) term(f.e.t).prov.add(f.i);
   for (const l of syn.links) { const x = term(l.t); x.prov.add(l.from); x.use.add(l.to); }
+  // a pickup is used by whatever spends what picking it up gives (Firesprite → grenade energy → Healing Grenade)
+  for (const l of syn.links) if (l.pf?.pick) { const x = term(l.pf.pick); x.prov.add(l.from); x.use.add(l.to); }
   const terms = [...T.values()].filter(x => x.prov.size);
   const pill = t => `<span class="ixt" style="--ec:${IX_EL(t) || 'var(--light)'}">${esc(IX.t[t]?.l || t)}</span>`;
   const who = (i, t, role) => `<button class="ixn" data-ev="${esc(t)}|${i}|${role}">${pieceIcon(pieces[i], b)}<span>${esc(pieces[i].n)}</span></button>`;
   const own = t => IX.t[t]?.def ? `<small class="ixown">On its own: ${esc(IX.t[t].def)}</small>` : '';
-  const row = x => `<div class="ixr${x.use.size ? '' : ' solo'}"><div class="ixrh">${pill(x.t)}${x.use.size ? '' : '<small>no other piece builds on it</small>'}</div>${x.use.size ? '' : own(x.t)}<div class="ixrl"><span class="ixlab">From</span>${[...x.prov].map(i => who(i, x.t, 'p')).join('')}</div>${x.use.size ? `<div class="ixrl"><span class="ixlab">To</span>${[...x.use].map(i => who(i, x.t, 'u')).join('')}</div>` : ''}<div class="sev"></div></div>`;
+  const pick = t => { const g = IX.t[t]; if (g?.kind !== 'object' || !g.def) return '';
+    return `<small class="ixown ixpick"><b>${g.pick ? 'When you pick it up' : 'What it is'}</b> ${esc(g.def)}${g.pick ? ` Gives ${esc(g.pick.map(p => IX.t[p]?.l || p).join(', ').toLowerCase())}.` : ''}${g.q ? ` <q>${esc(g.q)}</q>` : ''}</small>`; };
+  const row = x => `<div class="ixr${x.use.size ? '' : ' solo'}"><div class="ixrh">${pill(x.t)}${x.use.size ? '' : '<small>no other piece builds on it</small>'}</div>${pick(x.t) || (x.use.size ? '' : own(x.t))}<div class="ixrl"><span class="ixlab">From</span>${[...x.prov].map(i => who(i, x.t, 'p')).join('')}</div>${x.use.size ? `<div class="ixrl"><span class="ixlab">To</span>${[...x.use].map(i => who(i, x.t, 'u')).join('')}</div>` : ''}<div class="sev"></div></div>`;
   const overview = IXK.map(([k, l, sub, c]) => { const list = terms.filter(x => kindOf(IX.t[x.t]?.kind) === k || (IX.t[x.t]?.also || []).includes(k)).sort((p, q) => q.use.size - p.use.size); const used = list.filter(x => x.use.size).length;
     // linked terms first; terms nothing uses fold into one compact line that opens on tap
     const unused = list.filter(x => !x.use.size);
@@ -2420,7 +2505,7 @@ function renderBuilds() {
       <div class="bfx">${fx.map(t => `<span class="${/^↑/.test(t) ? 'enh' : ''}">${esc(t)}</span>`).join('')}</div></div>`; }).join('');
   const subName = sc?.n || '';
   v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1><span id="bName" class="bname" tabindex="0" title="Rename">${esc(b.name)}</span></h1><p class="sum"><b style="color:${EL_COL[b.el]}">${esc(subName)}</b> · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · <button class="linkbtn" id="bJump">${nLinks} interaction${nLinks === 1 ? '' : 's'}</button> · ${st.total} stat total</p></div>
-      <div class="band-actions">${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
+      <div class="band-actions"><button class="btn" id="bBack">← Loadouts</button><button class="btn primary" id="bSynBtn" aria-expanded="${SYNOPEN}">Synergies</button>${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
     <div class="bld-body"><div class="bld-main">
       <section class="bsec"><h2 class="bh">Subclass</h2>${subHtml}</section>
       <section class="bsec"><h2 class="bh">Weapons</h2><div class="bcards">${Core.W_SLOTS.map(s => itemCard('w', s)).join('')}</div></section>
@@ -2429,10 +2514,12 @@ function renderBuilds() {
       <section class="bsec"><h2 class="bh">Artifact <small>${Core.artOf(b, D) ? `${(b.art || []).length}/${Core.ART_MAX} perks` : ''}</small></h2>${artHtml}</section>
       <section class="bsec"><h2 class="bh">Notes</h2><textarea class="notes" id="bNotes" maxlength="1024" placeholder="How to play it, what to swap…">${esc(b.notes)}</textarea></section>
     </div><aside class="bld-side">
+      <section class="bsec"><h2 class="bh">Stats <small>${st.total} total</small></h2>${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Hover or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
+    </aside></div>
+    <aside class="syndr${SYNOPEN ? ' open' : ''}" id="bSynD" aria-label="Synergies" style="--ec:${EL_COL[b.el] || 'var(--accent)'}"><div class="syndr-h"><b>Synergies</b><small>${esc(b.name)}</small><button class="btn" id="bSynX">Close</button></div>
       <section class="bsec syn" id="bSyn"><h2 class="bh">Interactions <small>${nLinks}</small></h2>${synHtml}</section>
       <section class="bsec" id="bDR"><h2 class="bh">Damage resistance</h2>${drHtml}<p class="snote">From Clarity / Data Compendium numbers on each reviewed piece. Different sources stack multiplicatively (two 15% sources = 27.75%); a source counts once.</p></section>
-      <section class="bsec"><h2 class="bh">Stats <small>${st.total} total</small></h2>${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Hover or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
-    </aside></div>`;
+    </aside>`;
   bindBuildList(v); bindBuild(v, b, pieces, syn);
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
 }
@@ -2634,7 +2721,10 @@ function bindBuild(v, b, pieces, syn) {
   $('#bShare').onclick = () => openShareImage(b);
   const eb = $('#bEquip'); if (eb) eb.onclick = () => equipBuild(b);
   v.querySelectorAll('[data-stip]').forEach(x => x.onclick = () => { const o = x.classList.contains('open'); v.querySelectorAll('[data-stip].open').forEach(y => y.classList.remove('open')); x.classList.toggle('open', !o); });
-  $('#bJump').onclick = () => $('#bSyn').scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
+  // the Synergies drawer (interactions + damage resistance) slides in over the build; the state survives redraws
+  const synOpen = on => { SYNOPEN = on; v.querySelector('#bSynD')?.classList.toggle('open', on); v.querySelector('#bSynBtn')?.setAttribute('aria-expanded', on); };
+  $('#bJump').onclick = () => synOpen(true); $('#bSynBtn').onclick = () => synOpen(!SYNOPEN); $('#bSynX').onclick = () => synOpen(false);
+  $('#bBack').onclick = () => { BVIEW = 'list'; BOPEN = b.id; SYNOPEN = false; renderBuilds(); window.scrollTo?.(0, 0); };
   $('#bDel').onclick = () => {
     modal(`<h2>Delete “${esc(b.name)}”?</h2><p>This removes the build from Ghost. Your items aren’t touched.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn danger" id="bDelOk">Delete build</button></div>`);
     $('#bDelOk').onclick = () => { BLD.list = BLD.list.filter(x => x.id !== b.id); BLD.cur = BLD.list[0]?.id || null; closeModal(); saveBuilds(); renderBuilds(); };
@@ -2931,7 +3021,9 @@ function bctx() {
   const chars = (Array.isArray(v.chars) ? v.chars : []).filter(c => /^\d{1,20}$/.test(String(c?.id)) && ['Titan', 'Hunter', 'Warlock'].includes(c?.cls)).map(c => ({ id: String(c.id), cls: c.cls }));
   const subs = (Array.isArray(v.subs) ? v.subs : []).filter(x => /^\d{1,20}$/.test(String(x?.id)) && chars.some(c => c.id === String(x.cid)) && Number.isInteger(x.hash) && Array.isArray(x.plugs))
     .map(x => ({ id: String(x.id), cid: String(x.cid), hash: x.hash, eq: !!x.eq, plugs: x.plugs.slice(0, 32).map(h => Number.isInteger(h) && h >= 0 && h < 2 ** 32 ? h : 0) }));
-  return { type: Number(v.type), id: String(v.id), chars, subs };
+  const lo = (Array.isArray(v.lo) ? v.lo : []).filter(x => chars.some(c => c.id === String(x?.cid)) && Number.isInteger(x?.idx) && x.idx >= 0 && x.idx < 20 && Array.isArray(x.items))
+    .map(x => ({ cid: String(x.cid), idx: x.idx, items: x.items.filter(y => /^\d{1,20}$/.test(String(y?.id)) && Array.isArray(y.plugs)).slice(0, 20).map(y => ({ id: String(y.id), plugs: y.plugs.slice(0, 32).map(h => Number.isInteger(h) && h > 0 && h < 2 ** 32 ? h : 0) })) }));
+  return { type: Number(v.type), id: String(v.id), chars, subs, lo };
 }
 // keep the stored subclass state in step with what Bungie confirmed
 function saveSub(sub) { const v = LS.get(BCTX_KEY); if (!v || !Array.isArray(v.subs)) return; for (const x of v.subs) if (String(x.id) === sub.id) { x.eq = sub.eq; x.plugs = sub.plugs.slice(); } else if (sub.eq && String(x.cid) === sub.cid) x.eq = false; LS.set(BCTX_KEY, v); }

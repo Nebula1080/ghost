@@ -62,6 +62,8 @@ const pick = async (pg, sel, text) => {
   const asheet = await pg.evaluate(() => ({ txt: document.querySelector('#modalBox').innerText, picker: !!document.querySelector('#plist') }));
   /Touch of Flame/.test(asheet.txt) && /Bungie/i.test(asheet.txt) && !asheet.picker ? ok('aspect details sheet opens from its info button') : fail("aspect info " + JSON.stringify(asheet).slice(0, 200));
   await pg.click('#modal [data-close]'); await pg.waitForTimeout(200);
+  await pg.click('#bSynBtn'); await pg.waitForTimeout(400);
+  (await pg.$('#bSynD.open')) ? ok('Synergies opens as a drawer') : fail('Synergies drawer did not open');
   const hasScorch = await pg.evaluate(() => { const r = [...document.querySelectorAll('#bSyn .ixr')].find(r => r.querySelector('.ixt')?.textContent === 'Scorch' && /Ember of Searing/.test(r.textContent)); return !!r && /Incinerator Snap/.test(r.textContent); });
   hasScorch ? ok('Overview shows Scorch: Incinerator Snap -> Ember of Searing') : fail('no Scorch row in the Overview');
   await pg.evaluate(() => [...document.querySelectorAll('#bSyn .ixr')].find(r => r.querySelector('.ixt')?.textContent === 'Scorch' && /Ember of Searing/.test(r.textContent)).querySelector('.ixn').click()); await pg.waitForTimeout(100);
@@ -69,7 +71,7 @@ const pick = async (pg, sel, text) => {
   await pg.click('#bSyn [data-ixtab=bp]'); await pg.waitForTimeout(100);
   const bp = await pg.evaluate(() => ({ shown: !document.querySelector('.ixpane[data-pane=bp]').hidden, pieces: document.querySelectorAll('.ixpane[data-pane=bp] .ixp').length }));
   bp.shown && bp.pieces > 1 ? ok(`By piece tab lists ${bp.pieces} pieces`) : fail('By piece tab ' + JSON.stringify(bp));
-  await pg.click('#bSyn [data-ixtab=ov]');
+  await pg.click('#bSyn [data-ixtab=ov]'); await pg.click('#bSynX'); await pg.waitForTimeout(400);
   /scorch/i.test(ev) ? ok('tapping a piece shows the curated quote behind it') : fail('evidence missing: ' + ev);
   const stats = await pg.$$eval('.bstat', x => x.length); stats === 6 ? ok('six Armor 3.0 stats shown') : fail('stats rows ' + stats);
   // DIM loadout link
@@ -83,13 +85,20 @@ const pick = async (pg, sel, text) => {
   await pg.click('#bRen'); await pg.fill('#bNameIn', 'Scorch test'); await pg.click('#bNameOk'); await pg.waitForTimeout(500);
   await pg.reload(); await pg.waitForTimeout(700); await pg.evaluate(() => document.getElementById('intro')?.remove());
   await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(300);
+  const listRows = await pg.$$eval('#builds .lrow', x => x.map(e => e.textContent));
+  listRows.length === 1 && /Scorch test/.test(listRows[0]) ? ok('Builds opens on the loadouts list') : fail('loadouts list ' + JSON.stringify(listRows).slice(0, 160));
+  await pg.click('#builds .lrow'); await pg.waitForTimeout(300);
+  (await pg.$('#builds .lbody .lsubg .ic')) ? ok('a loadout row unfolds into the DIM-style row') : fail('row did not unfold');
+  await pg.click('#builds [data-lact=edit]'); await pg.waitForTimeout(400);
   const back = await pg.evaluate(() => ({ name: document.querySelector('#bName')?.textContent, frag: document.querySelector('[data-sub=fragments][data-i="0"] .bn')?.textContent, weapon: !!document.querySelector('[data-w=energy] .iwrap') }));
   back.name === 'Scorch test' && back.frag === 'Ember of Searing' && back.weapon ? ok('build saved and reopened after reload') : fail('reopen ' + JSON.stringify(back));
   // a hostile stored build is dropped / cleaned, never rendered as markup
   await pg.evaluate(() => { const v = JSON.parse(localStorage.getItem('vs:builds')); v.list.push({ id: '<img src=x onerror=alert(1)>', name: 'x' }, { id: 'evil1', name: '<img src=x onerror=window.__x=1>', w: { kinetic: { id: '"><script>', name: 'y' } } }); localStorage.setItem('vs:builds', JSON.stringify(v)); });
   await pg.reload(); await pg.waitForTimeout(600); await pg.evaluate(() => document.getElementById('intro')?.remove());
-  await pg.click('nav.views [data-view=builds]'); await pg.click('#builds [data-bid=evil1]'); await pg.waitForTimeout(300);
-  const safe = await pg.evaluate(() => !window.__x && !document.querySelector('#builds img[src=x]') && document.querySelectorAll('#builds [data-bid]').length === 2);
+  await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector('#bBack')?.click()); await pg.waitForTimeout(300);
+  const nList = await pg.$$eval('#builds .lrow', x => x.length);
+  await pg.click('#builds [data-lact=edit][data-lb=evil1]'); await pg.waitForTimeout(300);
+  const safe = await pg.evaluate(() => !window.__x && !document.querySelector('#builds img[src=x]')) && nList === 2;
   safe ? ok('stored builds are validated and escaped') : fail('hostile stored build was rendered');
   errs.length ? fail('desktop page errors: ' + errs.join(' | ')) : ok('desktop: no page errors');
   const state = await pg.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)]))));
@@ -98,7 +107,7 @@ const pick = async (pg, sel, text) => {
   const ph = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p2 = await ph.newPage(); const e2 = []; p2.on('pageerror', e => e2.push(e.message));
   await p2.addInitScript(seed, state); await p2.goto(url); await p2.waitForTimeout(700); await p2.evaluate(() => document.getElementById('intro')?.remove());
-  await p2.click('nav.views [data-view=builds]'); await p2.click('#builds [data-bid]'); await p2.waitForTimeout(400);
+  await p2.click('nav.views [data-view=builds]'); await p2.waitForTimeout(300); await p2.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await p2.waitForTimeout(400);
   const m = await p2.evaluate(() => {
     const v = document.querySelector('#builds');
     const small = [...v.querySelectorAll('.bslot,.bmod,.bpick,.bels .tab,.bclass .seg button,.blist .tab')].filter(e => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 44).map(e => e.className);
@@ -107,8 +116,9 @@ const pick = async (pg, sel, text) => {
   m.over <= 1 ? ok('phone: no sideways overflow') : fail('phone: view is ' + m.over + 'px too wide');
   m.small.length ? fail('phone: targets under 44px: ' + m.small.slice(0, 5).join(', ')) : ok('phone: build controls are at least 44px tall');
   await p2.click('#bJump'); await p2.waitForTimeout(700);
-  const jt = await p2.evaluate(() => document.querySelector('#bSyn').getBoundingClientRect().top < innerHeight);
-  jt ? ok('phone: "interactions" jumps to the panel') : fail('phone: jump to interactions failed');
+  const jt = await p2.evaluate(() => { const r = document.querySelector('#bSynD.open')?.getBoundingClientRect(); return !!r && r.left <= 1 && r.width >= innerWidth - 2; });
+  jt ? ok('phone: "interactions" opens the Synergies drawer full width') : fail('phone: Synergies drawer did not open');
+  await p2.click('#bSynX'); await p2.waitForTimeout(500);
   await p2.click('[data-sub=fragments][data-i="1"]'); await p2.waitForTimeout(300);
   const sheet = await p2.evaluate(() => { const r = document.querySelector('#modal .box').getBoundingClientRect(); return r.bottom >= innerHeight - 2 && r.left <= 1; });
   sheet ? ok('phone: pickers open as bottom sheets') : fail('phone: picker is not a bottom sheet');
@@ -117,7 +127,7 @@ const pick = async (pg, sel, text) => {
   const ls = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true });
   const p3 = await ls.newPage(); const e3 = []; p3.on('pageerror', e => e3.push(e.message));
   await p3.addInitScript(seed, state); await p3.goto(url); await p3.waitForTimeout(700); await p3.evaluate(() => document.getElementById('intro')?.remove());
-  await p3.click('nav.views [data-view=builds]'); await p3.waitForTimeout(400);
+  await p3.click('nav.views [data-view=builds]'); await p3.waitForTimeout(400); await p3.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await p3.waitForTimeout(400);
   const sc = await p3.evaluate(() => { const v = document.querySelector('#builds'); v.scrollTop = 400; return { top: v.scrollTop, over: v.scrollWidth - v.clientWidth }; });
   sc.top > 300 && sc.over <= 1 ? ok('landscape: Builds scrolls as one page, no sideways overflow') : fail('landscape ' + JSON.stringify(sc));
   e3.length ? fail('landscape page errors: ' + e3.join(' | ')) : ok('landscape: no page errors');

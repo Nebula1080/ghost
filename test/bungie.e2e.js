@@ -139,7 +139,7 @@ srv.listen(8766, async () => {
   await pg.evaluate(([W, H]) => localStorage.setItem('vs:builds', JSON.stringify({ cur: 'beqtest', list: [{ id: 'beqtest', name: 'Eq test', cls: 'hunter', el: 'solar',
     sub: { super: 375052468, aspects: [3066103996], fragments: [362132288] }, w: { kinetic: { id: W } }, a: { head: { id: H } }, mods: { head: ['Heavy Ammo Finder'] } }] })), [W, H]);
   await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.getElementById('intro')?.remove());
-  await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(600);
+  await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(600); await pg.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await pg.waitForTimeout(500);
   const be = await pg.$('#bEquip'); be ? ok('Builds shows "Equip build" when signed in') : fail('no Equip build button');
   await be?.click(); await pg.waitForTimeout(300);
   const bsteps = await pg.$$eval('#modalBox .actsteps li', x => x.map(l => l.textContent));

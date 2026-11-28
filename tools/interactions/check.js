@@ -48,6 +48,8 @@ function check(only) {
     if (!t.def) err(w, 'missing def');
     for (const k of t.also || []) if (!KINDS.has(k)) err(w, 'also names unknown kind ' + k);
     if (t.nat != null && t.nat !== true && !['solar', 'arc', 'void', 'stasis', 'strand', 'prism'].includes(t.nat)) err(w, 'nat must be true or a subclass element');
+    // pick: what picking the pickup up gives (Firesprite → grenade energy); terms that must exist, and an object
+    for (const g of t.pick || []) { if (!L.terms[g]) err(w, 'pick names unknown term ' + g); if (t.kind !== 'object') err(w, 'pick only on object terms'); }
     for (const g of t.isa || []) if (!L.terms[g] && !String(g).match(/^[a-z0-9]+$/)) err(w, 'isa names unknown term ' + g);
     if (t.dr) { const d = t.dr; const tab = String(d.src || '').startsWith('compendium:') ? L.gsrc[d.src.slice(11)] : null;
       if (!(typeof d.amt === 'number' && d.amt > 0 && d.amt < 100)) err(w, 'dr.amt must be a percent');
