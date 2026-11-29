@@ -9,7 +9,7 @@
 //        suffix + weapon type). now / old = version letters of copies you can / can't get any more:
 //        (hash = the newest copy you can get, for its icon). R random rolls, C crafted (has a pattern), A Adept, T Timelost, H Harrowed, B Baroque, V other named version
 //   p: { perkName: [kind, [weapon index…], [weapon index…]] }   kind: l legendary random-roll perk, o origin trait,
-//        x exotic weapon perk, f fixed perk of one legendary weapon. First list = weapons with a copy you can still
+//        x exotic weapon perk, c exotic catalyst perk, f fixed perk of one legendary weapon. First list = weapons with a copy you can still
 //        get that rolls it; second = weapons that roll it only on copies you can't get any more.
 // "Can still get" is a rule, not Bungie data (Bungie has no such flag): per weapon and version, only the copy from
 // the newest release (traitIds releases.vNNN.*) counts; older copies of it were replaced by a reissue. Copies with a
@@ -61,6 +61,28 @@ for (const [h, d] of Object.entries(items)) {
     rel: releaseOf(d), craft: !!d.inventory?.recipeItemHash, perks });
 }
 
+// exotic catalyst perks: Bungie keeps them off the weapon's sockets. The catalyst plug ("Verglas Curve Catalyst") and
+// its trait item ("Shiver Quiver") share a sandbox perk, so pair them through it and add the trait to that exotic as
+// kind 'c'. Without this the trait rolls on nothing and looks like a legendary perk.
+const catOf = new Map();   // sandbox perk hash -> exotic weapon base name
+for (const d of Object.values(items)) {
+  const n = d.displayProperties?.name || '', c = d.plug?.plugCategoryIdentifier || '';
+  if (!/ Catalyst$/.test(n) || /^Empty /.test(n) || !(c === 'catalysts' || /masterwork/.test(c))) continue;
+  for (const p of d.perks || []) if (!catOf.has(p.perkHash)) catOf.set(p.perkHash, n.replace(/ Catalyst$/, ''));
+}
+const catPerks = new Map();   // exotic base name -> Set of catalyst trait names
+for (const d of Object.values(items)) {
+  const n = d.displayProperties?.name, pc = d.plug?.plugCategoryIdentifier;
+  if (!n || !(TRAIT_CATS.has(pc) || pc === 'intrinsics')) continue;
+  for (const p of d.perks || []) { const w = catOf.get(p.perkHash); if (w) { if (!catPerks.has(w)) catPerks.set(w, new Set()); catPerks.get(w).add(n); } }
+}
+// catalyst names can drop part of the weapon's ("Huckleberry Catalyst" for The Huckleberry, "Acrius" for Legend of Acrius)
+const xBases = [...new Set(copies.filter(c => c.rar === 'x').map(c => c.base))];
+const catW = w => xBases.includes(w) ? w : xBases.filter(b => b.includes(w)).sort((a, b) => a.length - b.length)[0];
+const catPerkOf = new Map();   // exotic base name -> Set of catalyst trait names
+for (const [w, ns] of catPerks) { const b = catW(w); if (!b) { console.log('catalyst with no exotic of that name:', w); continue; } if (!catPerkOf.has(b)) catPerkOf.set(b, new Set()); ns.forEach(n => catPerkOf.get(b).add(n)); }
+for (const c of copies) if (c.rar === 'x') for (const pn of catPerkOf.get(c.base) || []) if (!c.perks.has(pn)) c.perks.set(pn, 'c');
+
 // group copies into weapons (base name + type); newest release per version = current
 const W = new Map();
 for (const c of copies) { const k = c.base + '|' + c.type; if (!W.has(k)) W.set(k, []); W.get(k).push(c); }
@@ -82,12 +104,12 @@ for (const [, cs] of [...W].sort((a, b) => a[0].localeCompare(b[0]))) {
   out.w.push([first.base, first.type, first.ammo, first.el, first.rar, ord(now), ord(old), +pick.h]);
   for (const c of cs) for (const [pn, k] of c.perks) {
     if (!P.has(pn)) P.set(pn, { k: new Set(), now: new Set(), old: new Set() });
-    const e = P.get(pn); e.k.add(first.rar === 'x' ? 'x' : k); (c.current ? e.now : e.old).add(wi);
+    const e = P.get(pn); e.k.add(k === 'c' ? 'c' : first.rar === 'x' ? 'x' : k); (c.current ? e.now : e.old).add(wi);
   }
 }
 for (const [pn, e] of [...P].sort((a, b) => a[0].localeCompare(b[0]))) {
   for (const i of e.now) e.old.delete(i);
-  const kind = e.k.has('o') ? 'o' : e.k.has('r') ? 'l' : e.k.has('x') && !e.k.has('f') ? 'x' : 'f';
+  const kind = e.k.has('o') ? 'o' : e.k.has('r') ? 'l' : e.k.has('x') && !e.k.has('f') ? 'x' : e.k.has('c') && e.k.size === 1 ? 'c' : e.k.has('c') ? 'x' : 'f';
   out.p[pn] = [kind, [...e.now].sort((a, b) => a - b), [...e.old].sort((a, b) => a - b)];
 }
 fs.writeFileSync(path.join(ROOT, 'data', 'weapon-index.json'), JSON.stringify(out));

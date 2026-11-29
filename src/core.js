@@ -2071,7 +2071,7 @@ const Core = (() => {
     if (pre === 'wp') {
       const k = wix?.p?.[meta?.[0]]?.[0];
       if (k === 'o' || meta?.[1] === 'originTrait') return 'wo';
-      return k === 'x' || k === 'f' ? 'wx' : 'wl';
+      return k === 'x' || k === 'f' || k === 'c' ? 'wx' : 'wl';   // c = exotic catalyst perk
     }
     return null;
   }

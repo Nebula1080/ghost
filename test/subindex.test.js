@@ -54,6 +54,16 @@ t('weapon lists: one row per weapon, versions tagged, older copies apart', () =>
   const z = r.now.find(w => w.n === "Zaouli's Bane"); assert(z && z.now.includes('H') && !names.includes("Zaouli's Bane (Harrowed)"));
   assert.deepStrictEqual(C.perkWeapons(wix, 'No Such Perk'), { kind: '', now: [], old: [] });
 });
+t('exotic catalyst perks sit with exotic weapon perks, never legendary perks', () => {
+  assert.strictEqual(C.perkWeapons(wix, 'Shiver Quiver').kind, 'c');
+  assert.deepStrictEqual(C.perkWeapons(wix, 'Shiver Quiver').now.map(w => w.n), ['Verglas Curve']);
+  for (const [id, meta] of Object.entries(ix.m)) {
+    const k = wix.p[meta?.[0]]?.[0]; if (!id.startsWith('wp:') || (k !== 'c' && k !== 'x')) continue;
+    assert.strictEqual(C.idxSource(id, ix.m[id], wix), 'wx', meta[0]);
+  }
+  // every catalyst perk in the game data reaches the index as kind c (or x when the exotic socket lists it too)
+  for (const [n, v] of Object.entries(wix.p)) if (v[0] === 'c') assert(v[1].concat(v[2]).every(i => wix.w[i][4] === 'x'), n);
+});
 t('hostile / missing data never throws', () => {
   assert.deepStrictEqual(C.subIndex(null, null, 'warlock', 'solar'), { pieces: {}, terms: {} });
   const bad = { t: { x: { l: 'X' } }, p: { 'sub:a': 'nope', 'xw:b': [{ do: 'applies', t: 'missing' }, null], 'zz:c': [{ do: 'applies', t: 'x' }] }, m: {} };
