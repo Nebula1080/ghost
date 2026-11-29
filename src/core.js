@@ -1584,6 +1584,36 @@ const Core = (() => {
     return JSON.stringify([b?.cls, subOf(b, defs)?.h || 0, subs, ids, mods]);
   }
   const sameLoadout = (ghost, game, defs, byId) => { const j = !!ghost?.sub?.movement; return loadoutSig(ghost, defs, byId, j) === loadoutSig(game, defs, byId, j); };
+  // ---------- champion breakers per build ----------
+  // 1 Shield Piercing (Barrier), 2 Disruption (Overload), 3 Stagger (Unstoppable). Sources: every weapon's intrinsic
+  // breaker; debuffs the build applies whose glossary term says they stun a champion (Compendium: Jolt, Slow and
+  // Suppression stun Overload; Ignition, Blind, Shatter and Suspend stun Unstoppable); pieces whose own text says
+  // they stun one (ix.bk, data/interactions/breakers.json), when the build has what they need.
+  const BRK_IDS = [1, 2, 3];
+  function buildBreakers(pieces, ev, ix, defs) {
+    const out = { 1: [], 2: [], 3: [] }; const seen = new Set();
+    const add = (b, x) => { const k = b + '|' + x.n + '|' + x.how; if (!out[b] || seen.has(k)) return; seen.add(k); out[b].push(x); };
+    const weapons = pieces.filter(p => p.g === 'weapon' && p.it);
+    for (const p of weapons) { const b = breakerId(p.it.breaker); if (b) add(b, { n: p.it.name, how: `intrinsic (${p.it.frame || p.it.type || 'archetype'})`, g: 'weapon', it: p.it }); }
+    for (const f of ev?.fx || []) {
+      if (!f.ok || !PROVIDE.has(f.e.do)) continue; const tm = ix?.t?.[f.e.t]; const b = tm?.brk?.b; if (!b) continue;
+      if (/stun/i.test(String(f.e.q || '') + ' ' + String(f.e.on || ''))) continue;   // only after a stun (Revitalizing Blast): not a way to stun
+      const pc = pieces[f.i]; if (!pc) continue; add(b, { n: pc.n, how: `${tm.l}: ${tm.brk.q}`, g: pc.g, slot: pc.slot, term: f.e.t, it: pc.it });
+    }
+    const names = new Set(pieces.map(p => p.n)); const provided = new Set((ev?.fx || []).filter(f => f.ok && PROVIDE.has(f.e.do)).map(f => f.e.t));
+    const gren = pieces.find(p => p.g === 'subclass' && p.slot === 'grenade');
+    const voidGren = gren && Object.values(defs?.sub || {}).some(c => (c.void?.s?.grenade || []).some(a => a.n === gren.n));
+    const ok = need => !need || Object.entries(need).every(([k, v]) =>
+      k === 'piece' ? v.some(n => names.has(n)) : k === 'term' ? provided.has(v) : k === 'grenadeEl' ? (v === 'void' ? !!voidGren : false)
+        : k === 'wtype' ? weapons.some(p => norm(p.it.type) === norm(v)) : k === 'frame' ? weapons.some(p => norm(p.it.frame).includes(norm(v)))
+          : k === 'wel' ? weapons.some(p => norm(p.it.element) === norm(v)) : false);
+    for (const r of ix?.bk || []) {
+      if (!BRK_IDS.includes(r.b)) continue;
+      const pc = pieces.find((p, i) => ixIds(p, defs).includes(r.id)); if (!pc || !ok(r.need)) continue;
+      add(r.b, { n: pc.n, how: `${r.on}: ${r.q}`, g: pc.g, slot: pc.slot, it: pc.it });
+    }
+    return out;
+  }
   // ---------- gameplay loops (share image) ----------
   // Closed cycles in the interaction graph: piece A gives a term to piece B … and the last piece feeds A again
   // (Healing Grenade → cure → Ember of Benevolence → grenade energy → Healing Grenade). Each cycle is found once (from
@@ -2084,7 +2114,7 @@ const Core = (() => {
   }
 
   return { IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

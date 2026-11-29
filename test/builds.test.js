@@ -467,4 +467,17 @@ t('pickups: a created Firesprite gives grenade energy to the grenade (glossary p
   assert.ok(l, 'Ember of Searing → grenade energy (via its Firesprite) → Healing Grenade');
   assert.strictEqual(l.pf.pick, 'firesprite');
 });
+t('buildBreakers: weapon intrinsics, debuffs that stun, pieces whose text says so (with what they need)', () => {
+  const ix = { t: { jolt: { l: 'Jolt', brk: { b: 2, q: 'Overload Champions become Stunned upon receiving Jolt damage.' } }, ignition: { l: 'Ignition', brk: { b: 3, q: 'x' } } },
+    bk: [{ id: 'xa:ashenwake', b: 3, q: 'stun Unstoppable Champions', on: 'Fusion Grenades', need: { piece: ['Fusion Grenade'] } }] };
+  const w = { kind: 'weapon', name: 'Gun', breaker: 'Shield Piercing', frame: 'Precision Frame', rarity: 'Legendary', perks: [] };
+  const pieces = [{ g: 'weapon', n: 'Gun', it: w }, { g: 'subclass', slot: 'melee', n: 'Ball Lightning' }, { g: 'armor', n: 'Ashen Wake', it: { kind: 'armor', name: 'Ashen Wake', rarity: 'Exotic', perks: [] } }];
+  const ev = { fx: [{ i: 1, ok: true, e: { do: 'applies', t: 'jolt', q: 'jolts targets' } }, { i: 1, ok: true, e: { do: 'applies', t: 'ignition', q: 'Stunning a Champion ignites it' } }] };
+  let bk = C.buildBreakers(pieces, ev, ix, {});
+  assert.deepStrictEqual(bk[1].map(x => x.n), ['Gun']);
+  assert.deepStrictEqual(bk[2].map(x => x.n), ['Ball Lightning']);
+  assert.strictEqual(bk[3].length, 0, 'ignition only after a stun is not a way to stun; Ashen Wake needs Fusion Grenade');
+  bk = C.buildBreakers([...pieces, { g: 'subclass', slot: 'grenade', n: 'Fusion Grenade' }], ev, ix, {});
+  assert.deepStrictEqual(bk[3].map(x => x.n), ['Ashen Wake']);
+});
 console.log(n, 'build tests passed');

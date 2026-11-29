@@ -54,12 +54,26 @@ function check(only) {
     if (t.dr) { const d = t.dr; const tab = String(d.src || '').startsWith('compendium:') ? L.gsrc[d.src.slice(11)] : null;
       if (!(typeof d.amt === 'number' && d.amt > 0 && d.amt < 100)) err(w, 'dr.amt must be a percent');
       if (!tab || !flat(tab).includes(flat(d.q)) || !String(d.q).includes(String(d.amt))) err(w, 'dr.q must be a Compendium quote (dr.src compendium:<tab>) containing dr.amt'); }
+    // brk: the champion this debuff stuns (1 Barrier, 2 Overload, 3 Unstoppable), with the Compendium's line
+    if (t.brk) { const d = t.brk; const tab = String(d.src || '').startsWith('compendium:') ? L.gsrc[d.src.slice(11)] : null;
+      if (![1, 2, 3].includes(d.b)) err(w, 'brk.b must be 1, 2 or 3');
+      if (!tab || !flat(tab).includes(flat(d.q))) err(w, 'brk.q must be a Compendium quote (brk.src compendium:<tab>)'); }
     if (!t.q || !t.src) err(w, 'missing q/src');
     else {
       const hay = String(t.src).startsWith('compendium:') ? flat(L.gsrc[t.src.slice(11)]) : L.src[t.src] ? flat(Object.values(L.src[t.src].src || {}).join(' ') + ' ' + (L.src[t.src].perks || []).map(p => Object.values(p.src || {}).join(' ')).join(' ')) : null;
       if (hay == null) err(w, 'unknown src ' + t.src); else if (!hay.includes(flat(t.q))) err(w, 'quote not found in ' + t.src + ': "' + String(t.q).slice(0, 80) + '"');
     }
   }
+  // breakers.json: pieces whose own text says they stun a champion type
+  const bkf = path.join(DIR, 'breakers.json');
+  if (fs.existsSync(bkf)) for (const r of readJson(bkf)) { const w = 'breakers ' + r.id; const rec = L.src[r.id];
+    if (!rec) { err(w, 'unknown piece'); continue; }
+    if (![1, 2, 3].includes(r.b)) err(w, 'b must be 1, 2 or 3');
+    const hay = flat(['bungie', 'clarity', 'compendium'].map(s => sourceText(rec, s)).join(' '));
+    if (!r.q || !hay.includes(flat(r.q))) err(w, 'quote not found: "' + String(r.q).slice(0, 80) + '"');
+    if (!r.on) err(w, 'missing on');
+    const nk = Object.keys(r.need || {}); if (nk.some(k => !['grenadeEl', 'term', 'wtype', 'frame', 'wel', 'piece'].includes(k))) err(w, 'unknown need key');
+    if (r.need?.term && !L.terms[r.need.term]) err(w, 'need.term unknown'); }
   const files = fs.existsSync(path.join(DIR, 'pieces')) ? fs.readdirSync(path.join(DIR, 'pieces')).filter(f => f.endsWith('.json')) : [];
   const seen = new Set(); const covered = {};
   for (const f of files) {
