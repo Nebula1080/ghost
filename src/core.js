@@ -216,7 +216,10 @@ const Core = (() => {
         const cat = plugCat(cur), cn = plugName(cur);
         // Armor 3.0: the stat-roll plugs give the piece's base stats; the tuning socket's options name its Tuned stat
         if (kind === 'armor') for (const [sn, v] of Object.entries(ad.as?.[cur] || {})) aBase[sn] = (aBase[sn] || 0) + v;
-        if (kind === 'armor' && cat === 'u' && Array.isArray(opts[i])) for (const o of opts[i]) { const m = plugName(String(o?.plugItemHash ?? '')).match(/^\+(\w+) \//); if (m) { tuned = m[1]; break; } }
+        // the copy's own tuning options (component 310): one "+Stat" = its Tuned stat; several = it takes any tuning
+        // mod (some legendary copies do, like exotics; 2026-11-29, Triumphal Anthem Gloves)
+        if (kind === 'armor' && cat === 'u' && Array.isArray(opts[i])) { const ups = new Set(); for (const o of opts[i]) { if (o?.canInsert === false || o?.enabled === false) continue; const m = plugName(String(o?.plugItemHash ?? '')).match(/^\+(\w+) \//); if (m) ups.add(m[1]); }
+          if (ups.size === 1) tuned = [...ups][0]; else if (ups.size > 1) tuned = 'Any'; }
         if (!frame && cn && (cat === 'i' && kind === 'weapon' || cat === 'r' && kind === 'armor')) frame = cn;
         if (cat === 'm' && cn) {
           const m = cn.match(/^Tier (\d+): (.+)$/) || cn.match(/^Masterworked: (.+)$/);
@@ -1701,7 +1704,7 @@ const Core = (() => {
     for (const [n, code, slot] of wanted) {
       const fits = s => { const it = pieceOf(s); if (code === 't' && !tuneFits(n, it)) return -1;
         return lays[s].findIndex(([, c], i) => b.mods[s][i] == null && c === code && (code !== 's' || s === slot)); };
-      const order = code === 's' ? [slot] : code === 't' ? [...A_SLOTS].sort((p, q) => isExoticArmor(pieceOf(p)) - isExoticArmor(pieceOf(q))) : A_SLOTS;
+      const order = code === 's' ? [slot] : code === 't' ? [...A_SLOTS].sort((p, q) => tuneAny(pieceOf(p)) - tuneAny(pieceOf(q))) : A_SLOTS;
       const s = order.find(s => fits(s) >= 0);
       if (s) b.mods[s][fits(s)] = n; else unplaced.push(n);
     }
@@ -1791,7 +1794,9 @@ const Core = (() => {
   const tuneTier = it => isExoticArmor(it) ? 5 : it?.tier;
   // can this tuning mod go on this piece: Balanced anywhere; +X / -Y only where X is the Tuned stat (exotics: any).
   // DIM writes the Tuned stat in lower case ("weapons"), the mod names are capitalised.
-  const tuneFits = (n, it) => !/^[+]/.test(n) || !it || isExoticArmor(it) || !it.tuning || n.toLowerCase().startsWith(`+${String(it.tuning).toLowerCase()} /`);
+  // any +5 / −5 pair fits: exotics, and legendary copies whose tuning socket offers every pair (it.tuning 'Any')
+  const tuneAny = it => isExoticArmor(it) || /^any$/i.test(String(it?.tuning || ''));
+  const tuneFits = (n, it) => !/^[+]/.test(n) || !it || tuneAny(it) || !it.tuning || n.toLowerCase().startsWith(`+${String(it.tuning).toLowerCase()} /`);
   // mods whose only copy needs a Seasonal Artifact selection no current artifact offers (dual / combo siphons)
   const modLocked = (n, defs) => !!defs?.aml?.includes(n);
   const MOD_SOCK_L = { g: 'General', t: 'Tuning', a: 'Artifice' };
@@ -1873,7 +1878,7 @@ const Core = (() => {
     // Tier 5 tuning: a legendary follows its Tuned stat; an exotic can tune any pair at any tier
     const tuneSock = ap.gen3 && lay.some(([, c]) => c === 't') && (exotic || Number(it.tier) >= 5);
     const tunedK = ARMOR3.find(k => norm(k) === norm(it.tuning || '') || norm(k) === norm(String(it.tuning || '').replace(/s$/i, '')));
-    const tune = !tuneSock ? null : exotic ? { flex: true } : tunedK ? { fixed: ARMOR3.indexOf(tunedK) } : { bal: true };
+    const tune = !tuneSock ? null : exotic || tuneAny(it) ? { flex: true } : tunedK ? { fixed: ARMOR3.indexOf(tunedK) } : { bal: true };
     const low = lowest3(ap.base).map(k => ARMOR3.indexOf(k));
     return { id: String(it.id), hash: String(it.hash || ''), name: it.name, slot, exotic, gen3: ap.gen3, st, art, tune, low, set: it.set || '', cls: norm(it.equippable || ''), tier: Number(it.tier) || 0 };
   }
@@ -2118,7 +2123,7 @@ const Core = (() => {
   }
 
   return { stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

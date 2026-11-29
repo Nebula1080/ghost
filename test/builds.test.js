@@ -480,4 +480,20 @@ t('buildBreakers: weapon intrinsics, debuffs that stun, pieces whose text says s
   bk = C.buildBreakers([...pieces, { g: 'subclass', slot: 'grenade', n: 'Fusion Grenade' }], ev, ix, {});
   assert.deepStrictEqual(bk[3].map(x => x.n), ['Ashen Wake']);
 });
+t('tuning per copy: one +Stat option = its Tuned stat, several = any tuning (like an exotic)', () => {
+  const AD = JSON.parse(fs.readFileSync(__dirname + '/../data/api-defs.json', 'utf8'));
+  const tun = Object.entries(AD.p).filter(([, v]) => v[1] === 'u'); const h = name => +tun.find(([, v]) => v[0] === name)[0];
+  const sockets = Array.from({ length: 12 }, () => ({ plugHash: 0, isVisible: true })); sockets[11] = { plugHash: h('+Grenade / -Melee'), isVisible: true };
+  const one = ['+Health / -Melee', '+Health / -Grenade'].map(n => ({ plugItemHash: h(n), canInsert: true, enabled: true }));
+  const all = ['+Health / -Melee', '+Grenade / -Melee', '+Melee / -Super'].map(n => ({ plugItemHash: h(n), canInsert: true, enabled: true }));
+  const resp = { characters: { data: { '2305843009300000001': { classType: 2 } } },
+    characterInventories: { data: { '2305843009300000001': { items: [{ itemHash: 2414602118, itemInstanceId: '6917529000000000001' }, { itemHash: 2414602118, itemInstanceId: '6917529000000000002' }] } } },
+    itemComponents: { sockets: { data: { '6917529000000000001': { sockets }, '6917529000000000002': { sockets } } },
+      reusablePlugs: { data: { '6917529000000000001': { plugs: { 11: one } }, '6917529000000000002': { plugs: { 11: all } } } } } };
+  const { armor } = C.apiToItems(resp, AD);
+  const a1 = armor.find(x => x.id.endsWith('1')), a2 = armor.find(x => x.id.endsWith('2'));
+  assert.strictEqual(a1.tuning, 'Health'); assert.strictEqual(a2.tuning, 'Any');
+  assert.ok(!C.tuneFits('+Grenade / -Melee', { ...a1, rarity: 'Legendary' }) && C.tuneFits('+Health / -Melee', a1));
+  assert.ok(C.tuneAny(a2) && C.tuneFits('+Grenade / -Melee', a2), 'an any-tuning copy takes every pair');
+});
 console.log(n, 'build tests passed');
