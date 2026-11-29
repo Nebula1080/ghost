@@ -2433,23 +2433,26 @@ function renderBuildList(v) {
     const acts = `${BG?.signedIn?.() && buildChar(b).length ? `<button class="btn" data-lact="equip" data-lb="${esc(b.id)}">Equip</button>` : ''}<button class="btn" data-lact="dim" data-lb="${esc(b.id)}">Send to DIM</button><button class="btn" data-lact="share" data-lb="${esc(b.id)}">Share image</button><button class="btn primary" data-lact="syn" data-lb="${esc(b.id)}">Synergies</button><button class="btn" data-lact="edit" data-lb="${esc(b.id)}">Edit</button>`;
     const head = `<div class="lrow${open ? ' open' : ''}" data-lopen="${esc(b.id)}" tabindex="0" role="button" aria-expanded="${open}" style="--ec:${EL_COL[b.el] || 'var(--accent)'}">
       <span class="lemb">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span>
-      <span class="lname"><b>${esc(b.name)}</b><small>${esc(sc?.n || '')} · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · ${st.total} stats${sync ? ` · <span class="lsync" title="${esc(sync.title)}">${esc(sync.label)}</span>` : ''}</small></span>
+      <span class="lname"><b>${esc(b.name)}</b><small>${esc(sc?.n || '')} · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · ${st.total} stats</small>${sync ? `<span class="lsync" title="${esc(sync.title)}">${esc(sync.label)}</span>` : ''}</span>
       <span class="lset">${ws.map(it => pic(it, 40)).join('')}</span><span class="lset">${as.map(it => pic(it, 40)).join('')}</span>${loopHtml}<span class="lacts">${acts}</span></div>`;
     if (!open) return head;
     // the unfolded DIM-style row
-    const subs = [...['super', 'classAbility', 'movement', 'melee', 'grenade'].map(k => subPick(b, k, b.sub?.[k])), ...(b.sub?.aspects || []).map(h => subPick(b, 'aspects', h)), ...(b.sub?.fragments || []).map(h => subPick(b, 'fragments', h))].filter(Boolean);
+    const sp = (k, h) => { const a = subPick(b, k, h); return a ? { ...a, sec: k } : null; };
+    const subs = [...['super', 'classAbility', 'movement', 'melee', 'grenade'].map(k => sp(k, b.sub?.[k])), ...(b.sub?.aspects || []).map(h => sp('aspects', h)), ...(b.sub?.fragments || []).map(h => sp('fragments', h))].filter(Boolean);
+    // every icon in the unfolded row opens its info: items their item panel, the rest their details sheet
+    const bpic = (it, n) => it ? `<button class="lpic lbtn" data-lit="${esc(it.id)}" title="${esc(it.name)}" aria-label="${esc(it.name)}: details">${iIcon(it, n)}${it.power != null ? `<b>${it.power}</b>` : ''}</button>` : pic(it, n);
     const modsOf = s => { const it = S.byId.get(b.a?.[s]?.id); const ap = it ? Core.armorParts(it, D, s) : null; const lay = Core.modLayout(b.a?.[s]?.hash, D, Core.tuneTier(it)); const ms = b.mods?.[s] || [];
       return lay.map((_, i) => ms[i] === Core.MOD_NONE ? null : ms[i] || ap?.inserted?.[i]).filter(Boolean).map(n => ({ n, s })); };
     const allMods = Core.A_SLOTS.flatMap(modsOf);
-    const modIc = (m, cls = '') => `<span class="lmod${cls}${Core.modLocked(m.n, D) ? ' locked' : ''}" title="${esc(m.n)}${Core.modLocked(m.n, D) ? ' (locked)' : ''}">${plugIcon(m.n, 'sq', pIdx(m.n, 'armor'))}${cls ? '' : `<b>${Core.modCost(m.n, m.s, D) || ''}</b>`}</span>`;
+    const modIc = (m, cls = '') => `<button class="lmod lbtn${cls}${Core.modLocked(m.n, D) ? ' locked' : ''}" data-lmi="${esc(m.n)}" title="${esc(m.n)}${Core.modLocked(m.n, D) ? ' (locked)' : ''}" aria-label="${esc(m.n)}: details">${plugIcon(m.n, 'sq', pIdx(m.n, 'armor'))}${cls ? '' : `<b>${Core.modCost(m.n, m.s, D) || ''}</b>`}</button>`;
     const art = Core.artOf(b, D);
     const body = `<div class="lbody" style="--ec:${EL_COL[b.el] || 'var(--accent)'}">
-      <div class="lcol"><p class="lh">Subclass</p><div class="lsub"><span class="lemb big">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span><div class="lsubg">${subs.map(a => `<span title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}</span>`).join('')}</div></div></div>
-      <div class="lcol"><p class="lh">Weapons</p><div class="lset">${ws.map(it => pic(it, 56)).join('')}</div></div>
-      <div class="lcol"><p class="lh">Armor</p><div class="lset">${Core.A_SLOTS.map((s, k) => `<span class="lacol">${pic(as[k], 56)}<span class="lmm">${modsOf(s).slice(0, 5).map(m => modIc(m, ' xs')).join('')}</span></span>`).join('')}</div>
+      <div class="lcol"><p class="lh">Subclass</p><div class="lsub"><span class="lemb big">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span><div class="lsubg">${subs.map(a => `<button class="lbtn" data-lsi="${esc(b.id)}|${a.sec}|${a.h}" title="${esc(a.n)}" aria-label="${esc(a.n)}: details">${plugIcon(a.n, 'sq', a.i)}</button>`).join('')}</div></div></div>
+      <div class="lcol"><p class="lh">Weapons</p><div class="lset">${ws.map(it => bpic(it, 56)).join('')}</div></div>
+      <div class="lcol"><p class="lh">Armor</p><div class="lset">${Core.A_SLOTS.map((s, k) => `<span class="lacol">${bpic(as[k], 56)}<span class="lmm">${modsOf(s).slice(0, 5).map(m => modIc(m, ' xs')).join('')}</span></span>`).join('')}</div>
         <div class="lstats"><span>Total <b>${st.total}</b></span>${Core.STAT_ORDER.map(k => `<span title="${esc(k)}">${STAT_AB[k]} <b>${st.stats[k].total}</b></span>`).join('')}</div></div>
       <div class="lcol"><p class="lh">Mods</p><div class="lmods">${allMods.map(m => modIc(m)).join('') || '<small class="faint">No mods</small>'}</div></div>
-      <div class="lcol"><p class="lh">Artifact</p>${art ? `<div class="lart"><span title="${esc(art.n)}">${plugIcon(art.n, 'sq', art.i)}</span>${Core.artSlots(b.art, art).flat().filter(Boolean).map(p => `<span title="${esc(p[1])}">${plugIcon(p[1], 'sq', p[4])}</span>`).join('')}</div>` : '<small class="faint">No artifact</small>'}</div>
+      <div class="lcol"><p class="lh">Artifact</p>${art ? `<div class="lart"><span title="${esc(art.n)}">${plugIcon(art.n, 'sq', art.i)}</span>${Core.artSlots(b.art, art).flat().filter(Boolean).map(p => `<button class="lbtn" data-lap="${esc(b.id)}|${p[0]}" title="${esc(p[1])}" aria-label="${esc(p[1])}: details">${plugIcon(p[1], 'sq', p[4])}</button>`).join('')}</div>` : '<small class="faint">No artifact</small>'}</div>
     </div>`;
     return `<div class="lwrap open">${head}${body}</div>`;
   }).join('');
@@ -2460,6 +2463,12 @@ function renderBuildList(v) {
   const bb = v.querySelector('#bBng'); if (bb) bb.onclick = openBungieLoadouts;
   v.querySelectorAll('[data-lopen]').forEach(r => { const go = e => { if (e.target.closest('[data-lact]') || isMobile()) return; BOPEN = BOPEN === r.dataset.lopen ? null : r.dataset.lopen; renderBuilds(); };
     r.onclick = go; r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; });
+  v.querySelectorAll('[data-lit]').forEach(x => x.onclick = e => { e.stopPropagation(); openItem(x.dataset.lit); });
+  v.querySelectorAll('[data-lmi]').forEach(x => x.onclick = e => { e.stopPropagation(); const n = x.dataset.lmi; pieceInfo(n, { ikind: 'armor', sq: true, kind: Core.modLocked(n, D) ? 'Armor mod · locked' : 'Armor mod' }, 'mod:' + Core.norm(n)); });
+  v.querySelectorAll('[data-lsi]').forEach(x => x.onclick = e => { e.stopPropagation(); const [id, sec, h] = x.dataset.lsi.split('|'); const b = BLD.list.find(y => y.id === id); const a = b && Core.subList(scAll(b), sec).find(y => y.h === +h);
+    if (a) pieceInfo(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${scAll(b)?.n || ''} · ${SUB_L[sec] || ''}` }, 'sub:' + Core.norm(a.n)); });
+  v.querySelectorAll('[data-lap]').forEach(x => x.onclick = e => { e.stopPropagation(); const [id, h] = x.dataset.lap.split('|'); const b = BLD.list.find(y => y.id === id); const a = b && Core.artOf(b, D); const p = a?.p.find(y => y[0] === +h);
+    if (p) pieceInfo(p[1], { bd: p[3], icon: p[4], sq: true, kind: `${a.n} · tier ${p[2]}` }, 'art:' + Core.norm(p[1])); });
   v.querySelectorAll('[data-lact]').forEach(x => x.onclick = e => { e.stopPropagation(); const b = BLD.list.find(y => y.id === x.dataset.lb); if (!b) return; const a = x.dataset.lact;
     if (a === 'dim') return openDimLink(b); if (a === 'share') return openShareImage(b); if (a === 'equip') return equipBuild(b);
     BLD.cur = b.id; BVIEW = 'edit'; SYNOPEN = a === 'syn'; saveBuilds(); renderBuilds(); window.scrollTo?.(0, 0); });
@@ -2809,6 +2818,9 @@ function bindBuild(v, b, pieces, syn) {
   v.querySelectorAll('[data-stip]').forEach(x => x.onclick = () => { const o = x.classList.contains('open'); v.querySelectorAll('[data-stip].open').forEach(y => y.classList.remove('open')); x.classList.toggle('open', !o); });
   // the Synergies drawer (interactions + damage resistance) slides in over the build; the state survives redraws
   const synOpen = on => { SYNOPEN = on; v.querySelector('#bSynD')?.classList.toggle('open', on); v.querySelector('#bSynBtn')?.setAttribute('aria-expanded', on); };
+  // a click or tap outside the drawer closes it (sheets and the item panel opened from inside it don't count)
+  if (!window.__synOut) { window.__synOut = true; document.addEventListener('pointerdown', e => { const d = document.querySelector('#bSynD.open'); if (!d || !SYNOPEN) return;
+    if (e.target.closest('#bSynD, #bSynBtn, #bJump, #modal, #drawer, #scrim, #tip, #toast')) return; SYNOPEN = false; d.classList.remove('open'); document.querySelector('#bSynBtn')?.setAttribute('aria-expanded', 'false'); }, true); }
   $('#bJump').onclick = () => synOpen(true); $('#bSynBtn').onclick = () => synOpen(!SYNOPEN); $('#bSynX').onclick = () => synOpen(false);
   $('#bBack').onclick = () => { BVIEW = 'list'; BOPEN = b.id; SYNOPEN = false; renderBuilds(); window.scrollTo?.(0, 0); };
   $('#bDel').onclick = () => {
