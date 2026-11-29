@@ -1353,7 +1353,7 @@ button.pendlink{background:none;border:0;padding:0;font:inherit;color:inherit;cu
 .artrow .aslot .asn{font-size:10.5px;line-height:1.2;color:var(--dim);text-align:center;width:100%;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .artrow .aslot.on{background:none;padding-right:0}
 @media (max-width:760px){.artrow{gap:5px}.arg{padding:6px 6px 8px;gap:6px}.args{gap:4px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.argh{gap:4px}.argh b{font-size:9px;letter-spacing:.05em}.argp{display:none}.artrow .aslot .asn{font-size:9.5px}}
-.artrow .aslot,.artrow .aslot.on,.artrow .aslot.on.t2,.artrow .aslot.on.t3{width:auto;height:auto;box-shadow:none;background:none}
+.artrow .aslot,.artrow .aslot.on,.artrow .aslot.on.t2,.artrow .aslot.on.t3{height:auto;box-shadow:none;background:none}
 .artrow.named .args{grid-template-columns:repeat(var(--n),minmax(0,80px))}
 .lrow{grid-template-columns:52px minmax(150px,220px) auto auto minmax(0,max-content) minmax(0,1fr) auto}
 .lbk{min-width:0;width:30px}.lbk small{display:none}.lbk .ico{width:24px;height:24px}.lbk b{right:-2px}
