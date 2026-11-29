@@ -1181,3 +1181,10 @@ a{color:var(--light)}
 }
 .lname .lsync{justify-self:start;margin-top:3px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .lbtn{all:unset;cursor:pointer;display:inline-block;position:relative;line-height:0}.lbtn:hover .ic,.lbtn:hover .itm{outline:1px solid var(--ec,var(--accent))}.lart .lbtn,.lsubg .lbtn{display:block}.lbtn:focus-visible{outline:2px solid var(--ec,var(--accent));outline-offset:1px}
+/* changes not yet in DIM: the header count opens the list */
+button.pendbtn{background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}button.pendbtn:hover{text-decoration-style:solid}button.pendbtn[hidden]{display:none}
+button.pendlink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}button.pendlink:hover{text-decoration-style:solid}
+.pendl{max-height:min(56vh,520px);overflow-y:auto}
+.prow2{display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--panel2);border:1px solid var(--line)}.prow2 .pt{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.prow2 .pt>b{font-weight:600}
+.prow2 small{color:var(--dim)}.prow2 .pch{flex-basis:100%;font-size:12.5px;color:var(--text);overflow-wrap:anywhere}.prow2 .pch small{color:var(--faint);text-transform:uppercase;letter-spacing:.08em;font-size:10px;margin-right:4px}.prow2 .pch b{color:var(--accent);font-weight:500}
+.prow2 .pacts{display:flex;gap:6px;flex:none}@media (max-width:640px){.prow2{flex-wrap:wrap}.prow2 .pacts{flex-basis:100%;justify-content:flex-end}}

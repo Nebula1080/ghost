@@ -59,6 +59,23 @@ const w2 = path.join(tmp, 'destiny-weapon.csv'); fs.writeFileSync(w2, [...w, fw.
     await pg.evaluate(() => document.querySelector('#clApply')?.click()); await pg.waitForTimeout(400);
     const tags = await pg.evaluate(() => JSON.parse(localStorage.getItem('vs:edits') || '{}'));
     Object.values(tags).some(e => e.tag === 'favorite') ? ok('applying tags it favorite for DIM') : fail('edits ' + JSON.stringify(tags));
+    // changes not yet in DIM: the header count opens a list with Revert and In DIM per change
+    await pg.click('nav.views [data-view=vault]'); await pg.waitForTimeout(300);
+    await pg.evaluate(() => document.querySelector('#modal [data-close]')?.click());
+    const before = await pg.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vs:edits') || '{}')).length);
+    await pg.evaluate(() => document.querySelector('#pending').click()); await pg.waitForTimeout(300);
+    const rows = await pg.evaluate(() => document.querySelectorAll('#modal.open .prow2').length);
+    rows === before && rows > 0 ? ok(`clicking the pending count lists ${rows} change(s)`) : fail(`pending rows ${rows} vs edits ${before}`);
+    const pid = await pg.evaluate(() => { const r = document.querySelector('#modal.open .prow2'); r.querySelector('[data-pa=done]').click(); return r.dataset.pid; }); await pg.waitForTimeout(300);
+    const st = await pg.evaluate(id => ({ edits: Object.keys(JSON.parse(localStorage.getItem('vs:edits') || '{}')), rows: document.querySelectorAll('#modal.open .prow2').length, h: document.querySelector('#pending').textContent }), pid);
+    !st.edits.includes(pid) && st.rows === rows - 1 ? ok('In DIM clears that change from the list: ' + (st.h || 'nothing pending')) : fail('after In DIM ' + JSON.stringify(st));
+    // opening a new item's panel clears its New mark
+    await pg.evaluate(() => document.querySelector('#modal [data-close]')?.click());
+    (await count('is:new')) === 1 || fail('expected the new drop before opening it');
+    await pg.click('#panes .pane:first-child .card'); await pg.waitForTimeout(500);
+    await pg.evaluate(() => document.querySelector('#dClose')?.click()); await pg.waitForTimeout(300);
+    const seen = await pg.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /seen$/.test(k))) || '{}').newIds || []);
+    (await count('is:new')) === 0 && !seen.length ? ok('opening its panel clears New (and it stays cleared)') : fail('still new after opening: ' + JSON.stringify(seen));
   } catch (e) { fail('script: ' + e.message); }
   errs.length ? fail('page errors: ' + errs.join(' | ')) : ok('no page errors');
   await b.close(); fs.rmSync(tmp, { recursive: true, force: true });

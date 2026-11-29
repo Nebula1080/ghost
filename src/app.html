@@ -548,7 +548,7 @@ nav.views svg{display:none}
     <nav class="views"><button data-view="vault" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 4h16v16H4zM4 10h16M10 10v10M15 10v10"/></svg><span>Vault</span></button><button data-view="clean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 21 19H3Z"/><path d="M12 9v6M9 13h6"/></svg><span>Clean up</span></button><button data-view="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 20V9a4 4 0 0 1 8 0v11M13 20V9a4 4 0 0 1 8 0v11M2 20h20"/></svg><span>Compare <i id="cmpN"></i></span></button><button data-view="builds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 20 7v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7Z"/><path d="M8.5 12.5 11 15l4.5-5"/></svg><span>Builds</span></button><button data-view="subv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M12 5 18 16H6Z"/><circle cx="12" cy="13" r="1.4"/></svg><span>Subclasses</span></button></nav>
     <span class="stat-pill" id="summary">No vault loaded</span>
     <span class="grow"></span>
-    <span class="stat-pill" id="pending"></span>
+    <button type="button" class="stat-pill pendbtn" id="pending" data-pending hidden title="See each change, revert it, or mark it as already in DIM"></button>
     <button class="btn primary" id="bBungie" type="button" hidden>Sign in with Bungie</button>
     <button class="btn" id="bLoad">Load DIM CSVs</button>
     <button class="btn warn" id="bExport" title="Download a CSV of your tag/note changes to import in DIM">Export to DIM</button>
@@ -884,6 +884,57 @@ function markNew(all) {
   if (fresh.length) { if (ids.size) { newIds = new Set(fresh); at = Date.now(); } fresh.forEach(id => ids.add(id)); LS.set(PK('seen'), { ids: [...ids].slice(-25000), newIds: [...newIds], at }); }
   S.newAt = at; S.newCount = 0;
   all.forEach(it => { it.isNew = newIds.has(it.id); if (it.isNew) S.newCount++; });
+}
+// ---------- changes not yet in DIM (2026-11-28, user request): click the count to list each change, revert it, or
+// mark it as already in DIM (when it was also changed in DIM itself). Marking adopts the value as DIM's until the next
+// vault load brings DIM's real value.
+function pendTagLabel(t) { return TAG_LABEL[t || ''] || t || 'None'; }
+function pendNote(s) { s = String(s || ''); return s ? `“${esc(s.length > 70 ? s.slice(0, 70) + '…' : s)}”` : '<i>empty</i>'; }
+function pendRow(id) {
+  const it = S.byId.get(id), e = S.edits[id]; const ch = [];
+  if ('tag' in e) ch.push(`<span class="pch"><small>Tag</small> ${esc(pendTagLabel(it.dimTag))} <b>→</b> ${esc(pendTagLabel(e.tag))}</span>`);
+  if ('notes' in e) ch.push(`<span class="pch"><small>Notes</small> ${pendNote(it.dimNotes)} <b>→</b> ${pendNote(e.notes)}</span>`);
+  return `<div class="prow2" data-pid="${esc(id)}">${itemIcon(it, 36)}<div class="pt"><b>${esc(it.name)}</b><small style="color:${rarityColor(it.rarity)}">${esc(it.rarity || '')}</small> <small>${esc(it.type || '')}</small>${ch.join('')}</div>
+    <div class="pacts"><button class="btn small" data-pa="open">Open</button><button class="btn small" data-pa="revert" title="Undo this change in Ghost">Revert</button><button class="btn small" data-pa="done" title="DIM already has this change">In DIM</button></div></div>`;
+}
+function pendMarkDone(id) {
+  const it = S.byId.get(id), e = S.edits[id]; if (!it || !e) return;
+  if ('tag' in e) it.dimTag = e.tag; if ('notes' in e) it.dimNotes = e.notes;
+  delete S.edits[id]; it.tag = effTag(it); it.notes = effNotes(it); saveEdit(id);
+}
+function pendRevert(id) { const it = S.byId.get(id); if (!it) return; delete S.edits[id]; it.tag = effTag(it); it.notes = effNotes(it); saveEdit(id); }
+let pendVaultT;
+function pendAfter(vault) {
+  if (vault) { clearTimeout(pendVaultT); pendVaultT = setTimeout(() => saveVault().catch(e => toast('Couldn’t save: ' + (e.message || e))), 600); }
+  renderPanes(); renderHeader(); if (drawerItem && $('#drawer').classList.contains('open')) openItem(drawerItem.id);
+}
+function openPending() {
+  const ids = pendingIds().sort((a, b) => S.byId.get(a).name.localeCompare(S.byId.get(b).name)); const n = ids.length;
+  modal(n ? `<h2>${n} change${n > 1 ? 's' : ''} not yet in DIM</h2>
+    <p class="stat-pill">Tags and notes changed here in Ghost. Export them to DIM, <b>Revert</b> a change you didn't mean, or choose <b>In DIM</b> if you already made the same change in DIM.</p>
+    <div class="plist pendl">${ids.map(pendRow).join('')}</div>
+    <div class="msheet"><button class="btn primary" id="pdExport">Export ${n} to DIM</button><button class="btn" id="pdDone">All are already in DIM</button><button class="btn" id="pdRevert">Revert all</button><button class="btn" data-close>Close</button></div>`
+    : `<h2>Everything matches DIM</h2><p class="stat-pill">No tag or note changes are waiting to go to DIM.</p><div class="msheet"><button class="btn" data-close>Close</button></div>`);
+  if (!n) return;
+  $('#modalBox').querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
+    const id = b.closest('[data-pid]').dataset.pid, a = b.dataset.pa;
+    if (a === 'open') { closeModal(); openItem(id); return; }
+    if (a === 'revert') pendRevert(id); else pendMarkDone(id);
+    pendAfter(a === 'done'); openPending();
+  });
+  $('#pdExport').onclick = () => { closeModal(); exportCsv(); };
+  // the bulk actions take a second click to confirm
+  const twice = (b, label, fn) => b.onclick = () => { if (b.dataset.arm) { fn(); return; } b.dataset.arm = '1'; b.classList.add('warn'); b.textContent = label; };
+  twice($('#pdDone'), `Mark all ${n} as in DIM? Click again`, () => { ids.forEach(pendMarkDone); pendAfter(true); openPending(); toast(`${n} change${n > 1 ? 's' : ''} marked as in DIM.`); });
+  twice($('#pdRevert'), `Revert all ${n}? Click again`, () => { ids.forEach(pendRevert); pendAfter(false); openPending(); toast(`${n} change${n > 1 ? 's' : ''} reverted.`); });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-pending]')) openPending(); });
+// ---------- an item stops being New once its panel has been opened (2026-11-28, user request)
+function unNew(it) {
+  if (!it?.isNew) return;
+  it.isNew = false; S.newCount = Math.max(0, (S.newCount || 0) - 1);
+  const s = LS.get(PK('seen')); if (s && Array.isArray(s.newIds)) { s.newIds = s.newIds.filter(x => x !== it.id); LS.set(PK('seen'), s); }
+  document.querySelectorAll(`[data-id="${CSS.escape(it.id)}"] .newb`).forEach(x => x.remove());
 }
 function refreshEffective() { S.items.forEach(it => { it.tag = effTag(it); it.notes = effNotes(it); }); }
 // Ghost's own ratings (DIM wish list + Aegis's Endgame Analysis + perk ratings); see the Ratings section below
@@ -1612,7 +1663,7 @@ function openItem(id, paneId, focusPerk) {
   // Re-rendering the same open item (after a tag change or revert) keeps its place.
   const fresh = drawerItem?.id !== it.id;
   if (fresh) TRI.open = false;
-  drawerItem = it;
+  drawerItem = it; unNew(it);
   const pIdx = S.panes.findIndex(p => p.id === paneId);
   const hits = S.results[paneId]?.get(id) || new Set();
   const d = $('#drawer'); d.style.setProperty('--pc', PANE_COLORS[(pIdx < 0 ? 0 : pIdx) % PANE_COLORS.length]);
@@ -3845,10 +3896,10 @@ function renderHeader() {
   const nr = S.weapons.filter(w => w.rating != null).length;
   $('#summary').textContent = S.items.length ? `${S.weapons.length} weapons · ${S.armor.length} armor · ${nr}/${S.weapons.length} weapons rated${S.meta?.updated ? ' · loaded ' + new Date(S.meta.updated).toLocaleDateString() : ''}` : 'No vault loaded';
   const n = pendingIds().length;
-  $('#pending').textContent = n ? `${n} change${n > 1 ? 's' : ''} not yet in DIM` : '';
+  $('#pending').textContent = n ? `${n} change${n > 1 ? 's' : ''} not yet in DIM` : ''; $('#pending').hidden = !n;
   $('#bExport').style.display = n ? '' : 'none';
   const md = $('#mDot'); if (md) md.style.display = n ? 'block' : 'none';
-  const vs = $('#vsum'); if (vs) { const dupes = S.items.length ? Core.runQuery(Core.parseQuery('is:dupe'), S.items, Core.buildCtx(S.items, new Set(pendingIds()), D)).size : 0; vs.innerHTML = S.items.length ? `${S.weapons.length} weapons, ${S.armor.length} armor.${dupes ? ` <b>${dupes} duplicates</b> worth a look` : ''}${n ? `${dupes ? ' and' : ''} <b>${n} change${n > 1 ? 's' : ''}</b> waiting for DIM` : ''}${dupes || n ? '.' : ''}` : 'Load your DIM spreadsheets to begin.'; }
+  const vs = $('#vsum'); if (vs) { const dupes = S.items.length ? Core.runQuery(Core.parseQuery('is:dupe'), S.items, Core.buildCtx(S.items, new Set(pendingIds()), D)).size : 0; vs.innerHTML = S.items.length ? `${S.weapons.length} weapons, ${S.armor.length} armor.${dupes ? ` <b>${dupes} duplicates</b> worth a look` : ''}${n ? `${dupes ? ' and' : ''} <button type="button" class="pendlink" data-pending><b>${n} change${n > 1 ? 's' : ''}</b></button> waiting for DIM` : ''}${dupes || n ? '.' : ''}` : 'Load your DIM spreadsheets to begin.'; }
 }
 function renderAll() { renderPanes(); renderHeader(); updCmpN(); }
 
@@ -3868,7 +3919,7 @@ $('#bMenu').onclick = () => {
       <button class="btn" id="mProf">Profile: ${esc(activeProfile().name)} ${ICO.chev}</button>
       ${bungieOn() ? `<button class="btn" id="mBungie">${BG.signedIn() ? 'Refresh from Bungie' : 'Sign in with Bungie'}</button>` : ''}
       <button class="btn" id="mLoad">Load DIM CSVs</button>
-      ${n ? `<button class="btn warn" id="mExport">Export ${n} change${n > 1 ? 's' : ''} to DIM</button>` : ''}
+      ${n ? `<button class="btn" id="mPending">Review ${n} change${n > 1 ? 's' : ''} not yet in DIM</button><button class="btn warn" id="mExport">Export ${n} change${n > 1 ? 's' : ''} to DIM</button>` : ''}
       <button class="btn" id="mHelp">Search help</button>
       <button class="btn" id="mRatings">Perk ratings</button>
       <button class="btn" id="mSend">Send to another device</button>
@@ -3884,6 +3935,7 @@ $('#bMenu').onclick = () => {
   $('#mAbout').onclick = () => { closeModal(); openAbout(); };
   const mb = $('#mBungie'); if (mb) mb.onclick = async () => { closeModal(); if (BG.signedIn()) loadFromBungie(); else { try { await flushSaves(); location.assign(BG.authorizeUrl()); } catch (e) { toast(e.message || 'Couldn’t start Bungie sign-in.', 6000); } } };
   const me = $('#mExport'); if (me) me.onclick = () => { closeModal(); exportCsv(); };
+  const mp = $('#mPending'); if (mp) mp.onclick = () => openPending();
   const mi = $('#mInstall'); if (mi) mi.onclick = async () => { closeModal(); installPrompt.prompt(); try { await installPrompt.userChoice; } catch {} installPrompt = null; };
 };
 // offline cache / installability for hosted copies (not inside claude.ai, where service workers aren't available)
