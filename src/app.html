@@ -2645,6 +2645,14 @@ function openBungieLoadouts() {
 // DIM-style row (subclass grid, weapons, armor with its mods and stat totals, all mods, artifact). Edit opens the
 // build maker; Synergies opens it with the interactions drawer out.
 let BVIEW = 'list', SYNOPEN = false, BOPEN = null;
+// champion breakers: the champion each one stuns, and the breaker name Bungie uses (and the icon key)
+const CHAMP = { 1: ['Barrier', 'Shield Piercing'], 2: ['Overload', 'Disruption'], 3: ['Unstoppable', 'Stagger'] };
+const brkSrcIcon = (x, b, n = 26) => x.it ? `<span class="lbsi" title="${esc(x.n)}: ${esc(x.how)}">${iIcon(x.it, n)}</span>` : `<span class="lbsi" title="${esc(x.n)}: ${esc(x.how)}">${pieceIcon({ n: x.n, g: x.g, slot: x.slot }, b)}</span>`;
+const brkTitle = (k, list) => `${CHAMP[k][0]} champions (${CHAMP[k][1]}): ${list.length ? list.map(x => `${x.n} (${x.how.split(':')[0]})`).join(', ') : 'nothing in this build stuns them'}`;
+// one icon per source; a weapon that stuns two ways (intrinsic + Slow) lists both in its tooltip
+const brkGroup = list => { const m = new Map(); for (const x of list) { const y = m.get(x.n); if (y) y.how += ' · ' + x.how; else m.set(x.n, { ...x }); } return [...m.values()]; };
+// the compact strip on a loadout row: the three champion types, lit when the build can stun them
+const brkStrip = bk => `<span class="lbrk">${[1, 2, 3].map(k => `<span class="lbk${bk[k].length ? ' on' : ''}" title="${esc(brkTitle(k, bk[k]))}">${breakerIcon(Core.BREAKER_NAMES[k], 'ico')}<small>${CHAMP[k][0]}</small>${bk[k].length ? `<b>${bk[k].length}</b>` : ''}</span>`).join('')}</span>`;
 const STAT_AB = { Health: 'HP', Melee: 'MEL', Grenade: 'GRN', Super: 'SUP', Class: 'CLS', Weapons: 'WPN' };
 function renderBuildList(v) {
   const rows = BLD.list.map(b => {
@@ -2654,12 +2662,12 @@ function renderBuildList(v) {
     const pic = (it, n) => it ? `<span class="lpic" title="${esc(it.name)}">${iIcon(it, n)}${it.power != null ? `<b>${it.power}</b>` : ''}</span>` : `<span class="lpic none" style="--is:${n}px"></span>`;
     const loop = typeof shareLoopOf === 'function' && IX ? shareLoopOf(b, pieces, syn) : [];
     const loopHtml = loop.length >= 2 ? `<span class="lloop" title="${esc(loop.map(s => s.n).join(' → ') + ' → back')}">${loop.map((s, i) => `${i ? '<i>→</i>' : ''}${pieceIcon(pieces.find(p => p.n === s.n) || { n: s.n }, b)}`).join('')}<i>↺</i></span>` : '<span class="lloop faint">no loop yet</span>';
-    const sync = bungieMatch(b);
+    const sync = bungieMatch(b); const bk = Core.buildBreakers(pieces, syn, IX, D);
     const acts = `${BG?.signedIn?.() && buildChar(b).length ? `<button class="btn" data-lact="equip" data-lb="${esc(b.id)}">Equip</button>` : ''}<button class="btn" data-lact="dim" data-lb="${esc(b.id)}">Send to DIM</button><button class="btn" data-lact="share" data-lb="${esc(b.id)}">Share image</button><button class="btn primary" data-lact="syn" data-lb="${esc(b.id)}">Synergies</button><button class="btn" data-lact="edit" data-lb="${esc(b.id)}">Edit</button>`;
     const head = `<div class="lrow${open ? ' open' : ''}" data-lopen="${esc(b.id)}" tabindex="0" role="button" aria-expanded="${open}" style="--ec:${EL_COL[b.el] || 'var(--accent)'}">
       <span class="lemb">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span>
       <span class="lname"><b>${esc(b.name)}</b><small>${esc(sc?.n || '')} · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · ${st.total} stats</small>${sync ? `<span class="lsync" title="${esc(sync.title)}">${esc(sync.label)}</span>` : ''}</span>
-      <span class="lset">${ws.map(it => pic(it, 40)).join('')}</span><span class="lset">${as.map(it => pic(it, 40)).join('')}</span>${loopHtml}<span class="lacts">${acts}</span></div>`;
+      <span class="lset">${ws.map(it => pic(it, 40)).join('')}</span><span class="lset">${as.map(it => pic(it, 40)).join('')}</span><span class="lmid">${loopHtml}${brkStrip(bk)}</span><span class="lacts">${acts}</span></div>`;
     if (!open) return head;
     // the unfolded DIM-style row
     const sp = (k, h) => { const a = subPick(b, k, h); return a ? { ...a, sec: k } : null; };
@@ -2678,6 +2686,7 @@ function renderBuildList(v) {
         <div class="lstats"><span>Total <b>${st.total}</b></span>${Core.STAT_ORDER.map(k => `<span title="${esc(k)}">${STAT_AB[k]} <b>${st.stats[k].total}</b></span>`).join('')}</div></div>
       <div class="lcol"><p class="lh">Mods</p><div class="lmods">${allMods.map(m => modIc(m)).join('') || '<small class="faint">No mods</small>'}</div></div>
       <div class="lcol"><p class="lh">Artifact</p>${art ? `<div class="lart"><span title="${esc(art.n)}">${plugIcon(art.n, 'sq', art.i)}</span>${Core.artSlots(b.art, art).flat().filter(Boolean).map(p => `<button class="lbtn" data-lap="${esc(b.id)}|${p[0]}" title="${esc(p[1])}" aria-label="${esc(p[1])}: details">${plugIcon(p[1], 'sq', p[4])}</button>`).join('')}</div>` : '<small class="faint">No artifact</small>'}</div>
+      <div class="lcol lchamp"><p class="lh">Champions</p>${[1, 2, 3].map(k => `<div class="lch${bk[k].length ? ' on' : ''}"><span class="lchh">${breakerIcon(Core.BREAKER_NAMES[k], 'ico')}<b>${CHAMP[k][0]}</b><small>${CHAMP[k][1]}</small></span><span class="lchs">${bk[k].length ? brkGroup(bk[k]).map(x => brkSrcIcon(x, b)).join('') : '<small class="faint">Nothing stuns them</small>'}</span></div>`).join('')}</div>
     </div>`;
     return `<div class="lwrap open">${head}${body}</div>`;
   }).join('');
@@ -2745,7 +2754,7 @@ function renderBuilds() {
       const add = k => /^(ROF|Mag|Charge Time|Draw Time)$/.test(k) ? '' : [[mw?.bonus?.[k], 'MW'], [cat?.state === 'has' ? cat.bonus?.[k] : 0, 'catalyst']].filter(([v]) => v).map(([v, l]) => `<i class="bwb ${l === 'MW' ? 'b-mw' : 'b-cat'}">${v > 0 ? '+' : ''}${v} ${l}</i>`).join('');
       const ws = g === 'w' ? STAT_SHOW_W.filter(k => it.stats[k] != null).slice(0, 4).map(k => `<span>${esc(k)} <b>${it.stats[k]}</b>${add(k)}</span>`).join('') : '';
       const mwc = g === 'w' ? [mw?.name ? `<span class="bwm">Masterwork: ${esc(mw.name)}</span>` : '', cat && cat.state !== 'none' ? `<span class="bwm bwc ${cat.state}" data-pk="${esc(cat.name)}">${cat.state === 'has' ? '◆ Catalyst applied' : '◇ Catalyst not applied'}: ${esc(cat.name)}</span>` : ''].join('') : '';
-      body = `${iIcon(it, 48)}<span class="bit"><b style="color:${rarityColor(it.rarity)}">${esc(it.name)}</b><small>${sub.filter(Boolean).map(esc).join(' · ')}</small>${perks.length ? `<small class="bpk">${perks.map(p => `<span data-pk="${esc(p.n)}">${plugIcon(p.n, 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('')}</small>` : ''}${mwc ? `<small class="bwms">${mwc}</small>` : ''}${a3.length ? `<small class="bwms">${a3.map(x => `<span class="bwm">${esc(x)}</span>`).join('')}</small>` : ''}${ws ? `<small class="bws">${ws}</small>` : ''}</span>`;
+      body = `${iIcon(it, 48)}<span class="bit"><b style="color:${rarityColor(it.rarity)}">${esc(it.name)}</b><small>${sub.filter(Boolean).map(esc).join(' · ')}${g === 'w' && it.breaker ? ` <span class="bbrk" title="Intrinsic breaker: ${esc(it.breaker)} (stuns ${esc(CHAMP[Core.breakerId(it.breaker)]?.[0] || '')} champions)">${breakerIcon(it.breaker, 'ico')}${esc(it.breaker)}</span>` : ''}</small>${perks.length ? `<small class="bpk">${perks.map(p => `<span data-pk="${esc(p.n)}">${plugIcon(p.n, 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('')}</small>` : ''}${mwc ? `<small class="bwms">${mwc}</small>` : ''}${a3.length ? `<small class="bwms">${a3.map(x => `<span class="bwm">${esc(x)}</span>`).join('')}</small>` : ''}${ws ? `<small class="bws">${ws}</small>` : ''}</span>`;
     } else if (ref) body = `<span class="itm ph0" style="--is:48px"></span><span class="bit"><b>${esc(ref.name)}</b><small class="warn">Not in this vault any more. Pick again.</small></span>`;
     else body = `<span class="itm ph0" style="--is:48px">+</span><span class="bit"><b class="faint">Choose ${label.toLowerCase()}</b><small>${S.items.length ? 'From your vault, best synergy first' : 'Load your vault to pick items'}</small></span>`;
     let mods = '';
@@ -3553,9 +3562,12 @@ function pickItem(b, g, slot, pieces) {
 // the artifact's 7 slots as the game shows them: one line, bracketed ◆ (2 slots: tier I perks), ◆◆ (3: tier I-II),
 // ◆◆◆ (2: any tier). rows = Core.artSlots(); attr = the data attribute a filled slot carries ('artinfo' / 'ap')
 const ART_GROUPS = [['◆', 'Tier I'], ['◆◆', 'Tier I–II'], ['◆◆◆', 'Any tier']];
-const artRowHtml = (rows, attr) => `<div class="artrow">${rows.map((r, ri) => `<div class="arg" style="--n:${r.length}"><div class="argh"><b>${ART_GROUPS[ri][0]}</b><small>${ART_GROUPS[ri][1]} · ${r.filter(Boolean).length}/${r.length}</small></div><div class="args">${r.map(p => p
-  ? `<button class="aslot on t${p[2]}" data-${attr}="${p[0]}" title="${esc(p[1])} (tier ${p[2]})" aria-label="${esc(p[1])}">${plugIcon(p[1], 'sq', p[4])}<i>${'◆'.repeat(p[2])}</i></button>`
-  : '<span class="aslot" title="Empty slot"><span class="ic sq ph0">+</span></span>').join('')}</div></div>`).join('')}</div>`;
+// Look (2026-11-28): one panel per slot group, ruled in its tier colour (I solar, II arc, any prismatic) with tier pips;
+// slots are square tiles lit in their perk's tier colour; the build maker's copy also names each perk under its tile.
+const artRowHtml = (rows, attr) => { const named = attr === 'artinfo';
+  return `<div class="artrow${named ? ' named' : ''}">${rows.map((r, ri) => `<div class="arg g${ri + 1}" style="--n:${r.length}"><div class="argh"><span class="argp">${'<i></i>'.repeat(ri + 1)}</span><b>${ART_GROUPS[ri][1]}</b><small>${r.filter(Boolean).length}/${r.length}</small></div><div class="args">${r.map(p => p
+  ? `<button class="aslot on t${p[2]}" data-${attr}="${p[0]}" title="${esc(p[1])} (tier ${p[2]})" aria-label="${esc(p[1])}"><span class="asi">${plugIcon(p[1], 'sq', p[4])}<i title="Tier ${p[2]}">${'<u></u>'.repeat(p[2])}</i></span>${named ? `<span class="asn">${esc(p[1])}</span>` : ''}</button>`
+  : `<span class="aslot" title="Empty slot"><span class="asi"><span class="ic sq ph0">+</span></span>${named ? '<span class="asn faint">Empty</span>' : ''}</span>`).join('')}</div></div>`).join('')}</div>`; };
 function pickArtifact(b) {
   // fit with this build (curated interactions, like the other pickers): every perk scored against the build without
   // its artifact perks, each artifact by its best set of perks that fits the 7 slots; best fit first

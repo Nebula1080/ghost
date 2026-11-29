@@ -15,6 +15,7 @@
    "src": "compendium:solar"
   },
   "ignition": {
+   "brk": {"b": 3, "q": "Unstoppable Champions become Stunned upon receiving Ignition damage.", "src": "compendium:solar"},
    "l": "Ignition",
    "kind": "debuff",
    "el": "solar",
@@ -90,6 +91,7 @@
    "src": "sub:solinvictus"
   },
   "jolt": {
+   "brk": {"b": 2, "q": "Overload Champions become Stunned upon receiving Jolt damage.", "src": "compendium:arc"},
    "l": "Jolt",
    "kind": "debuff",
    "el": "arc",
@@ -103,6 +105,7 @@
    "src": "compendium:arc"
   },
   "blind": {
+   "brk": {"b": 3, "q": "Unstoppable Champions become Stunned upon being Blinded.", "src": "compendium:arc"},
    "l": "Blind",
    "kind": "debuff",
    "el": "arc",
@@ -183,6 +186,7 @@
    "src": "compendium:void"
   },
   "suppress": {
+   "brk": {"b": 2, "q": "Overload Champions become Stunned upon being Suppressed.", "src": "compendium:void"},
    "l": "Suppression",
    "kind": "debuff",
    "el": "void",
@@ -264,6 +268,7 @@
    "src": "sub:childoftheoldgods"
   },
   "slow": {
+   "brk": {"b": 2, "q": "Overload Champions become Stunned upon receiving any amount of Slow Stacks.", "src": "compendium:stasis"},
    "l": "Slow",
    "kind": "debuff",
    "el": "stasis",
@@ -291,6 +296,7 @@
    "src": "compendium:stasis"
   },
   "shatter": {
+   "brk": {"b": 3, "q": "Unstoppable Champions become Stunned upon receiving shatter damage.", "src": "compendium:stasis"},
    "l": "Shatter",
    "kind": "state",
    "el": "stasis",
@@ -367,6 +373,7 @@
    "src": "compendium:strand"
   },
   "suspend": {
+   "brk": {"b": 3, "q": "Unstoppable Champions are stunned upon being Suspended.", "src": "compendium:strand"},
    "l": "Suspend",
    "kind": "debuff",
    "el": "strand",

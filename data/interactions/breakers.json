@@ -1,0 +1,14 @@
+[
+  {"id": "art:overloadgrenades", "b": 2, "q": "Strong against [Disruption] Overload Champions", "on": "Void grenades", "need": {"grenadeEl": "void"}},
+  {"id": "art:packtactics", "b": 3, "q": "At maximum stacks, Threadlings stun [Stagger] Unstoppable Champions", "on": "Threadlings at maximum stacks", "need": {"term": "threadling"}},
+  {"id": "art:kineticimpacts", "b": 3, "q": "This shockwave can stun [Stagger] Unstoppable Champions", "on": "Grenade Launcher shockwave", "need": {"wtype": "Grenade Launcher"}},
+  {"id": "art:energyacceleration", "b": 3, "q": "Strong against [Stagger] Unstoppable Champions", "on": "Micro-missile shockwave", "need": {"frame": "Micro-Missile"}},
+  {"id": "art:kineticrupture", "b": 3, "q": "Strong against [Stagger] Unstoppable Champions", "on": "Kinetic Rupture from Kinetic weapon damage", "need": {"wel": "Kinetic"}},
+  {"id": "art:riposte", "b": 3, "q": "Strong against [Stagger] Unstoppable Champions", "on": "Sword attacks shortly after guarding", "need": {"wtype": "Sword"}},
+  {"id": "xa:ashenwake", "b": 3, "q": "Fusion Grenades gain increased throw speed, explode on impact, and stun Unstoppable Champions", "on": "Fusion Grenades", "need": {"piece": ["Fusion Grenade"]}},
+  {"id": "xa:athryssembrace", "b": 3, "q": "Empowered Weighted Knife is strong against [Stagger] Unstoppable Champions", "on": "empowered Weighted Throwing Knife", "need": {"piece": ["Weighted Throwing Knife"]}},
+  {"id": "xa:secondchance", "b": 1, "q": "become shield-piercing, stunning [Shield-Piercing] Barrier Champions", "on": "Shield Throw", "need": {"piece": ["Shield Throw"]}},
+  {"id": "xa:mataiodoxa", "b": 1, "q": "Your Arcane Needles are strong against [Shield-Piercing]Barrier Champions", "on": "Arcane Needles", "need": {"piece": ["Arcane Needle"]}},
+  {"id": "wp:breakthrough", "b": 3, "q": "Strong against Unstoppable Champions", "on": "Breakthrough perk"},
+  {"id": "wp:heartpiercer", "b": 2, "q": "Strong against [Disruption] Overload Champions", "on": "Heartpiercer perk"}
+]
