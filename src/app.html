@@ -2294,6 +2294,8 @@ const WIX = window.VS_WIX || null;
 const SV_ROLE = { make: 'Makes', pay: 'Pays off', change: 'Changes' };
 const SV_ROLE_H = { make: ['Makes it', 'Creates, applies or grants it'], pay: ['Pays off on it', 'Better with it, or spends it'], change: ['Changes it', 'Stacks, spreads or changes how it works'] };
 const SV_SRC = Object.fromEntries(Core.IDX_SRC);
+// an exotic catalyst's perk (Shiver Quiver on Verglas Curve): tools/build-weapon-index.mjs kind 'c'
+const svCata = n => WIX?.p?.[n]?.[0] === 'c';
 const SV_VER = { R: 'Random', C: 'Crafted', A: 'Adept', T: 'Timelost', H: 'Harrowed', B: 'Baroque', V: 'Other version' };
 const SV_AMMO = { 1: 'Primary', 2: 'Special', 3: 'Heavy' };
 const SV_TABSRC = { ex: [['xa', 'Exotic armor'], ['xw', 'Exotic weapons']], wp: [['wl', 'Legendary perks'], ['wo', 'Origin traits'], ['wx', 'Exotic weapon perks']], arm: [['mod', 'Armor mods'], ['set', 'Armor set bonuses']], art: [['art', 'Artifact perks']] };
@@ -2468,7 +2470,7 @@ function svListHtml(X, tab) {
     const rows = (open ? list : list.slice(0, 10)).map(p => {
       let sub = '';
       if (s === 'wl' || s === 'wo') { const w = Core.perkWeapons(WIX, p.n); const ty = {}; for (const x of w.now) ty[x.type] = (ty[x.type] || 0) + 1; const top = Object.entries(ty).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${n}`).join(', '); sub = w.now.length ? `Rolls on ${w.now.length} weapon${w.now.length === 1 ? '' : 's'}${top ? ' · ' + top : ''}` : 'No weapon you can get rolls it now'; }
-      else if (s === 'wx') { const w = Core.perkWeapons(WIX, p.n); sub = w.now.concat(w.old).map(x => x.n).filter((n, i, a) => a.indexOf(n) === i).slice(0, 2).join(', ') || 'Exotic weapon perk'; }
+      else if (s === 'wx') { const w = Core.perkWeapons(WIX, p.n); sub = w.now.concat(w.old).map(x => x.n).filter((n, i, a) => a.indexOf(n) === i).slice(0, 2).join(', ') || 'Exotic weapon perk'; if (svCata(p.n)) sub += ' catalyst'; }
       else if (s === 'set') sub = svSetSub(p.n);
       else if (s === 'xw') sub = (WIX?.w || []).find(w => w[0] === p.n)?.[1] || 'Exotic weapon';
       return svRow(p, { sub });
@@ -2495,7 +2497,7 @@ function svSheet(id) {
   const works = [...kit].slice(0, 8).map(([kid, why]) => `<div class="sx-work">${svIcon(X.idx.pieces[kid], 28)}<span><b>${esc(X.idx.pieces[kid].n)}</b><small>${esc([...new Set(why)].join(' · '))}</small></span></div>`).join('');
   const isPerk = ['wl', 'wo', 'wx'].includes(p.src);
   const n = svOwnN(p);
-  modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${infoHtml(p.n, { kind: p.src === 'set' ? svSetSub(p.n) : SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), icon: p.src === 'set' ? setPerk(p.n)?.i : undefined, bd: p.src === 'set' ? setPerk(p.n)?.d : undefined, ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
+  modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${infoHtml(p.n, { kind: p.src === 'set' ? svSetSub(p.n) : svCata(p.n) ? 'Exotic catalyst perk' : SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), icon: p.src === 'set' ? setPerk(p.n)?.i : undefined, bd: p.src === 'set' ? setPerk(p.n)?.d : undefined, ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
     ${n !== null ? `<p class="sx-ownline">${n ? `In your vault: ${isPerk ? `${n} weapon roll${n === 1 ? '' : 's'} with it` : `${n} cop${n === 1 ? 'y' : 'ies'}`}` : 'Not in your vault.'}</p>` : ''}
     <div class="sx-h">Keywords</div><div class="sx-tags wrap">${kws}</div>
     ${does ? `<details class="sx-does"><summary class="sx-h">What it does (curated)</summary><ul>${does}</ul></details>` : ''}
@@ -2518,7 +2520,7 @@ function svWeapons(name) {
   const types = Object.keys(byType).sort((a, b) => byType[b].length - byType[a].length || a.localeCompare(b));
   const fb = (k, l, on) => `<button class="sx-chip sm${on ? ' on' : ''}" data-wf="${k}" aria-pressed="${!!on}">${esc(l)}</button>`;
   const vt = s => [...s].map(c => `<span class="sx-ver v-${c}">${esc(SV_VER[c] || c)}</span>`).join('');
-  host.innerHTML = `<div class="sx-wh"><h3>${r.now.length ? `Can roll on ${r.now.length} weapon${r.now.length === 1 ? '' : 's'}` : 'No weapon you can still get rolls it'}</h3><small>One row per weapon. Versions you can still get are tagged.${r.old.length ? ` ${r.old.length} more only on older copies.` : ''}</small></div>
+  host.innerHTML = `<div class="sx-wh"><h3>${svCata(name) && list.length ? `Comes with the ${esc([...new Set(list.map(w => w.n))].join(', '))} catalyst` : r.now.length ? `Can roll on ${r.now.length} weapon${r.now.length === 1 ? '' : 's'}` : 'No weapon you can still get rolls it'}</h3><small>One row per weapon. Versions you can still get are tagged.${r.old.length ? ` ${r.old.length} more only on older copies.` : ''}</small></div>
     <div class="sx-filter wf">${fb('own', 'Owned', f.own)}${fb('craft', 'Crafted', f.craft)}${fb('a1', 'Primary', f.ammo === 1)}${fb('a2', 'Special', f.ammo === 2)}${fb('a3', 'Heavy', f.ammo === 3)}${el ? fb('el', svElName() + ' only', f.el) : ''}${r.old.length ? fb('old', 'Include older copies', f.old) : ''}</div>
     <div class="sx-wl" role="table" aria-label="Weapons that can roll ${esc(name)}"><div class="sx-wr hd" role="row"><span role="columnheader">Weapon</span><span role="columnheader">Versions</span><span role="columnheader">Ammo</span><span role="columnheader">You own</span></div>
     ${types.map(t => `<div class="sx-wt" role="row"><span role="cell">${esc(t)}</span><span role="cell">${byType[t].length}</span></div>${byType[t].map(w => `<div class="sx-wr${w.legacy ? ' old' : ''}" role="row"><span role="cell" class="sx-wn">${(() => { const a = itemArt({ hash: w.hash }); return a ? `<span class="itm" style="--is:28px"><img src="${esc(a.icon)}" alt="" loading="lazy" decoding="async"></span>` : itemSprite({ hash: w.hash }, 28) ? `<span class="itm" style="--is:28px">${itemSprite({ hash: w.hash }, 28)}</span>` : ''; })()}${elIcon(w.el, 'eli')}<b>${esc(w.n)}</b></span><span role="cell" class="sx-vers">${vt(w.tags)}${w.legacy ? '<span class="sx-ver v-old">Older copy</span>' : ''}</span><span role="cell">${esc(SV_AMMO[w.ammo] || '')}</span><span role="cell" class="sx-own${own(w) ? ' y' : ''}">${own(w) || '—'}</span></div>`).join('')}`).join('') || '<div class="sx-none">No weapons match these filters.</div>'}</div>`;
