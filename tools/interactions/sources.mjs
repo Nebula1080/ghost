@@ -12,8 +12,8 @@ const Core = require(path.join(root, 'src/core.js'));
 const D = JSON.parse(fs.readFileSync(path.join(root, 'data/defs.json'), 'utf8'));
 const items = JSON.parse(fs.readFileSync(path.join(root, 'data/raw/items.json'), 'utf8'));
 const norm = Core.norm;
-const plain = h => String(h || '').replace(/<div class="cl-sp"><\/div>/g, '\n').replace(/<br\s*\/?>|<\/div>/g, '\n').replace(/<[^>]+>/g, '')
-  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+const plain = h => Core.decodeEntities(Core.stripAllTags(String(h || '').replace(/<div class="cl-sp"><\/div>/g, '\n').replace(/<br\s*\/?>|<\/div>/g, '\n')))
+  .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 // all three sources for a plug / ability name (Compendium kept even when the others exist)
 function texts(name, bungie, kind) {
   const i = Core.perkInfo(name, D, kind) || {};

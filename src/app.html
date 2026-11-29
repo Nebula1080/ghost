@@ -673,7 +673,7 @@ function plugIcon(name, cls = '', idx) {
   const c = ok ? i % D.spr.c : 0, r = ok ? Math.floor(i / D.spr.c) : 0;
   return `<span class="ic ${cls}">${ok ? `<i class="spr" style="background-position:${(c * 100 / (D.spr.c - 1)).toFixed(4)}% ${(D.spr.r > 1 ? r * 100 / (D.spr.r - 1) : 0).toFixed(4)}%"></i>` : `<span class="ph">${esc((name || '?').slice(0, 1))}</span>`}</span>`;
 }
-const stripHtml = h => String(h || '').replace(/<div class="cl-sp"><\/div>/g, '\n').replace(/<br>|<\/div>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\n{3,}/g, '\n\n').trim();
+const stripHtml = h => Core.decodeEntities(Core.stripAllTags(String(h || '').replace(/<div class="cl-sp"><\/div>/g, '\n').replace(/<br>|<\/div>/g, '\n'))).replace(/\n{3,}/g, '\n\n').trim();
 const pIdx = (n, kind) => Core.plugOf(n, D, kind)?.[0];
 function perkInfoText(name, kind, ph) {
   const i = Core.perkInfo(name, D, kind, ph); if (!i) return '';
@@ -3925,9 +3925,25 @@ const CL = {
   gi: 0, step: 'setup',
 };
 const CL_DEFAULT = JSON.stringify(CL.setup);
+// saved setup comes back from localStorage / the cloud: keep only known values, since parts of it are rendered as HTML
+function applyCleanSaved(v) {
+  const d = JSON.parse(CL_DEFAULT), s = v.setup && typeof v.setup === 'object' ? v.setup : {}, out = { ...d };
+  for (const k of Object.keys(d)) if (typeof d[k] === 'boolean' && typeof s[k] === 'boolean') out[k] = s[k];
+  if (typeof s.filter === 'string') out.filter = s.filter.slice(0, 500);
+  if (s.kind === 'weapon' || s.kind === 'armor') out.kind = s.kind;
+  const n = Math.trunc(Number(s.keep)); if (Number.isFinite(n)) out.keep = Math.max(0, Math.min(20, n));
+  for (const kind of ['weapon', 'armor']) {
+    const ok = CLEAN_KEYS[kind].map(x => x[0]);
+    if (Array.isArray(s.keys?.[kind])) out.keys[kind] = [...new Set(s.keys[kind].filter(k => ok.includes(k)))];
+    if (CLEAN_RANK[kind].some(r => r[0] === s.rank?.[kind])) out.rank[kind] = s.rank[kind];
+  }
+  CL.setup = out; CL.dec = cleanDecs(v.dec || {});
+  CL.gi = Math.max(0, Math.trunc(Number(v.gi)) || 0);
+  CL.step = ['setup', 'groups', 'review'].includes(v.step) ? v.step : 'setup';
+}
 function loadCleanState() {
   CL.setup = JSON.parse(CL_DEFAULT); CL.dec = {}; CL.gi = 0; CL.step = 'setup';
-  const v = LS.get(PK('clean')); if (v) { Object.assign(CL.setup, v.setup || {}); CL.dec = cleanDecs(v.dec); CL.gi = v.gi || 0; CL.step = v.step || 'setup'; }
+  const v = LS.get(PK('clean')); if (v) applyCleanSaved(v);
 }
 let cleanSaveT;
 async function writeClean() {
@@ -3939,7 +3955,7 @@ function saveClean() {
   clearTimeout(cleanSaveT);
   cleanSaveT = setTimeout(() => { cleanSaveT = null; writeClean(); }, 600);
 }
-async function loadCleanFromDb() { if (!S.db) return; try { const v = await dbGet(PP('config/clean')); if (v) { Object.assign(CL.setup, structuredClone(v.setup || {})); CL.dec = cleanDecs(structuredClone(v.dec || {})); CL.gi = v.gi || 0; CL.step = v.step || 'setup'; } } catch {} }
+async function loadCleanFromDb() { if (!S.db) return; try { const v = await dbGet(PP('config/clean')); if (v) applyCleanSaved(structuredClone(v)); } catch {} }
 const cleanKey = (it, k) => k === 'slot' ? (it.category || '—') : k === 'class' ? (it.equippable || '—') : k === 'tertiary' ? (it.tertiary || '—') : Core.groupKey(it, k) || '—';
 function cleanRankVal(it, r) { const v = r === 'total' ? Core.findStat(it.stats, 'total')[1] : r === 'rating' ? it.rating : it[r]; return v == null ? -Infinity : v; }
 // Infuse = stays in the vault as infusion fuel (DIM tag infuse), kept apart from items you keep to use (2026-11-21)
