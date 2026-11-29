@@ -2325,8 +2325,10 @@ function svIcon(p, size = 32) {
   }
   if (p.src === 'art') { const ap = (D.artp || []).flatMap(a => a.p || []).find(x => x[1] === p.n); if (ap) return plugIcon(p.n, 'sq', ap[4]); }
   if (p.src === 'kit') { const k = svKitPiece(p.n); return plugIcon(p.n, 'sq', k?.i); }
+  if (p.src === 'set') return plugIcon(p.n, 'sq', setPerk(p.n)?.i);
   return plugIcon(p.n, p.src === 'mod' || p.src === 'set' ? 'sq' : '');
 }
+const svSetSub = n => { const sp = setPerk(n); return sp ? `${sp.set} set · ${sp.c}-piece bonus` : 'Armor set bonus'; };
 const svMatch = p => !SV.q || p.n.toLowerCase().includes(SV.q.toLowerCase());
 function openSubclasses() {
   if (!D?.sub) { toast('Subclass data isn’t in this build.'); return; }
@@ -2367,8 +2369,22 @@ function renderSubBody() {
   const body = $('#svbody'); if (!body) return;
   if (SV.tab === 'kit' || !IX?.m) return renderKit(body);
   const X = svIndex();
+  const v = $('#subv'), top = v.scrollTop, aside = body.querySelector('.sx-aside')?.scrollTop || 0;
   body.innerHTML = SV.tab === 'kw' ? svKwHtml(X) : svListHtml(X, SV.tab);
-  body.querySelectorAll('[data-kw]').forEach(b => b.onclick = () => { SV.kw = b.dataset.kw; renderSubBody(); });
+  v.scrollTop = top; const as = body.querySelector('.sx-aside'); if (as) as.scrollTop = aside;
+  body.querySelectorAll('[data-kw]').forEach(b => b.onclick = () => svPickKw(b.dataset.kw));
+  body.querySelectorAll('details[data-dd]').forEach(d => d.ontoggle = () => { SV.more['dd:' + d.dataset.dd] = d.open; });
+  svBindMain(body);
+}
+// a keyword chip: mark it and redraw only the results, so the keyword list stays where it was
+function svPickKw(t) {
+  const body = $('#svbody'); SV.kw = t;
+  body.querySelectorAll('[data-kw]').forEach(b => { const on = b.dataset.kw === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const tmp = document.createElement('div'); tmp.innerHTML = svKwHtml(svIndex());
+  const nm = tmp.querySelector('.sx-main'), om = body.querySelector('.sx-main'); if (!nm || !om) return renderSubBody();
+  om.replaceWith(nm); svBindMain(nm);
+}
+function svBindMain(body) {
   body.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { SV.role = b.dataset.role; renderSubBody(); });
   body.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { SV.more[b.dataset.more] = !SV.more[b.dataset.more]; renderSubBody(); });
   body.querySelectorAll('[data-kwf]').forEach(b => b.onclick = () => { const t = b.dataset.kwf; SV.kwf = SV.kwf.includes(t) ? SV.kwf.filter(x => x !== t) : [...SV.kwf, t]; renderSubBody(); });
@@ -2391,8 +2407,13 @@ function svRow(p, opt = {}) {
     .sort((a, b) => (svMine(b[0]) - svMine(a[0])) || (IX.t[a[0]].l || '').localeCompare(IX.t[b[0]].l || ''));
   const tags = opt.noTags ? '' : terms.slice(0, opt.maxTags || 4).flatMap(([t, rs]) => [...rs].map(r => `<span class="sx-tag r-${r}">${SV_ROLE[r]} ${esc(IX.t[t].l || t)}</span>`)).join('') + (terms.length > (opt.maxTags || 4) ? `<span class="sx-tag">+${terms.length - (opt.maxTags || 4)}</span>` : '');
   const n = svOwnN(p);
+  if (!opt.sub && p.src === 'set') opt = { ...opt, sub: svSetSub(p.n) };
   return `<button class="sx-row" data-pid="${esc(p.id)}">${svIcon(p)}<span class="sx-n"><b>${esc(p.n)}</b>${opt.sub ? `<small>${esc(opt.sub)}</small>` : ''}${tags ? `<span class="sx-tags">${tags}</span>` : ''}</span>${n === null ? '' : `<span class="sx-own${n ? ' y' : ''}">${n ? (['wl', 'wo', 'wx'].includes(p.src) ? `${n} roll${n === 1 ? '' : 's'}` : 'owned') : ''}</span>`}<span class="sx-chev" aria-hidden="true">${ICO.next}</span></button>`;
 }
+const SV_MIN = 5;
+// always open (when they reach SV_MIN): the everyday abilities and states
+const SV_CORE = ['grenade', 'melee', 'classability', 'super', 'movement', 'sprinting', 'reloadspeed', 'healing', 'criticalhealth', 'damageresistance'];
+const SV_BASIC = new Set(['grenade', 'melee', 'classability', 'super', 'movement', 'finisher', 'rift', 'barricade', 'dodge', 'poweredmelee', 'airborne', 'criticalhealth', 'sprinting', 'sliding', 'reloadspeed', 'reload', 'healing', 'healallies', 'damageresistance', 'overshieldgeneric', 'weapon', 'weapondamage', 'handling']);
 function svKwHtml(X) {
   const g = X.g; const all = [...g.own, ...g.eco, ...g.abil, ...g.other];
   if (!SV.kw || !X.idx.terms[SV.kw]) SV.kw = g.own[0]?.t || all[0]?.t || null;
@@ -2400,7 +2421,20 @@ function svKwHtml(X) {
   const GL = [['own', `${svElName()} keywords`], ['eco', 'Ability economy'], ['abil', 'Abilities & states'], ['other', 'Other elements']];
   const chip = c => `<button class="sx-chip${c.t === SV.kw ? ' on' : ''}" data-kw="${esc(c.t)}" style="--kc:${IX_EL(c.t) || 'var(--dim)'}" aria-pressed="${c.t === SV.kw}"><i></i>${esc(c.l)}<small>${c.n}</small></button>`;
   const q = SV.q.toLowerCase();
-  const chips = GL.map(([k, l]) => { const list = g[k].filter(c => !q || c.l.toLowerCase().includes(q) || c.t === SV.kw); return list.length ? `<div class="sx-cg"><div class="sx-h">${l}</div><div class="sx-chips">${list.map(chip).join('')}</div></div>` : ''; }).join('');
+  const sec = (l, list) => list.length ? `<div class="sx-cg"><div class="sx-h">${l}</div><div class="sx-chips">${list.map(chip).join('')}</div></div>` : '';
+  const dd = (key, l, list) => { if (!list.length) return ''; const open = SV.more['dd:' + key] || list.some(c => c.t === SV.kw); return `<details class="sx-dd" data-dd="${key}"${open ? ' open' : ''}><summary><span>${l}</span><small>${list.length}</small></summary><div class="sx-chips">${list.map(chip).join('')}</div></details>`; };
+  let chips;
+  if (q) { const list = all.filter(c => c.l.toLowerCase().includes(q) || c.t === SV.kw); chips = sec('Matching keywords', list) || '<div class="sx-none">No keyword matches.</div>'; }
+  else {
+    // fewer than SV_MIN pieces = hidden (search still finds it); only the most common basics stay open
+    const big = c => c.n >= SV_MIN || c.t === SV.kw;
+    const ownTop = g.own.filter(c => c.n >= SV_MIN);
+    const basic = g.abil.filter(c => SV_BASIC.has(c.t) && big(c));
+    chips = sec(`${esc(svElName())} keywords`, ownTop.length ? ownTop : g.own) + dd('own', `More ${esc(svElName())} keywords`, ownTop.length ? g.own.filter(c => c.n < SV_MIN) : [])
+      + sec('Ability economy', g.eco.filter(big)) + sec('Abilities & states', SV_CORE.map(t => basic.find(c => c.t === t)).filter(Boolean)) + dd('abil', 'More abilities & states', basic.filter(c => !SV_CORE.includes(c.t)))
+      + dd('misc', 'Weapons, stats & gear', g.abil.filter(c => !SV_BASIC.has(c.t) && big(c))) + dd('other', 'Other elements', g.other.filter(big))
+      + `<p class="sx-hint">Keywords with fewer than ${SV_MIN} pieces are hidden. Search to find them.</p>`;
+  }
   const term = IX.t[SV.kw]; const tr = X.idx.terms[SV.kw];
   const col = role => {
     const ids = tr[role].filter(id => X.idx.pieces[id] && (!SV.own || svOwnN(X.idx.pieces[id]) !== 0));
@@ -2435,6 +2469,7 @@ function svListHtml(X, tab) {
       let sub = '';
       if (s === 'wl' || s === 'wo') { const w = Core.perkWeapons(WIX, p.n); const ty = {}; for (const x of w.now) ty[x.type] = (ty[x.type] || 0) + 1; const top = Object.entries(ty).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${n}`).join(', '); sub = w.now.length ? `Rolls on ${w.now.length} weapon${w.now.length === 1 ? '' : 's'}${top ? ' · ' + top : ''}` : 'No weapon you can get rolls it now'; }
       else if (s === 'wx') { const w = Core.perkWeapons(WIX, p.n); sub = w.now.concat(w.old).map(x => x.n).filter((n, i, a) => a.indexOf(n) === i).slice(0, 2).join(', ') || 'Exotic weapon perk'; }
+      else if (s === 'set') sub = svSetSub(p.n);
       else if (s === 'xw') sub = (WIX?.w || []).find(w => w[0] === p.n)?.[1] || 'Exotic weapon';
       return svRow(p, { sub });
     }).join('');
@@ -2460,7 +2495,7 @@ function svSheet(id) {
   const works = [...kit].slice(0, 8).map(([kid, why]) => `<div class="sx-work">${svIcon(X.idx.pieces[kid], 28)}<span><b>${esc(X.idx.pieces[kid].n)}</b><small>${esc([...new Set(why)].join(' · '))}</small></span></div>`).join('');
   const isPerk = ['wl', 'wo', 'wx'].includes(p.src);
   const n = svOwnN(p);
-  modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${infoHtml(p.n, { kind: SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
+  modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${infoHtml(p.n, { kind: p.src === 'set' ? svSetSub(p.n) : SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), icon: p.src === 'set' ? setPerk(p.n)?.i : undefined, bd: p.src === 'set' ? setPerk(p.n)?.d : undefined, ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
     ${n !== null ? `<p class="sx-ownline">${n ? `In your vault: ${isPerk ? `${n} weapon roll${n === 1 ? '' : 's'} with it` : `${n} cop${n === 1 ? 'y' : 'ies'}`}` : 'Not in your vault.'}</p>` : ''}
     <div class="sx-h">Keywords</div><div class="sx-tags wrap">${kws}</div>
     ${does ? `<details class="sx-does"><summary class="sx-h">What it does (curated)</summary><ul>${does}</ul></details>` : ''}
