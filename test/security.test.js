@@ -49,6 +49,11 @@ t('sanitizeHtml: title attribute is re-escaped', () => {
   const out = C.sanitizeHtml('<span title="a&quot;b<c>">x</span>');
   assert.strictEqual(out, '<span title="a&quot;b&lt;c&gt;">x</span>');
 });
+t('stripAllTags / decodeEntities: no tags survive, no double unescaping', () => {
+  assert.strictEqual(C.stripAllTags('<scr<b>ipt>alert(1)</scr</b>ipt>'), 'alert(1)');
+  assert.ok(!/<[^<>]*>/.test(C.stripAllTags('<<b>i>x<</b>/i>')));
+  assert.strictEqual(C.decodeEntities('&amp;lt;b&amp;gt; &lt;i&gt; &quot;&#39;'), '&lt;b&gt; <i> "\'');
+});
 t('sanitizeHtml: real Clarity + Data Compendium text keeps its markup', () => {
   let defs; try { defs = JSON.parse(read('data/defs.json')); } catch { return; }
   const nz = h => h.replace(/class=(d\d+)/g, 'class="$1"');
