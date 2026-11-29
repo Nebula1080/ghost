@@ -1313,3 +1313,5 @@ button.sx-tag{cursor:pointer;min-height:28px;line-height:26px}
 #subv.ix .sx-tabs{position:sticky;top:0;z-index:5}
 #subv.ix .sx-aside{position:sticky;top:43px;max-height:calc(100dvh - 43px);overflow-y:auto;overscroll-behavior:contain}
 @media (max-width:760px){#subv.ix .sx-aside{position:static;max-height:none;overflow:visible}}
+.lname .lsync{justify-self:start;margin-top:3px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lbtn{all:unset;cursor:pointer;display:inline-block;position:relative;line-height:0}.lbtn:hover .ic,.lbtn:hover .itm{outline:1px solid var(--ec,var(--accent))}.lart .lbtn,.lsubg .lbtn{display:block}.lbtn:focus-visible{outline:2px solid var(--ec,var(--accent));outline-offset:1px}
