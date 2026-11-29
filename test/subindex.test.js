@@ -1,0 +1,64 @@
+// Subclasses index: pieces per keyword and role, class filtering, perk kinds, weapon lists (node test/subindex.test.js)
+const C = require('../src/core.js'), fs = require('fs'), path = require('path'), assert = require('assert');
+let pass = 0, fail = 0;
+const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n       ' + e.message); } };
+
+// the same bundle build.py makes (glossary, curated effects, piece metadata)
+const dir = path.join(__dirname, '../data/interactions');
+const ix = { t: {}, p: {}, m: {} };
+for (const f of [path.join(dir, 'glossary.json'), ...fs.readdirSync(path.join(dir, 'glossary')).map(f => path.join(dir, 'glossary', f))])
+  for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).terms || {})) ix.t[k] ||= v;
+for (const f of fs.readdirSync(path.join(dir, 'pieces'))) for (const r of JSON.parse(fs.readFileSync(path.join(dir, 'pieces', f), 'utf8'))) if (r.id !== '_skipped') ix.p[r.id] = r.fx || [];
+for (const f of fs.readdirSync(path.join(dir, 'src'))) {
+  if (f === 'glossary-sources.json') continue;
+  for (const r of JSON.parse(fs.readFileSync(path.join(dir, 'src', f), 'utf8'))) ix.m[r.id] = [r.n, r.kind, Array.isArray(r.cls) ? r.cls : r.cls ? [r.cls] : [], r.subclasses || []];
+}
+const wix = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/weapon-index.json'), 'utf8'));
+const names = (idx, t, role) => (idx.terms[t]?.[role] || []).map(id => idx.pieces[id].n);
+
+const dawn = C.subIndex(ix, wix, 'warlock', 'solar');
+t('Dawnblade: Warlock kit makes Scorch, other classes left out', () => {
+  const m = names(dawn, 'scorch', 'make');
+  for (const n of ['Incinerator Snap', 'Hellion', 'Solar Grenade']) assert(m.includes(n), n + ' missing');
+  for (const n of ['Golden Gun: Marksman', 'Hammer Strike', 'Consecration', 'Knife Trick']) assert(!m.includes(n), n + ' should be hidden');
+});
+t('Dawnblade: only Warlock exotic armor', () => {
+  const xa = Object.values(dawn.pieces).filter(p => p.src === 'xa').map(p => p.n);
+  assert(xa.includes('Dawn Chorus') && !xa.includes("Caliban's Hand") && !xa.includes("Khepri's Horn"));
+});
+t('perk kinds: legendary, origin and exotic perks are kept apart', () => {
+  assert.strictEqual(dawn.pieces['wp:incandescent'].src, 'wl');
+  assert.strictEqual(dawn.pieces['wp:pyrogenesis'].src, 'wx');
+  assert.strictEqual(dawn.pieces['wp:sunblast'].src, 'wx');
+  const origin = Object.values(dawn.pieces).find(p => p.kind === 'originTrait');
+  assert(origin && origin.src === 'wo', 'an origin trait is in Origin traits');
+});
+t('roles: Ember of Searing pays off on Scorch and makes Firesprites', () => {
+  assert(names(dawn, 'scorch', 'pay').includes('Ember of Searing'));
+  assert(names(dawn, 'firesprite', 'make').includes('Ember of Searing'));
+});
+t('keyword groups: Solar keywords first for Dawnblade, Arc ones under other elements', () => {
+  const g = C.idxGroups(ix, dawn, 'solar');
+  assert(g.own.some(x => x.t === 'scorch') && !g.own.some(x => x.t === 'jolt'));
+  assert(g.eco.some(x => x.t === 'orbofpower'));
+});
+t('Prismatic: every element counts as its own', () => {
+  const p = C.subIndex(ix, wix, 'hunter', 'prism'); const g = C.idxGroups(ix, p, 'prism');
+  assert(g.own.some(x => x.t === 'scorch') && g.own.some(x => x.t === 'jolt'));
+});
+t('weapon lists: one row per weapon, versions tagged, older copies apart', () => {
+  const r = C.perkWeapons(wix, 'Incandescent');
+  assert.strictEqual(r.kind, 'l');
+  assert(r.now.length > 50);
+  const names = r.now.map(w => w.n); assert.strictEqual(new Set(names.map((n, i) => n + r.now[i].type)).size, names.length, 'no weapon twice');
+  const z = r.now.find(w => w.n === "Zaouli's Bane"); assert(z && z.now.includes('H') && !names.includes("Zaouli's Bane (Harrowed)"));
+  assert.deepStrictEqual(C.perkWeapons(wix, 'No Such Perk'), { kind: '', now: [], old: [] });
+});
+t('hostile / missing data never throws', () => {
+  assert.deepStrictEqual(C.subIndex(null, null, 'warlock', 'solar'), { pieces: {}, terms: {} });
+  const bad = { t: { x: { l: 'X' } }, p: { 'sub:a': 'nope', 'xw:b': [{ do: 'applies', t: 'missing' }, null], 'zz:c': [{ do: 'applies', t: 'x' }] }, m: {} };
+  assert.deepStrictEqual(C.subIndex(bad, null, 'warlock', 'solar').terms, {});
+});
+
+console.log(`\nsubindex: ${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);

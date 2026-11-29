@@ -91,6 +91,10 @@ stp = root / 'data/stats.json'
 s = s.replace('/*__STATS__*/null', page_json(json.loads(stp.read_text(encoding='utf-8'))) if stp.exists() else 'null')
 sk = root / 'data/sockets.json'
 s = s.replace('/*__SOCK__*/null', page_json(json.loads(sk.read_text(encoding='utf-8'))) if sk.exists() else 'null')
+# which weapons can roll each trait / origin / exotic perk, merged per weapon with its versions (tools/build-weapon-index.mjs)
+assert '/*__WIX__*/null' in s
+wx = root / 'data/weapon-index.json'
+s = s.replace('/*__WIX__*/null', page_json(json.loads(wx.read_text(encoding='utf-8'))) if wx.exists() else 'null')
 if TARGET == 'hosted':
     bj = (root / 'src/bungie.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = Bungie;", '')
     assert '</script' not in bj.lower() and '<!--' not in bj and '-->' not in bj
@@ -131,9 +135,15 @@ if (ixd / 'glossary.json').exists():
         for r in json.loads(f.read_text(encoding='utf-8')):
             if r.get('id') == '_skipped': done.update(r.get('ids', [])); ix['skip'] += r.get('ids', []); continue
             ix['p'][r['id']] = r.get('fx', []); done.add(r['id'])
+    # m: what each piece is, for the Subclasses index: id -> [name, kind, classes, subclass elements, first item / plug hash]
+    ix['m'] = {}
     for f in sorted((ixd / 'src').glob('*.json')):
         if f.name == 'glossary-sources.json': continue
-        ix['pending'] += [r['id'] for r in json.loads(f.read_text(encoding='utf-8')) if r['id'] not in done]
+        recs = json.loads(f.read_text(encoding='utf-8'))
+        ix['pending'] += [r['id'] for r in recs if r['id'] not in done]
+        for r in recs:
+            cls = r.get('cls') if isinstance(r.get('cls'), list) else ([r['cls']] if r.get('cls') else [])
+            ix['m'][r['id']] = [r.get('n', ''), r.get('kind', ''), cls, r.get('subclasses') or [], (r.get('hashes') or [0])[0]]
     # artifacts for the build maker (tools/interactions/sources.mjs): [{h, n, d, i, p: [[hash, name, tier, text, icon]]}]
     af = ixd / 'artifacts.json'
     if af.exists(): ix['art'] = json.loads(af.read_text(encoding='utf-8'))
