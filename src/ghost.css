@@ -1179,3 +1179,5 @@ a{color:var(--light)}
   .lstats{flex-wrap:wrap;gap:6px 12px}
   .lmods,.lart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:none}.lmods .lmod,.lmods .lmod .ic,.lart .ic{width:100%;height:auto;aspect-ratio:1}
 }
+.lname .lsync{justify-self:start;margin-top:3px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lbtn{all:unset;cursor:pointer;display:inline-block;position:relative;line-height:0}.lbtn:hover .ic,.lbtn:hover .itm{outline:1px solid var(--ec,var(--accent))}.lart .lbtn,.lsubg .lbtn{display:block}.lbtn:focus-visible{outline:2px solid var(--ec,var(--accent));outline-offset:1px}
