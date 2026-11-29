@@ -578,7 +578,7 @@ nav.views svg{display:none}
 <div id="intro" aria-hidden="true"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span>GHOST</span></div>
 <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 
-<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;</script>
+<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;</script>
 <script>
 /*__CORE__*/
 /*__QR__*/
@@ -2229,41 +2229,216 @@ function openHelp() {
   <div style="text-align:right"><button class="btn" data-close>Close</button></div>`);
 }
 
-// ---------- subclass viewer ----------
-const SV = { cls: 'warlock', el: 'solar', sel: null, q: '' };
-try { const v = JSON.parse(localStorage.getItem('vs:subv') || 'null'); if (v) Object.assign(SV, { cls: v.cls || SV.cls, el: v.el || SV.el }); } catch {}
+// ---------- subclass viewer + index ----------
+// Kit = the subclass's abilities (as before). The other tabs are an index of everything that touches this subclass's
+// keywords, from the curated interactions (Core.subIndex): Keywords (who makes / pays off on / changes each keyword),
+// Exotics, Weapon perks (legendary, origin and exotic perks apart; a perk opens the weapons that can roll it),
+// Armor & mods, Artifact. Pieces of other classes never show (the class is chosen first).
+const SV = { cls: 'warlock', el: 'solar', sel: null, q: '', tab: 'kit', kw: null, role: 'make', kwf: [], own: false, more: {}, wf: { own: false, craft: false, ammo: 0, el: false, old: false } };
+const SV_TABS = [['kit', 'Kit'], ['kw', 'Keywords'], ['ex', 'Exotics'], ['wp', 'Weapon perks'], ['arm', 'Armor & mods'], ['art', 'Artifact']];
+try { const v = JSON.parse(localStorage.getItem('vs:subv') || 'null'); if (v) Object.assign(SV, { cls: ["warlock", "titan", "hunter"].includes(v.cls) ? v.cls : SV.cls, el: ["solar", "arc", "void", "stasis", "strand", "prism"].includes(v.el) ? v.el : SV.el, tab: SV_TABS.some(t => t[0] === v.tab) ? v.tab : 'kit' }); } catch {}
 const SV_ELS = [['solar', 'Solar'], ['arc', 'Arc'], ['void', 'Void'], ['stasis', 'Stasis'], ['strand', 'Strand'], ['prism', 'Prismatic']];
 const SV_SECS = [['super', 'Super'], ['classAbility', 'Class ability'], ['movement', 'Movement'], ['melee', 'Melee'], ['grenade', 'Grenade'], ['aspects', 'Aspects'], ['fragments', 'Fragments'], ['transcendence', 'Transcendence']];
+const WIX = window.VS_WIX || null;
+const SV_ROLE = { make: 'Makes', pay: 'Pays off', change: 'Changes' };
+const SV_ROLE_H = { make: ['Makes it', 'Creates, applies or grants it'], pay: ['Pays off on it', 'Better with it, or spends it'], change: ['Changes it', 'Stacks, spreads or changes how it works'] };
+const SV_SRC = Object.fromEntries(Core.IDX_SRC);
+const SV_VER = { R: 'Random', C: 'Crafted', A: 'Adept', T: 'Timelost', H: 'Harrowed', B: 'Baroque', V: 'Other version' };
+const SV_AMMO = { 1: 'Primary', 2: 'Special', 3: 'Heavy' };
+const SV_TABSRC = { ex: [['xa', 'Exotic armor'], ['xw', 'Exotic weapons']], wp: [['wl', 'Legendary perks'], ['wo', 'Origin traits'], ['wx', 'Exotic weapon perks']], arm: [['mod', 'Armor mods'], ['set', 'Armor set bonuses']], art: [['art', 'Artifact perks']] };
+let SVX = null;   // index of the open subclass {key, idx, g}
+function svIndex() {
+  const key = SV.cls + '.' + SV.el;
+  if (SVX?.key !== key) { const idx = Core.subIndex(IX, WIX, SV.cls, SV.el); SVX = { key, idx, g: Core.idxGroups(IX, idx, SV.el) }; }
+  return SVX;
+}
+const svBase = n => String(n || '').replace(/ \((Adept|Timelost|Harrowed|Baroque)\)$/, '');
+// what's in the vault: rolls per perk name, copies per item name (cached per vault)
+function svOwned() {
+  if (svOwned.v === S.items && svOwned.n === S.items.length) return svOwned.c;
+  const perk = {}, name = {};
+  for (const it of S.weapons) { const seen = new Set(); for (const p of it.perks || []) { if (p.j) continue; const n = p.n.replace(/^Enhanced\s+/i, ''); if (!seen.has(n)) { seen.add(n); perk[n] = (perk[n] || 0) + 1; } } }
+  for (const it of S.items) { const b = svBase(it.name); name[b] = (name[b] || 0) + 1; }
+  svOwned.v = S.items; svOwned.n = S.items.length;
+  return svOwned.c = { perk, name };
+}
+const svOwnN = p => { const o = svOwned(); return ['wl', 'wo', 'wx'].includes(p.src) ? o.perk[p.n] || 0 : ['xa', 'xw'].includes(p.src) ? o.name[p.n] || 0 : null; };
+const svMine = t => { const e = IX?.t?.[t]?.el; const own = SV.el === 'prism' ? 'prismatic' : SV.el; return !!e && (e === own || (own === 'prismatic' && e !== 'kinetic')); };
+const svElName = () => (SV_ELS.find(x => x[0] === SV.el) || [, ''])[1];
+function svKitPiece(name) { for (const [k] of SV_SECS) { const a = (D.sub[SV.cls]?.[SV.el]?.s?.[k] || []).find(x => x.n === name); if (a) return a; } for (const e of Object.values(D.sub[SV.cls] || {})) for (const [k] of SV_SECS) { const a = (e.s?.[k] || []).find(x => x.n === name); if (a) return a; } return null; }
+function svIcon(p, size = 32) {
+  const h = IX?.m?.[p.id]?.[4];
+  if ((p.src === 'xa' || p.src === 'xw') && h) {
+    const a = itemArt({ hash: String(h) }); if (a) return `<span class="itm" style="--is:${size}px"><img src="${esc(a.icon)}" alt="" loading="lazy" decoding="async"></span>`;
+    const sp = itemSprite({ hash: String(h) }, size); if (sp) return `<span class="itm" style="--is:${size}px">${sp}</span>`;
+  }
+  if (p.src === 'art') { const ap = (D.artp || []).flatMap(a => a.p || []).find(x => x[1] === p.n); if (ap) return plugIcon(p.n, 'sq', ap[4]); }
+  if (p.src === 'kit') { const k = svKitPiece(p.n); return plugIcon(p.n, 'sq', k?.i); }
+  return plugIcon(p.n, p.src === 'mod' || p.src === 'set' ? 'sq' : '');
+}
+const svMatch = p => !SV.q || p.n.toLowerCase().includes(SV.q.toLowerCase());
 function openSubclasses() {
-  const v = $('#subv');
   if (!D?.sub) { toast('Subclass data isn’t in this build.'); return; }
   renderSub();
 }
 function renderSub() {
   const v = $('#subv'); const cdata = D.sub[SV.cls] || {}; if (!cdata[SV.el]) SV.el = Object.keys(cdata)[0];
   const sc = cdata[SV.el];
-  try { localStorage.setItem('vs:subv', JSON.stringify({ cls: SV.cls, el: SV.el })); } catch {}
-  const q = SV.q.toLowerCase();
-  const match = a => !q || (a.n + ' ' + a.d + ' ' + perkInfoText(a.n)).toLowerCase().includes(q);
-  const secs = SV_SECS.map(([k, l]) => { const list = (sc?.s?.[k] || []).filter(match); return list.length ? `<div class="sv-sec"><div class="h">${l} · ${list.length}</div><div class="sv-grid">${list.map(a => `<div class="sv-tile${SV.sel === a.h ? ' on' : ''}" data-h="${a.h}" title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}<span>${esc(a.n)}</span></div>`).join('')}</div></div>` : ''; }).join('');
+  if (!IX?.m) SV.tab = 'kit';
+  try { localStorage.setItem('vs:subv', JSON.stringify({ cls: SV.cls, el: SV.el, tab: SV.tab })); } catch {}
   const fileEl = SV.el === 'prism' ? 'prismatic' : SV.el;
   const ecol = { solar: 'var(--solar)', arc: 'var(--arc)', void: 'var(--void)', stasis: 'var(--stasis)', strand: 'var(--strand)', prism: 'var(--prismatic)' }[SV.el] || 'var(--light)';
-  v.style.setProperty('--ec', ecol);
+  v.style.setProperty('--ec', ecol); v.classList.toggle('ix', SV.tab !== 'kit' && !!IX?.m);
   // focal point of each subclass image (the element effect in hand / the figure), as background-position %, so it stays in the header band
   const FOCUS = { 'hunter-arc': [78, 45], 'hunter-prismatic': [45, 35], 'hunter-solar': [82, 45], 'hunter-stasis': [78, 45], 'hunter-strand': [75, 45], 'hunter-void': [82, 50], 'titan-arc': [80, 38], 'titan-prismatic': [55, 35], 'titan-solar': [82, 38], 'titan-stasis': [82, 45], 'titan-strand': [80, 45], 'titan-void': [82, 45], 'warlock-arc': [80, 50], 'warlock-prismatic': [58, 40], 'warlock-solar': [82, 52], 'warlock-stasis': [82, 42], 'warlock-strand': [78, 55], 'warlock-void': [80, 50] };
   const fc = FOCUS[`${SV.cls}-${fileEl}`] || [70, 40];
-  v.innerHTML = `<div class="sv-head" style="--fx:${fc[0]}%;--fy:${fc[1]}%;--art:url('art/sub-${['warlock', 'titan', 'hunter'].includes(SV.cls) ? SV.cls : 'warlock'}-${['solar', 'arc', 'void', 'stasis', 'strand', 'prismatic'].includes(fileEl) ? fileEl : 'solar'}.webp')"><div class="svt"><h1 class="title lw">${esc(sc?.n || 'Subclasses')}</h1><p class="sum">${esc(SV.cls[0].toUpperCase() + SV.cls.slice(1))} · <b>${esc((SV_ELS.find(x => x[0] === SV.el) || [, ''])[1])}</b></p></div><div class="h">Subclasses</div>
+  const X = IX?.m ? svIndex() : null;
+  const kitN = SV_SECS.reduce((n, [k]) => n + (sc?.s?.[k] || []).length, 0);
+  const cnt = { kit: kitN, kw: X ? Object.keys(X.idx.terms).length : 0 };
+  if (X) for (const [tab, srcs] of Object.entries(SV_TABSRC)) cnt[tab] = Object.values(X.idx.pieces).filter(p => srcs.some(s => s[0] === p.src)).length;
+  const tabs = (X ? SV_TABS : SV_TABS.slice(0, 1)).map(([k, l]) => `<button class="sx-tab${SV.tab === k ? ' on' : ''}" data-svtab="${k}" role="tab" aria-selected="${SV.tab === k}">${esc(l)}<i>${cnt[k] || ''}</i></button>`).join('');
+  const ph = { kit: 'Search abilities, aspects and fragments', kw: 'Search keywords and pieces', ex: 'Search exotics', wp: 'Search weapon perks', arm: 'Search mods and set bonuses', art: 'Search artifact perks' }[SV.tab];
+  v.innerHTML = `<div class="sv-head" style="--fx:${fc[0]}%;--fy:${fc[1]}%;--art:url('art/sub-${['warlock', 'titan', 'hunter'].includes(SV.cls) ? SV.cls : 'warlock'}-${['solar', 'arc', 'void', 'stasis', 'strand', 'prismatic'].includes(fileEl) ? fileEl : 'solar'}.webp')"><div class="svt"><h1 class="title lw">${esc(sc?.n || 'Subclasses')}</h1><p class="sum">${esc(SV.cls[0].toUpperCase() + SV.cls.slice(1))} · <b>${esc(svElName())}</b></p></div><div class="h">Subclasses</div>
       <div class="tabs">${[['warlock', 'Warlock'], ['titan', 'Titan'], ['hunter', 'Hunter']].filter(([c]) => D.sub[c]).map(([c, l]) => `<button class="tab${c === SV.cls ? ' on' : ''}" data-cls="${c}">${l}</button>`).join('')}</div>
-      <input class="qin" id="svq" type="search" aria-label="Search abilities, aspects and fragments" placeholder="Search this subclass…" value="${esc(SV.q)}" style="max-width:280px">
+      <input class="qin" id="svq" type="search" aria-label="${esc(ph)}" placeholder="${esc(ph)}…" value="${esc(SV.q)}" style="max-width:280px">
       <span class="grow"></span><span class="stat-pill">Bungie · Clarity · Data Compendium · light.gg links</span><button class="btn" id="svClose">Close</button></div>
     <div class="sv-els"><div class="tabs">${SV_ELS.filter(([e]) => cdata[e]).map(([e, l]) => `<button class="tab${e === SV.el ? ' on' : ''}" data-el="${e}">${plugIcon(cdata[e].n, 'sq', cdata[e].i)}${esc(cdata[e].n)}</button>`).join('')}</div></div>
-    <div class="sv-body"><div class="sv-main">${secs || '<div class="empty">Nothing matches.</div>'}</div><div class="sv-det" id="svdet"></div></div>`;
-  v.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { SV.cls = b.dataset.cls; SV.sel = null; renderSub(); });
-  v.querySelectorAll('[data-el]').forEach(b => b.onclick = () => { SV.el = b.dataset.el; SV.sel = null; renderSub(); });
-  v.querySelectorAll('.sv-tile').forEach(t => t.onclick = () => { const h = +t.dataset.h; v.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); if (SV.sel === h) SV.sel = null; else { SV.sel = h; t.classList.add('on'); } showSubDetail(); });
-  const qi = $('#svq'); let tq; qi.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { SV.q = qi.value; const pos = qi.selectionStart; renderSub(); const n = $('#svq'); n.focus(); n.setSelectionRange(pos, pos); }, 200); };
+    <nav class="sx-tabs" role="tablist" aria-label="Subclass index">${tabs}</nav>
+    <div class="sv-body" id="svbody"></div>`;
+  v.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { SV.cls = b.dataset.cls; SV.sel = null; SV.kw = null; SV.kwf = []; renderSub(); });
+  v.querySelectorAll('[data-el]').forEach(b => b.onclick = () => { SV.el = b.dataset.el; SV.sel = null; SV.kw = null; SV.kwf = []; renderSub(); });
+  v.querySelectorAll('[data-svtab]').forEach(b => b.onclick = () => { SV.tab = b.dataset.svtab; SV.q = ''; renderSub(); v.scrollTop = 0; });
+  const qi = $('#svq'); let tq; qi.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { SV.q = qi.value; renderSubBody(); }, 200); };
   $('#svClose').onclick = () => setView('vault');
+  renderSubBody();
+}
+function renderSubBody() {
+  const body = $('#svbody'); if (!body) return;
+  if (SV.tab === 'kit' || !IX?.m) return renderKit(body);
+  const X = svIndex();
+  body.innerHTML = SV.tab === 'kw' ? svKwHtml(X) : svListHtml(X, SV.tab);
+  body.querySelectorAll('[data-kw]').forEach(b => b.onclick = () => { SV.kw = b.dataset.kw; renderSubBody(); });
+  body.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { SV.role = b.dataset.role; renderSubBody(); });
+  body.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { SV.more[b.dataset.more] = !SV.more[b.dataset.more]; renderSubBody(); });
+  body.querySelectorAll('[data-kwf]').forEach(b => b.onclick = () => { const t = b.dataset.kwf; SV.kwf = SV.kwf.includes(t) ? SV.kwf.filter(x => x !== t) : [...SV.kwf, t]; renderSubBody(); });
+  body.querySelectorAll('[data-kwf-clear]').forEach(b => b.onclick = () => { SV.kwf = []; renderSubBody(); });
+  body.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => svSheet(b.dataset.pid));
+  const own = body.querySelector('#svOwn'); if (own) own.onchange = () => { SV.own = own.checked; renderSubBody(); };
+}
+function renderKit(body) {
+  const sc = D.sub[SV.cls]?.[SV.el];
+  const q = SV.q.toLowerCase();
+  const match = a => !q || (a.n + ' ' + a.d + ' ' + perkInfoText(a.n)).toLowerCase().includes(q);
+  const secs = SV_SECS.map(([k, l]) => { const list = (sc?.s?.[k] || []).filter(match); return list.length ? `<div class="sv-sec"><div class="h">${l} · ${list.length}</div><div class="sv-grid">${list.map(a => `<div class="sv-tile${SV.sel === a.h ? ' on' : ''}" data-h="${a.h}" title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}<span>${esc(a.n)}</span></div>`).join('')}</div></div>` : ''; }).join('');
+  body.innerHTML = `<div class="sv-main">${secs || '<div class="empty">Nothing matches.</div>'}</div><div class="sv-det" id="svdet"></div>`;
+  body.querySelectorAll('.sv-tile').forEach(t => t.onclick = () => { const h = +t.dataset.h; body.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); if (SV.sel === h) SV.sel = null; else { SV.sel = h; t.classList.add('on'); } showSubDetail(); });
   showSubDetail();
+}
+// a piece row: icon, name, what it does with the keywords in view, owned count
+function svRow(p, opt = {}) {
+  const terms = Object.entries(p.roles).filter(([t]) => !opt.only || opt.only.includes(t))
+    .sort((a, b) => (svMine(b[0]) - svMine(a[0])) || (IX.t[a[0]].l || '').localeCompare(IX.t[b[0]].l || ''));
+  const tags = opt.noTags ? '' : terms.slice(0, opt.maxTags || 4).flatMap(([t, rs]) => [...rs].map(r => `<span class="sx-tag r-${r}">${SV_ROLE[r]} ${esc(IX.t[t].l || t)}</span>`)).join('') + (terms.length > (opt.maxTags || 4) ? `<span class="sx-tag">+${terms.length - (opt.maxTags || 4)}</span>` : '');
+  const n = svOwnN(p);
+  return `<button class="sx-row" data-pid="${esc(p.id)}">${svIcon(p)}<span class="sx-n"><b>${esc(p.n)}</b>${opt.sub ? `<small>${esc(opt.sub)}</small>` : ''}${tags ? `<span class="sx-tags">${tags}</span>` : ''}</span>${n === null ? '' : `<span class="sx-own${n ? ' y' : ''}">${n ? (['wl', 'wo', 'wx'].includes(p.src) ? `${n} roll${n === 1 ? '' : 's'}` : 'owned') : ''}</span>`}<span class="sx-chev" aria-hidden="true">${ICO.next}</span></button>`;
+}
+function svKwHtml(X) {
+  const g = X.g; const all = [...g.own, ...g.eco, ...g.abil, ...g.other];
+  if (!SV.kw || !X.idx.terms[SV.kw]) SV.kw = g.own[0]?.t || all[0]?.t || null;
+  if (!SV.kw) return '<div class="empty">No curated keywords for this subclass yet.</div>';
+  const GL = [['own', `${svElName()} keywords`], ['eco', 'Ability economy'], ['abil', 'Abilities & states'], ['other', 'Other elements']];
+  const chip = c => `<button class="sx-chip${c.t === SV.kw ? ' on' : ''}" data-kw="${esc(c.t)}" style="--kc:${IX_EL(c.t) || 'var(--dim)'}" aria-pressed="${c.t === SV.kw}"><i></i>${esc(c.l)}<small>${c.n}</small></button>`;
+  const q = SV.q.toLowerCase();
+  const chips = GL.map(([k, l]) => { const list = g[k].filter(c => !q || c.l.toLowerCase().includes(q) || c.t === SV.kw); return list.length ? `<div class="sx-cg"><div class="sx-h">${l}</div><div class="sx-chips">${list.map(chip).join('')}</div></div>` : ''; }).join('');
+  const term = IX.t[SV.kw]; const tr = X.idx.terms[SV.kw];
+  const col = role => {
+    const ids = tr[role].filter(id => X.idx.pieces[id] && (!SV.own || svOwnN(X.idx.pieces[id]) !== 0));
+    const by = Core.IDX_SRC.map(([s, l]) => [s, l, ids.map(id => X.idx.pieces[id]).filter(p => p.src === s && svMatch(p)).sort((a, b) => a.n.localeCompare(b.n))]).filter(x => x[2].length);
+    const n = by.reduce((a, x) => a + x[2].length, 0);
+    return `<section class="sx-col${SV.role === role ? ' on' : ''}"><div class="sx-colh"><h3>${SV_ROLE_H[role][0]}</h3><span>${n}</span></div><p class="sx-sub">${SV_ROLE_H[role][1]}</p>
+      ${by.map(([s, l, list]) => { const key = role + ':' + s; const open = SV.more[key] || list.length <= 5; return `<div class="sx-grp"><div class="sx-h s-${s}"><span>${esc(l)}</span><span>${list.length}</span></div>${(open ? list : list.slice(0, 4)).map(p => svRow(p, { only: [SV.kw], noTags: true })).join('')}${list.length > 5 ? `<button class="sx-more" data-more="${key}">${open ? 'Show fewer' : `Show all ${list.length}`}</button>` : ''}</div>`; }).join('') || '<div class="sx-none">Nothing here.</div>'}</section>`;
+  };
+  return `<div class="sx-kw"><aside class="sx-aside">${chips}<label class="sx-ownl"><input type="checkbox" id="svOwn"${SV.own ? ' checked' : ''}> Only exotics and perks I own</label></aside>
+    <div class="sx-main"><div class="sx-term" style="--kc:${IX_EL(SV.kw) || 'var(--dim)'}"><h2>${esc(term.l || SV.kw)} <small>${esc(term.kind || '')}</small></h2>${term.def ? `<p>${esc(term.def)}</p>` : ''}</div>
+      <div class="sx-seg" role="tablist" aria-label="Role">${['make', 'pay', 'change'].map(r => `<button role="tab" data-role="${r}" class="${SV.role === r ? 'on' : ''}" aria-selected="${SV.role === r}">${SV_ROLE_H[r][0].replace(' it', '')} <i>${tr[r].length}</i></button>`).join('')}</div>
+      <div class="sx-cols">${col('make')}${col('pay')}${col('change')}</div></div></div>`;
+}
+function svListHtml(X, tab) {
+  const srcs = SV_TABSRC[tab];
+  let pieces = Object.values(X.idx.pieces).filter(p => srcs.some(s => s[0] === p.src));
+  // keyword filter chips: keywords these pieces touch, this subclass's first
+  const tc = {}; for (const p of pieces) for (const t of Object.keys(p.roles)) tc[t] = (tc[t] || 0) + 1;
+  const kws = Object.keys(tc).sort((a, b) => (svMine(b) - svMine(a)) || tc[b] - tc[a]);
+  SV.kwf = SV.kwf.filter(t => tc[t]);
+  const shown = SV.more['kwf:' + tab] ? kws : kws.slice(0, 14);
+  const ownable = srcs.some(s => ['xa', 'xw', 'wl', 'wo', 'wx'].includes(s[0]));
+  const filt = `<div class="sx-filter"><span class="sx-fl">Keywords</span>${shown.map(t => `<button class="sx-chip sm${SV.kwf.includes(t) ? ' on' : ''}" data-kwf="${esc(t)}" style="--kc:${IX_EL(t) || 'var(--dim)'}" aria-pressed="${SV.kwf.includes(t)}"><i></i>${esc(IX.t[t].l || t)}<small>${tc[t]}</small></button>`).join('')}${kws.length > 14 ? `<button class="sx-more inl" data-more="kwf:${tab}">${SV.more['kwf:' + tab] ? 'Fewer' : `+${kws.length - 14} more`}</button>` : ''}${SV.kwf.length ? '<button class="sx-more inl" data-kwf-clear>Clear</button>' : ''}${ownable ? `<label class="sx-ownl"><input type="checkbox" id="svOwn"${SV.own ? ' checked' : ''}> Only things I own</label>` : ''}</div>`;
+  pieces = pieces.filter(p => svMatch(p) && SV.kwf.every(t => p.roles[t]) && (!SV.own || svOwnN(p) !== 0));
+  const mineN = p => Object.keys(p.roles).filter(svMine).length;
+  const otherN = p => Object.keys(p.roles).filter(t => IX.t[t]?.el && IX.t[t].el !== "kinetic" && !svMine(t)).length;
+  const sections = srcs.map(([s, l]) => {
+    const list = pieces.filter(p => p.src === s).sort((a, b) => mineN(b) - mineN(a) || otherN(a) - otherN(b) || Object.keys(b.roles).length - Object.keys(a.roles).length || a.n.localeCompare(b.n));
+    if (!list.length) return '';
+    const key = 'list:' + s; const open = SV.more[key] || list.length <= 12;
+    const rows = (open ? list : list.slice(0, 10)).map(p => {
+      let sub = '';
+      if (s === 'wl' || s === 'wo') { const w = Core.perkWeapons(WIX, p.n); const ty = {}; for (const x of w.now) ty[x.type] = (ty[x.type] || 0) + 1; const top = Object.entries(ty).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${n}`).join(', '); sub = w.now.length ? `Rolls on ${w.now.length} weapon${w.now.length === 1 ? '' : 's'}${top ? ' · ' + top : ''}` : 'No weapon you can get rolls it now'; }
+      else if (s === 'wx') { const w = Core.perkWeapons(WIX, p.n); sub = w.now.concat(w.old).map(x => x.n).filter((n, i, a) => a.indexOf(n) === i).slice(0, 2).join(', ') || 'Exotic weapon perk'; }
+      else if (s === 'xw') sub = (WIX?.w || []).find(w => w[0] === p.n)?.[1] || 'Exotic weapon';
+      return svRow(p, { sub });
+    }).join('');
+    return `<section class="sx-list s-${s}"><div class="sx-lh"><h3>${esc(l)}</h3><span>${list.length}</span></div>${rows}${list.length > 12 ? `<button class="sx-more" data-more="${key}">${open ? 'Show fewer' : `Show all ${list.length}`}</button>` : ''}</section>`;
+  }).join('');
+  const intro = { ex: `Exotics that work with ${esc(svElName())} first.`, wp: 'Legendary perks roll on many weapons; origin traits and exotic perks come with one weapon line. Open a perk for every weapon that can roll it.', arm: 'Armor mods and set bonuses that touch these keywords.', art: 'Perks from every Artifact this season.' }[tab];
+  return `<div class="sx-lists">${filt}<p class="sx-intro">${intro}</p>${sections || '<div class="empty">Nothing matches.</div>'}</div>`;
+}
+// details sheet for one piece: what it does (curated quotes), its keywords, kit pieces it works with, and for weapon perks
+// every weapon that can roll it
+function svSheet(id) {
+  const X = svIndex(); const p = X.idx.pieces[id]; if (!p) return;
+  const fx = (IX.p[id] || []).filter(f => f && IX.t[f.t]);
+  const does = fx.slice(0, 12).map(f => `<li><b>${esc(VERB[f.do] || f.do)} ${esc(IX.t[f.t].l || f.t)}</b>${f.on ? ` <span class="sx-on">${esc(f.on)}</span>` : ''}${f.q ? `<q>${esc(f.q)}</q>` : ''}</li>`).join('');
+  const kws = Object.entries(p.roles).map(([t, rs]) => [...rs].map(r => `<button class="sx-tag r-${r}" data-gokw="${esc(t)}">${SV_ROLE[r]} ${esc(IX.t[t].l || t)}</button>`).join('')).join('');
+  // kit pieces on the other side of each link
+  const opp = { make: ['pay', 'change'], pay: ['make'], change: ['make'] };
+  const kit = new Map();
+  for (const [t, rs] of Object.entries(p.roles)) for (const r of rs) for (const o of opp[r]) for (const kid of X.idx.terms[t]?.[o] || []) {
+    const k = X.idx.pieces[kid]; if (!k || k.src !== 'kit' || kid === id) continue;
+    if (!kit.has(kid)) kit.set(kid, []); kit.get(kid).push(`${SV_ROLE[o].toLowerCase()} ${IX.t[t].l || t}`);
+  }
+  const works = [...kit].slice(0, 8).map(([kid, why]) => `<div class="sx-work">${svIcon(X.idx.pieces[kid], 28)}<span><b>${esc(X.idx.pieces[kid].n)}</b><small>${esc([...new Set(why)].join(' · '))}</small></span></div>`).join('');
+  const isPerk = ['wl', 'wo', 'wx'].includes(p.src);
+  const n = svOwnN(p);
+  modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${infoHtml(p.n, { kind: SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
+    ${n !== null ? `<p class="sx-ownline">${n ? `In your vault: ${isPerk ? `${n} weapon roll${n === 1 ? '' : 's'} with it` : `${n} cop${n === 1 ? 'y' : 'ies'}`}` : 'Not in your vault.'}</p>` : ''}
+    <div class="sx-h">Keywords</div><div class="sx-tags wrap">${kws}</div>
+    ${does ? `<details class="sx-does"><summary class="sx-h">What it does (curated)</summary><ul>${does}</ul></details>` : ''}
+    ${works ? `<div class="sx-h">Works with, on ${esc(D.sub[SV.cls]?.[SV.el]?.n || '')}</div><div class="sx-works">${works}</div>` : ''}
+    ${isPerk ? '<div id="svWeap"></div>' : ''}
+    <div class="msheet"><button class="btn" data-close>Close</button></div></div>`);
+  const box = $('#modalBox');
+  box.querySelectorAll('[data-gokw]').forEach(b => b.onclick = () => { closeModal(); SV.tab = 'kw'; SV.kw = b.dataset.gokw; renderSub(); });
+  if (isPerk) svWeapons(p.n);
+}
+function svWeapons(name) {
+  const host = $('#svWeap'); if (!host) return;
+  const r = Core.perkWeapons(WIX, name); const f = SV.wf; const o = svOwned();
+  const own = w => o.name[w.n] || 0;
+  let list = r.now.map(w => ({ ...w, tags: w.now, legacy: false }));
+  if (f.old) list = list.concat(r.old.map(w => ({ ...w, tags: w.old, legacy: true })));
+  const el = SV.el === 'prism' ? '' : SV.el;
+  list = list.filter(w => (!f.own || own(w)) && (!f.craft || w.tags.includes('C')) && (!f.ammo || w.ammo === f.ammo) && (!f.el || !el || w.el === el));
+  const byType = {}; for (const w of list) (byType[w.type] ||= []).push(w);
+  const types = Object.keys(byType).sort((a, b) => byType[b].length - byType[a].length || a.localeCompare(b));
+  const fb = (k, l, on) => `<button class="sx-chip sm${on ? ' on' : ''}" data-wf="${k}" aria-pressed="${!!on}">${esc(l)}</button>`;
+  const vt = s => [...s].map(c => `<span class="sx-ver v-${c}">${esc(SV_VER[c] || c)}</span>`).join('');
+  host.innerHTML = `<div class="sx-wh"><h3>${r.now.length ? `Can roll on ${r.now.length} weapon${r.now.length === 1 ? '' : 's'}` : 'No weapon you can still get rolls it'}</h3><small>One row per weapon. Versions you can still get are tagged.${r.old.length ? ` ${r.old.length} more only on older copies.` : ''}</small></div>
+    <div class="sx-filter wf">${fb('own', 'Owned', f.own)}${fb('craft', 'Crafted', f.craft)}${fb('a1', 'Primary', f.ammo === 1)}${fb('a2', 'Special', f.ammo === 2)}${fb('a3', 'Heavy', f.ammo === 3)}${el ? fb('el', svElName() + ' only', f.el) : ''}${r.old.length ? fb('old', 'Include older copies', f.old) : ''}</div>
+    <div class="sx-wl" role="table" aria-label="Weapons that can roll ${esc(name)}"><div class="sx-wr hd" role="row"><span role="columnheader">Weapon</span><span role="columnheader">Versions</span><span role="columnheader">Ammo</span><span role="columnheader">You own</span></div>
+    ${types.map(t => `<div class="sx-wt" role="row"><span role="cell">${esc(t)}</span><span role="cell">${byType[t].length}</span></div>${byType[t].map(w => `<div class="sx-wr${w.legacy ? ' old' : ''}" role="row"><span role="cell" class="sx-wn">${(() => { const a = itemArt({ hash: w.hash }); return a ? `<span class="itm" style="--is:28px"><img src="${esc(a.icon)}" alt="" loading="lazy" decoding="async"></span>` : itemSprite({ hash: w.hash }, 28) ? `<span class="itm" style="--is:28px">${itemSprite({ hash: w.hash }, 28)}</span>` : ''; })()}${elIcon(w.el, 'eli')}<b>${esc(w.n)}</b></span><span role="cell" class="sx-vers">${vt(w.tags)}${w.legacy ? '<span class="sx-ver v-old">Older copy</span>' : ''}</span><span role="cell">${esc(SV_AMMO[w.ammo] || '')}</span><span role="cell" class="sx-own${own(w) ? ' y' : ''}">${own(w) || '—'}</span></div>`).join('')}`).join('') || '<div class="sx-none">No weapons match these filters.</div>'}</div>`;
+  host.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => { const k = b.dataset.wf;
+    if (k[0] === 'a' && k.length === 2) f.ammo = f.ammo === +k[1] ? 0 : +k[1]; else f[k] = !f[k];
+    svWeapons(name); });
 }
 function showSubDetail() {
   const det = $('#svdet'); if (!det) return;
@@ -2274,9 +2449,8 @@ function showSubDetail() {
     const prevClose = $('#modalBox').querySelector('[data-close]'); prevClose.onclick = () => { closeModal(); SV.sel = null; document.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); };
   }
   det.innerHTML = a ? `<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div>`
-    : `<div class="stat-pill">Pick an ability, aspect or fragment to read Bungie’s description, Clarity’s tested numbers and the Data Compendium notes. light.gg links open each item’s page there.</div>`;
+    : `<div class="stat-pill">Pick an ability, aspect or fragment to read Bungie’s description, Clarity’s tested numbers and the Data Compendium notes. light.gg links open each item’s page there. The other tabs index every exotic, weapon perk, mod and artifact perk that works with this subclass’s keywords.</div>`;
 }
-
 // ---------- Builds: subclass + weapons + armor + mods, with element keyword synergies ----------
 // A build stores references only (subclass plug hashes, item {id, hash, name}, mod names), per profile through
 // PK()/PP(). Items come from the vault; refs keep hash + name so a later theorycrafting mode can show items the

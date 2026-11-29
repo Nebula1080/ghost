@@ -2016,7 +2016,74 @@ const Core = (() => {
     return out;
   }
 
-  return { LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  // ---------- Subclasses index: everything that touches a subclass's keywords ----------
+  // ix = window.VS_IX ({t: glossary terms, p: id -> effects, m: id -> [name, kind, classes, subclass elements]}),
+  // wix = window.VS_WIX (tools/build-weapon-index.mjs). Roles: make (creates/applies/grants), pay (uses/consumes),
+  // change (modifies/counts). Sources: kit, xa exotic armor, xw exotic weapons, wl legendary perks, wo origin traits,
+  // wx exotic weapon perks, mod armor mods, set armor set bonuses, art artifact perks.
+  const IDX_SRC = [['kit', 'Your kit'], ['xa', 'Exotic armor'], ['xw', 'Exotic weapons'], ['wl', 'Legendary perks'], ['wo', 'Origin traits'],
+    ['wx', 'Exotic weapon perks'], ['mod', 'Armor mods'], ['set', 'Armor set bonuses'], ['art', 'Artifact perks']];
+  const IDX_ROLE = { creates: 'make', applies: 'make', grants: 'make', uses: 'pay', consumes: 'pay', modifies: 'change', counts: 'change' };
+  const IDX_EL = { solar: 'solar', arc: 'arc', void: 'void', stasis: 'stasis', strand: 'strand', prism: 'prismatic' };
+  function idxSource(id, meta, wix) {
+    const pre = String(id).split(':')[0];
+    if (pre === 'sub') return 'kit';
+    if (pre === 'xa' || pre === 'xw' || pre === 'mod' || pre === 'set' || pre === 'art') return pre;
+    if (pre === 'wp') {
+      const k = wix?.p?.[meta?.[0]]?.[0];
+      if (k === 'o' || meta?.[1] === 'originTrait') return 'wo';
+      return k === 'x' || k === 'f' ? 'wx' : 'wl';
+    }
+    return null;
+  }
+  // does this piece belong in the index of class `cls`, subclass element `el` (SV element key: solar … prism)?
+  function idxFits(id, meta, cls, el) {
+    const pre = String(id).split(':')[0];
+    if (pre === 'sub') return !!meta && (meta[3] || []).includes(el) && (!meta[2]?.length || meta[2].includes(cls));
+    if (pre === 'xa') return !!meta && (meta[2] || []).includes(cls);
+    return true;
+  }
+  function subIndex(ix, wix, cls, el) {
+    const pieces = {}, terms = {};
+    for (const [id, fx] of Object.entries(ix?.p || {})) {
+      const meta = ix.m?.[id]; const src = idxSource(id, meta, wix);
+      if (!src || !idxFits(id, meta, cls, el) || !Array.isArray(fx)) continue;
+      const roles = {};
+      for (const f of fx) {
+        const role = IDX_ROLE[f?.do]; const t = f?.t;
+        if (!role || !t || !ix.t?.[t]) continue;
+        (roles[t] ||= new Set()).add(role);
+      }
+      if (!Object.keys(roles).length) continue;
+      pieces[id] = { id, n: meta?.[0] || id, src, kind: meta?.[1] || '', roles };
+      for (const [t, rs] of Object.entries(roles)) {
+        terms[t] ||= { make: [], pay: [], change: [] };
+        for (const r of rs) terms[t][r].push(id);
+      }
+    }
+    return { pieces, terms };
+  }
+  // keyword chip groups for the index: this element's own terms, the ability economy, abilities & states, other elements
+  function idxGroups(ix, idx, el) {
+    const own = IDX_EL[el], g = { own: [], eco: [], abil: [], other: [] };
+    for (const [t, r] of Object.entries(idx.terms)) {
+      const term = ix.t[t]; const n = new Set([...r.make, ...r.pay, ...r.change]).size;
+      const e = term.el || '';
+      const mine = e === own || (own === 'prismatic' && e && e !== 'kinetic');   // Prismatic uses every element's keywords
+      const k = mine ? 'own' : e ? 'other' : term.kind === 'energy' || term.kind === 'resource' || t === 'orbofpower' ? 'eco' : 'abil';
+      g[k].push({ t, l: term.l || t, el: e, kind: term.kind, n, make: r.make.length, pay: r.pay.length, change: r.change.length });
+    }
+    for (const k in g) g[k].sort((a, b) => b.n - a.n || a.l.localeCompare(b.l));
+    return g;
+  }
+  // weapons that can roll perk `name` (wix rows), split into ones you can still get and older copies only
+  function perkWeapons(wix, name) {
+    const e = wix?.p?.[name]; if (!e) return { kind: '', now: [], old: [] };
+    const row = i => { const w = wix.w[i]; return w ? { i, n: w[0], type: w[1], ammo: w[2], el: w[3], rar: w[4], now: w[5], old: w[6], hash: String(w[7] || '') } : null; };
+    return { kind: e[0], now: e[1].map(row).filter(Boolean), old: e[2].map(row).filter(Boolean) };
+  }
+
+  return { IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();
