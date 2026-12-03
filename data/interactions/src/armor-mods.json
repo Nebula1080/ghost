@@ -25,7 +25,8 @@
   ],
   "src": {
    "bungie": "Increases the ammo generation of Arc weapons.",
-   "clarity": "Grants 20|40|50 Ammo Generation stat to Arc Weapons with 1|2|3 Mods equipped.\nSwords receive 20|30|35 Ammo Capacity Stat instead (these values are the equivalent of having Hungry Edge, Backup Mag, or Enduring Blade equipped respectively)."
+   "clarity": "Grants 20|40|50 Ammo Generation stat to Arc Weapons with 1|2|3 Mods equipped.\nSwords receive 20|30|35 Ammo Capacity Stat instead (these values are the equivalent of having Hungry Edge, Backup Mag, or Enduring Blade equipped respectively).",
+   "compendium": "To Arc Weapons:\n+20 | +40 | +50 Ammo Generation stat.\nSwords receive +20 | +30 | +35 Ammo Capacity Stat.\nEquivalent to Hungry Edge, Backup Mag, and Enduring Blade respectively."
   }
  },
  {
@@ -39,7 +40,8 @@
   ],
   "src": {
    "bungie": "Faster ready and stow speed for Arc weapons.",
-   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Arc Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling."
+   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Arc Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
+   "compendium": "To Arc Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
   }
  },
  {
@@ -53,7 +55,8 @@
   ],
   "src": {
    "bungie": "Gradually reloads your stowed Arc weapons over time.",
-   "clarity": "After stowing Arc Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
+   "clarity": "After stowing Arc Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers.",
+   "compendium": "Stowed Arc Weapons begin refilling after a period of time.\n10% | 10% | 15% Magazine Refill per activation.\n2.5 | 2 | 2 seconds between activations.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
   }
  },
  {
@@ -67,7 +70,8 @@
   ],
   "src": {
    "bungie": "Increases reload speed of Arc weapons.",
-   "clarity": "Grants the following to Arc Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier"
+   "clarity": "Grants the following to Arc Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
+   "compendium": "To Arc Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -81,7 +85,8 @@
   ],
   "src": {
    "bungie": "Reduces incoming Arc damage from combatants.",
-   "clarity": "Reduces Incoming Arc Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other."
+   "clarity": "Reduces Incoming Arc Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Arc damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -95,7 +100,8 @@
   ],
   "src": {
    "bungie": "Arc weapons get bonus reserves when picking up ammo used by that weapon.",
-   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Arc Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default."
+   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Arc Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default.",
+   "compendium": "On Ammo Brick Pickup to Arc Weapons:\nGenerally grants an additional +1 Ammo.\nMachine Guns receive +7 Ammo.\nTraces receive +10% Max Reserves.\nBy default, Ammo Bricks grant 25% to 33% of Reserves.\nWorks with Ammo Finder Bricks in full effect.\nDoes not function in PvP Game Modes."
   }
  },
  {
@@ -109,7 +115,8 @@
   ],
   "src": {
    "bungie": "Rapid Arc weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with an Arc Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with an Arc Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Arc Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -123,7 +130,8 @@
   ],
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Arc weapons.",
-   "clarity": "Grants the following to Arc Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier"
+   "clarity": "Grants the following to Arc Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
+   "compendium": "To Arc Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -137,7 +145,8 @@
   ],
   "src": {
    "bungie": "Your Arc weapons gain a small bonus to damage while you have any Armor Charge. Your Armor Charge now decays over time. Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-   "clarity": "Increases Arc Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default."
+   "clarity": "Increases Arc Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default.",
+   "compendium": "While Armor Charge is active:\nIncreases Arc Weapon Damage.\nDamage Increase:\n10% | 17% | 22% | 25%\n3% | 4.5% | 5.5% | 6%\nx4 is only obtainable through Artifact or Exotic Armor."
   }
  },
  {
@@ -150,7 +159,8 @@
    2077016094
   ],
   "src": {
-   "bungie": "Rapid Arc or Stasis weapon final blows create an Orb of Power."
+   "bungie": "Rapid Arc or Stasis weapon final blows create an Orb of Power.",
+   "compendium": "Upon scoring 2 Arc or Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -164,7 +174,8 @@
   ],
   "src": {
    "bungie": "Rapid Arc or Strand weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with an Arc or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with an Arc or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Arc or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -538,7 +549,8 @@
    1971149752
   ],
   "src": {
-   "bungie": "Increases the ammo generation of weapons matching your subclass element."
+   "bungie": "Increases the ammo generation of weapons matching your subclass element.",
+   "compendium": "To Harmonic (your subclass element) Weapons:\n+20 | +40 | +50 Ammo Generation stat.\nSwords receive +20 | +30 | +35 Ammo Capacity Stat.\nEquivalent to Hungry Edge, Backup Mag, and Enduring Blade respectively."
   }
  },
  {
@@ -552,7 +564,8 @@
   ],
   "src": {
    "bungie": "Faster ready and stow speed for weapons matching your subclass element.",
-   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Weapons matching your Super Element with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling."
+   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Weapons matching your Super Element with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
+   "compendium": "To Harmonic (your subclass element) Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
   }
  },
  {
@@ -566,7 +579,8 @@
   ],
   "src": {
    "bungie": "Gradually reloads your stowed weapons matching your subclass element over time.",
-   "clarity": "After stowing a Weapon matching your Super Element:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
+   "clarity": "After stowing a Weapon matching your Super Element:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers.",
+   "compendium": "Stowed Harmonic (your subclass element) Weapons begin refilling after a period of time.\n10% | 10% | 15% Magazine Refill per activation.\n2.5 | 2 | 2 seconds between activations.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
   }
  },
  {
@@ -580,7 +594,8 @@
   ],
   "src": {
    "bungie": "Increases reload speed of weapons matching your subclass element.",
-   "clarity": "Grants the following to Weapons matching your Super Element ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier"
+   "clarity": "Grants the following to Weapons matching your Super Element ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
+   "compendium": "To Harmonic (your subclass element) Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -594,7 +609,8 @@
   ],
   "src": {
    "bungie": "Reduces incoming damage matching your subclass element from combatants.",
-   "clarity": "Reduces Incoming PVE Combatant Damage matching your Subclass Element by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other."
+   "clarity": "Reduces Incoming PVE Combatant Damage matching your Subclass Element by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Harmonic (your subclass element) damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -608,7 +624,8 @@
   ],
   "src": {
    "bungie": "Weapons matching your subclass element get bonus reserves when picking up ammo used by that weapon.",
-   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Weapons matching your Super Element and the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default."
+   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Weapons matching your Super Element and the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default.",
+   "compendium": "On Ammo Brick Pickup to Harmonic (your subclass element) Weapons:\nGenerally grants an additional +1 Ammo.\nMachine Guns receive +7 Ammo.\nTraces receive +10% Max Reserves.\nBy default, Ammo Bricks grant 25% to 33% of Reserves.\nWorks with Ammo Finder Bricks in full effect.\nDoes not function in PvP Game Modes."
   }
  },
  {
@@ -622,7 +639,8 @@
   ],
   "src": {
    "bungie": "Rapid final blows with weapons matching your subclass element create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Weapon matching your Super Element.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Weapon matching your Super Element.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Harmonic (your subclass element) Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -636,7 +654,8 @@
   ],
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for weapons matching your subclass element.",
-   "clarity": "Grants the following to Weapons matching your Super Element 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier"
+   "clarity": "Grants the following to Weapons matching your Super Element 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
+   "compendium": "To Harmonic (your subclass element) Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -696,7 +715,8 @@
   ],
   "src": {
    "bungie": "Increases the effect of all contributions towards the Heavy ammo meter.",
-   "clarity": "Grants a 1.33x|1.66x|2x multiplier to all Heavy Ammo Meter progress with 1|2|3 Mods equipped."
+   "clarity": "Grants a 1.33x|1.66x|2x multiplier to all Heavy Ammo Meter progress with 1|2|3 Mods equipped.",
+   "compendium": "Special Ammo Finders:\n1.25x | 1.4x | 1.5x Ammo Progress Multiplier.\nHeavy Ammo Finders:\n1.33x | 1.66x | 2x Ammo Progress Multiplier."
   }
  },
  {
@@ -710,7 +730,8 @@
   ],
   "src": {
    "bungie": "When you fill your Heavy ammo meter, it also creates smaller bricks of Heavy ammo for your allies.",
-   "clarity": "Heavy Ammo bricks spawned from your ammo meter now appear for allies as well. These bricks contain 37%|67%|100% of the ammo a regular brick would have at 1|2|3 copies of the mod."
+   "clarity": "Heavy Ammo bricks spawned from your ammo meter now appear for allies as well. These bricks contain 37%|67%|100% of the ammo a regular brick would have at 1|2|3 copies of the mod.",
+   "compendium": "Upon spawning a Mod-Matching Ammo Brick:\nAllies receive a copy of the Ammo Brick.\nAmmo Scout Brick Pickup Amounts:\n37% | 67% | 100% of a regular Ammo Brick's.\nEnhanced Brick Chance is determined by the ally's Weapons Stat."
   }
  },
  {
@@ -813,7 +834,8 @@
    2407398462
   ],
   "src": {
-   "bungie": "Increases the ammo generation of Kinetic weapons."
+   "bungie": "Increases the ammo generation of Kinetic weapons.",
+   "compendium": "To Kinetic Weapons:\n+20 | +40 | +50 Ammo Generation stat.\nSwords receive +20 | +30 | +35 Ammo Capacity Stat.\nEquivalent to Hungry Edge, Backup Mag, and Enduring Blade respectively."
   }
  },
  {
@@ -826,7 +848,8 @@
    2733010662
   ],
   "src": {
-   "bungie": "Rapid Kinetic or Arc weapon final blows create an Orb of Power."
+   "bungie": "Rapid Kinetic or Arc weapon final blows create an Orb of Power.",
+   "compendium": "Upon scoring 2 Kinetic or Arc Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -840,7 +863,8 @@
   ],
   "src": {
    "bungie": "Faster ready and stow speed for Kinetic weapons.",
-   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Kinetic Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling."
+   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Kinetic Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
+   "compendium": "To Kinetic Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
   }
  },
  {
@@ -853,7 +877,8 @@
    1433540272
   ],
   "src": {
-   "bungie": "Rapid Kinetic or Void weapon final blows create an Orb of Power."
+   "bungie": "Rapid Kinetic or Void weapon final blows create an Orb of Power.",
+   "compendium": "Upon scoring 2 Kinetic or Void Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -867,7 +892,8 @@
   ],
   "src": {
    "bungie": "Gradually reloads your stowed Kinetic weapons over time.",
-   "clarity": "After stowing Kinetic Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
+   "clarity": "After stowing Kinetic Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers.",
+   "compendium": "Stowed Kinetic Weapons begin refilling after a period of time.\n10% | 10% | 15% Magazine Refill per activation.\n2.5 | 2 | 2 seconds between activations.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
   }
  },
  {
@@ -881,7 +907,8 @@
   ],
   "src": {
    "bungie": "Increases reload speed of Kinetic weapons.",
-   "clarity": "Grants the following to Kinetic Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier"
+   "clarity": "Grants the following to Kinetic Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
+   "compendium": "To Kinetic Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -895,7 +922,8 @@
   ],
   "src": {
    "bungie": "Kinetic weapons get bonus reserves when picking up ammo used by that weapon.",
-   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Kinetic Weapons matching the Ammo Type.\nTrace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default."
+   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Kinetic Weapons matching the Ammo Type.\nTrace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default.",
+   "compendium": "On Ammo Brick Pickup to Kinetic Weapons:\nGenerally grants an additional +1 Ammo.\nMachine Guns receive +7 Ammo.\nTraces receive +10% Max Reserves.\nBy default, Ammo Bricks grant 25% to 33% of Reserves.\nWorks with Ammo Finder Bricks in full effect.\nDoes not function in PvP Game Modes."
   }
  },
  {
@@ -909,7 +937,8 @@
   ],
   "src": {
    "bungie": "Rapid Kinetic weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Kinetic Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Kinetic Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Kinetic Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -923,7 +952,8 @@
   ],
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Kinetic weapons.",
-   "clarity": "Grants the following to Kinetic Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier"
+   "clarity": "Grants the following to Kinetic Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
+   "compendium": "To Kinetic Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -936,7 +966,8 @@
    2734970071
   ],
   "src": {
-   "bungie": "Rapid Kinetic or Solar weapon final blows create an Orb of Power."
+   "bungie": "Rapid Kinetic or Solar weapon final blows create an Orb of Power.",
+   "compendium": "Upon scoring 2 Kinetic or Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -950,7 +981,8 @@
   ],
   "src": {
    "bungie": "Your Kinetic weapons gain a small bonus to damage while you have any Armor Charge. Your Armor Charge now decays over time. Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-   "clarity": "Increases Kinetic Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default."
+   "clarity": "Increases Kinetic Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default.",
+   "compendium": "While Armor Charge is active:\nIncreases Kinetic Weapon Damage.\nDamage Increase:\n10% | 17% | 22% | 25%\n3% | 4.5% | 5.5% | 6%\nx4 is only obtainable through Artifact or Exotic Armor."
   }
  },
  {
@@ -1357,7 +1389,8 @@
    2526773280
   ],
   "src": {
-   "bungie": "Increases the ammo generation of Solar weapons."
+   "bungie": "Increases the ammo generation of Solar weapons.",
+   "compendium": "To Solar Weapons:\n+20 | +40 | +50 Ammo Generation stat.\nSwords receive +20 | +30 | +35 Ammo Capacity Stat.\nEquivalent to Hungry Edge, Backup Mag, and Enduring Blade respectively."
   }
  },
  {
@@ -1371,7 +1404,8 @@
   ],
   "src": {
    "bungie": "Faster ready and stow speed for Solar weapons.",
-   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Solar Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling."
+   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Solar Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
+   "compendium": "To Solar Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
   }
  },
  {
@@ -1385,7 +1419,8 @@
   ],
   "src": {
    "bungie": "Gradually reloads your stowed Solar weapons over time.",
-   "clarity": "After stowing Solar Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
+   "clarity": "After stowing Solar Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers.",
+   "compendium": "Stowed Solar Weapons begin refilling after a period of time.\n10% | 10% | 15% Magazine Refill per activation.\n2.5 | 2 | 2 seconds between activations.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
   }
  },
  {
@@ -1399,7 +1434,8 @@
   ],
   "src": {
    "bungie": "Increases reload speed of Solar weapons.",
-   "clarity": "Grants the following to Solar Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier"
+   "clarity": "Grants the following to Solar Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
+   "compendium": "To Solar Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -1413,7 +1449,8 @@
   ],
   "src": {
    "bungie": "Reduces incoming Solar damage from combatants.",
-   "clarity": "Reduces Incoming Solar Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other."
+   "clarity": "Reduces Incoming Solar Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Solar damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -1427,7 +1464,8 @@
   ],
   "src": {
    "bungie": "Solar weapons get bonus reserves when picking up ammo used by that weapon.",
-   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Solar Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default."
+   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Solar Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default.",
+   "compendium": "On Ammo Brick Pickup to Solar Weapons:\nGenerally grants an additional +1 Ammo.\nMachine Guns receive +7 Ammo.\nTraces receive +10% Max Reserves.\nBy default, Ammo Bricks grant 25% to 33% of Reserves.\nWorks with Ammo Finder Bricks in full effect.\nDoes not function in PvP Game Modes."
   }
  },
  {
@@ -1441,7 +1479,8 @@
   ],
   "src": {
    "bungie": "Rapid Solar weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1455,7 +1494,8 @@
   ],
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Solar weapons.",
-   "clarity": "Grants the following to Solar Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier"
+   "clarity": "Grants the following to Solar Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
+   "compendium": "To Solar Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -1469,7 +1509,8 @@
   ],
   "src": {
    "bungie": "Your Solar weapons gain a small bonus to damage while you have any Armor Charge. Your Armor Charge now decays over time.",
-   "clarity": "Increases Solar Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default."
+   "clarity": "Increases Solar Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default.",
+   "compendium": "While Armor Charge is active:\nIncreases Solar Weapon Damage.\nDamage Increase:\n10% | 17% | 22% | 25%\n3% | 4.5% | 5.5% | 6%\nx4 is only obtainable through Artifact or Exotic Armor."
   }
  },
  {
@@ -1483,7 +1524,8 @@
   ],
   "src": {
    "bungie": "Rapid Solar or Strand weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Solar or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1497,7 +1539,8 @@
   ],
   "src": {
    "bungie": "Increases the effect of all contributions towards the Special ammo meter.",
-   "clarity": "Grants a 1.25x|1.4x|1.5x multiplier to all Special Ammo Meter progress with 1|2|3 Mods equipped.\nThis works in the Crucible as well."
+   "clarity": "Grants a 1.25x|1.4x|1.5x multiplier to all Special Ammo Meter progress with 1|2|3 Mods equipped.\nThis works in the Crucible as well.",
+   "compendium": "Special Ammo Finders:\n1.25x | 1.4x | 1.5x Ammo Progress Multiplier.\nHeavy Ammo Finders:\n1.33x | 1.66x | 2x Ammo Progress Multiplier."
   }
  },
  {
@@ -1511,7 +1554,8 @@
   ],
   "src": {
    "bungie": "When you fill your Special ammo meter, it also creates smaller bricks of Special ammo for your allies.",
-   "clarity": "Special Ammo bricks spawned from your ammo meter now appear for allies as well. These bricks contain 37%|67%|100% of the ammo a regular brick would have at 1|2|3 copies of the mod."
+   "clarity": "Special Ammo bricks spawned from your ammo meter now appear for allies as well. These bricks contain 37%|67%|100% of the ammo a regular brick would have at 1|2|3 copies of the mod.",
+   "compendium": "Upon spawning a Mod-Matching Ammo Brick:\nAllies receive a copy of the Ammo Brick.\nAmmo Scout Brick Pickup Amounts:\n37% | 67% | 100% of a regular Ammo Brick's.\nEnhanced Brick Chance is determined by the ally's Weapons Stat."
   }
  },
  {
@@ -1554,7 +1598,8 @@
    3462414552
   ],
   "src": {
-   "bungie": "Increases the ammo generation of Stasis weapons."
+   "bungie": "Increases the ammo generation of Stasis weapons.",
+   "compendium": "To Stasis Weapons:\n+20 | +40 | +50 Ammo Generation stat.\nSwords receive +20 | +30 | +35 Ammo Capacity Stat.\nEquivalent to Hungry Edge, Backup Mag, and Enduring Blade respectively."
   }
  },
  {
@@ -1568,7 +1613,8 @@
   ],
   "src": {
    "bungie": "Faster ready and stow speed for Stasis weapons.",
-   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Stasis Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling."
+   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Stasis Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
+   "compendium": "To Stasis Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
   }
  },
  {
@@ -1582,7 +1628,8 @@
   ],
   "src": {
    "bungie": "Gradually reloads your stowed Stasis weapons over time.",
-   "clarity": "After stowing Stasis Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
+   "clarity": "After stowing Stasis Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers.",
+   "compendium": "Stowed Stasis Weapons begin refilling after a period of time.\n10% | 10% | 15% Magazine Refill per activation.\n2.5 | 2 | 2 seconds between activations.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
   }
  },
  {
@@ -1596,7 +1643,8 @@
   ],
   "src": {
    "bungie": "Increases reload speed of Stasis weapons.",
-   "clarity": "Grants the following to Stasis Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier"
+   "clarity": "Grants the following to Stasis Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
+   "compendium": "To Stasis Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -1610,7 +1658,8 @@
   ],
   "src": {
    "bungie": "Reduces incoming Stasis damage from combatants.",
-   "clarity": "Reduces Incoming Stasis Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other."
+   "clarity": "Reduces Incoming Stasis Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Stasis damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -1624,7 +1673,8 @@
   ],
   "src": {
    "bungie": "Stasis weapons get bonus reserves when picking up ammo used by that weapon.",
-   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Stasis Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default."
+   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Stasis Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default.",
+   "compendium": "On Ammo Brick Pickup to Stasis Weapons:\nGenerally grants an additional +1 Ammo.\nMachine Guns receive +7 Ammo.\nTraces receive +10% Max Reserves.\nBy default, Ammo Bricks grant 25% to 33% of Reserves.\nWorks with Ammo Finder Bricks in full effect.\nDoes not function in PvP Game Modes."
   }
  },
  {
@@ -1638,7 +1688,8 @@
   ],
   "src": {
    "bungie": "Rapid Stasis weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Stasis Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Stasis Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1652,7 +1703,8 @@
   ],
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Stasis weapons.",
-   "clarity": "Grants the following to Stasis Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier"
+   "clarity": "Grants the following to Stasis Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
+   "compendium": "To Stasis Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -1666,7 +1718,8 @@
   ],
   "src": {
    "bungie": "Your Stasis weapons gain a small bonus to damage while you have any Armor Charge. Your Armor Charge now decays over time.",
-   "clarity": "Increases Stasis Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default."
+   "clarity": "Increases Stasis Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default.",
+   "compendium": "While Armor Charge is active:\nIncreases Stasis Weapon Damage.\nDamage Increase:\n10% | 17% | 22% | 25%\n3% | 4.5% | 5.5% | 6%\nx4 is only obtainable through Artifact or Exotic Armor."
   }
  },
  {
@@ -1679,7 +1732,8 @@
    4287822553
   ],
   "src": {
-   "bungie": "Increases the ammo generation of Strand weapons."
+   "bungie": "Increases the ammo generation of Strand weapons.",
+   "compendium": "To Strand Weapons:\n+20 | +40 | +50 Ammo Generation stat.\nSwords receive +20 | +30 | +35 Ammo Capacity Stat.\nEquivalent to Hungry Edge, Backup Mag, and Enduring Blade respectively."
   }
  },
  {
@@ -1693,7 +1747,8 @@
   ],
   "src": {
    "bungie": "Faster ready and stow speed for Strand weapons.",
-   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Strand Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling."
+   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Strand Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
+   "compendium": "To Strand Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
   }
  },
  {
@@ -1707,7 +1762,8 @@
   ],
   "src": {
    "bungie": "Gradually reloads your stowed Strand weapons over time.",
-   "clarity": "After stowing Strand Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
+   "clarity": "After stowing Strand Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers.",
+   "compendium": "Stowed Strand Weapons begin refilling after a period of time.\n10% | 10% | 15% Magazine Refill per activation.\n2.5 | 2 | 2 seconds between activations.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
   }
  },
  {
@@ -1721,7 +1777,8 @@
   ],
   "src": {
    "bungie": "Increases reload speed of Strand weapons.",
-   "clarity": "Grants the following to Strand Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier"
+   "clarity": "Grants the following to Strand Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
+   "compendium": "To Strand Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -1735,7 +1792,8 @@
   ],
   "src": {
    "bungie": "Reduces incoming Strand damage from combatants.",
-   "clarity": "Reduces Incoming Strand Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other."
+   "clarity": "Reduces Incoming Strand Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Strand damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -1749,7 +1807,8 @@
   ],
   "src": {
    "bungie": "Strand weapons get bonus reserves when picking up ammo used by that weapon.",
-   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Strand Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default."
+   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Strand Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default.",
+   "compendium": "On Ammo Brick Pickup to Strand Weapons:\nGenerally grants an additional +1 Ammo.\nMachine Guns receive +7 Ammo.\nTraces receive +10% Max Reserves.\nBy default, Ammo Bricks grant 25% to 33% of Reserves.\nWorks with Ammo Finder Bricks in full effect.\nDoes not function in PvP Game Modes."
   }
  },
  {
@@ -1763,7 +1822,8 @@
   ],
   "src": {
    "bungie": "Rapid Strand weapon final blows create Orbs of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with with a Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with with a Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1777,7 +1837,8 @@
   ],
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Strand weapons.",
-   "clarity": "Grants the following to Strand Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier"
+   "clarity": "Grants the following to Strand Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
+   "compendium": "To Strand Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -1791,7 +1852,8 @@
   ],
   "src": {
    "bungie": "Your Strand weapons gain a small bonus to damage while you have any Armor Charge. Your Armor Charge now decays over time.",
-   "clarity": "Increases Strand Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default."
+   "clarity": "Increases Strand Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default.",
+   "compendium": "While Armor Charge is active:\nIncreases Strand Weapon Damage.\nDamage Increase:\n10% | 17% | 22% | 25%\n3% | 4.5% | 5.5% | 6%\nx4 is only obtainable through Artifact or Exotic Armor."
   }
  },
  {
@@ -1836,7 +1898,8 @@
   ],
   "src": {
    "bungie": "Rapid Stasis or Solar weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar or Stasis Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar or Stasis Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Stasis or Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1865,7 +1928,8 @@
   ],
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming an Arc weapon.",
-   "clarity": "While Aiming Down Sights with Arc Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources."
+   "clarity": "While Aiming Down Sights with Arc Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
+   "compendium": "To Arc Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1879,7 +1943,8 @@
   ],
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a weapon matching your subclass element.",
-   "clarity": "While Aiming Down Sights with Weapons matching your Subclass Element:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources."
+   "clarity": "While Aiming Down Sights with Weapons matching your Subclass Element:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
+   "compendium": "To Harmonic (your subclass element) Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1893,7 +1958,8 @@
   ],
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Kinetic weapon.",
-   "clarity": "While Aiming Down Sights with Kinetic Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources."
+   "clarity": "While Aiming Down Sights with Kinetic Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
+   "compendium": "To Kinetic Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1907,7 +1973,8 @@
   ],
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Solar weapon.",
-   "clarity": "While Aiming Down Sights with Solar Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources."
+   "clarity": "While Aiming Down Sights with Solar Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
+   "compendium": "To Solar Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1921,7 +1988,8 @@
   ],
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Stasis weapon.",
-   "clarity": "While Aiming Down Sights with Stasis Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources."
+   "clarity": "While Aiming Down Sights with Stasis Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
+   "compendium": "To Stasis Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1935,7 +2003,8 @@
   ],
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Strand weapon.",
-   "clarity": "While Aiming Down Sights with Strand Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources."
+   "clarity": "While Aiming Down Sights with Strand Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
+   "compendium": "To Strand Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1949,7 +2018,8 @@
   ],
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Void weapon.",
-   "clarity": "While Aiming Down Sights with Void Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources."
+   "clarity": "While Aiming Down Sights with Void Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
+   "compendium": "To Void Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1992,7 +2062,8 @@
    1669792723
   ],
   "src": {
-   "bungie": "Increases the ammo generation of Void weapons."
+   "bungie": "Increases the ammo generation of Void weapons.",
+   "compendium": "To Void Weapons:\n+20 | +40 | +50 Ammo Generation stat.\nSwords receive +20 | +30 | +35 Ammo Capacity Stat.\nEquivalent to Hungry Edge, Backup Mag, and Enduring Blade respectively."
   }
  },
  {
@@ -2006,7 +2077,8 @@
   ],
   "src": {
    "bungie": "Faster ready and stow speed for Void weapons.",
-   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Void Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling."
+   "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Void Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
+   "compendium": "To Void Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
   }
  },
  {
@@ -2020,7 +2092,8 @@
   ],
   "src": {
    "bungie": "Gradually reloads your stowed Void weapons over time.",
-   "clarity": "After stowing Void Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
+   "clarity": "After stowing Void Weapons:\nBegins to refill 10%|10%|15% of the stowed weapon's magazine (rounded up) from reserves every 2.5|2|2 seconds with 1|2|3 Mods equipped.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers.",
+   "compendium": "Stowed Void Weapons begin refilling after a period of time.\n10% | 10% | 15% Magazine Refill per activation.\n2.5 | 2 | 2 seconds between activations.\nDoes not work with Breech-Loaded Grenades Launchers, Crossbows, and Rocket Launchers."
   }
  },
  {
@@ -2034,7 +2107,8 @@
   ],
   "src": {
    "bungie": "Increases reload speed of Void weapons.",
-   "clarity": "Grants the following to Void Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier"
+   "clarity": "Grants the following to Void Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
+   "compendium": "To Void Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -2048,7 +2122,8 @@
   ],
   "src": {
    "bungie": "Reduces incoming Void damage from combatants.",
-   "clarity": "Reduces Incoming Void Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other."
+   "clarity": "Reduces Incoming Void Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Void damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -2062,7 +2137,8 @@
   ],
   "src": {
    "bungie": "Void weapons get bonus reserves when picking up ammo used by that weapon.",
-   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Void Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default."
+   "clarity": "Only works in PvE game modes.\nAmmo Brick pickups generally grant 1 additional ammo to Void Weapons matching the Ammo Type.\nMachine Guns receive 7 additional ammo, Trace Rifles receive 10% of their Total Reserves (rounded up) as additional ammo.\nFunctions the same way regardless of what spawned the Ammo Brick.\nContext: normal Ammo Bricks grant 25-33% of your Total Reserves by default.",
+   "compendium": "On Ammo Brick Pickup to Void Weapons:\nGenerally grants an additional +1 Ammo.\nMachine Guns receive +7 Ammo.\nTraces receive +10% Max Reserves.\nBy default, Ammo Bricks grant 25% to 33% of Reserves.\nWorks with Ammo Finder Bricks in full effect.\nDoes not function in PvP Game Modes."
   }
  },
  {
@@ -2076,7 +2152,8 @@
   ],
   "src": {
    "bungie": "Rapid Void weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with with a Void Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with with a Void Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Void Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -2090,7 +2167,8 @@
   ],
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Void weapons.",
-   "clarity": "Grants the following to Void Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier"
+   "clarity": "Grants the following to Void Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
+   "compendium": "To Void Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -2104,7 +2182,8 @@
   ],
   "src": {
    "bungie": "Your Void weapons gain a small bonus to damage while you have any Armor Charge. Your Armor Charge now decays over time. Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-   "clarity": "Increases Void Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default."
+   "clarity": "Increases Void Weapon damage while you have active Armor Charges:\n• PVE: 10%|17%|22%|25% increased damage with 1|2|3|4 Mods\n• PVP: 3%|4.5%|5.5%|6% increased damage\nThe 4th tier of the damage buff is only obtainable through Artifact Perks and Exotic Armor.\nArmor Charge now decays over time at the rate of 1 every 10 seconds by default.",
+   "compendium": "While Armor Charge is active:\nIncreases Void Weapon Damage.\nDamage Increase:\n10% | 17% | 22% | 25%\n3% | 4.5% | 5.5% | 6%\nx4 is only obtainable through Artifact or Exotic Armor."
   }
  },
  {
@@ -2117,7 +2196,8 @@
    3458160468
   ],
   "src": {
-   "bungie": "Rapid Void or Stasis weapon final blows create an Orb of Power."
+   "bungie": "Rapid Void or Stasis weapon final blows create an Orb of Power.",
+   "compendium": "Upon scoring 2 Void or Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -2131,7 +2211,8 @@
   ],
   "src": {
    "bungie": "Rapid Void or Strand weapon final blows create an Orb of Power.",
-   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Void or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped."
+   "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Void or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
+   "compendium": "Upon scoring 2 Void or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
