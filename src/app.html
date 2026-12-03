@@ -127,6 +127,11 @@ body{overflow-wrap:normal;word-break:normal;hyphens:manual}
 .src2{display:block;font-family:var(--ui);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:11px;color:var(--dim);margin:8px 0 3px}
 .btxt{font-size:12.5px;color:var(--text);white-space:pre-wrap}
 .dctx{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:12px;line-height:1.4;color:var(--text)}
+.aetx{background:var(--panel2);border:1px solid var(--line);padding:6px 8px;font-size:12px;line-height:1.4;color:var(--text);display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.aetx dt{color:var(--muted);white-space:nowrap}.aetx dd{margin:0;white-space:pre-line}.aetx .aeh{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.aemk{display:inline-flex;gap:8px;flex-wrap:wrap}.aemk span{white-space:nowrap}.aemk b{display:inline-block;min-width:1.2em;text-align:center}
+.aerec{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px;margin:6px 0}.aerec dt{color:var(--muted)}.aerec dd{margin:0}.aerec .have{color:var(--good,#7c6);font-weight:600}
+.aearch{font-size:12px;width:100%;border-collapse:collapse;margin-top:4px}.aearch td{padding:1px 6px;border-bottom:1px solid var(--line)}.aearch td:first-child{color:var(--muted)}
 .cltx{font-size:12.5px;line-height:1.4;color:var(--text)}
 .cltx .cl-sp{height:7px}
 .cltx div.cl-pve::before,.cltx div.cl-pvp::before{display:inline-block;font-size:10px;font-weight:700;border-radius:3px;padding:0 4px;margin-right:5px;vertical-align:1px}
@@ -578,7 +583,7 @@ nav.views svg{display:none}
 <div id="intro" aria-hidden="true"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span>GHOST</span></div>
 <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 
-<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;</script>
+<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;window.VS_AE = /*__AE__*/null;</script>
 <script>
 /*__CORE__*/
 /*__QR__*/
@@ -697,6 +702,31 @@ const colLabels = cols => { let tn = 0; const seen = {}; return cols.map(c => { 
   // Praxic Blade names its barrel- and magazine-like columns Tang and Grip
   if (c.ty === 'b' && all.every(n => / Tang$/.test(n))) return 'Tang'; if (c.ty === 'm' && all.every(n => / Grip$/.test(n))) return 'Grip';
   const base = COL_LABEL[c.ty] || 'Perk'; const n = seen[c.ty] = (seen[c.ty] || 0) + 1; if (n === 1) return base; const names = c.perks.map(p => p.n).join(' '); return /stock/i.test(names) ? 'Stock' : /grip/i.test(names) ? 'Grip' : base + ' ' + n; }); };
+// Aegis's Endgame Analysis (data/aegis.json, every tab Ghost reads; Core.prepAegis). All of it is sheet text: esc() only.
+const AEG = Core.prepAegis(window.VS_AE);
+const AE_CREDIT = 'Aegis’s Endgame Analysis';
+const aeTier = (t, tab) => { const m = AEG.keys[tab]?.[t]; return `<span class="tier t${esc(t)}"${m ? ` title="${esc(m)}"` : ''}>${esc(t)}</span> <b>Tier ${esc(t)}</b>${m ? ` <small>· ${esc(m)}</small>` : ''}`; };
+const aeRow = (label, v) => v && (!Array.isArray(v) || v.length) ? `<dt>${esc(label)}</dt><dd>${esc(Array.isArray(v) ? v.join(', ') : v)}</dd>` : '';
+const aeRank = r => r.r ? ` · #${r.r}${r.of ? ` of ${r.of}` : ''}` : '';
+// Everything Aegis lists under this name: perk / origin trait, fragment, aspect, set bonus, artifact perk
+function aegisInfo(name) {
+  const k = Core.norm(String(name).replace(/^enhanced\s+/i, '')); const out = [];
+  const head = (tab, r, extra = '') => `<span class="src2">${AE_CREDIT} · ${esc(tab)}${aeRank(r)}${extra}</span>`;
+  const p = AEG.p.get(k); if (p) { const tab = p.k === 'o' ? 'Origin Traits' : 'Perks';
+    out.push(head(tab, p) + `<dl class="aetx"><div class="aeh">${aeTier(p.t, tab)}</div>${aeRow('Tags', p.tags)}${aeRow('Trigger', p.tr)}${aeRow('Effect', p.ef)}${aeRow('Enhanced', p.en)}${aeRow('Notes', p.d)}${aeRow('Usage', p.u)}${aeRow('Notable weapons', p.nw)}${aeRow('Season', p.s)}</dl>`); }
+  const f = AEG.fr.get(k); if (f) out.push(head('Fragments', f) + `<dl class="aetx"><div class="aeh">${aeTier(f.t, 'Fragments')}</div>${aeRow('Subclass', f.sc)}${aeRow('Tags', f.tags)}${aeRow('Trigger', f.tr)}${aeRow('Effect', f.ef)}${aeRow('Stats', f.st)}${aeRow('Usage', f.u)}</dl>`);
+  const a = AEG.asp.get(k); if (a) out.push(head('Aspects', a) + `<dl class="aetx"><div class="aeh">${aeTier(a.t, 'Aspects')}</div>${aeRow('Subclass', a.sc + (a.cls ? ' · ' + ({ T: 'Titan', H: 'Hunter', W: 'Warlock' }[a.cls] || a.cls) : ''))}${aeRow('Fragment slots', a.fs)}${aeRow('Trigger', a.tr)}${aeRow('Effect', a.ef)}${aeRow('Usage', a.u)}</dl>`);
+  const b = AEG.sb.get(k); if (b) out.push(head('Set Bonuses', b) + `<dl class="aetx"><div class="aeh">${aeTier(b.t, 'Set Bonuses')}</div>${aeRow('Set', b.set.join(' · '))}${aeRow('Pieces', b.pcs ? String(b.pcs) : '')}${aeRow('Tags', b.tags)}${aeRow('Trigger', b.tr)}${aeRow('Effect', b.ef)}${aeRow('Notes', b.d)}</dl>`);
+  for (const m of AEG.am.get(k) || []) out.push(head('Artifact Mods', {}, ` · ${esc(m.art)}${m.col ? ' · column ' + esc(m.col) : ''}`) + `<dl class="aetx"><div class="aeh">${aeTier(m.t, 'Artifact Mods')}</div>${aeRow('Tags', m.tags)}${aeRow('Trigger', m.tr)}${aeRow('Effect', m.ef)}${aeRow('Notes', m.d)}</dl>`);
+  return out.join('');
+}
+// Aegis's tier for a perk / subclass piece / set bonus / artifact perk (for list badges), '' if he doesn't list it
+function aegisTierOf(name) { const k = Core.norm(String(name).replace(/^enhanced\s+/i, '')); return (AEG.p.get(k) || AEG.fr.get(k) || AEG.asp.get(k) || AEG.sb.get(k) || (AEG.am.get(k) || [])[0])?.t || ''; }
+// weapon pickers: Aegis's weapon tier, and for exotics his Roam / DPS / Challenge / Speed marks
+const aeWeaponChip = it => { const h = String(it.hash || ''); const x = AEG.xh.get(h), w = AEG.wh.get(h); const r = x || w; if (!r) return '';
+  return ` · <span class="tier t${esc(r.t)}" title="Tier ${esc(r.t)} · ${AE_CREDIT}">${esc(r.t)}</span>${x ? ' ' + AE_MARK_L.map(([k, l]) => x[k] ? `${esc(l)} ${esc(x[k])}` : '').filter(Boolean).join(' ') : ''}`; };
+const aeChip = n => { const t = aegisTierOf(n); return t ? ` <span class="tier t${esc(t)}" title="Tier ${esc(t)} · ${AE_CREDIT}">${esc(t)}</span>` : ''; };
+
 // Full detail block for one plug / perk / ability: Bungie text, Clarity, Data Compendium, light.gg link
 function infoHtml(name, opt = {}) {
   const i = Core.perkInfo(name, D, opt.ikind, opt.ph) || {};
@@ -709,6 +739,7 @@ function infoHtml(name, opt = {}) {
   if (i.cl) parts.push(`<span class="src2">Clarity · ${esc(i.cl.ty)}</span><div class="cltx">${SH(enh && i.cl.e ? i.cl.e : i.cl.h)}</div>${i.cl.e && !enh ? `<details><summary class="stat-pill" style="cursor:pointer">Enhanced version</summary><div class="cltx">${SH(i.cl.e)}</div></details>` : ''}`);
   if (i.dc?.h) parts.push(`<span class="src2">Data Compendium${i.dc.s ? ' · ' + esc(i.dc.s) : ''}</span><div class="dctx">${SH(i.dc.h)}</div>`);
   if (opt.extra) parts.push(opt.extra);
+  if (!opt.noAegis) { const ae = aegisInfo(name); if (ae) parts.push(ae); }
   if (!parts.length) parts.push('<div class="stat-pill">No description found in Bungie’s data, Clarity or the Data Compendium for this name.</div>');
   return `<div class="ph2">${plugIcon(name, opt.sq ? 'sq xl' : 'xl', opt.icon ?? (opt.ikind ? pIdx(name, opt.ikind) : undefined))}<div><b>${esc(name)}</b><span class="kind">${esc(kind)}</span>${hash ? ` · <a href="https://www.light.gg/db/items/${esc(hash)}/" target="_blank" rel="noopener noreferrer" style="font-size:12px">light.gg</a>` : ''}</div></div>${parts.join('')}`;
 }
@@ -2410,7 +2441,7 @@ function svRow(p, opt = {}) {
   const tags = opt.noTags ? '' : terms.slice(0, opt.maxTags || 4).flatMap(([t, rs]) => [...rs].map(r => `<span class="sx-tag r-${r}">${SV_ROLE[r]} ${esc(IX.t[t].l || t)}</span>`)).join('') + (terms.length > (opt.maxTags || 4) ? `<span class="sx-tag">+${terms.length - (opt.maxTags || 4)}</span>` : '');
   const n = svOwnN(p);
   if (!opt.sub && p.src === 'set') opt = { ...opt, sub: svSetSub(p.n) };
-  return `<button class="sx-row" data-pid="${esc(p.id)}">${svIcon(p)}<span class="sx-n"><b>${esc(p.n)}</b>${opt.sub ? `<small>${esc(opt.sub)}</small>` : ''}${tags ? `<span class="sx-tags">${tags}</span>` : ''}</span>${n === null ? '' : `<span class="sx-own${n ? ' y' : ''}">${n ? (['wl', 'wo', 'wx'].includes(p.src) ? `${n} roll${n === 1 ? '' : 's'}` : 'owned') : ''}</span>`}<span class="sx-chev" aria-hidden="true">${ICO.next}</span></button>`;
+  return `<button class="sx-row" data-pid="${esc(p.id)}">${svIcon(p)}<span class="sx-n"><b>${esc(p.n)}</b>${aeChip(p.n)}${opt.sub ? `<small>${esc(opt.sub)}</small>` : ''}${tags ? `<span class="sx-tags">${tags}</span>` : ''}</span>${n === null ? '' : `<span class="sx-own${n ? ' y' : ''}">${n ? (['wl', 'wo', 'wx'].includes(p.src) ? `${n} roll${n === 1 ? '' : 's'}` : 'owned') : ''}</span>`}<span class="sx-chev" aria-hidden="true">${ICO.next}</span></button>`;
 }
 const SV_MIN = 5;
 // always open (when they reach SV_MIN): the everyday abilities and states
@@ -3562,7 +3593,7 @@ function pickSub(b, sec, i, pieces) {
   const list = Core.subList(scAll(b), sec); const many = sec === 'aspects' || sec === 'fragments';
   const cur = many ? b.sub[sec][i] : b.sub[sec];
   const rows = list.map(a => { const r = Core.subScore(b, D, sec, a.h, pieces, IX); const used = many && b.sub[sec].includes(a.h) && a.h !== cur;
-    return { k: String(a.h), n: a.n, icon: plugIcon(a.n, 'sq', a.i), sub: `${esc(a.d.replace(/\[[^\]]*\]\s*/g, '').slice(0, 160))}${a.d.length > 160 ? '…' : ''}${a.fc ? ` <span class="bst">${a.fc} fragment slots</span>` : ''}${statChips(a.st)}`, s: a.n + ' ' + a.d + ' ' + pieceEl(b, sec, a.n), score: r.score, why: r.why, on: a.h === cur, off: used }; })
+    return { k: String(a.h), n: a.n, icon: plugIcon(a.n, 'sq', a.i), sub: `${esc(a.d.replace(/\[[^\]]*\]\s*/g, '').slice(0, 160))}${a.d.length > 160 ? '…' : ''}${a.fc ? ` <span class="bst">${a.fc} fragment slots</span>` : ''}${statChips(a.st)}${aeChip(a.n)}`, s: a.n + ' ' + a.d + ' ' + pieceEl(b, sec, a.n), score: r.score, why: r.why, on: a.h === cur, off: used }; })
     .sort((x, y) => (y.score - x.score) || x.n.localeCompare(y.n));
   rows.forEach(r => { if (r.off) r.n += ' (in build)'; });
   openPicker(`${SUB_L[sec]}${many ? ` ${i + 1}` : ''} · ${scAll(b)?.n || ''}`, rows, k => {
@@ -3578,7 +3609,7 @@ function pickItem(b, g, slot, pieces) {
   const pool = g === 'w' ? S.weapons.filter(it => Core.weaponSlot(it) === slot) : S.armor.filter(it => Core.armorSlot(it) === slot && (!it.equippable || it.equippable === 'Any' || it.equippable === cls));
   const cur = (g === 'w' ? b.w : b.a)[slot]?.id;
   const rows = pool.map(it => { const r = Core.synScore(it, pieces, D, slot, IX);
-    const sub = (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', it.rating != null ? 'rating ' + it.rating : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '');
+    const sub = (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', it.rating != null ? 'rating ' + it.rating : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '') + (g === 'w' ? aeWeaponChip(it) : '');
     const sk = Core.sockets(it, D);
     const pk = it.kind === 'weapon' ? [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.cols.flatMap(c => c.perks.filter(p => p.s).map(p => [p, c.ty]))] : [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.exotic.map(p => [p, 'x'])];
     const perks = pk.map(([p, ty]) => `<span class="ppk${ty === 't' || ty === 'o' || ty === 'x' ? ' key' : ''}" title="${esc(p.n)}">${plugIcon(p.n, ty === 'i' || ty === 'x' ? 'sq sm' : 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('');
@@ -3635,7 +3666,7 @@ function pickArtifact(b) {
       <div class="artboard">${artRowHtml(rows, 'ap')}<small>Like the in-game artifact: ◆ slots take Tier I perks, ◆◆ Tier I or II, ◆◆◆ any tier. Tap a perk to slot it; tap it again, or its slot, to take it out.</small></div>
       ${[1, 2, 3].map(t => `${sheetSec(`Tier ${'I'.repeat(t)}`, `${'◆'.repeat(t)} ${TIER_FIT[t]}`)}<div class="artg">${art.p.filter(p => p[2] === t).map(p => { const on = sel.has(p[0]); const ok = on || fits(t);
         const sc = fit.get(art.h).perks.find(x => x.p[0] === p[0]); const best = fit.get(art.h).picks.some(x => x.p[0] === p[0]);
-        return `<button class="artp t${t}${on ? ' on' : ''}${best ? ' best' : ''}" data-ap="${p[0]}" ${ok ? '' : 'disabled'} aria-pressed="${on}" title="${esc(ok ? p[3] : why(t))}">${plugIcon(p[1], 'sq', p[4])}<span><b>${esc(p[1])}</b><small>${esc(ok ? (p[3] || '') : why(t))}</small>${sc?.score ? `<small class="awhy">${esc(whyLine(sc.why))}</small>` : ''}</span>${on ? '<em>Slotted</em>' : ''}${sc?.score ? `<span class="pscore" title="${esc(whyTxt(sc.why))}">+${sc.score}</span>` : ''}</button>`; }).join('')}</div>`).join('')}` : '<div class="empty"><b>No artifact chosen</b><span>Pick one above to see its perks.</span></div>'}
+        return `<button class="artp t${t}${on ? ' on' : ''}${best ? ' best' : ''}" data-ap="${p[0]}" ${ok ? '' : 'disabled'} aria-pressed="${on}" title="${esc(ok ? p[3] : why(t))}">${plugIcon(p[1], 'sq', p[4])}<span><b>${esc(p[1])}</b>${aeChip(p[1])}<small>${esc(ok ? (p[3] || '') : why(t))}</small>${sc?.score ? `<small class="awhy">${esc(whyLine(sc.why))}</small>` : ''}</span>${on ? '<em>Slotted</em>' : ''}${sc?.score ? `<span class="pscore" title="${esc(whyTxt(sc.why))}">+${sc.score}</span>` : ''}</button>`; }).join('')}</div>`).join('')}` : '<div class="empty"><b>No artifact chosen</b><span>Pick one above to see its perks.</span></div>'}
       <div class="gfoot"><button class="btn" id="artClr">Clear</button><button class="btn primary" data-close>Done</button></div></div>`);
     $('#modalBox').classList.add('art-box'); $('#modalBox').scrollTop = top;
     $('#modalBox').querySelectorAll('[data-aa]').forEach(x => x.onclick = () => { b.artA = +x.dataset.aa; b.art = Core.artValid(b.art, Core.artOf(b, D)); saveBuilds(); draw(); });
@@ -3867,6 +3898,33 @@ function bindList(v) {
     if (had) redrawRow(row); else row.remove();
   });
 }
+// item panel: everything else Aegis lists for this weapon: his recommended roll (perks this copy can roll are marked),
+// rank in his tab, season / source / reserves, exotic Roam / DPS / Chall / Speed marks, and his archetype row.
+const AE_MARK_L = [['roam', 'Roam'], ['dps', 'DPS'], ['chall', 'Challenge'], ['speed', 'Speed']];
+function aegisWeaponHtml(it) {
+  const h = String(it.hash || ''); const out = [];
+  const have = new Set((it.perks || []).map(p => Core.norm(String(p.n).replace(/^enhanced\s+/i, ''))));
+  const list = a => a.map(n => have.has(Core.norm(n)) ? `<span class="have" title="This copy has it">${esc(n)} ✓</span>` : esc(n)).join(' · ');
+  const w = AEG.wh.get(h);
+  if (w) {
+    const r = w.rec; const rows = [['Barrel', r.b], ['Magazine', r.m], ['Masterwork', r.mw], ['Trait 1', r.p1], ['Trait 2', r.p2], ['Origin trait', r.o]].filter(x => x[1].length);
+    out.push(`<div class="rsrc"><b>${esc(w.tabName)}${aeRank(w)}</b>${w.v ? ` · ${esc(w.v)}` : ''}</div>`);
+    if (rows.length) out.push(`<div class="rwmh">Aegis’s recommended perks</div><dl class="aerec">${rows.map(([l, a]) => `<dt>${esc(l)}</dt><dd>${list(a)}</dd>`).join('')}</dl>`);
+    const facts = [['Season', w.s], ['Source', w.src], ['Reserves', w.am], ['⬆️ (Aegis’s column)', w.up], ...Object.entries(w.x)].filter(x => x[1]);
+    if (facts.length) out.push(`<small class="rsrc">${facts.map(([l, v]) => `${esc(l)}: ${esc(v)}`).join(' · ')}</small>`);
+  }
+  const x = AEG.xh.get(h);
+  if (x) {
+    const key = AEG.keys['Exotic Weapons'] || {};
+    out.push(`<div class="rwmh">${aeTier(x.t, 'Exotic Weapons')} <small>· Exotic Weapons</small></div><div class="aemk">${AE_MARK_L.map(([k, l]) => x[k] ? `<span title="${esc(key[x[k]] || '')}">${esc(l)} <b>${esc(x[k])}</b> <small>${esc(key[x[k]] || '')}</small></span>` : '').join('')}</div>
+      <dl class="aerec">${aeRow('Tags', x.tags)}${aeRow('What it does', x.d)}${aeRow('Usage', x.u)}${aeRow('Ammo type', x.ty)}${aeRow('Reserves', x.am)}${aeRow('Season', x.s)}</dl>`);
+  }
+  for (const a of Core.aegisArch(AEG, it.type, it.frame, it.ammo)) {
+    const cells = AEG.arch.cols.map((c, i) => [c, a.v[i]]).filter(([, v]) => v && v !== 'N/A');
+    out.push(`<details class="aedet"><summary>Archetype · ${esc(a.w)} ${esc(a.f.join(' · '))} ${tierBadge(a.t)} <small>Archetypes tab</small></summary>${a.note ? `<q class="rwn">${esc(a.note)}</q>` : ''}<table class="aearch">${cells.map(([c, v]) => `<tr><td>${esc(c)}</td><td>${esc(v)}</td></tr>`).join('')}</table></details>`);
+  }
+  return out.length ? `<div class="aewp">${out.join('')}<small class="rsrc">From ${AE_CREDIT}.</small></div>` : '';
+}
 // item panel: the score and why
 function ratingWhyHtml(it) {
   const w = it.why; if (!w) return '';
@@ -3892,7 +3950,7 @@ function ratingWhyHtml(it) {
     <div class="rtot">${[['PvE', it.pve], ['PvP', it.pvp], ['Rating', it.rating]].map(([l, v]) => `<div class="rbox"><span class="rl">${l}</span>${num(v)}</div>`).join('')}</div>
     <details class="rwhy" open><summary>Perk &amp; combo ratings · best roll <small>${shares('perks')}</small></summary><div class="rwcols">${perkBlock('e')}${perkBlock('p')}</div></details>
     <details class="rwhy"${wl ? ' open' : ''}><summary>DIM wish list <small>${wl ? shares('wish') : 'not available: no rolls listed for this weapon'}</small></summary>${wl ? `<div class="rwcols">${wishBlock('e')}${wishBlock('p')}</div>` : ''}<small class="rsrc">Community wish list voltron.txt (48klocs/dim-wish-list-sources).</small></details>
-    <details class="rwhy"${ae ? ' open' : ''}><summary>${AEGIS_CREDIT} <small>${ae ? shares('aegis', ['e']) : 'not available: this weapon isn’t rated there'}</small></summary>${ae ? `<div class="rwae">${tierBadge(ae.tier)} <b>Tier ${esc(ae.tier)} · ${AEGIS_CREDIT}</b>${ae.tab ? ` <small>(${esc(ae.tab)})</small>` : ''}</div>${ae.note ? `<q class="rwn">${esc(ae.note)}</q>` : ''}${ae.alts.length ? `<small class="rsrc">Other versions: ${ae.alts.map(a => `${esc(a[1])} · Tier ${esc(a[0])}`).join('; ')}</small>` : ''}<small class="rsrc">Rates the weapon for PvE endgame, not this roll.</small>` : ''}</details>
+    <details class="rwhy"${ae ? ' open' : ''}><summary>${AEGIS_CREDIT} <small>${ae ? shares('aegis', ['e']) : 'no weapon tier for the rating: this weapon isn’t rated there'}</small></summary>${ae ? `<div class="rwae">${tierBadge(ae.tier)} <b>Tier ${esc(ae.tier)} · ${AEGIS_CREDIT}</b>${ae.tab ? ` <small>(${esc(ae.tab)})</small>` : ''}</div>${ae.note ? `<q class="rwn">${esc(ae.note)}</q>` : ''}${ae.alts.length ? `<small class="rsrc">Other versions: ${ae.alts.map(a => `${esc(a[1])} · Tier ${esc(a[0])}`).join('; ')}</small>` : ''}<small class="rsrc">Rates the weapon for PvE endgame, not this roll.</small>` : ''}${aegisWeaponHtml(it)}</details>
     <p class="rsrc">Weights: perks ${W.perks} · wish list ${W.wish} · Aegis ${W.aegis} (PvE only); parts that aren’t available are left out and the rest rescaled.</p>
     <button class="btn small" type="button" data-open-ratings>Adjust perk ratings &amp; weights</button></div>`;
 }

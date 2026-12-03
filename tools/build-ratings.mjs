@@ -179,6 +179,15 @@ for (const [h, rolls] of Object.entries(W)) {
     }
   }
 }
+// perks that only exotic weapons can roll, when Aegis tiers every one of them: their best tier
+const exoticOnly = pi => {
+  const hs = [...pi.names].flatMap(n => byName.get(norm(n)) || []); if (!hs.length) return null;
+  if (!hs.every(h => /exotic/i.test(api.i[h]?.[3] || ''))) return null;
+  const tiers = [...pi.names].map(n => (byName.get(norm(n)) || []).map(h => AE[h]?.[0]).find(Boolean));
+  if (tiers.some(t => !t)) return null;
+  const best = tiers.sort((a, b) => Core.TIER_SCORE[b] - Core.TIER_SCORE[a])[0];
+  return { tier: best, names: [...pi.names].slice(0, 3) };
+};
 const shareTier = s => s >= 0.5 ? 'S' : s >= 0.3 ? 'A' : s >= 0.18 ? 'B' : s >= 0.08 ? 'C' : s > 0 ? 'D' : 'E';
 const MODE_LABEL = { e: 'PvE', p: 'PvP' };
 const PK = {};
@@ -187,6 +196,8 @@ for (const [k, pi] of perkInfo) {
   for (const m of ['e', 'p']) {
     const ai = m === 'e' ? 4 : 5;
     if (m === 'e' && aegisPerk.has(k)) { row[3] = aegisPerk.get(k); row[5] = `Aegis's Endgame Analysis: Tier ${aegisPerk.get(k)}`; continue; }
+    // a perk only exotic weapons roll (Cosmology, Anticipation...): Aegis's tier for that exotic, from his Exotic Weapons tab
+    if (m === 'e') { const ex = exoticOnly(pi); if (ex) { row[3] = ex.tier; row[5] = `Aegis's Endgame Analysis: Tier ${ex.tier} for ${ex.names.join(' / ')}, the only ${ex.names.length > 1 ? 'weapons' : 'weapon'} with this perk`; continue; } }
     const avail = [...pi.names].filter(n => covered[m].has(n)).length;
     if (avail < 4) continue; // too few curated weapons to say anything
     const got = [...(listed[m].get(k) || [])].filter(n => pi.names.has(n)).length;

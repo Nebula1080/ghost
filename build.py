@@ -165,6 +165,10 @@ if rate_path.exists():
 else:
     s = s.replace('/*__RATE__*/null', 'null')
     print('warning: data/ratings.json missing; run node tools/build-ratings.mjs')
+# Aegis's Endgame Analysis, all 27 tabs Ghost reads (tools/build-aegis.mjs; validated in the page by Core.prepAegis).
+assert '/*__AE__*/null' in s
+ae_path = root / 'data/aegis.json'
+s = s.replace('/*__AE__*/null', page_json(json.loads(ae_path.read_text(encoding='utf-8'))) if ae_path.exists() else 'null')
 
 # reference data (icons, breakers, Clarity + Data Compendium); run tools/build-defs.mjs to refresh
 OUT.mkdir(exist_ok=True)

@@ -219,5 +219,55 @@ t('data/ratings.json: validates without losses and has every part', () => {
   assert.ok(fs.statSync(path.join(__dirname, '../data/ratings.json')).size < 2.5 * 1048576);
 });
 
+// ---------- Aegis's Endgame Analysis, all tabs (data/aegis.json) ----------
+t('prepAegis: rebuilds records from the spec, drops hostile or broken input', () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  const A = C.prepAegis({
+    tabs: ['HCs'], keys: { Perks: { S: 'best', TOOLONG: 'x' } },
+    w: [{ n: 'Kindled Orchid', tab: 0, t: 'S', r: 1, of: 68, rec: { b: ['Fluted Barrel', 7], p1: ['Repulsor Brace', 'Shoot to Loot'], o: 'not a list' }, note: evil, x: { Shield: '47', bad: 'x' }, extra: 'dropped' }, 'junk'],
+    wh: { 123: 0, abc: 0, 456: 9 },
+    x: [{ n: 'Gjallarhorn', t: 'S', roam: '✔', dps: '<b>', tags: ['DPS', { a: 1 }] }], xh: { 1363886209: 0 },
+    p: { kindledorchid: { n: 'Not matching key', t: 'S' }, repulsorbrace: { n: 'Repulsor Brace', t: 'S', ef: 'x'.repeat(5000) }, killclip: { n: 'Kill Clip', t: 'Z' } },
+    arch: { cols: ['true RPM'], rows: [{ w: 'Hand cannon', f: ['Adaptive'], t: 'A', v: ['140', 'extra'] }, { w: '', f: [] }] },
+    fr: { facetofpurpose: { n: 'Facet of Purpose', t: 'S' } }, am: { blindingjolts: [{ n: 'Blinding Jolts', t: 'S', col: 'II' }, { n: 'Other', t: 'S' }] }, sb: '__proto__',
+  });
+  assert.strictEqual(A.w.length, 1);
+  assert.deepStrictEqual(A.w[0].rec.b, ['Fluted Barrel']);
+  assert.deepStrictEqual(A.w[0].rec.o, []);
+  assert.deepStrictEqual(A.w[0].x, { Shield: '47' });
+  assert.ok(!('extra' in A.w[0]));
+  assert.strictEqual(A.w[0].note, evil, 'kept as plain text; the page escapes it');
+  assert.deepStrictEqual([...A.wh.keys()], ['123']);
+  assert.strictEqual(A.x[0].roam, '✔'); assert.strictEqual(A.x[0].dps, '', 'only Aegis’s four marks');
+  assert.deepStrictEqual(A.x[0].tags, ['DPS']);
+  assert.deepStrictEqual([...A.p.keys()], ['repulsorbrace'], 'key must equal norm(name), tier must be S-F');
+  assert.strictEqual(A.p.get('repulsorbrace').ef.length, 600);
+  assert.strictEqual(A.arch.rows.length, 1); assert.deepStrictEqual(A.arch.rows[0].v, ['140']);
+  assert.strictEqual(A.am.get('blindingjolts').length, 1);
+  assert.deepStrictEqual(A.keys.Perks, { S: 'best' });
+  assert.strictEqual(A.sb.size, 0);
+  assert.strictEqual(C.prepAegis(null).w.length, 0);
+});
+t('aegisArch: Bungie type + frame + ammo find Aegis’s archetype rows', () => {
+  const A = C.prepAegis({ arch: { cols: [], rows: [{ w: 'Grenade launcher - drum', f: ['Rapid-Fire', 'Spike Grenades'], t: 'C' }, { w: 'Grenade launcher - breech', f: ['Wave'], t: 'B' }, { w: 'SMG', f: ['Lightweight'], t: 'C' }, { w: 'Bow', f: ['Precision'], t: 'B' }] } });
+  assert.strictEqual(C.aegisArch(A, 'Grenade Launcher', 'Rapid-Fire Frame', 'Heavy')[0].t, 'C');
+  assert.strictEqual(C.aegisArch(A, 'Grenade Launcher', 'Rapid-Fire Frame', 'Special').length, 0);
+  assert.strictEqual(C.aegisArch(A, 'Grenade Launcher', 'Wave Frame', 'Special')[0].t, 'B');
+  assert.strictEqual(C.aegisArch(A, 'Submachine Gun', 'Lightweight Frame', 'Primary')[0].t, 'C');
+  assert.strictEqual(C.aegisArch(A, 'Combat Bow', 'Precision Frame', 'Primary')[0].t, 'B');
+  assert.deepStrictEqual(C.aegisArch(A, '', 'x'), []);
+});
+t('data/aegis.json: validates without losses and covers every tab Ghost reads', () => {
+  const f = path.join(__dirname, '../data/aegis.json'); const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const A = C.prepAegis(raw);
+  assert.strictEqual(A.w.length, raw.w.length); assert.strictEqual(A.wh.size, Object.keys(raw.wh).length);
+  assert.strictEqual(A.x.length, raw.x.length); assert.strictEqual(A.p.size, Object.keys(raw.p).length);
+  assert.strictEqual(A.fr.size, Object.keys(raw.fr).length); assert.strictEqual(A.asp.size, Object.keys(raw.asp).length);
+  assert.strictEqual(A.sb.size, Object.keys(raw.sb).length); assert.strictEqual(A.am.size, Object.keys(raw.am).length);
+  assert.ok(A.w.length > 600 && A.x.length > 100 && A.p.size > 250 && A.arch.rows.length > 80 && A.fr.size > 80 && A.asp.size > 50 && A.sb.size > 100 && A.am.size > 100);
+  assert.ok(A.w.every(w => w.tabName && w.t));
+  assert.ok(fs.statSync(f).size < 1.5 * 1048576);
+});
+
 console.log(`${n - failed}/${n} ratings tests passed`);
 if (failed) process.exit(1);

@@ -778,9 +778,9 @@ a{color:var(--light)}
 .rbox{display:grid;justify-items:center;gap:2px;padding:6px;background:var(--well);border:1px solid var(--line)}
 .rbox>.rl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .rn{font:300 22px/1.1 var(--ui);font-variant-numeric:tabular-nums}.rn.none{color:var(--faint)}
-.rwhy{border-top:1px solid var(--line);padding:6px 0}
-.rwhy>summary{cursor:pointer;min-height:32px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--light)}
-.rwhy>summary small{color:var(--faint);font-size:11.5px}
+.rwhy,.aedet{border-top:1px solid var(--line);padding:6px 0}
+.rwhy>summary,.aedet>summary{cursor:pointer;min-height:32px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--light)}
+.rwhy>summary small,.aedet>summary small{color:var(--faint);font-size:11.5px}
 .rwcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
 .rwm{min-width:0}
 .rwmh{display:flex;gap:6px;align-items:baseline;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
@@ -818,7 +818,7 @@ a{color:var(--light)}
   .rmore,.radd .btn,#rClose,#rwReset{min-height:44px}
   .radd .qin{max-width:none;min-height:44px;font-size:16px}
   .rwcols{grid-template-columns:1fr}
-  .rwhy>summary{min-height:44px}
+  .rwhy>summary,.aedet>summary{min-height:44px}
   .rsec>.btn{min-height:44px;width:100%}
 }
 /* clickable total rating -> breakdown panel */
