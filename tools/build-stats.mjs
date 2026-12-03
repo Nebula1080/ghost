@@ -14,8 +14,9 @@
 //   charge: the multi-charge tooltip
 import fs from 'node:fs';
 import path from 'node:path';
+import { source, stamp } from './lineage/registry.mjs';
 
-const REPO = 'Database-Clarity/Character-Stats';
+const REPO = source('clarity-stats').repo;
 const RAW = path.join(import.meta.dirname, '..', 'data', 'raw', 'clarity-stats');
 const OUT = path.join(import.meta.dirname, '..', 'data', 'stats.json');
 const refresh = process.argv.includes('--refresh');
@@ -84,7 +85,7 @@ for (const f of FILES.slice(0, 6)) {
 }
 // fallback base cooldowns from the Destiny Data Compendium's element and class-ability tabs, for abilities Clarity
 // hasn't added yet (Slicewire, Shatter Grenade, Phantom Surge…): { normalized name: [base cooldown s, chunk scalar] }
-const SHEET = '1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4';
+const SHEET = source('compendium').sheet;
 const TABS = { arc: 618967225, solar: 1186062409, void: 1907852650, stasis: 1088259962, strand: 1870531554, prismatic: 1918152785, classabilities: 527596209 };
 const norm = n => String(n).toLowerCase().replace(/[^a-z0-9]/g, '');
 out.ddc = {};
@@ -101,3 +102,4 @@ out.src.ddc = 'Destiny Data Compendium (Pip1n), element and Class Abilities tabs
 fs.writeFileSync(OUT, JSON.stringify(out));
 const st = out.stats;
 console.log(`stats.json: ${Object.keys(out.ddc).length} Compendium fallbacks, ${Object.keys(st).length} stats, ${['Class', 'Grenade', 'Melee'].reduce((n, k) => n + Object.keys(st[k].ab || {}).length, 0)} abilities, ${Object.keys(st.Super.sup || {}).length} supers, commit ${meta.commit.slice(0, 7)} (${meta.date}), ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);
+stamp('clarity-stats', { commit: meta.commit.slice(0, 12), date: meta.date.slice(0, 10), abilities: ['Class', 'Grenade', 'Melee'].reduce((n, k) => n + Object.keys(st[k].ab || {}).length, 0), supers: Object.keys(st.Super.sup || {}).length });
