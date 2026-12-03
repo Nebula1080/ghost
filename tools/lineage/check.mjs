@@ -26,6 +26,7 @@ for (const [id, s] of Object.entries(REG)) {
   if (!s.url && s.status !== 'runtime') err(`${w} needs a url`);
   if (s.sheet && !/^[A-Za-z0-9_-]{20,80}$/.test(s.sheet)) err(`${w} bad sheet id`);
   if (s.kind === 'sheet' && !(s.tabs && Array.isArray(s.tabs.used) && Array.isArray(s.tabs.unused))) err(`${w} sheets list their used and unused tabs`);
+  if (s.tabUse) for (const tb of [...s.tabs.used, ...s.tabs.unused]) if (typeof s.tabUse[tb] !== 'string') err(`${w} tabUse must describe tab ${tb}`);
   for (const f of [...(s.tools || []), ...(s.out || [])]) if (!fs.existsSync(path.join(ROOT, f))) err(`${w} ${f} does not exist`);
   if (s.status === 'used' && !(s.out || []).length) err(`${w} a used source names the data it produces`);
   if (s.snap && (typeof s.snap !== 'object' || Object.values(s.snap).some(v => !['string', 'number'].includes(typeof v)))) err(`${w} snap holds short facts only`);
@@ -82,7 +83,8 @@ else {
   }
   if (seen !== ids.size) err(`index lists ${ids.size} things, shards hold ${seen}`);
   const h = rd('data/lineage/health.json');
-  for (const [k, g] of Object.entries(h.gaps || {})) if (!Array.isArray(g.ids) || g.ids.some(id => !ids.has(id)) || g.n !== g.ids.length) err('health gap ' + k + ' lists unknown things');
+  const CATS = new Set(['old', 'basic', 'expected', 'gap']);
+  for (const [k, g] of Object.entries(h.gaps || {})) if (!Array.isArray(g.ids) || g.ids.some(id => !ids.has(id)) || g.n !== g.ids.length || !Array.isArray(g.cat) || g.cat.length !== g.n || g.cat.some(c => !CATS.has(c))) err('health gap ' + k + ' lists unknown things or categories');
   let size = 0; const walkSize = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walkSize(p); else size += fs.statSync(p).size; } };
   walkSize(LD);
   if (size > 20 * 1024 * 1024) err(`data/lineage is ${(size / 1048576).toFixed(1)} MB (cap 20 MB)`);

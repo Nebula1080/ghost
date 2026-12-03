@@ -297,7 +297,7 @@ for (const id of ids) { const t = T.get(id); shards[shard(id)][id] = { n: t.n, k
 shards.forEach((s, i) => fs.writeFileSync(path.join(OUT, 'd', String(i).padStart(2, '0') + '.json'), JSON.stringify(s)));
 const index = {
   v: D.v, built: new Date().toISOString().slice(0, 10),
-  src: Object.fromEntries(SRC.map(id => [id, { n: REG[id].n, by: REG[id].by, status: REG[id].status, url: REG[id].url, snap: REG[id].snap || {} }])), srcOrder: SRC,
+  src: Object.fromEntries(SRC.map(id => { const r = REG[id]; return [id, { n: r.n, by: r.by, kind: r.kind, status: r.status, url: r.url, license: r.license, credit: r.credit, supplies: r.supplies, ...(r.tabs ? { tabs: r.tabs } : {}), ...(r.tabUse ? { tabUse: r.tabUse } : {}), ...(r.planned ? { planned: r.planned } : {}), refresh: r.refresh, snap: r.snap || {} }]; })), srcOrder: SRC,
   t: ids.map(id => { const t = T.get(id); return [id, t.n, t.kind, t.sub, mask(t)]; }),
 };
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
@@ -318,7 +318,46 @@ const health = {
   quotes: quoteFail,
   check: (() => { const r = IXC.check(); return { errors: r.errors.slice(0, 500), warnings: r.warnings.slice(0, 200), covered: r.covered, total: r.total }; })(),
 };
-for (const g of Object.values(health.gaps)) g.n = g.ids.length;
+// Each gap entry gets a category, so real gaps stand apart from things that are old or never need that source:
+//   old       no current weapon or armor can hold it (retired perks, old raid armor intrinsics, seasonal mods),
+//             or a fixed-roll legendary (pre-random-roll gear)
+//   basic     white / green / blue gear
+//   expected  the source doesn't cover this kind (Clarity and the Compendium skip plain barrels / magazines;
+//             tuning and stat mods are numbers only; Clarity keeps ability numbers in Character Stats)
+//   gap       a current thing that should have the data
+const live = new Set();
+{
+  const plugsets = raw('plugsets.json');
+  for (const d of Object.values(items)) {
+    if (d.itemType !== 3 && d.itemType !== 2) continue;
+    for (const se of d.sockets?.socketEntries || []) {
+      if (se.singleInitialItemHash) live.add(se.singleInitialItemHash);
+      for (const p of se.reusablePlugItems || []) live.add(p.plugItemHash);
+      for (const k of ['randomizedPlugSetHash', 'reusablePlugSetHash']) for (const p of plugsets[se[k]]?.reusablePlugItems || []) live.add(p.plugItemHash);
+    }
+  }
+}
+function category(g, t, id) {
+  const hs = [...t.h];
+  if (id.startsWith('p:') && hs.length && !hs.some(h => live.has(h))) return 'old';
+  if (id.startsWith('w:') || id.startsWith('a:')) {
+    const r = API.i[hs[0]]?.[3] || '';
+    if (/^(Common|Uncommon|Rare)$/.test(r)) return 'basic';
+    const rand = hs.some(h => (items[h]?.sockets?.socketEntries || []).some(se => se.randomizedPlugSetHash));
+    if (t.kind === 'weapon' && !rand) return 'old';
+  }
+  if (/^Empty |^Base (Barrel|Magazine|Frame|Grip|Battery|Launch Tube)$|Tracker$/.test(t.n)) return 'expected';
+  if ((g === 'noClarity' || g === 'noCompendium') && /barrel|magazine/.test(t.kind)) return 'expected';
+  if (g === 'noCompendium' && t.kind === 'armor mod' && /^[+-]|Tuning|Balanced/.test(t.n)) return 'expected';
+  if (g === 'noClarity' && /grenade|melee|super/.test(t.kind)) return 'expected';
+  return 'gap';
+}
+for (const [k, g] of Object.entries(health.gaps)) {
+  g.n = g.ids.length;
+  g.cat = g.ids.map(id => category(k, T.get(id), id));
+  g.by = {};
+  g.ids.forEach((id, i) => { const kk = T.get(id).kind + '|' + g.cat[i]; g.by[kk] = (g.by[kk] || 0) + 1; });
+}
 fs.writeFileSync(path.join(OUT, 'health.json'), JSON.stringify(health));
 const size = d => fs.readdirSync(d, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? size(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
 const kinds = {}; for (const t of T.values()) kinds[t.kind] = (kinds[t.kind] || 0) + 1;
