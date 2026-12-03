@@ -10,14 +10,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSheetHtml, STYLES } from './compendium-html.mjs';
+import { source, stamp } from './lineage/registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(root, 'data/raw');
 const refresh = process.argv.includes('--refresh');
 for (const d of ['compendium-html', 'icons']) fs.mkdirSync(path.join(RAW, d), { recursive: true });
 
-const B = 'https://www.bungie.net';
-const SHEET = '1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4';
+const B = source('bungie-manifest').origin;
+const SHEET = source('compendium').sheet;
 // tab -> gid, in lookup priority order (first tab that defines a name wins)
 const TABS = {
   'weapon-perks': 1662574278, 'exotic-weapons': 441434520, 'exotic-class': 20898389, 'exotic-armors': 1500097863,
@@ -26,7 +27,7 @@ const TABS = {
   'class-abilities': 527596209, 'game-mechanics': 1800463143,
 };
 const TAB_LABEL = { 'weapon-perks': 'Weapon Perks', 'exotic-weapons': 'Exotic Weapons', 'exotic-class': 'Exotic Class Items', 'exotic-armors': 'Exotic Armor', 'armor-perks': 'Armor Set Bonuses', 'armor-mods': 'Armor Mods', 'artifact-perks': 'Artifact Perks', arc: 'Arc', solar: 'Solar', void: 'Void', stasis: 'Stasis', strand: 'Strand', prismatic: 'Prismatic', 'class-abilities': 'Class Abilities', 'game-mechanics': 'Game Mechanics' };
-const CLARITY = 'https://raw.githubusercontent.com/Database-Clarity/Live-Clarity-Database/live/descriptions/clarity.json';
+const CLARITY = source('clarity').url;
 
 async function cached(file, url, binary = false) {
   const p = path.join(RAW, file);
@@ -449,3 +450,8 @@ fs.mkdirSync(path.join(root, 'data'), { recursive: true });
 fs.writeFileSync(path.join(root, 'data/defs.json'), JSON.stringify(out));
 const sz = k => Math.round(JSON.stringify(out[k]).length / 1024) + 'KB';
 console.log(`wrote data/defs.json (${Math.round(JSON.stringify(out).length / 1024)}KB): ${Object.keys(wb).length}/${Object.values(items).filter(x => x.itemType === 3).length} weapons with a breaker, ${Object.keys(fb).length} intrinsic names, ${Object.keys(pi).length} plugs (${sz('pi')}), ${sets.length} armor sets / ${Object.keys(as).length} pieces, subclasses ${Object.keys(sub).map(c => c + ':' + Object.keys(sub[c]).length).join(' ')} (${sz('sub')}), Clarity ${Object.keys(cl).length} (${sz('cl')}), Compendium ${Object.keys(dc).length} (${sz('dc')}) + ${Object.keys(dcx).length} exotics (${sz('dcx')}) + ${Object.keys(dset).length} sets (${sz('dset')})`);
+// record what was read (Data Lineage tool): version / fetch date of each cached download and what came out of it
+const fetched = f => { try { return fs.statSync(path.join(RAW, f)).mtime.toISOString().slice(0, 10); } catch { return ''; } };
+stamp('bungie-manifest', { version: manifest.Response.version, fetched: fetched('manifest.json'), weapons: Object.values(items).filter(x => x.itemType === 3).length, plugs: Object.keys(pi).length, sets: sets.length });
+stamp('clarity', { fetched: fetched('clarity.json'), entries: Object.keys(clarity).length, used: Object.keys(cl).length });
+stamp('compendium', { fetched: fetched('compendium-html/weapon-perks.html'), entries: Object.keys(dc).length, exotics: Object.keys(dcx).length, setBonuses: Object.keys(dset).length });

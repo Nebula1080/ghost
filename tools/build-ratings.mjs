@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
+import { source, stamp } from './lineage/registry.mjs';
 const require = createRequire(import.meta.url);
 const Core = require('../src/core.js');
 const root = path.join(import.meta.dirname, '..');
@@ -20,8 +21,8 @@ const refresh = process.argv.includes('--refresh');
 fs.mkdirSync(path.join(RAW, 'wishlist'), { recursive: true });
 fs.mkdirSync(path.join(RAW, 'aegis'), { recursive: true });
 
-const WISHLIST_URL = 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt';
-const AEGIS_ID = '1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY'; // "Destiny 2: Endgame Analysis" by Aegis
+const WISHLIST_URL = source('dim-wishlist').url;
+const AEGIS_ID = source('aegis-endgame').sheet; // "Destiny 2: Endgame Analysis" by Aegis
 const MAX_DOWNLOAD = 80 * 1024 * 1024;
 
 async function cached(file, url) {
@@ -224,3 +225,6 @@ const check = Core.prepGhostRatings(out);
 if (check.wl.w.size !== Object.keys(W).length || check.ae.w.size !== Object.keys(AE).length) throw new Error('validator dropped entries');
 fs.writeFileSync(OUT, JSON.stringify(out));
 console.log(`ratings.json ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);
+const fetched = f => { try { return fs.statSync(path.join(RAW, f)).mtime.toISOString().slice(0, 10); } catch { return ''; } };
+stamp('dim-wishlist', { fetched: fetched('wishlist/voltron.txt'), rolls: parsed.rolls.length, weapons: Object.keys(W).length });
+stamp('aegis-endgame', { fetched: fetched('aegis/htmlview.html'), rows: aeRows, weapons: Object.keys(AE).length, perkTiers: aegisPerk.size, unmatched: aeMiss.length });

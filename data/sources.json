@@ -1,0 +1,443 @@
+{
+  "_comment": "Ghost's data source registry (Data Lineage tool). Hand-edited, except each source's `snap`, which the build tools stamp when they read the source (tools/lineage/registry.mjs). Links live here only: the build tools read `url` / `sheet` / `repo` from this file, so a fresh link is one edit. Checked by tools/lineage/check.mjs (npm test). status: used = feeds the site; registered = given to Ghost, not used yet; runtime = read in the page from the player; reference = code or method Ghost follows; retired = no longer used.",
+  "sources": {
+    "bungie-manifest": {
+      "n": "Destiny 2 manifest",
+      "by": "Bungie, Inc.",
+      "kind": "api",
+      "status": "used",
+      "url": "https://www.bungie.net/Platform/Destiny2/Manifest/",
+      "origin": "https://www.bungie.net",
+      "license": "Bungie Game Content Usage Rules (non-commercial)",
+      "credit": "Destiny 2 content and materials are trademarks and copyrights of Bungie, Inc.",
+      "supplies": [
+        "Every weapon, armor piece, perk, mod, intrinsic, catalyst and subclass option: names, descriptions, icons, rarity, type",
+        "Perk columns and plug sets (which weapon can roll which perk)",
+        "Weapon breakers (intrinsic sandbox perks), damage types, ammo",
+        "Armor sets and their 2/4-piece bonuses, armor archetypes, stats, mod sockets and energy costs",
+        "Subclass supers, abilities, aspects, fragments and their stat bonuses",
+        "The seasonal artifacts and their perks",
+        "Item art (icons, screenshots) for the hosted site"
+      ],
+      "tools": [
+        "tools/build-defs.mjs",
+        "tools/build-api-defs.mjs",
+        "tools/build-weapon-index.mjs",
+        "tools/interactions/sources.mjs",
+        "tools/fetch-icons.mjs",
+        "tools/build-item-art.mjs"
+      ],
+      "out": [
+        "data/defs.json",
+        "data/api-defs.json",
+        "data/sockets.json",
+        "data/weapon-index.json",
+        "data/interactions/src",
+        "data/interactions/artifacts.json",
+        "data/item-art.json",
+        "data/sprite-index.json",
+        "data/item-sprites/index.json"
+      ],
+      "refresh": "After each game update: npm run defs, then node tools/build-api-defs.mjs, npm run weapons, node tools/interactions/sources.mjs, npm run icons.",
+      "snap": {
+        "version": "245114.26.10.13.2000-1-bnet.66137",
+        "fetched": "2026-11-15",
+        "weapons": 2208,
+        "plugs": 1750,
+        "sets": 56
+      }
+    },
+    "bungie-profile": {
+      "n": "Your Destiny 2 inventory (Bungie sign-in)",
+      "by": "Bungie, Inc.",
+      "kind": "runtime",
+      "status": "runtime",
+      "url": "https://www.bungie.net/Platform/Destiny2/",
+      "license": "Bungie API terms",
+      "credit": "Loaded from bungie.net when you sign in on the hosted site.",
+      "supplies": [
+        "Your weapons and armor with their rolled perks, stats, mods and locations",
+        "Equip, transfer and perk/mod switch actions"
+      ],
+      "tools": [],
+      "out": [],
+      "refresh": "Live: every sign-in and refresh."
+    },
+    "clarity": {
+      "n": "Clarity perk database",
+      "by": "Database Clarity (Clarity team)",
+      "kind": "repo",
+      "status": "used",
+      "url": "https://raw.githubusercontent.com/Database-Clarity/Live-Clarity-Database/live/descriptions/clarity.json",
+      "home": "https://github.com/Database-Clarity/Live-Clarity-Database",
+      "license": "Credited community data",
+      "credit": "Perk descriptions with community-tested numbers by Database Clarity.",
+      "supplies": [
+        "Tested perk, mod, exotic and ability descriptions with exact numbers (PvE / PvP splits, enhanced versions)"
+      ],
+      "tools": [
+        "tools/build-defs.mjs",
+        "tools/interactions/sources.mjs"
+      ],
+      "out": [
+        "data/defs.json",
+        "data/interactions/src"
+      ],
+      "refresh": "npm run defs (downloads clarity.json again).",
+      "snap": {
+        "fetched": "2026-11-15",
+        "entries": 1719,
+        "used": 1297
+      }
+    },
+    "clarity-stats": {
+      "n": "Clarity Character Stats v2",
+      "by": "Database Clarity (Clarity team)",
+      "kind": "repo",
+      "status": "used",
+      "repo": "Database-Clarity/Character-Stats",
+      "url": "https://github.com/Database-Clarity/Character-Stats",
+      "license": "Credited community data",
+      "credit": "Stat curves and ability cooldowns from Clarity's Character Stats (Edge of Fate). Clarity marks the v2 values as placeholders until tested.",
+      "supplies": [
+        "What each armor stat point does (0-200)",
+        "Base cooldowns of grenades, melees, class abilities and supers, and their overrides"
+      ],
+      "tools": [
+        "tools/build-stats.mjs"
+      ],
+      "out": [
+        "data/stats.json"
+      ],
+      "refresh": "node tools/build-stats.mjs --refresh (pins the newest commit).",
+      "snap": {
+        "commit": "911f3a74ab41",
+        "date": "2026-11-05",
+        "abilities": 125,
+        "supers": 45
+      }
+    },
+    "compendium": {
+      "n": "Destiny Data Compendium",
+      "by": "Pip1n",
+      "kind": "sheet",
+      "status": "used",
+      "sheet": "1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4",
+      "url": "https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit",
+      "license": "Public sheet, credited",
+      "credit": "Perk, exotic, set bonus, subclass and game mechanics notes from Pip1n's Destiny Data Compendium.",
+      "supplies": [
+        "Formatted notes for weapon perks, exotic weapons, exotic armor, exotic class items, set bonuses, armor mods and artifact perks",
+        "Element glossaries (keywords: scorch, jolt, weaken, devour...) used to build Ghost's keyword glossary",
+        "Base ability cooldowns where Clarity has none",
+        "Stat effects per point (Game Mechanics tab)"
+      ],
+      "tabs": {
+        "used": [
+          "Weapon Perks",
+          "Armor Perks",
+          "Artifact Perks",
+          "Armor Mods",
+          "Arc",
+          "Solar",
+          "Void",
+          "Stasis",
+          "Strand",
+          "Prismatic",
+          "Exotic Class",
+          "Class Abilities",
+          "Exotic Weapons",
+          "Exotic Armors",
+          "Game Mechanics"
+        ],
+        "unused": [
+          "Landing",
+          "OLD Episodic Artifact Perks",
+          "OLD Seasonal Artifact Perks",
+          "OLD Nether Mechanics",
+          "OLD Armor Mods",
+          "OLD Game Mechanics",
+          "OLD Exotic Armors"
+        ]
+      },
+      "tools": [
+        "tools/build-defs.mjs",
+        "tools/build-stats.mjs",
+        "tools/interactions/sources.mjs"
+      ],
+      "out": [
+        "data/defs.json",
+        "data/stats.json",
+        "data/interactions/src"
+      ],
+      "refresh": "npm run defs and node tools/build-stats.mjs --refresh.",
+      "snap": {
+        "fetched": "2026-11-15",
+        "entries": 1823,
+        "exotics": 142,
+        "setBonuses": 57
+      }
+    },
+    "aegis-endgame": {
+      "n": "Destiny 2: Endgame Analysis",
+      "by": "Aegis (@theaegisrelic)",
+      "kind": "sheet",
+      "status": "used",
+      "sheet": "1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY",
+      "url": "https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY/edit",
+      "license": "Used with Aegis's approval (reported by the owner)",
+      "credit": "Weapon and perk tiers from Aegis's Destiny 2: Endgame Analysis.",
+      "supplies": [
+        "PvE weapon tier and notes per weapon (25% of the PvE rating by default)",
+        "PvE tier for perks and origin traits he lists (default perk tiers)"
+      ],
+      "tabs": {
+        "used": [
+          "Autos",
+          "Bows",
+          "HCs",
+          "Pulses",
+          "Scouts",
+          "Sidearms",
+          "SMGs",
+          "BGLs",
+          "Fusions",
+          "Glaives",
+          "Shotguns",
+          "Snipers",
+          "Rocket Sidearms",
+          "Traces",
+          "HGLs",
+          "LFRs",
+          "LMGs",
+          "Rockets",
+          "Swords",
+          "Other",
+          "Exotic Weapons",
+          "Perks",
+          "Origin Traits"
+        ],
+        "unused": [
+          "Status",
+          "Changelog",
+          "Shopping List",
+          "Archetypes",
+          "Experimental",
+          "Exotic Armor (ignore)",
+          "Builds (ignore)",
+          "Set Bonuses",
+          "Artifact Mods",
+          "Fragments",
+          "Aspects",
+          "Subclasses",
+          "Encounters"
+        ]
+      },
+      "tools": [
+        "tools/build-ratings.mjs"
+      ],
+      "out": [
+        "data/ratings.json"
+      ],
+      "refresh": "npm run ratings.",
+      "snap": {
+        "fetched": "2026-11-18",
+        "rows": 889,
+        "weapons": 1641,
+        "perkTiers": 310,
+        "unmatched": 0
+      }
+    },
+    "aegis-boss-damage": {
+      "n": "Destiny 2: Boss Damage",
+      "by": "Aegis (@theaegisrelic)",
+      "kind": "sheet",
+      "status": "registered",
+      "sheet": "1_5wtBjRYHHxuF4oJKDb_iOGZs-wTkzB6RYbnyNLbuz4",
+      "url": "https://docs.google.com/spreadsheets/d/1_5wtBjRYHHxuF4oJKDb_iOGZs-wTkzB6RYbnyNLbuz4/edit",
+      "license": "Not cleared yet: confirm Aegis's approval covers this sheet before using its data",
+      "credit": "Boss damage testing from Aegis's Destiny 2: Boss Damage sheet.",
+      "supplies": [
+        "Weapons: base damage per weapon damage source (crit / body / other ticks), tested per patch",
+        "Abilities: base damage per ability damage source at 100 and 200 stat",
+        "Sustained and Swap: simulated DPS of single sources and rotation pieces",
+        "Ranking, Graphing, Fireteam: damage rotation tests",
+        "Bosses: boss health values; Pack Hunter and Bolt Charge scaling tests"
+      ],
+      "tabs": {
+        "used": [],
+        "unused": [
+          "Home",
+          "Changelog",
+          "Weapons",
+          "Abilties",
+          "Scaling (old)",
+          "Ranking (S29)",
+          "Graphing (S29)",
+          "Fireteam (S29)",
+          "Sustained",
+          "Swap",
+          "Bosses",
+          "Pack Hunter",
+          "Bolt Charge",
+          "Historical",
+          "Testing"
+        ]
+      },
+      "tools": [],
+      "out": [],
+      "refresh": "Not wired in yet.",
+      "snap": {}
+    },
+    "dim-wishlist": {
+      "n": "DIM community wish list (voltron)",
+      "by": "48klocs and the wish list curators",
+      "kind": "repo",
+      "status": "used",
+      "url": "https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt",
+      "home": "https://github.com/48klocs/dim-wish-list-sources",
+      "license": "MIT",
+      "credit": "DIM community wish list by 48klocs, with u/-seudonym-, u/zman2100's ShardItKeepIt rolls and the curators named in it.",
+      "supplies": [
+        "Curated PvE / PvP rolls per weapon (25% of the rating by default)",
+        "How often curators pick each perk and trait pair (default perk and combo tiers)"
+      ],
+      "tools": [
+        "tools/build-ratings.mjs"
+      ],
+      "out": [
+        "data/ratings.json"
+      ],
+      "refresh": "npm run ratings.",
+      "snap": {
+        "fetched": "2026-11-18",
+        "rolls": 289968,
+        "weapons": 1261
+      }
+    },
+    "dim-csv": {
+      "n": "Your DIM spreadsheet exports",
+      "by": "Destiny Item Manager",
+      "kind": "runtime",
+      "status": "runtime",
+      "url": "https://app.destinyitemmanager.com/",
+      "license": "Your own data",
+      "credit": "Weapons / Armor CSVs exported from DIM; tags and notes go back through DIM's importer.",
+      "supplies": [
+        "Your vault, tags and notes, kill counts, seasons and sources the API leaves out"
+      ],
+      "tools": [],
+      "out": [],
+      "refresh": "Each time you load new CSVs."
+    },
+    "dim-code": {
+      "n": "DIM source code (CSV and loadout formats)",
+      "by": "Destiny Item Manager team",
+      "kind": "code",
+      "status": "reference",
+      "url": "https://github.com/DestinyItemManager/DIM",
+      "license": "MIT",
+      "credit": "CSV columns, tag/notes import rules and the loadout link format follow DIM's code.",
+      "supplies": [
+        "CSV column names and import behaviour (reference/dim-spreadsheets.ts)",
+        "Loadout share link format (Send to DIM)"
+      ],
+      "tools": [],
+      "out": [
+        "reference/dim-spreadsheets.ts"
+      ],
+      "refresh": "Check when DIM changes its spreadsheet or loadout format."
+    },
+    "d2armorpicker": {
+      "n": "D2ArmorPicker",
+      "by": "Mijago",
+      "kind": "code",
+      "status": "reference",
+      "url": "https://d2armorpicker.com/",
+      "license": "AGPL-3.0; the author allowed Ghost to use and emulate the code with credit on About",
+      "credit": "The armor optimizer follows Mijago's D2ArmorPicker.",
+      "supplies": [
+        "The armor optimizer's method (stat mod table, tuning, reachable maxima)"
+      ],
+      "tools": [],
+      "out": [],
+      "refresh": "None."
+    },
+    "ghost-curated": {
+      "n": "Ghost's curated interactions",
+      "by": "Ghost (Claude and the owner)",
+      "kind": "curated",
+      "status": "used",
+      "url": "https://github.com/Nebula1080/ghost/tree/main/data/interactions",
+      "license": "Ghost's own",
+      "credit": "Read from Bungie, Clarity and Compendium text; every claim keeps its exact quote.",
+      "supplies": [
+        "What each subclass piece, exotic, perk, mod, set bonus and artifact perk creates, applies, grants or uses (synergies)",
+        "Keyword glossary",
+        "Champion stuns",
+        "Damage resistance amounts"
+      ],
+      "tools": [
+        "tools/interactions/check.js"
+      ],
+      "out": [
+        "data/interactions/pieces",
+        "data/interactions/glossary.json",
+        "data/interactions/glossary",
+        "data/interactions/breakers.json"
+      ],
+      "refresh": "Re-curate pieces whose quotes no longer match after a source refresh.",
+      "snap": {}
+    },
+    "ghost-perk-ratings": {
+      "n": "Your personal perk ratings",
+      "by": "You",
+      "kind": "runtime",
+      "status": "runtime",
+      "url": "",
+      "license": "Your own data",
+      "credit": "Your tier overrides and weights from the Perk ratings page.",
+      "supplies": [
+        "Perk and combo tier overrides, rating weights"
+      ],
+      "tools": [],
+      "out": [],
+      "refresh": "Live."
+    },
+    "bungie-press-art": {
+      "n": "Bungie press kits and Ghost art credits",
+      "by": "Bungie, Inc. and the artists credited in data/art.json",
+      "kind": "art",
+      "status": "used",
+      "url": "https://press.bungie.com/Destiny-2",
+      "license": "Bungie press materials; artists credited",
+      "credit": "Backdrops from Bungie press kits; art credits listed on About.",
+      "supplies": [
+        "View backdrops, subclass art, About art"
+      ],
+      "tools": [],
+      "out": [
+        "data/art",
+        "data/art.json"
+      ],
+      "refresh": "None."
+    },
+    "lightgg": {
+      "n": "light.gg",
+      "by": "light.gg",
+      "kind": "site",
+      "status": "retired",
+      "url": "https://www.light.gg/",
+      "license": "No API; not redistributed",
+      "credit": "Links only.",
+      "supplies": [
+        "Nothing since 2026-11-17 (ratings moved to Ghost's own); item pages are linked from the Subclasses viewer"
+      ],
+      "tools": [
+        "tools/lightgg-scraper.js"
+      ],
+      "out": [],
+      "refresh": "None."
+    }
+  }
+}
