@@ -671,6 +671,59 @@ const Core = (() => {
     if (x.r && typeof x.r === 'object') out.r = prepUserRatings(x.r);
     return out;
   }
+  // Aegis's Endgame Analysis, every tab Ghost reads (data/aegis.json from tools/build-aegis.mjs). Untrusted sheet text:
+  // rebuilt field by field from a fixed spec (strings capped, arrays of strings, tiers checked); the page escapes all of it.
+  // Shape: w [weapon rows] + wh {hash: row}, x [exotic rows] + xh, p {normName: perk / origin trait}, arch {cols, rows},
+  // sb {normBonus: set bonus}, fr {normName: fragment}, asp {normName: aspect}, am {normName: [artifact perk rows]}, keys {tab: {mark: meaning}}.
+  const AE_MARKS = new Set(['✔', '▲', '!', '✖', '']);
+  function prepAegis(raw) {
+    const A = { w: [], wh: new Map(), x: [], xh: new Map(), p: new Map(), arch: { cols: [], rows: [] }, sb: new Map(), fr: new Map(), asp: new Map(), am: new Map(), keys: {}, tabs: [] };
+    if (!raw || typeof raw !== 'object') return A;
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    const arr = (v, n, len) => (Array.isArray(v) ? v : []).slice(0, n).map(x => str(x, len)).filter(Boolean);
+    const num = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi ? v : 0;
+    const rec = (o, spec) => { o = obj(o); const r = {}; for (const [k, t] of Object.entries(spec)) r[k] = t === 't' ? (isTier(o[k]) ? o[k] : '') : t === 'n' ? num(o[k], 9999) : t === 'm' ? (AE_MARKS.has(o[k]) ? o[k] : '') : Array.isArray(t) ? arr(o[k], t[0], t[1]) : str(o[k], t); return r; };
+    const name = (k, r) => typeof k === 'string' && r.n && k === norm(r.n);
+    A.tabs = arr(raw.tabs, 60, 40);
+    for (const [tab, m] of Object.entries(obj(raw.keys)).slice(0, 60)) { const o = {}; for (const [k, v] of Object.entries(obj(m)).slice(0, 12)) if (typeof k === 'string' && k.length <= 3) o[k] = str(v, 160); A.keys[str(tab, 40)] = o; }
+    const W = { n: 80, v: 80, tab: 'n', t: 't', r: 'n', of: 'n', s: 10, el: 20, f: 40, src: 60, am: 10, up: 10, note: 600 };
+    for (const w of (Array.isArray(raw.w) ? raw.w : []).slice(0, 3000)) {
+      const r = rec(w, W); const rc = obj(obj(w).rec);
+      r.rec = { b: arr(rc.b, 8, 80), m: arr(rc.m, 8, 80), mw: arr(rc.mw, 4, 40), p1: arr(rc.p1, 8, 80), p2: arr(rc.p2, 8, 80), o: arr(rc.o, 8, 80) };
+      r.x = {}; for (const [k, v] of Object.entries(obj(obj(w).x)).slice(0, 6)) if (/^(Shield|Charge|Impact|Stun)$/.test(k)) r.x[k] = str(v, 40);
+      r.tabName = A.tabs[r.tab] || ''; if (r.n && r.t) A.w.push(r); else A.w.push(null);
+    }
+    for (const [h, i] of Object.entries(obj(raw.wh))) if (/^\d{1,10}$/.test(h) && A.w[int(i, 0, A.w.length - 1)]) A.wh.set(h, A.w[i]);
+    A.w = A.w.filter(Boolean);
+    const X = { n: 80, t: 't', s: 10, am: 10, ty: 20, tags: [4, 30], d: 600, roam: 'm', dps: 'm', chall: 'm', speed: 'm', u: 600 };
+    for (const x of (Array.isArray(raw.x) ? raw.x : []).slice(0, 400)) { const r = rec(x, X); A.x.push(r.n && r.t ? r : null); }
+    for (const [h, i] of Object.entries(obj(raw.xh))) if (/^\d{1,10}$/.test(h) && A.x[int(i, 0, A.x.length - 1)]) A.xh.set(h, A.x[i]);
+    A.x = A.x.filter(Boolean);
+    const P = { n: 80, k: 2, t: 't', r: 'n', of: 'n', s: 10, tags: [4, 30], tr: 600, ef: 600, en: 600, d: 600, u: 600, nw: 300 };
+    for (const [k, v] of Object.entries(obj(raw.p)).slice(0, 2000)) { const r = rec(v, P); if (name(k, r) && r.t) A.p.set(k, r); }
+    const ac = obj(raw.arch); A.arch.cols = arr(ac.cols, 60, 60);
+    for (const a of (Array.isArray(ac.rows) ? ac.rows : []).slice(0, 400)) { const r = rec(a, { w: 40, f: [3, 40], t: 't', note: 600 }); r.v = (Array.isArray(obj(a).v) ? a.v : []).slice(0, A.arch.cols.length).map(x => str(x, 20)); if (r.w && r.f.length) A.arch.rows.push(r); }
+    const SB = { n: 80, set: [2, 60], pcs: 'n', t: 't', r: 'n', of: 'n', s: 10, tags: [4, 30], tr: 600, ef: 600, d: 600 };
+    for (const [k, v] of Object.entries(obj(raw.sb)).slice(0, 1000)) { const r = rec(v, SB); if (name(k, r) && r.t) A.sb.set(k, r); }
+    const FR = { n: 80, sc: 20, t: 't', r: 'n', of: 'n', tags: [4, 30], tr: 600, ef: 600, st: 80, u: 600 };
+    for (const [k, v] of Object.entries(obj(raw.fr)).slice(0, 500)) { const r = rec(v, FR); if (name(k, r) && r.t) A.fr.set(k, r); }
+    const AS = { n: 80, sc: 20, cls: 4, fs: 10, t: 't', r: 'n', of: 'n', tr: 600, ef: 600, u: 600 };
+    for (const [k, v] of Object.entries(obj(raw.asp)).slice(0, 500)) { const r = rec(v, AS); if (name(k, r) && r.t) A.asp.set(k, r); }
+    const AM = { n: 80, art: 60, col: 4, t: 't', tags: [4, 30], tr: 600, ef: 600, d: 600 };
+    for (const [k, list] of Object.entries(obj(raw.am)).slice(0, 1000)) { const rows = (Array.isArray(list) ? list : []).slice(0, 8).map(v => rec(v, AM)).filter(r => name(k, r) && r.t); if (rows.length) A.am.set(k, rows); }
+    return A;
+  }
+  // Aegis's archetype rows for a weapon: his weapon name ("Hand cannon", "Grenade launcher - drum") + frame (first line of
+  // his Frame cell; later lines are his test conditions, e.g. "Accelerated Coils") vs Bungie's type, ammo and frame.
+  const AE_TYPE = { combatbow: 'bow', submachinegun: 'smg' };
+  function aegisArch(A, type, frame, ammo) {
+    if (!A || !type || !frame) return [];
+    let t = norm(type); t = AE_TYPE[t] || t;
+    if (t === 'grenadelauncher') t += /heavy|power/i.test(ammo || '') ? 'drum' : 'breech';
+    const f = norm(String(frame).replace(/\s*frame$/i, ''));
+    return A.arch.rows.filter(r => norm(r.w) === t && norm(r.f[0] || '') === f);
+  }
+
   function prepUserRatings(raw) {
     const U = { p: {}, c: {}, w: { ...DEFAULT_WEIGHTS } };
     if (!raw || typeof raw !== 'object') return U;
@@ -2122,7 +2175,7 @@ const Core = (() => {
     return { kind: e[0], now: e[1].map(row).filter(Boolean), old: e[2].map(row).filter(Boolean) };
   }
 
-  return { stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();

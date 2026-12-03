@@ -192,6 +192,31 @@ for (const tab of ['Perks', 'Origin Traits']) for (const r of aeSheet[tab] || []
   for (const t of named(k, t => /barrel|magazine|trait|origin/.test(t.kind))) if (!has(t, 'aegis-endgame')) add(t, { s: 'aegis-endgame', w: `PvE perk tier ${String(r.Tier).trim()}`, g: 'Perk ratings (default PvE tier)', raw: aeRaw(tab, x => x === r, false) });
 }
 
+// data/aegis.json (tools/build-aegis.mjs): every column of the 27 tabs, shown in description panels and the item panel
+const AEJ = fs.existsSync(path.join(ROOT, 'data/aegis.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/aegis.json'), 'utf8')) : null;
+if (AEJ) {
+  const val = pairs => ({ t: 'value', x: cut(pairs.filter(([, v]) => v && (!Array.isArray(v) || v.length)).map(([l, v]) => `${l}: ${Array.isArray(v) ? v.join(', ') : v}`).join('\n'), 2000) });
+  const G = 'Description panels (Builds, Subclasses, item panel, Perk ratings)';
+  const tabOf = { fr: 'Fragments', asp: 'Aspects', sb: 'Set Bonuses' };
+  const kindOf = { fr: 'fragment', asp: 'aspect', sb: 'set bonus' };
+  for (const key of ['fr', 'asp', 'sb']) for (const [k, r] of Object.entries(AEJ[key])) for (const t of named(k, t => t.kind === kindOf[key]))
+    add(t, { s: 'aegis-endgame', w: `Tier ${r.t}, trigger, effect and notes (${tabOf[key]} tab)`, g: G + ', tier badge in Builds pickers and the Subclasses index', raw: val([['Tab', tabOf[key]], ['Tier', r.t], ['Rank', r.r ? `#${r.r} of ${r.of}` : ''], ['Subclass', r.sc], ['Class', r.cls], ['Fragment slots', r.fs], ['Set', r.set], ['Pieces', r.pcs], ['Tags', r.tags], ['Trigger', r.tr], ['Effect', r.ef], ['Stats', r.st], ['Usage', r.u], ['Notes', r.d]]) });
+  for (const [k, list] of Object.entries(AEJ.am)) for (const t of named(k, t => t.kind === 'artifact perk')) for (const r of list)
+    add(t, { s: 'aegis-endgame', w: `Tier ${r.t}, trigger, effect and notes (Artifact Mods tab)`, g: G + ', tier badge on the artifact board', raw: val([['Tab', 'Artifact Mods'], ['Artifact', r.art], ['Column', r.col], ['Tier', r.t], ['Tags', r.tags], ['Trigger', r.tr], ['Effect', r.ef], ['Notes', r.d]]) });
+  for (const [k, r] of Object.entries(AEJ.p)) for (const t of named(k, t => /barrel|magazine|trait|origin/.test(t.kind)))
+    add(t, { s: 'aegis-endgame', w: 'Trigger, effect, enhancement and notes', g: G, raw: val([['Tab', r.k === 'o' ? 'Origin Traits' : 'Perks'], ['Rank', r.r ? `#${r.r} of ${r.of}` : ''], ['Tags', r.tags], ['Trigger', r.tr], ['Effect', r.ef], ['Enhanced', r.en], ['Notes', r.d], ['Usage', r.u], ['Notable weapons', r.nw]]) });
+  const aeSeen = new Set();
+  // collectively: how many of his weapon rows recommend each perk
+  const recBy = new Map();
+  for (const w of AEJ.w) for (const [col, list] of Object.entries(w.rec)) for (const p of list) { const k = norm(p); if (!recBy.has(k)) recBy.set(k, []); recBy.get(k).push(`${w.n} (${AEJ.tabs[w.tab]}, Tier ${w.t})`); }
+  for (const [k, ws] of recBy) for (const t of named(k, t => /barrel|magazine|trait|origin|masterwork/.test(t.kind)))
+    add(t, { s: 'aegis-endgame', w: `Recommended on ${ws.length} weapon${ws.length === 1 ? '' : 's'} in his weapon tabs`, g: 'Item panel, Aegis’s recommended perks', raw: val([['Recommended on', ws.slice(0, 40)]]) });
+  for (const [h, i] of Object.entries(AEJ.wh)) { const r = AEJ.w[i]; const n = API.i[h]?.[0]; const t = n && T.get('w:' + norm(n)); if (!t || aeSeen.has('r' + t.id)) continue; aeSeen.add('r' + t.id);
+    add(t, { s: 'aegis-endgame', w: 'Recommended roll, rank, season, source, reserves', g: 'Item panel, Aegis section', raw: val([['Tab', AEJ.tabs[r.tab]], ['Version', r.v], ['Rank', `#${r.r} of ${r.of}`], ['Barrel', r.rec.b], ['Magazine', r.rec.m], ['Masterwork', r.rec.mw], ['Trait 1', r.rec.p1], ['Trait 2', r.rec.p2], ['Origin', r.rec.o], ['Season', r.s], ['Source', r.src], ['Reserves', r.am], ['⬆️', r.up]]) }); }
+  for (const [h, i] of Object.entries(AEJ.xh)) { const r = AEJ.x[i]; const n = API.i[h]?.[0]; const t = n && T.get('w:' + norm(n)); if (!t || aeSeen.has('x' + t.id)) continue; aeSeen.add('x' + t.id);
+    add(t, { s: 'aegis-endgame', w: 'Roam / DPS / Challenge / Speed marks, tags, description', g: 'Item panel, Aegis section; weapon pickers', raw: val([['Tab', 'Exotic Weapons'], ['Roam', r.roam], ['DPS', r.dps], ['Challenge', r.chall], ['Speed', r.speed], ['Tags', r.tags], ['Description', r.d], ['Usage', r.u], ['Ammo type', r.ty], ['Reserves', r.am]]) }); }
+}
+
 // ---------- DIM wish list ----------
 const WL = new Map(); // hash -> {n, b:[[line, note, count, first]]}
 {
@@ -352,6 +377,9 @@ function category(g, t, id) {
   if ((g === 'noClarity' || g === 'noCompendium') && /barrel|magazine/.test(t.kind)) return 'expected';
   if (g === 'noCompendium' && t.kind === 'armor mod' && /^[+-]|Tuning|Balanced|^Minor | Mod$| Forged$|Artifice/.test(t.n)) return 'expected';
   if (g === 'noClarity' && /grenade|melee|super/.test(t.kind)) return 'expected';
+  // scopes, sights and grips: Bungie's text is only stat changes ("• Increases range"), so there is no effect to rate
+  if (g === 'noRating' && /barrel|magazine/.test(t.kind)) { const d = (D.pw?.[norm(t.n)] || D.pi[norm(t.n)])?.[2] || ''; const b = d.split('•').slice(1).map(x => x.trim()).filter(Boolean);
+    if (b.length && b.every(x => /^(slightly |greatly )?(increases|decreases|controls) /i.test(x))) return 'expected'; }
   return 'gap';
 }
 for (const [k, g] of Object.entries(health.gaps)) {
