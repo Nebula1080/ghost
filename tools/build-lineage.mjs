@@ -157,8 +157,10 @@ function locate(html, k, label) {
 }
 const dcEntry = (k, label, html, what) => { const rw = locate(html, k, label); return rw && { s: 'compendium', w: what, g: label ? `Compendium block (${label})` : 'Compendium block', raw: rw }; };
 for (const [k, v] of Object.entries(D.dc)) {
-  const html = v.h || D.dcx?.[v.x]; if (!html) continue;
-  for (const t of named(k, isPlugLike)) add(t, dcEntry(k, v.s, html, v.x ? 'Exotic weapon notes (shared)' : 'Notes'));
+  // element versions of armor mods: locate the family's own cell; Ghost swapped "Mod-Element Matching" for the element
+  const html = v.f ? D.dc[v.f]?.h : (v.h || D.dcx?.[v.x]); if (!html) continue;
+  const what = v.f ? `Notes from the ${v.s.split(' · ')[1]?.split(',')[0] || 'family'} entry${v.el ? `, with "Mod-Element Matching" read as ${v.el}` : ''}` : v.x ? 'Exotic weapon notes (shared)' : 'Notes';
+  for (const t of named(k, isPlugLike)) add(t, v.f ? (e => e && { ...e, raw: { ...e.raw, hl: e.raw.hl.slice(0, 1) } })(dcEntry(v.f, v.s, html, what)) : dcEntry(k, v.s, html, what));
 }
 for (const [k, html] of Object.entries(D.dcx || {})) for (const t of named(k, t => t.kind === 'exotic weapon')) add(t, dcEntry(k, 'Exotic Weapons', html, 'Exotic weapon notes'));
 for (const [k, v] of Object.entries(D.dc)) if (v.h) for (const t of named(k, t => t.kind === 'exotic armor')) add(t, dcEntry(k, v.s, v.h, 'Exotic armor notes'));
@@ -348,13 +350,14 @@ function category(g, t, id) {
   }
   if (/^Empty |^Base (Barrel|Magazine|Frame|Grip|Battery|Launch Tube)$|Tracker$/.test(t.n)) return 'expected';
   if ((g === 'noClarity' || g === 'noCompendium') && /barrel|magazine/.test(t.kind)) return 'expected';
-  if (g === 'noCompendium' && t.kind === 'armor mod' && /^[+-]|Tuning|Balanced/.test(t.n)) return 'expected';
+  if (g === 'noCompendium' && t.kind === 'armor mod' && /^[+-]|Tuning|Balanced|^Minor | Mod$| Forged$|Artifice/.test(t.n)) return 'expected';
   if (g === 'noClarity' && /grenade|melee|super/.test(t.kind)) return 'expected';
   return 'gap';
 }
 for (const [k, g] of Object.entries(health.gaps)) {
   g.n = g.ids.length;
   g.cat = g.ids.map(id => category(k, T.get(id), id));
+  g.open = g.cat.filter(c => c === 'gap').length; // old / basic / expected are accepted as empty (owner decision 2026-12-03)
   g.by = {};
   g.ids.forEach((id, i) => { const kk = T.get(id).kind + '|' + g.cat[i]; g.by[kk] = (g.by[kk] || 0) + 1; });
 }

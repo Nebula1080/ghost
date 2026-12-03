@@ -383,6 +383,44 @@ for (const [tab, gid] of Object.entries(TABS)) {
   }
 }
 
+// ---------- element versions of armor mods (Compendium describes each family once) ----------
+// The Armor Mods tab has one entry per family ("Siphon", "Loader", "Targeting"...) written as "Mod-Element Matching".
+// Each element version ("Arc Siphon", "Unflinching Void Aim", "Will of Light (Solar)") gets its family's text with
+// that phrase replaced by its own element; `f` / `el` record that Ghost filled the element in (Data Lineage shows it).
+const EL_WORDS = ['Arc', 'Solar', 'Void', 'Stasis', 'Strand', 'Kinetic', 'Harmonic'];
+const elName = el => el === 'Harmonic' ? 'Harmonic (your subclass element)' : el;
+const famOf = n => {
+  let m;
+  // two-element siphons (Arc/Stasis Dual Siphon, Kinetic Charge Siphon...): the elements come from Bungie's own text
+  if (/Siphon/.test(n)) { const d = (pa[norm(n)] || pi[norm(n)] || [])[2] || ''; m = /Rapid (\w+) or (\w+) weapon/.exec(d); if (m) return ['Siphon', `${m[1]} or ${m[2]}`]; }
+  m = new RegExp(`^(${EL_WORDS.join('|')}) (.+)$`).exec(n); if (m) return [m[2], m[1]];
+  m = new RegExp(`^Unflinching (${EL_WORDS.join('|')}) Aim$`).exec(n); if (m) return ['Unflinching Aim', m[1]];
+  m = new RegExp(`^(.+) \\((${EL_WORDS.join('|')})\\)$`).exec(n); if (m) return [m[1], m[2]];
+  m = /^(Special|Heavy) (Ammo Finder|Ammo Scout)$/.exec(n); if (m) return [m[2], ''];
+  return null;
+};
+// families whose text names no element: where the element goes (Bungie's text for these says the element)
+const FAM_FILL = { holster: [/Stowed Weapons/, el => `Stowed ${el} Weapons`], willoflight: [/Weapon Damage/, el => `${el} Weapon Damage`] };
+const MATCH_RE = /Mod-Element[- ]Matching|Mod-Matching Elemental|Mod-Element-Matching|Mod-Matching/g;
+let famFilled = 0;
+const modNames = new Set(Object.values(am).flatMap(l => l.map(x => x[0])));
+for (const t of [pi, pa]) for (const v of Object.values(t)) if (v[1] === 'a' && items[v[3]]) modNames.add(name(items[v[3]]));
+for (const n of modNames) {
+  const k = norm(n); if (!n || dc[k]) continue;
+  const fe = famOf(n); if (!fe) continue;
+  const fk = norm(fe[0]); const fam = dc[fk]; if (!fam?.h) continue;
+  let h = fam.h;
+  if (fe[1]) {
+    if (MATCH_RE.test(fam.h)) { MATCH_RE.lastIndex = 0; h = fam.h.replace(MATCH_RE, elName(fe[1])); }
+    else if (FAM_FILL[fk] && FAM_FILL[fk][0].test(fam.h)) h = fam.h.replace(FAM_FILL[fk][0], FAM_FILL[fk][1](elName(fe[1])));
+    else continue;
+    MATCH_RE.lastIndex = 0;
+  }
+  dc[k] = { h, s: `${fam.s} · ${fe[0]}${fe[1] ? `, ${fe[1]} version (Ghost filled in the element)` : ''}`, f: fk, ...(fe[1] ? { el: fe[1] } : {}) };
+  famFilled++;
+}
+console.log('armor mod element versions filled from their Compendium family:', famFilled);
+
 // ---------- masterworks and exotic catalysts ----------
 // mwp[normName]  = [[stat, value], …]: what a weapon masterwork plug adds (its non-conditional investment stats),
 //                  e.g. "Tier 5: Reload Speed" -> [["Reload", 5]]. Stat names match DIM's spreadsheet columns.
