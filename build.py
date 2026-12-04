@@ -144,6 +144,9 @@ if (ixd / 'glossary.json').exists():
         for r in recs:
             cls = r.get('cls') if isinstance(r.get('cls'), list) else ([r['cls']] if r.get('cls') else [])
             ix['m'][r['id']] = [r.get('n', ''), r.get('kind', ''), cls, r.get('subclasses') or [], (r.get('hashes') or [0])[0]]
+            # exotic weapons / armor: their exotic perks (name, role, Bungie's text) so the Subclasses sheet can say what the item does
+            if r.get('kind') in ('exoticArmor', 'exoticWeapon') and r.get('perks'):
+                ix['m'][r['id']].append([[str(x.get('n', ''))[:80], str(x.get('role', ''))[:20], str((x.get('src') or {}).get('bungie') or '')[:900]] for x in r['perks'][:6] if x.get('n')])
     # artifacts for the build maker (tools/interactions/sources.mjs): [{h, n, d, i, p: [[hash, name, tier, text, icon]]}]
     af = ixd / 'artifacts.json'
     if af.exists(): ix['art'] = json.loads(af.read_text(encoding='utf-8'))
