@@ -188,6 +188,12 @@ const exoticOnly = pi => {
   const best = tiers.sort((a, b) => Core.TIER_SCORE[b] - Core.TIER_SCORE[a])[0];
   return { tier: best, names: [...pi.names].slice(0, 3) };
 };
+// Aegis's recommended perks per weapon name (data/aegis.json from tools/build-aegis.mjs; every version of a weapon counts)
+const aeRec = new Map();
+{ const f = path.join(root, 'data/aegis.json');
+  if (fs.existsSync(f)) for (const w of JSON.parse(fs.readFileSync(f, 'utf8')).w) { const k = norm(w.n); if (!aeRec.has(k)) aeRec.set(k, new Set());
+    for (const col of ['b', 'm', 'p1', 'p2', 'o']) for (const p of w.rec[col] || []) aeRec.get(k).add(norm(p)); }
+  else console.log('warning: data/aegis.json missing; run node tools/build-aegis.mjs first'); }
 const shareTier = s => s >= 0.5 ? 'S' : s >= 0.3 ? 'A' : s >= 0.18 ? 'B' : s >= 0.08 ? 'C' : s > 0 ? 'D' : 'E';
 const MODE_LABEL = { e: 'PvE', p: 'PvP' };
 const PK = {};
@@ -199,10 +205,19 @@ for (const [k, pi] of perkInfo) {
     // a perk only exotic weapons roll (Cosmology, Anticipation...): Aegis's tier for that exotic, from his Exotic Weapons tab
     if (m === 'e') { const ex = exoticOnly(pi); if (ex) { row[3] = ex.tier; row[5] = `Aegis's Endgame Analysis: Tier ${ex.tier} for ${ex.names.join(' / ')}, the only ${ex.names.length > 1 ? 'weapons' : 'weapon'} with this perk`; continue; } }
     const avail = [...pi.names].filter(n => covered[m].has(n)).length;
-    if (avail < 4) continue; // too few curated weapons to say anything
     const got = [...(listed[m].get(k) || [])].filter(n => pi.names.has(n)).length;
-    row[m === 'e' ? 3 : 4] = shareTier(got / avail);
-    row[ai + 1] = `Picked in ${got} of ${avail} curated ${MODE_LABEL[m]} wish lists for weapons that can roll it`;
+    // PvE also: how often Aegis recommends it on the weapons in his weapon tabs that can roll it (user decision 2026-12-03).
+    // He names one best pick per column, so a perk he doesn't name isn't a bad perk: the signal only raises a tier
+    // (the higher of the two shares counts; each needs 4+ weapons).
+    const aeN = m === 'e' ? [...pi.names].filter(n => aeRec.has(norm(n))) : [];
+    const aeGot = aeN.filter(n => aeRec.get(norm(n)).has(k)).length;
+    const parts = [], why = [];
+    if (avail >= 4) { parts.push(got / avail); why.push(`picked in ${got} of ${avail} curated ${MODE_LABEL[m]} wish lists`); }
+    if (aeN.length >= 4) { parts.push(aeGot / aeN.length); why.push(`recommended on ${aeGot} of ${aeN.length} weapons in Aegis's Endgame Analysis`); }
+    if (!parts.length) continue; // too few curated weapons to say anything
+    const best = Math.max(...parts); row[m === 'e' ? 3 : 4] = shareTier(best);
+    const txt = why.join('; ') + ' (weapons that can roll it)' + (parts.length > 1 ? `; the higher counts (${parts[0] >= parts[1] ? 'wish lists' : 'Aegis'})` : '');
+    row[ai + 1] = txt[0].toUpperCase() + txt.slice(1);
   }
   // frame / element scope for the filters: weapon types and elements that can roll it
   row.push([...pi.types].sort().slice(0, 20), pi.els.size === 1 ? [...pi.els][0] : '');
