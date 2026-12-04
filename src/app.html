@@ -1748,7 +1748,10 @@ function openItem(id, paneId, focusPerk) {
   d.style.setProperty('--rc', rarityColor(it.rarity)); d.style.setProperty('--el', elc && elc !== 'transparent' ? elc : rarityColor(it.rarity));
   d.classList.toggle('gilt', GILT_EXOTICS.includes(it.hash));
   const rv = it.kind === 'weapon' && it.rating != null ? it.rating : null;
-  d.innerHTML = `<div class="d-scroll"><div class="hero">${art?.shot ? `<img class="shot" src="${esc(art.shot)}" alt="" decoding="async">` : ''}
+  // compact header: slides in at the panel top once the name and facts scroll away (icon, name, element, ammo,
+  // breaker, power, rating); a click on it scrolls back up. aria-hidden: it repeats what the full header says.
+  const mini = `<div class="d-mini" aria-hidden="true"><div>${itemIcon(it, 36)}<span class="mn">${esc(it.name)}</span><span class="mf">${it.element ? elIcon(it.element) : ''}${it.ammo ? ammoIcon(it.ammo) : ''}${Core.anyBreaker(it) ? breakerIcon(it.breaker) : ''}${it.power != null ? `<span>${esc(it.power)}</span>` : ''}</span>${it.kind === 'weapon' ? `<svg class="ring mring" viewBox="0 0 66 66" style="--d:${rv == null ? 0 : (rv / 100 * 182).toFixed(0)};--mc:${rateColor(rv)}"><circle class="tr" cx="33" cy="33" r="29"/><circle class="vl" cx="33" cy="33" r="29" transform="rotate(-90 33 33)"/><text x="33" y="40">${rv ?? '–'}</text></svg>` : ''}</div></div>`;
+  d.innerHTML = `<div class="d-scroll">${mini}<div class="hero">${art?.shot ? `<img class="shot" src="${esc(art.shot)}" alt="" decoding="async">` : ''}
       <div class="hin">${itemIcon(it, 64)}<div style="flex:1"></div>
       ${it.kind === 'weapon' ? `<svg class="ring rbd-ring"${rbdAttr(it)} viewBox="0 0 66 66" style="--d:${rv == null ? 0 : (rv / 100 * 182).toFixed(0)};--mc:${rateColor(rv)}" ><title>Rating ${rv ?? 'not rated'}: show the breakdown</title><circle class="tr" cx="33" cy="33" r="29"/><circle class="vl" cx="33" cy="33" r="29" transform="rotate(-90 33 33)"/><text x="33" y="40">${rv ?? '–'}</text></svg>` : ''}</div></div>
     <div class="d-head" style="--rc:${rarityColor(it.rarity)}">
@@ -1772,6 +1775,16 @@ function openItem(id, paneId, focusPerk) {
       <div class="sec stat-pill">Item ID ${esc(it.id)} · Hash ${esc(it.hash)}</div>
     </div></div>
     <div class="d-foot"><div class="mtags">${TAGS.map(([v, l, i]) => `<button class="tagbtn${(it.tag || '') === v ? ' on' : ''}" data-tag="${v}" title="${l}">${i}<small>${l}</small></button>`).join('')}</div><button class="btn" id="dRevert" ${S.edits[it.id] ? '' : 'disabled'}>Revert to DIM</button><span class="grow"></span><button class="btn primary" id="dClose">Done</button></div>`;
+  {
+    const sc = d.querySelector('.d-scroll'), facts = d.querySelector('.d-head .facts'), hero = d.querySelector('.hero');
+    let lim = 1e9, raf = 0;
+    const measure = () => { lim = facts ? facts.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop - 52 : 160; };
+    const paint = () => { raf = 0; const y = sc.scrollTop; d.classList.toggle('mini', y > lim); if (hero) hero.style.setProperty('--hp', Math.min(1, y / (hero.offsetHeight || 1)).toFixed(3)); };
+    d.classList.remove('mini'); requestAnimationFrame(() => { measure(); paint(); });
+    sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    new ResizeObserver(() => { measure(); paint(); }).observe(sc);
+    d.querySelector('.d-mini > div').onclick = () => sc.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
   d.querySelectorAll('.tagbtn').forEach(b => b.onclick = () => {
     setItemEdit(it, { tag: b.dataset.tag }); d.querySelectorAll('.tagbtn').forEach(x => x.classList.toggle('on', x.dataset.tag === b.dataset.tag)); afterEdit();
   });

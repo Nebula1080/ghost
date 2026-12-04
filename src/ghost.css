@@ -455,7 +455,21 @@ a{color:var(--light)}
 /* phone: give the content the screen. Quick filters stay one swipeable row. Pages scroll as a whole; body.compact
    (app.html: on whenever the page is scrolled off its very top or an item panel is open) only slims the top bar.
    The pane menu scrolls within the space it has (max-height set on open). */
-.d-scroll{display:contents}
+.d-scroll{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.d-scroll .d-body{overflow:visible;flex:none}
+/* item panel: the art fades as it scrolls away, and a compact header slides in at the top */
+#drawer .hero .hin,#drawer .hero img.shot{opacity:calc(1 - var(--hp,0) * .85)}
+.d-mini{position:sticky;top:0;z-index:8;height:0}
+.d-mini>div{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:8px 22px;cursor:pointer;background:color-mix(in srgb,var(--bg2) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .2s var(--ease),transform .3s var(--ease)}
+.d-mini>div>*{opacity:0;transform:translateY(-6px);transition:opacity .22s var(--ease),transform .3s var(--ease)}
+#drawer.mini .d-mini>div,#drawer.mini .d-mini>div>*{opacity:1;transform:none;pointer-events:auto}
+#drawer.mini .d-mini>div>:nth-child(2){transition-delay:.04s}#drawer.mini .d-mini>div>:nth-child(3){transition-delay:.08s}#drawer.mini .d-mini>div>:nth-child(4){transition-delay:.12s}
+.d-mini .mn{flex:1;min-width:0;font:400 18px/1.2 var(--ui);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-mini .mf{display:flex;align-items:center;gap:8px;flex:none;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+.d-mini .mf img{width:18px;height:18px;margin:0}
+.d-mini .mring{width:36px;height:36px;flex:none}.d-mini .mring circle{stroke-width:4}
+@media (prefers-reduced-motion:reduce){.d-mini>div,.d-mini>div>*{transition:opacity .01s}}
+@media (max-width:760px){.d-mini>div{padding:6px 16px}.d-mini .mn{font-size:16px}}
 .mrevert,.grab .gx,.lshort{display:none}
 @media (max-width:760px){
   html,body{overscroll-behavior-y:none}
