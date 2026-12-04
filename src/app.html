@@ -3910,7 +3910,7 @@ function aegisWeaponHtml(it) {
     const r = w.rec; const rows = [['Barrel', r.b], ['Magazine', r.m], ['Masterwork', r.mw], ['Trait 1', r.p1], ['Trait 2', r.p2], ['Origin trait', r.o]].filter(x => x[1].length);
     out.push(`<div class="rsrc"><b>${esc(w.tabName)}${aeRank(w)}</b>${w.v ? ` · ${esc(w.v)}` : ''}</div>`);
     if (rows.length) out.push(`<div class="rwmh">Aegis’s recommended perks</div><dl class="aerec">${rows.map(([l, a]) => `<dt>${esc(l)}</dt><dd>${list(a)}</dd>`).join('')}</dl>`);
-    const facts = [['Season', w.s], ['Source', w.src], ['Reserves', w.am], ['⬆️ (Aegis’s column)', w.up], ...Object.entries(w.x)].filter(x => x[1]);
+    const facts = [['Season', w.s], ['Source', w.src], ['Reserves', w.am], ['Upgradable (tiers 1–5, enhanced perks)', w.up], ...Object.entries(w.x)].filter(x => x[1]);
     if (facts.length) out.push(`<small class="rsrc">${facts.map(([l, v]) => `${esc(l)}: ${esc(v)}`).join(' · ')}</small>`);
   }
   const x = AEG.xh.get(h);
