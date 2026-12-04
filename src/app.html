@@ -129,7 +129,12 @@ body{overflow-wrap:normal;word-break:normal;hyphens:manual}
 .dctx{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:12px;line-height:1.4;color:var(--text)}
 .aetx{background:var(--panel2);border:1px solid var(--line);padding:6px 8px;font-size:12px;line-height:1.4;color:var(--text);display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
 .aetx dt{color:var(--muted);white-space:nowrap}.aetx dd{margin:0;white-space:pre-line}.aetx .aeh{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.aemk{display:inline-flex;gap:8px;flex-wrap:wrap}.aemk span{white-space:nowrap}.aemk b{display:inline-block;min-width:1.2em;text-align:center}
+.aeuse{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:4px 0 8px}
+.aeuse-c{--mc:var(--line);display:flex;flex-direction:column;gap:4px;padding:6px 8px;border:1px solid color-mix(in srgb,var(--mc) 45%,transparent);border-left:3px solid var(--mc);background:color-mix(in srgb,var(--mc) 8%,transparent)}
+.aeuse-l{display:flex;flex-direction:column;line-height:1.2}.aeuse-l small{opacity:.7;font-size:11px}
+.aeuse-v{display:inline-flex;align-items:center;gap:6px;font-weight:600}.aeuse-v i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:3px;background:var(--mc);color:#111;font-size:11px}
+.aeuse-m{--mc:var(--line);color:var(--mc);white-space:nowrap}
+.m-ok{--mc:#57bb8a}.m-via{--mc:#f2c94c}.m-sit{--mc:#ff9900}.m-bad{--mc:#e67c73}
 .aerec{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px;margin:6px 0}.aerec dt{color:var(--muted)}.aerec dd{margin:0}.aerec .have{color:var(--good,#7c6);font-weight:600}
 .aechip.tier{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;height:auto;margin:0 0 0 6px;padding:0 4px;font-size:10px;line-height:14px;font-weight:700;vertical-align:1px;color:var(--tc);background:none;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);border-radius:2px;flex:none}
 .sx-xps{display:grid;gap:10px;margin-top:10px}.sx-xp{border-left:2px solid var(--line);padding-left:10px}.sx-xp .ph2 b{font-size:14px}
@@ -726,21 +731,37 @@ function aegisInfo(name) {
 function aegisTierOf(name) { const k = Core.norm(String(name).replace(/^enhanced\s+/i, '')); return (AEG.p.get(k) || AEG.fr.get(k) || AEG.asp.get(k) || AEG.sb.get(k) || (AEG.am.get(k) || [])[0])?.t || ''; }
 // weapon pickers: Aegis's weapon tier, and for exotics his Roam / DPS / Challenge / Speed marks
 const aeWeaponChip = it => { const h = String(it.hash || ''); const x = AEG.xh.get(h), w = AEG.wh.get(h); const r = x || w; if (!r) return '';
-  return ` · <span class="aechip tier t${esc(r.t)}" title="Tier ${esc(r.t)} in ${AE_CREDIT}">${esc(r.t)}</span>${x ? ' ' + AE_MARK_L.map(([k, l]) => x[k] ? `${esc(l)} ${esc(x[k])}` : '').filter(Boolean).join(' ') : ''}`; };
+  return ` · <span class="aechip tier t${esc(r.t)}" title="Tier ${esc(r.t)} in ${AE_CREDIT}">${esc(r.t)}</span>${x ? ' ' + aeUseMini(x) : ''}`; };
 const aeChip = n => { const t = aegisTierOf(n); return t ? ` <span class="aechip tier t${esc(t)}" title="Tier ${esc(t)} in ${AE_CREDIT}">${esc(t)}</span>` : ''; };
 
 // Full detail block for one plug / perk / ability: Bungie text, Clarity, Data Compendium, light.gg link
+// one panel can pull the same text from several sources (an exotic's Compendium entry under the item and under each
+// of its perks, or the same entry filed under two names). seenText remembers what a panel already shows and reports
+// a block as a repeat when its words nearly match one already shown (same size, 90% shared), so it's dropped.
+function seenText(seen, html) {
+  const w = new Set(String(html || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').toLowerCase().match(/[a-z0-9%.?]+/g) || []);
+  if (w.size < 4) return false;
+  for (const o of seen) {
+    let c = 0; for (const x of w) if (o.has(x)) c++;
+    const lo = Math.min(w.size, o.size), hi = Math.max(w.size, o.size);
+    if (lo / hi >= 0.75 && c / lo >= 0.9) return true;
+  }
+  seen.push(w); return false;
+}
 function infoHtml(name, opt = {}) {
+  const seen = opt.seen || [];
   const i = Core.perkInfo(name, D, opt.ikind, opt.ph) || {};
   const enh = /^enhanced\s/i.test(name);
   const bd = opt.bd || i.bd;
   const hash = opt.hash || i.hash;
   const kind = opt.kind || TYPE_LABEL[i.ty] || '';
   const parts = [];
-  if (bd) parts.push(`<span class="src2">Bungie</span><div class="btxt">${esc(bd)}</div>`);
-  if (i.cl) parts.push(`<span class="src2">Clarity · ${esc(i.cl.ty)}</span><div class="cltx">${SH(enh && i.cl.e ? i.cl.e : i.cl.h)}</div>${i.cl.e && !enh ? `<details><summary class="stat-pill" style="cursor:pointer">Enhanced version</summary><div class="cltx">${SH(i.cl.e)}</div></details>` : ''}`);
-  if (i.dc?.h) parts.push(`<span class="src2">Data Compendium${i.dc.s ? ' · ' + esc(i.dc.s) : ''}</span><div class="dctx">${SH(i.dc.h)}</div>`);
-  if (opt.extra) parts.push(opt.extra);
+  if (bd && !seenText(seen, bd)) parts.push(`<span class="src2">Bungie</span><div class="btxt">${esc(bd)}</div>`);
+  if (i.cl && !seenText(seen, enh && i.cl.e ? i.cl.e : i.cl.h)) parts.push(`<span class="src2">Clarity · ${esc(i.cl.ty)}</span><div class="cltx">${SH(enh && i.cl.e ? i.cl.e : i.cl.h)}</div>${i.cl.e && !enh ? `<details><summary class="stat-pill" style="cursor:pointer">Enhanced version</summary><div class="cltx">${SH(i.cl.e)}</div></details>` : ''}`);
+  // on an exotic's sheet, a shared perk (The Fundamentals) can find another exotic's Compendium entry: skip those
+  const otherX = opt.xName && /exotic weapons ·/i.test(i.dc?.s || '') && Core.norm(String(i.dc.s).split('·').pop()) !== Core.norm(opt.xName);
+  if (i.dc?.h && !otherX && !seenText(seen, i.dc.h)) parts.push(`<span class="src2">Data Compendium${i.dc.s ? ' · ' + esc(i.dc.s) : ''}</span><div class="dctx">${SH(i.dc.h)}</div>`);
+  if (opt.extra) parts.push(typeof opt.extra === 'function' ? opt.extra(seen) : opt.extra);
   if (!opt.noAegis) { const ae = aegisInfo(name); if (ae) parts.push(ae); }
   if (!parts.length && !opt.quiet) parts.push('<div class="stat-pill">No description found in Bungie’s data, Clarity or the Data Compendium for this name.</div>');
   return `<div class="ph2">${opt.iconHtml || plugIcon(name, opt.sq ? 'sq xl' : 'xl', opt.icon ?? (opt.ikind ? pIdx(name, opt.ikind) : undefined))}<div><b>${esc(name)}</b><span class="kind">${esc(kind)}</span>${hash ? ` · <a href="https://www.light.gg/db/items/${esc(hash)}/" target="_blank" rel="noopener noreferrer" style="font-size:12px">light.gg</a>` : ''}</div></div>${parts.join('')}`;
@@ -1721,6 +1742,8 @@ function openItem(id, paneId, focusPerk) {
   const statLegend = (hasBase || Object.keys(mwI?.bonus || {}).length || catI?.state === 'has') ? `<div class="stat-legend"><span><i class="base"></i>Base</span><span><i class="mw"></i>Masterwork</span>${catI?.state === 'has' ? '<span><i class="cat"></i>Catalyst</span>' : ''}${hasBase ? '<span><i class="mod"></i>Mods &amp; tuning</span>' : ''}</div>` : '';
   const perkRows = socketsDrawer(it, hits);
   const ex = it.kind === 'weapon' && Core.norm(it.rarity) === 'exotic' ? D?.dcx?.[Core.norm(it.name)] : null;
+  // the drawer already shows the exotic's Compendium entry, so a clicked perk doesn't repeat it
+  const exSeen = () => { const s = []; if (ex) seenText(s, ex); return s; };
   const art = itemArt(it); const elc = it.element ? elColor(it.element) : '';
   d.style.setProperty('--rc', rarityColor(it.rarity)); d.style.setProperty('--el', elc && elc !== 'transparent' ? elc : rarityColor(it.rarity));
   d.classList.toggle('gilt', GILT_EXOTICS.includes(it.hash));
@@ -1780,7 +1803,7 @@ function openItem(id, paneId, focusPerk) {
       det.innerHTML = infoHtml(sp.n, { kind: `${set.n} · ${sp.c}-piece bonus`, bd: sp.d, icon: sp.i, sq: true, extra: dch && !Core.perkInfo(sp.n, D)?.dc ? `<span class="src2">Data Compendium · ${esc(set.n)}</span><div class="dctx">${SH(dch)}</div>` : '' });
     } else {
       const n = b.dataset.pk; const rel = it.perkRel?.[n];
-      det.innerHTML = infoHtml(n, { kind: b.dataset.kind, ikind: it.kind, ph: Core.intrinsicHash(it, n, D), sq: b.dataset.sq === '1', extra: `<span class="src2">Ghost rating</span><div class="btxt">PvE ${tierBadge(Core.perkTier(n, 'e', RT, UR))} · PvP ${tierBadge(Core.perkTier(n, 'p', RT, UR))} <button class="linkbtn" type="button" data-open-ratings>Change</button></div>` });
+      det.innerHTML = infoHtml(n, { kind: b.dataset.kind, ikind: it.kind, ph: Core.intrinsicHash(it, n, D), sq: b.dataset.sq === '1', seen: exSeen(), extra: `<span class="src2">Ghost rating</span><div class="btxt">PvE ${tierBadge(Core.perkTier(n, 'e', RT, UR))} · PvP ${tierBadge(Core.perkTier(n, 'p', RT, UR))} <button class="linkbtn" type="button" data-open-ratings>Change</button></div>` });
       det.insertAdjacentHTML('beforeend', perkActHtml(it, n) + modActHtml(it, n)); bindPerkAct(it, det, reopenItem); bindModAct(it, det, reopenItem);
     }
     // place the description directly under the clicked row: after the intrinsic / set / mods block,
@@ -2537,10 +2560,15 @@ function svSheet(id) {
   if (isX) {
     const xh = IX.m?.[id]?.[4]; const perks = IX.m?.[id]?.[5] || [];
     const ROLE_L = { intrinsic: 'Intrinsic', trait: 'Exotic trait', catalyst: 'Catalyst', exoticPerk: 'Exotic perk' };
-    const ph = perks.map(([n, r, bd]) => `<div class="sx-xp">${infoHtml(n, { kind: ROLE_L[r] || 'Perk', bd, quiet: true, ikind: p.src === 'xw' ? 'weapon' : 'armor' })}</div>`).join('');
-    const dx = p.src === 'xw' && D.dcx?.[Core.norm(p.n)] ? `<span class="src2">Data Compendium · exotic weapon</span><div class="dctx">${SH(D.dcx[Core.norm(p.n)])}</div>` : '';
-    const ae = p.src === 'xw' && xh ? aegisWeaponHtml({ hash: String(xh), perks: [] }) : '';
-    svXHead = infoHtml(p.n, { kind: SV_SRC[p.src], iconHtml: svIcon(p, 56), hash: xh || undefined, quiet: !!(ph || dx), extra: dx + (ae ? `<span class="src2">${AE_CREDIT}</span>${ae}` : '') + (ph ? `<div class="sx-xps">${ph}</div>` : '') });
+    // one shared `seen` list: the item's own text shows once at the top, and a perk only shows text not already above
+    const extra = seen => {
+      const dxh = p.src === 'xw' ? D.dcx?.[Core.norm(p.n)] : '';
+      const dx = dxh && !seenText(seen, dxh) ? `<span class="src2">Data Compendium · exotic weapon</span><div class="dctx">${SH(dxh)}</div>` : '';
+      const ae = p.src === 'xw' && xh ? aegisWeaponHtml({ hash: String(xh), perks: [] }) : '';
+      const ph = perks.map(([n, r, bd]) => `<div class="sx-xp">${infoHtml(n, { kind: ROLE_L[r] || 'Perk', bd, quiet: true, seen, xName: p.n, ikind: p.src === 'xw' ? 'weapon' : 'armor' })}</div>`).join('');
+      return dx + (ae ? `<span class="src2">${AE_CREDIT}</span>${ae}` : '') + (ph ? `<div class="sx-xps">${ph}</div>` : '');
+    };
+    svXHead = infoHtml(p.n, { kind: SV_SRC[p.src], iconHtml: svIcon(p, 56), hash: xh || undefined, quiet: true, extra });
   }
   modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${isX ? svXHead : infoHtml(p.n, { kind: p.src === 'set' ? svSetSub(p.n) : svCata(p.n) ? 'Exotic catalyst perk' : SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), icon: p.src === 'set' ? setPerk(p.n)?.i : undefined, bd: p.src === 'set' ? setPerk(p.n)?.d : undefined, ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
     ${n !== null ? `<p class="sx-ownline">${n ? `In your vault: ${isPerk ? `${n} weapon roll${n === 1 ? '' : 's'} with it` : `${n} cop${n === 1 ? 'y' : 'ies'}`}` : 'Not in your vault.'}</p>` : ''}
@@ -3915,6 +3943,15 @@ function bindList(v) {
 // item panel: everything else Aegis lists for this weapon: his recommended roll (perks this copy can roll are marked),
 // rank in his tab, season / source / reserves, exotic Roam / DPS / Chall / Speed marks, and his archetype row.
 const AE_MARK_L = [['roam', 'Roam'], ['dps', 'DPS'], ['chall', 'Challenge'], ['speed', 'Speed']];
+// what each column rates, and Aegis's key for the marks (✔ Optimal, ▲ Viable, ! Situational, ✖ Wasted)
+const AE_MARK_D = { roam: 'Roaming: open world and general play', dps: 'Boss DPS: single-target boss damage', chall: 'Challenge: how hard it is to use optimally', speed: 'Speed: speedrunning' };
+const AE_MARK_V = { '✔': ['ok', 'Optimal'], '▲': ['via', 'Viable'], '!': ['sit', 'Situational'], '✖': ['bad', 'Wasted'] };
+const aeUseHtml = x => {
+  const cells = AE_MARK_L.filter(([k]) => AE_MARK_V[x[k]]).map(([k, l]) => { const [c, w] = AE_MARK_V[x[k]]; const d = AE_MARK_D[k];
+    return `<div class="aeuse-c m-${c}" title="${esc(d)}: ${esc(w)}"><span class="aeuse-l"><b>${esc(l)}</b><small>${esc(d.replace(/^[^:]*: ?/, '') || d)}</small></span><span class="aeuse-v"><i aria-hidden="true">${esc(x[k])}</i>${esc(w)}</span></div>`; });
+  return cells.length ? `<div class="rwmh">Where it’s good <small>· Aegis</small></div><div class="aeuse">${cells.join('')}</div>` : '';
+};
+const aeUseMini = x => AE_MARK_L.filter(([k]) => AE_MARK_V[x[k]]).map(([k, l]) => { const [c, w] = AE_MARK_V[x[k]]; return `<span class="aeuse-m m-${c}" title="${esc(AE_MARK_D[k])}: ${esc(w)}">${esc(l)} ${esc(x[k])}</span>`; }).join(' ');
 function aegisWeaponHtml(it) {
   const h = String(it.hash || ''); const out = [];
   const have = new Set((it.perks || []).map(p => Core.norm(String(p.n).replace(/^enhanced\s+/i, ''))));
@@ -3929,8 +3966,7 @@ function aegisWeaponHtml(it) {
   }
   const x = AEG.xh.get(h);
   if (x) {
-    const key = AEG.keys['Exotic Weapons'] || {};
-    out.push(`<div class="rwmh">${aeTier(x.t, 'Exotic Weapons')} <small>· Exotic Weapons</small></div><div class="aemk">${AE_MARK_L.map(([k, l]) => x[k] ? `<span title="${esc(key[x[k]] || '')}">${esc(l)} <b>${esc(x[k])}</b> <small>${esc(key[x[k]] || '')}</small></span>` : '').join('')}</div>
+    out.push(`<div class="rwmh">${aeTier(x.t, 'Exotic Weapons')} <small>· Exotic Weapons</small></div>${aeUseHtml(x)}
       <dl class="aerec">${aeRow('Tags', x.tags)}${aeRow('What it does', x.d)}${aeRow('Usage', x.u)}${aeRow('Ammo type', x.ty)}${aeRow('Reserves', x.am)}${aeRow('Season', x.s)}</dl>`);
   }
   for (const a of Core.aegisArch(AEG, it.type, it.frame, it.ammo)) {
