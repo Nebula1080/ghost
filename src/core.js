@@ -1474,7 +1474,7 @@ const Core = (() => {
   const meetsNeed = (q, pieces) => !q || pieces.some(p => q.sub ? p.g === 'subclass' && q.sub.some(x => norm(p.n).includes(norm(x))) : p.g === 'weapon' && p.it && q.wty.includes(p.it.type));
   const needFull = (q, pieces) => q.sub ? ['super', 'melee', 'grenade', 'classAbility'].every(s => pieces.some(p => p.slot === s)) : pieces.filter(p => p.g === 'weapon').length > 2;
   const needText = q => (q.sub || q.wty.map(x => (/^[AEIOU]/.test(x) ? 'an ' : 'a ') + x)).join(' or ');
-  // how an exotic holds up (ph.exotics): [{ k: 'fades' | 'holds' | 'swap', l: label, d: why }]
+  // how an exotic holds up (ph.exotics): [{ k: 'fades' | 'holds' | 'swap' | 'cost', l: label, d: why }]
   function exoticLabels(n, ix) { const E = ix?.ph?.exotics, r = E?.pieces?.[norm(n)]; if (!r) return []; return Object.keys(E.kinds).filter(k => typeof r[k] === 'string').map(k => ({ k, l: E.kinds[k], d: r[k] })); }
   // { tier, base, role, note, off }: strength (0-10) and purpose bonus of one piece, before links. off = it does nothing here.
   function pieceWorth(pc, rest, ix, defs, role, copies = 0) {
@@ -1538,10 +1538,13 @@ const Core = (() => {
     // exotics built around one ability or weapon type do nothing for a job without it (ph.pieceNeeds)
     const needOf = pc => (pc.g === 'armor' || pc.g === 'weapon') ? ph.pieceNeeds?.[norm(pc.n)] : null;
     const idle = pieces.map((pc, i) => { const own = ev.fx.filter(f => f.i === i && !f.implicit); return !meetsNeed(needOf(pc), pieces) || (own.length > 0 && !own.some(f => f.ok)); });
+    const lost = [];
     const jobs = ph.checklist.map(j => {
       const by = []; let mods = 0, minor = 0;
       pieces.forEach((pc, i) => {
         const k = norm(pc.n); let w = 0, gives = []; if (j.not?.includes(k)) return;
+        // an exotic that takes this piece's job away (Hoarfrost-Z and your barricade)
+        const thief = pieces.find((p, n) => n !== i && p.g === 'armor' && !idle[n] && j.block?.[norm(p.n)]?.includes(k)); if (thief) { lost.push(`${thief.n} changes ${pc.n}, so it doesn’t count as a ${j.l.toLowerCase()}.`); return; }
         if (pc.g === 'weapon' && pc.it) {
           const x = ae?.xh?.get(String(pc.it.hash || ''));
           if ((j.wep || []).some(y => wepFits(pc.it, y)) || (j.mark && x?.[j.mark] === '✔')) w = 2; else if (j.mark && x?.[j.mark] === '▲') w = 1;
@@ -1562,7 +1565,7 @@ const Core = (() => {
       const n = by.reduce((a, x) => a + x.w, 0) - Math.max(0, minor - 1);   // small effects help, but never add up to the job
       return { id: j.id, l: j.l, d: j.d, fix: j.fix, need: j.need.includes(role), state: n >= 2 ? 'have' : n ? 'light' : 'none', by: by.sort((a, b) => b.w - a.w) };
     });
-    const notes = []; const open = jobs.filter(j => j.need && j.state !== 'have');
+    const notes = [...lost]; const open = jobs.filter(j => j.need && j.state !== 'have');
     const swap = open.find(j => ph.checklist.find(c => c.id === j.id).wep);
     const same = (jobs.find(j => j.id === 'hits')?.by || []).filter(x => pieces[x.i].g === 'weapon').map(x => pieces[x.i].n);
     if (same.length > 2 || (same.length === 2 && swap)) notes.push(`${same.slice(0, -1).join(', ')} and ${same[same.length - 1]} do similar work${swap ? `. One of those slots could cover ${swap.l.toLowerCase()} instead` : ''}.`);

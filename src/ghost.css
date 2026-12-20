@@ -1442,6 +1442,6 @@ button.pendlink{background:none;border:0;padding:0;font:inherit;color:inherit;cu
 
 /* exotic armor labels: how it holds up in hard content, or that it's worn only for damage */
 .xlab{--mc:var(--dim);display:inline-block;padding:0 5px;border:1px solid color-mix(in srgb,var(--mc) 50%,transparent);color:var(--mc);font-size:11px;line-height:16px;font-weight:600;white-space:nowrap}
-.x-holds{--mc:var(--good)}.x-fades{--mc:var(--mid)}
+.x-holds{--mc:var(--good)}.x-fades{--mc:var(--mid)}.x-cost{--mc:var(--bad)}
 .xnote{margin:6px 0;font-size:12.5px}
 .bwms .xlab{align-self:center}
