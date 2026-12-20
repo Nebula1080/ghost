@@ -689,6 +689,29 @@ a{color:var(--light)}
 .why{font-size:11px;padding:0 6px;border:1px solid color-mix(in srgb,var(--ec) 60%,transparent);color:var(--dim)}
 .why b{color:var(--text);font-weight:600}
 .why.m{border-style:dashed}
+/* build purpose, what a fit score is made of, wasted mod copies */
+.broles{flex-wrap:wrap}
+.prow .fitl,.artp .fitl{display:block;margin-top:3px;font-size:11.5px;color:var(--dim)}
+.fitl .warn{color:var(--mid)}
+.bjobs{margin-top:10px;border:1px solid var(--line);background:var(--well)}
+.bjobs>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.bjobs>summary small{color:var(--dim);font-size:12px}
+.jpills{display:flex;flex-wrap:wrap;gap:6px}
+.jp{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid var(--line);font-size:12px;color:var(--text)}
+.jp i{font-style:normal}
+.j-have i,.jst.j-have{color:var(--good)}.j-light i,.jst.j-light{color:var(--mid)}.j-none i,.jst.j-none{color:var(--bad)}
+.bjobs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jrow{padding:10px 12px;border-top:1px solid var(--line)}
+.jh{display:flex;align-items:baseline;gap:8px}.jh b{white-space:nowrap}.jh small{flex:1;min-width:0}.jh small,.jfix{color:var(--dim);font-size:12px}
+.jst{font-size:12px}.jst.j-extra{color:var(--dim)}
+.jby{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.jn{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;border:1px solid var(--line);font-size:12px}
+.jn small{color:var(--dim)}
+.jn .ic{width:24px;height:24px}
+.jfix{display:block;margin-top:6px}
+.jnote{margin:0;padding:10px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mid)}
+.bjobs>.snote{padding:10px 12px;margin:0;border-top:1px solid var(--line)}
+.bmwarn{margin:8px 0 0;font-size:12px;color:var(--mid)}
 .pscore{flex:none;align-self:center;font:600 13px var(--ui);color:var(--good);min-width:34px;text-align:right}
 @media (max-width:1100px) and (min-width:761px){.bld-body{grid-template-columns:minmax(0,1fr)}.bld-side{position:static}}
 @media (max-width:760px){
@@ -697,6 +720,7 @@ a{color:var(--light)}
   .blist .tab{flex:none}
   .bld-body{grid-template-columns:minmax(0,1fr);padding:12px 16px 40px;gap:12px}
   .bld-side{position:static}
+  .broles{display:flex}.broles button{flex:1 1 30%}
   .bclass .seg{width:100%}.bclass .seg button{flex:1}
   .bels{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}
   .bels .tab{flex:none;min-height:44px}

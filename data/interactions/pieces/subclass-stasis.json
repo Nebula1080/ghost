@@ -494,7 +494,7 @@
     "do": "grants",
     "t": "frostarmor",
     "by": "diamondlance",
-    "who": "allies",
+    "who": "team",
     "on": "slamming the lance",
     "q": "Slamming the Diamond Lance grants you and allies within a ? meter radius x2 Frost Armor.",
     "s": "clarity"

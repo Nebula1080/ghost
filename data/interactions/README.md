@@ -13,6 +13,31 @@ what it does as structured data. The build maker only shows curated interactions
 - `glossary.json`: our own compendium of terms. Every `t` used in a piece record must exist here.
 - `pieces/<group>.json`: curated records, one file per packet group (same name as `src/<group>.json`).
 
+- `philosophy.json`: Ghost's build-crafting judgement (below). Opinions live here, never in piece records.
+
+## philosophy.json
+What a build is for and how much each kind of piece is worth for it. `Core.fitScore` adds three things, in this order
+of weight: the piece's own **strength** (`tier` points for Aegis's tiers; `mods`, `abilities` for pieces without one),
+how well it suits the build's **purpose** (`purposes`: mech, boss, clear, surv; `''` = general), and keyword **links**
+(halved for each other piece that already provides the term, capped at `linkCap`). Synergy for its own sake must never
+outrank a piece that does the job.
+- `tags` / `off` / `offCost`: bonus per Aegis tag; a piece tagged only for the opposite job loses `offCost`.
+- `marks` / `use`: Aegis's exotic weapon marks and which column a purpose reads. `weapons`: legendary types by job.
+- `jobs`: glossary terms that count as healing, toughness, damage, ammo or clear, for pieces without tags.
+- `escapes`: subclass pieces worth more than their keywords say because they get you out of trouble.
+- `checklist`: the jobs `Core.buildJobs` looks for. `need`: purposes that want it. `wep` (weapon types / frames), `mark`
+  (Aegis's exotic use column), `sup` (a Super worth this much for bosses), `pieces` and `t` (terms) do the job alone, `helps` pieces count half and `not` never count;
+  `ally` / `allyWeak` are the same for effects that reach allies (the team job);
+  `mods` (families, at most `modMax`) count half, and all `weak` terms together count as one half. `fix` is the advice when it's missing.
+- `pieceNeeds`: the ability (`sub`, part of its name) or weapon type (`wty`) an exotic is built around. Without it the
+  exotic fills no job. Every new exotic should be checked against each checklist job.
+- `needs`: weapons an artifact perk can't work without (read from its text). `idle`: share of strength kept by a piece
+  that waits for something nothing in the build provides, once the build has `settled` pieces; `always` lists terms every
+  build has plenty of.
+- `mods`: `names` (`{el}` = any element), `v` value per purpose, `x` worth of the 1st / 2nd / 3rd copy. `max` + `why` is
+  a copy warning and must quote (`q`, `src`) Clarity's numbers.
+- `reviewed`: when the opinions were last checked. Re-check them after a sandbox update.
+
 ## glossary.json
 ```json
 { "terms": {
@@ -79,7 +104,7 @@ For exotic weapons and armor, add `"perk": "<perk name>"` to an effect when it c
 | `counts` | `t` counts as `as` for other effects (Void Soul counts as `grenade`) | anything that uses/modifies `as` |
 
 - `t`: a glossary term id. `by`: the term that does it, when an object does the work (`voidsoul`).
-- `on`: short trigger in our words (optional). `who`: `self` / `allies` / `enemies` (optional).
+- `on`: short trigger in our words (optional). `who`: `self` / `allies` (not you) / `team` (you and allies, when the quote names both) / `enemies` (optional).
 - `if`: conditions that must hold for this effect, all of them. Forms:
   - `{ "slot": "super"|"classAbility"|"movement"|"melee"|"grenade", "is": ["<exact piece name>", …] }`
   - `{ "has": "<term>" }`: the build must provide that term (e.g. an Arc Super for an effect that says "while your Arc Super is active": use slot/is instead when the text names pieces)
@@ -130,6 +155,8 @@ On `{ "do": "grants", "t": "damageresistance" }` effects:
 - `vs` may also be `subclass` ("matching your Subclass Element").
 - `cat`: optional group id when sources don't stack with each other (only the highest counts), e.g. a mod and its
   copies, or "Empowering"-style exclusive buffs. Everything else stacks multiplicatively.
+- The generic **Resist x1–x4** buff is one buff, so only its highest source counts (Data Compendium testing as reported
+  by wewantdestiny3.com, and Aegis). The engine groups effects whose quote says "Resist x2" etc.; no `cat` is needed.
 - `on`: give the trigger ("while Woven Mail is active", "after a powered melee kill") so the tracker can split
   always-on from situational resistance. Stacking buffs: record the per-stack amount and the maximum in `note`.
 

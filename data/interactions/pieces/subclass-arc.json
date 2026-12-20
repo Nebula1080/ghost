@@ -155,7 +155,7 @@
    {
     "do": "grants",
     "t": "amplified",
-    "who": "allies",
+    "who": "team",
     "q": "while granting Amplified to you and all allies within that same radius.",
     "s": "clarity"
    },
@@ -1468,7 +1468,7 @@
    {
     "do": "grants",
     "t": "boltcharge",
-    "who": "allies",
+    "who": "team",
     "on": "casting your class ability",
     "q": "Cast your class ability to grant a moderate amount of Bolt Charge stacks to you and nearby allies.",
     "s": "bungie"
@@ -1506,7 +1506,7 @@
       ]
      }
     ],
-    "who": "allies",
+    "who": "team",
     "on": "standing behind your barricade",
     "q": "While behind your Barricade, you and allies gain stacks of Bolt Charge over time and your weapons can discharge max stacks of Bolt Charge.",
     "s": "bungie"

@@ -525,13 +525,10 @@
     "t": "orbofpower",
     "on": "rapid weapon final blows (2 kills in quick succession)",
     "if": [
-     {
-      "weapon": "kinetic"
-     }
+     { "any": [{ "weapon": "kinetic" }, { "weapon": "arc" }] }
     ],
     "q": "Rapid Kinetic or Arc weapon final blows create an Orb of Power.",
-    "s": "bungie",
-    "note": "name suggests a second element (likely Arc); no source text states it"
+    "s": "bungie"
    }
   ]
  },
@@ -544,13 +541,10 @@
     "t": "orbofpower",
     "on": "rapid weapon final blows (2 kills in quick succession)",
     "if": [
-     {
-      "weapon": "kinetic"
-     }
+     { "any": [{ "weapon": "kinetic" }, { "weapon": "void" }] }
     ],
     "q": "Rapid Kinetic or Void weapon final blows create an Orb of Power.",
-    "s": "bungie",
-    "note": "name suggests a second element; no source text states it"
+    "s": "bungie"
    }
   ]
  },
@@ -563,13 +557,10 @@
     "t": "orbofpower",
     "on": "rapid weapon final blows (2 kills in quick succession)",
     "if": [
-     {
-      "weapon": "kinetic"
-     }
+     { "any": [{ "weapon": "kinetic" }, { "weapon": "solar" }] }
     ],
     "q": "Rapid Kinetic or Solar weapon final blows create an Orb of Power.",
-    "s": "bungie",
-    "note": "name suggests a second element (likely Solar); no source text states it"
+    "s": "bungie"
    }
   ]
  },
@@ -1875,7 +1866,7 @@
    {
     "do": "creates",
     "t": "ammobrick",
-    "who": "allies",
+    "who": "team",
     "on": "finishers",
     "q": "Finishers consume 3 Stacks of Armor Charge and generate a Special Ammo Brick for you and allies.",
     "s": "clarity"

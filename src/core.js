@@ -1434,70 +1434,210 @@ const Core = (() => {
     const drFx = fx.filter(f => f.ok && f.e.do === 'grants' && f.e.t === 'damageresistance' && f.e.who !== 'allies' && typeof f.e.amt === 'number' && f.e.amt > 0 && f.e.amt < 100);
     // buffs whose glossary entry carries a resistance (Woven Mail 45%, Frost Armor…): granting the buff adds it, once
     for (const f of fx) { const d = f.ok && f.e.do === 'grants' && ix?.t?.[f.e.t]?.dr; if (d && typeof d.amt === 'number') drFx.push({ i: f.i, ok: true, key: 'term:' + f.e.t + '@' + f.i, e: { do: 'grants', t: 'damageresistance', amt: d.amt, vs: d.vs, cat: 'term:' + f.e.t, on: d.on || `while you have ${ix.t[f.e.t].l}`, q: d.q, s: 'compendium', note: d.note } }); }
+    // the generic Resist buff ("Resist x2" in the quote) is one buff whoever grants it: only the highest counts
+    for (const f of drFx) f.cat = f.e.cat || (/\bResist x\d/i.test(f.e.q || '') ? 'resist' : '');
+    const ownPvp = new Set(drFx.filter(f => (f.e.vs || []).includes('players')).map(f => f.i));
     const dr = {};
     const subV = subEl && subEl !== 'prism' ? subEl : 'subclass';   // "matching your subclass element"
     for (const f of drFx) for (const v0 of (Array.isArray(f.e.vs) && f.e.vs.length ? f.e.vs : ['all'])) { const v = v0 === 'subclass' ? subV : v0; (dr[v] ||= { items: [] }).items.push(f); }
     // a `cat` counts once: the highest amount, or with `amts` the amount for the number of copies (15|25|30% for 1|2|3 mods)
     const amtOf = (f, n) => Array.isArray(f.e.amts) && f.e.amts.length ? f.e.amts[Math.min(n, f.e.amts.length) - 1] : f.e.amt;
-    const stack = list => { const g = new Map(); for (const f of list) { const k = f.e.cat || f.key; const x = g.get(k) || { f, n: 0, best: 0 }; x.n++; x.best = Math.max(x.best, f.e.amt); x.f = f; g.set(k, x); } return Math.round((1 - [...g.values()].reduce((m, x) => m * (1 - (Array.isArray(x.f.e.amts) ? amtOf(x.f, x.n) : x.best) / 100), 1)) * 1000) / 10; };
+    const stack = list => { const g = new Map(); for (const f of list) { const k = f.cat || f.key; const x = g.get(k) || { f, n: 0, best: 0 }; x.n++; x.best = Math.max(x.best, f.e.amt); x.f = f; g.set(k, x); } return Math.round((1 - [...g.values()].reduce((m, x) => m * (1 - (Array.isArray(x.f.e.amts) ? amtOf(x.f, x.n) : x.best) / 100), 1)) * 1000) / 10; };
     // a hit of one kind is also reduced by "all damage" resistance, and PvE kinds by "combatants" resistance
     for (const [v, b] of Object.entries(dr)) {
-      const extra = v === 'all' ? [] : [...(dr.all?.items || []), ...(v !== 'players' && v !== 'combatants' ? dr.combatants?.items || [] : [])];
+      const extra = v === 'all' ? [] : [...(dr.all?.items || []), ...(v !== 'players' && v !== 'combatants' ? dr.combatants?.items || [] : [])].filter(f => v !== 'players' || !ownPvp.has(f.i));   // a piece with its own PvP amount doesn't also add its PvE one
       const list = [...b.items, ...extra.filter(f => !b.items.includes(f))];
-      b.always = stack(list.filter(f => !f.e.on)); b.all = stack(list); b.incl = extra.length ? [...new Set(extra.map(f => (f.e.vs || ['all']).includes('all') ? 'all' : 'combatants'))] : [];
+      b.always = stack(list.filter(f => !f.e.on)); b.all = stack(list); b.shared = new Set(list.filter(f => f.cat === 'resist').map(f => f.i)).size > 1; b.incl = extra.length ? [...new Set(extra.map(f => (f.e.vs || ['all']).includes('all') ? 'all' : 'combatants'))] : [];
     }
     return { fx, links: real, keys, gaps, inactive, unmatched, dr, srcOf, pending: pieces.map((pc, i) => pc.ixState === 'pending' ? i : -1).filter(i => i >= 0) };
   }
   const synergy = (pieces, ix, defs, subEl) => ixEval(pieces, ix, defs, subEl);
   const DR_VS = { all: 'All incoming damage', combatants: 'Combatants (PvE)', players: 'Players (PvP)', melee: 'Melee', ranged: 'Ranged', explosive: 'Explosive', sniper: 'Sniper', precision: 'Precision', solar: 'Solar', arc: 'Arc', void: 'Void', stasis: 'Stasis', strand: 'Strand', kinetic: 'Kinetic', elemental: 'Elemental', blocked: 'Blocked attacks', subclass: 'Your subclass element' };
-  // how well one candidate piece fits the rest of the build (picker suggestions): its links (element terms 2,
-  // others 1, once per term and role) plus effects of other pieces it switches on (e.g. Healing Rift turns on Child
-  // of the Old Gods' grenade and melee energy).
-  function fitScore(mine, rest, ix, defs) {
-    const all = [...rest, mine]; const me = all.length - 1;
+  // ---------- build purpose + build-crafting judgement (data/interactions/philosophy.json → ix.ph; see its README) ----------
+  // Suggestions put a piece's own strength first (Aegis tiers, mod values), then how well it suits what the build is
+  // for, and keyword links last and capped: synergy for its own sake must not outrank a piece that does the job.
+  const roleOf = (r, ix) => (ix?.ph?.purposes || []).some(p => p.id === r) ? r : '';
+  const MOD_EL = { 'Thermodynamic Siphon': ['solar', 'stasis'], 'Kinetic Charge Siphon': ['kinetic', 'arc'], 'Kinetic Entropy Siphon': ['kinetic', 'void'], 'Kinetic Thermal Siphon': ['kinetic', 'solar'] };
+  const PH_EL = /\b(Arc|Solar|Void|Stasis|Strand|Kinetic|Harmonic)\b/g;
+  // the philosophy row of a mod, and the weapon elements it works with ('harmonic' = your Super's element)
+  function modRule(n, ix) {
+    const key = String(n || ''), bare = key.replace(PH_EL, '{el}');
+    const m = (ix?.ph?.mods || []).find(m => m.names.includes(key)) || (ix?.ph?.mods || []).find(m => m.names.includes(bare));
+    return m ? { ...m, els: MOD_EL[key] || (key.match(PH_EL) || []).map(x => x.toLowerCase()) } : null;
+  }
+  const wepFits = (it, need) => (!need.ty || need.ty.includes(it.type)) && (!need.el || need.el.includes(norm(it.element))) && (!need.fr || new RegExp(need.fr, 'i').test(it.frame || ''))
+    && (!need.ammo || (need.ammo === 'notprimary' ? !/primary/i.test(it.ammo || '') : norm(it.ammo) === need.ammo));
+  const avg = a => a.length ? a.reduce((n, x) => n + x, 0) / a.length : null;
+  // { tier, base, role, note, off }: strength (0-10) and purpose bonus of one piece, before links. off = it does nothing here.
+  function pieceWorth(pc, rest, ix, defs, role, copies = 0) {
+    const ph = ix?.ph, ae = defs?.ae; const r = { tier: '', base: 0, role: 0, note: '', off: false };
+    if (!ph) return r;
+    const pts = t => ph.tier[t] ?? 0; const k = norm(pc.n); const weps = rest.filter(p => p.g === 'weapon' && p.it).map(p => p.it);
+    const byTags = tags => { const w = ph.tags[role]; if (!w || !tags?.length) return 0; if (tags.every(t => t === ph.off[role])) return -ph.offCost; return Math.max(0, ...tags.map(t => w[t] || 0)); };
+    const byJobs = () => { if (!role) return 0; const ts = new Set((pc.fxOk || []).map(e => e.t)); return Math.max(0, ...Object.values(ph.jobs).filter(j => j.t.some(t => ts.has(t))).map(j => j.v[role] || 0)); };
+    if (pc.g === 'mod') {
+      const m = modRule(pc.n, ix); if (!m) return r;
+      r.base = (m.v[role] ?? m.v['']) * (m.x[Math.min(copies, m.x.length - 1)] ?? 1);
+      if (copies && m.max && copies >= m.max) r.note = m.why;
+      if ((m.wel || m.ammo) && weps.length) {
+        const sup = rest.find(p => p.slot === 'super')?.el || pc.subEl; const els = m.wel ? m.els.map(e => e === 'harmonic' ? sup : e) : null;
+        if (!weps.some(it => wepFits(it, { el: els, ammo: m.ammo }))) { r.off = true; r.note = `no ${[els?.join(' or '), m.ammo === 'notprimary' ? 'special or heavy' : m.ammo].filter(Boolean).join(' ')} weapon in this build`; }
+      } else if (m.wel || m.ammo) r.base *= 0.5;
+      if (m.one && rest.some(p => p.g === 'mod' && p.n !== pc.n && modRule(p.n, ix)?.one === m.one)) { r.base *= 0.2; r.note = `another ${m.one} mod is already in this build`; }
+      return r;
+    }
+    if (pc.g === 'weapon' && pc.it) {
+      const it = pc.it, h = String(it.hash || ''); const x = ae?.xh?.get(h), w = ae?.wh?.get(h);
+      if (x) { r.tier = x.t; r.base = pts(x.t); if (role) r.role = (ph.marks[x[ph.use[role]]] ?? 0) * (role === 'surv' ? 0.5 : 1); if (role === 'surv' && x.tags.includes('survivability')) r.role += 3; return r; }
+      // a legendary's tier ranks it inside its own weapon type; its frame's tier says how good that type is
+      const arch = ae ? aegisArch(ae, it.type, it.frame, it.ammo).map(a => a.t).filter(Boolean) : [];
+      r.tier = w?.t || ''; const b = avg([...(w?.t ? [pts(w.t)] : []), ...(arch.length ? [pts(arch[0])] : [])]); r.base = b ?? 0;
+      if (role) r.role = Math.max(0, ...ph.weapons.filter(y => wepFits(it, y)).map(y => y.v[role] || 0));
+      return r;
+    }
+    if (pc.g === 'armor') { r.role = byJobs(); return r; }
+    if (pc.g === 'artifact') {
+      const row = (ae?.am?.get(k) || [])[0]; if (row) { r.tier = row.t; r.base = pts(row.t); r.role = byTags(row.tags); }
+      const need = ph.needs['art:' + k];
+      if (need?.solo) { r.base *= ph.idle; r.role = 0; r.note = 'only works when you play alone'; }
+      else if (need && !weps.some(it => wepFits(it, need))) { r.off = true; r.note = `needs a ${[need.el?.join(' or '), need.ty?.join(' or ') || 'weapon', need.fr ? '(micro-missile frame)' : ''].filter(Boolean).join(' ')}`; }
+      return r;
+    }
+    if (pc.g === 'subclass') {
+      const ab = SUB_SINGLE.includes(pc.slot) ? ph.abilities[k] : null;
+      if (ab) { r.base = ab[role] || 0; return r; }
+      const row = pc.slot === 'aspects' ? ae?.asp?.get(k) : pc.slot === 'fragments' ? ae?.fr?.get(k) : null;
+      if (row) { r.tier = row.t; r.base = pts(row.t); }
+      r.role = Math.max(row?.tags?.length ? byTags(row.tags) : byJobs(), ph.escapes[k]?.[role] || 0);
+    }
+    return r;
+  }
+  // the piece (not a mod) that already heals you on every Orb of Power, which makes orb-healing mods redundant
+  const orbHealer = (pieces, ev, me = -1) => pieces.find((p, i) => i !== me && p.g !== 'mod' && ev.fx.some(f => f.i === i && f.ok && f.e.do === 'uses' && f.e.t === 'orbofpower')
+    && ev.fx.some(f => f.i === i && f.ok && f.e.do === 'grants' && f.e.who !== 'allies' && (f.e.t === 'healing' || f.e.t === 'restoration')));
+  // ---------- job checklist: does this build cover what its purpose asks for? (ph.checklist) ----------
+  // Each source counts 2 (does the job alone) or 1 (helps); 2 points = covered, 1 = light. Returns
+  // { jobs: [{ id, l, d, fix, need, state: have|light|none, by: [{ i, w }] }], notes: [text] }, or null without data.
+  function buildJobs(pieces, ev, ix, defs, role) {
+    const ph = ix?.ph, ae = defs?.ae; if (!ph?.checklist) return null; role = roleOf(role, ix);
+    const waits = new Set(ev.gaps.map(g => g.i));
+    // exotics built around one ability or weapon type do nothing for a job without it (ph.pieceNeeds)
+    const needOf = pc => (pc.g === 'armor' || pc.g === 'weapon') ? ph.pieceNeeds?.[norm(pc.n)] : null;
+    const meets = q => !q || pieces.some(p => q.sub ? p.g === 'subclass' && q.sub.some(x => norm(p.n).includes(norm(x))) : p.g === 'weapon' && p.it && q.wty.includes(p.it.type));
+    const idle = pieces.map((pc, i) => { const own = ev.fx.filter(f => f.i === i && !f.implicit); return !meets(needOf(pc)) || (own.length > 0 && !own.some(f => f.ok)); });
+    const jobs = ph.checklist.map(j => {
+      const by = []; let mods = 0, minor = 0;
+      pieces.forEach((pc, i) => {
+        const k = norm(pc.n); let w = 0, gives = []; if (j.not?.includes(k)) return;
+        if (pc.g === 'weapon' && pc.it) {
+          const x = ae?.xh?.get(String(pc.it.hash || ''));
+          if ((j.wep || []).some(y => wepFits(pc.it, y)) || (j.mark && x?.[j.mark] === '✔')) w = 2; else if (j.mark && x?.[j.mark] === '▲') w = 1;
+        } else if (pc.g === 'mod') { if ((j.mods || []).includes(modRule(pc.n, ix)?.id) && mods < (j.modMax ?? 9)) { w = 1; mods++; } }
+        else if (j.sup && pc.slot === 'super' && (ph.abilities[k]?.boss || 0) >= j.sup) w = 2;
+        if (idle[i] && pc.g !== 'weapon') { if (w) by.push({ i, w }); return; }
+        if ((j.pieces || []).includes(k)) w = 2; else if ((j.helps || []).includes(k)) w = Math.max(w, 1);
+        // a Super's own healing or resistance can't be relied on between casts
+        if ((w < 2 || j.ally) && pc.g !== 'mod' && !(j.notSuper && pc.slot === 'super') && pc.slot !== 'transcendence') {
+          const own = ev.fx.filter(f => f.i === i && f.ok && !f.implicit && !f.pick && PROVIDE.has(f.e.do) && !(f.e.vs?.length && f.e.vs.every(v => v === 'players' || v === 'blocked')));
+          const ts = own.filter(f => f.e.who !== 'allies').map(f => f.e.t), al = own.filter(f => f.e.who === 'allies' || f.e.who === 'team' || f.e.t === 'healallies').map(f => f.e.t);
+          const strong = [...ts.filter(t => (j.t || []).includes(t)), ...al.filter(t => (j.ally || []).includes(t))], minorAlly = al.filter(t => (j.allyWeak || []).includes(t));
+          if (j.ally) gives = [...new Set([...strong, ...minorAlly, ...ts.filter(t => j.weak.includes(t))])].map(t => tLabel(ix, t));
+          if (strong.length) w = Math.max(w, waits.has(i) ? 1 : 2); else if (!w && minorAlly.length) { w = 1; minor++; } else if (!w && ts.some(t => (j.weak || []).includes(t))) { w = 1; minor++; }
+        }
+        if (w) by.push(gives.length ? { i, w, gives } : { i, w });
+      });
+      const n = by.reduce((a, x) => a + x.w, 0) - Math.max(0, minor - 1);   // small effects help, but never add up to the job
+      return { id: j.id, l: j.l, d: j.d, fix: j.fix, need: j.need.includes(role), state: n >= 2 ? 'have' : n ? 'light' : 'none', by: by.sort((a, b) => b.w - a.w) };
+    });
+    const notes = []; const open = jobs.filter(j => j.need && j.state !== 'have');
+    const swap = open.find(j => ph.checklist.find(c => c.id === j.id).wep);
+    const same = (jobs.find(j => j.id === 'hits')?.by || []).filter(x => pieces[x.i].g === 'weapon').map(x => pieces[x.i].n);
+    if (same.length > 2 || (same.length === 2 && swap)) notes.push(`${same.slice(0, -1).join(', ')} and ${same[same.length - 1]} do similar work${swap ? `. One of those slots could cover ${swap.l.toLowerCase()} instead` : ''}.`);
+    // an exotic that can't do its job, once the slots it depends on are filled
+    const full = { sub: ['super', 'melee', 'grenade', 'classAbility'].every(s => pieces.some(p => p.slot === s)), wty: pieces.filter(p => p.g === 'weapon').length > 2 };
+    for (const pc of pieces) { const q = needOf(pc); if (q && !meets(q) && full[q.sub ? 'sub' : 'wty']) notes.push(`${pc.n} needs ${(q.sub || q.wty.map(x => (/^[AEIOU]/.test(x) ? 'an ' : 'a ') + x)).join(' or ')} to do its job.`); }
+    const oh = orbHealer(pieces, ev);
+    if (oh) for (const n of new Set(pieces.filter(p => p.g === 'mod' && modRule(p.n, ix)?.orbheal).map(p => p.n))) notes.push(`${n} adds little here: ${oh.n} already heals you when you pick up Orbs.`);
+    return { jobs, notes };
+  }
+  // how well one candidate piece fits the rest of the build (picker suggestions):
+  //   score = strength + purpose + links. Links: element terms 2, others 1, once per term and role, halved for every
+  //   other piece that already provides the term (a fifth source of scorch goes unnoticed); +2 per effect of another
+  //   piece it switches on (Healing Rift turns on Child of the Old Gods' energy); capped at ph.linkCap.
+  // A piece whose own effects can't run here scores 0; one that waits for something nothing provides keeps ph.idle of it,
+  // once the build has ph.settled pieces (a build just started isn't missing anything yet).
+  function fitScore(mine, rest, ix, defs, role, copies = 0) {
+    const all = [...rest, mine]; const me = all.length - 1; const ph = ix?.ph; role = roleOf(role, ix);
     const subEl = all.find(p => p.subEl)?.subEl; const ev = ixEval(all, ix, defs, subEl); const base = ixEval(rest, ix, defs, subEl);
-    const why = []; let score = 0; const counted = new Set();
+    const why = []; let links = 0; const counted = new Set();
     const w = t => ix?.t?.[t]?.el ? 2 : 1;
+    const others = t => new Set(base.fx.filter(f => f.ok && PROVIDE.has(f.e.do) && f.e.t === t).map(f => f.i)).size;
     for (const l of ev.links) if (l.from === me || l.to === me) {
-      const role = l.from === me ? 'p' : 'u';
-      if (!counted.has(l.t + role)) { counted.add(l.t + role); score += w(l.t); }
-      why.push({ k: l.t, l: l.l, role, other: all[l.from === me ? l.to : l.from].n });
+      const prov = l.from === me;
+      if (!counted.has(l.t + prov)) { counted.add(l.t + prov); links += prov ? w(l.t) * 0.5 ** others(l.t) : w(l.t); }
+      why.push({ k: l.t, l: l.l, role: prov ? 'p' : 'u', other: all[prov ? l.to : l.from].n });
     }
     const was = new Map(base.fx.filter(f => f.key).map(f => [f.key + '@' + f.i, f.ok]));
-    for (const f of ev.fx) if (f.key && f.i !== me && f.ok && was.get(f.key + '@' + f.i) === false) { score += 2; why.push({ k: f.e.t, l: tLabel(ix, f.e.t), role: 'on', other: all[f.i].n }); }
-    const seen = new Set();
-    return { score, why: why.filter(x => { const id = x.k + x.role + (x.other || ''); if (seen.has(id)) return false; seen.add(id); return true; }) };
+    for (const f of ev.fx) if (f.key && f.i !== me && f.ok && was.get(f.key + '@' + f.i) === false) { links += 2; why.push({ k: f.e.t, l: tLabel(ix, f.e.t), role: 'on', other: all[f.i].n }); }
+    if (ph) links = Math.min(links, ph.linkCap);
+    const own = ev.fx.filter(f => f.key && f.i === me); mine.fxOk = own.filter(f => f.ok && PROVIDE.has(f.e.do)).map(f => f.e);
+    const v = pieceWorth(mine, rest, ix, defs, role, copies);
+    if (mine.g === 'mod' && modRule(mine.n, ix)?.orbheal) { const oh = orbHealer(all, ev, me); if (oh) { v.base *= 0.4; v.note ||= `${oh.n} already heals you on Orb pickups`; } }
+    if (own.length && !own.some(f => f.ok)) { v.off = true; v.note ||= 'its effects aren’t active in this build'; }
+    else if (ph && !v.off && rest.length >= ph.settled && mine.g !== 'weapon' && mine.g !== 'mod' && !ev.links.some(l => l.to === me)) {
+      // what it builds on (a buff, debuff or object it uses or changes) that nothing here provides
+      const nat = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && n === subEl); };
+      const g = own.find(f => f.ok && CONSUME.has(f.e.do) && ['buff', 'debuff', 'object'].includes(ix?.t?.[f.e.t]?.kind) && !nat(f.e.t) && !ph.always.includes(f.e.t)
+        && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { v.base *= ph.idle; v.role = Math.min(0, v.role); v.note ||= `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
+    }
+    if (v.off) v.base = v.role = links = 0;
+    const r1 = x => Math.round(x * 10) / 10; const seen = new Set();
+    return { score: Math.max(0, Math.round(v.base + v.role + links)), fit: { tier: v.tier, base: r1(v.base), role: r1(v.role), links: r1(links), note: v.note },
+      why: why.filter(x => { const id = x.k + x.role + (x.other || ''); if (seen.has(id)) return false; seen.add(id); return true; }) };
+  }
+  // the mods that end up in an armor slot: the planned one, else the one on the armor now
+  const modsIn = (b, slot, it, defs) => { const ins = it ? armorParts(it, defs, slot)?.inserted || [] : [];
+    return modLayout(b.a?.[slot]?.hash, defs, tuneTier(it)).map((_, i) => { const m = b.mods?.[slot]?.[i]; return m === MOD_NONE ? null : m || ins[i] || null; }); };
+  // copies of a mod beyond the point where another does nearly nothing: [{ slot, n, count, max, why }]
+  function modWarnings(b, defs, byId, ix) {
+    const out = [];
+    for (const s of A_SLOTS) {
+      const n = {}; for (const m of modsIn(b, s, byId?.get(b.a?.[s]?.id), defs)) if (m && !modLocked(m, defs)) n[m] = (n[m] || 0) + 1;
+      for (const [m, c] of Object.entries(n)) { const r = modRule(m, ix); if (r?.max && c > r.max) out.push({ slot: s, n: m, count: c, max: r.max, why: r.why }); }
+    }
+    return out;
   }
   // a vault item as a candidate for a weapon / armor slot
-  function synScore(it, pieces, defs, slot, ix) {
+  function synScore(it, pieces, defs, slot, ix, role) {
     const g = it.kind === 'weapon' ? 'weapon' : 'armor';
     const mine = buildPieces({ w: g === 'weapon' ? { [slot]: { id: it.id } } : {}, a: g === 'armor' ? { [slot]: { id: it.id } } : {} }, defs, new Map([[it.id, it]]))[0];
-    return mine ? fitScore(mine, pieces.filter(p => !(p.g === g && p.slot === slot)), ix, defs) : { score: 0, why: [] };
+    return mine ? fitScore(mine, pieces.filter(p => !(p.g === g && p.slot === slot)), ix, defs, role) : { score: 0, why: [] };
   }
   // a subclass choice (super, ability, aspect, fragment) as a candidate; replaces the current pick of a single slot
   function subScore(b, defs, sec, h, pieces, ix) {
     const a = findSub(subOf(b, defs), sec, h); if (!a) return { score: 0, why: [] };
-    const mine = { g: 'subclass', slot: sec, n: a.n, label: sec };
-    return fitScore(mine, pieces.filter(p => !(p.g === 'subclass' && (p.n === a.n || (SUB_SINGLE.includes(sec) && p.slot === sec)))), ix, defs);
+    const mine = { g: 'subclass', slot: sec, n: a.n, label: sec, subEl: b.el };
+    return fitScore(mine, pieces.filter(p => !(p.g === 'subclass' && (p.n === a.n || (SUB_SINGLE.includes(sec) && p.slot === sec)))), ix, defs, b.role);
   }
   // artifacts: each perk scored like any other candidate (against the build without its artifact perks), then the
   // best set that fits the 7 slots. The slot rules (≤2 tier 3, ≤5 tier 2-3, ≤7 in all) form a matroid, so taking the
   // highest-scoring perk whenever it still fits gives the best total.
   const artFits = ps => { const n = [0, 0, 0]; for (const p of ps) n[p[2] - 1]++; return ps.length <= ART_MAX && n[2] <= ART_SLOTS[2] && n[1] + n[2] <= ART_SLOTS[1] + ART_SLOTS[2]; };
-  function artPerkScore(p, art, pieces, ix, defs) {
+  function artPerkScore(p, art, pieces, ix, defs, role) {
     const mine = { g: 'artifact', slot: 'artifact', n: p[1], label: `${art.n} · tier ${p[2]}`, parts: p[3] ? [['Bungie', p[3]]] : [] };
-    return fitScore(mine, pieces.filter(q => q.g !== 'artifact'), ix, defs);
+    return fitScore(mine, pieces.filter(q => q.g !== 'artifact'), ix, defs, role);
   }
-  function artBest(art, pieces, ix, defs) {
-    const perks = (art?.p || []).map(p => ({ p, ...artPerkScore(p, art, pieces, ix, defs) }));
+  function artBest(art, pieces, ix, defs, role) {
+    const perks = (art?.p || []).map(p => ({ p, ...artPerkScore(p, art, pieces, ix, defs, role) }));
     const picks = [];
     for (const x of perks.filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.p[2] - b.p[2])) if (artFits([...picks.map(y => y.p), x.p])) picks.push(x);
     return { score: picks.reduce((n, x) => n + x.score, 0), picks, perks };
   }
   // a mod as a candidate for an armor slot
-  function modScore(n, slot, defs, pieces, ix) {
+  // copies = how many of it the slot's other sockets already hold
+  function modScore(n, slot, defs, pieces, ix, role, copies = 0) {
     const mine = { g: 'mod', slot, n, label: 'Armor mod' };
-    return fitScore(mine, pieces.filter(p => !(p.g === 'mod' && p.n === n)), ix, defs);
+    return fitScore(mine, pieces.filter(p => !(p.g === 'mod' && p.n === n)), ix, defs, role, copies);
   }
   // character stats: armor (base values when DIM gives them, else current) + fragment and mod bonuses
   const ARMOR3 = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'];
@@ -2176,7 +2316,7 @@ const Core = (() => {
   }
 
   return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

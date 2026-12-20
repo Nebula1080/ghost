@@ -7,7 +7,7 @@ const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Applicat
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
 const url = 'file://' + path.join(root, 'dist/index.html').split(path.sep).join('/');
 const fails = []; const ok = m => console.log('  ok  ', m); const fail = m => { fails.push(m); console.log('  FAIL', m); };
-// open a picker and choose the first allowed row (best synergy first)
+// open a picker and choose the first allowed row (best fit first)
 const pick = async (pg, sel, text) => {
   await pg.click(sel); await pg.waitForSelector('#plist');
   const rows = await pg.$$('#plist .prow[data-s]:not(.off)');
@@ -81,6 +81,17 @@ const pick = async (pg, sel, text) => {
   dl.host === 'app.destinyitemmanager.com' && dl.path === '/loadouts' && dl.cls === 2 && dl.sub === 4 && dl.items === 3 && /noopener/.test(dl.rel) && dl.target === '_blank' && dl.same
     ? ok('Send to DIM builds a DIM loadout link (subclass choices, weapon, armor)') : fail('DIM link ' + JSON.stringify(dl));
   await pg.click('#modal [data-close]');
+  // purpose: changes what pickers suggest, is explained, and is saved; wasted mod copies are named on the armor card
+  const firstMods = async () => { await pg.click('[data-mod=head][data-mi="1"]'); await pg.waitForSelector('#plist'); const r = await pg.$$eval('#plist .prow[data-s]:not(.pin)', x => x.slice(0, 3).map(e => e.textContent)); await pg.click('#modal [data-close]'); return r; };
+  await pg.click('#bRole [data-role=mech]'); const mMods = await firstMods(); await pg.click('#bRole [data-role=boss]'); const bMods = await firstMods();
+  /Heavy Ammo Finder/.test(mMods[0]) && /Super Font/.test(bMods[0]) && /Strength/.test(bMods[0]) ? ok('purpose reorders suggestions and the rows say why') : fail('purpose ranking ' + JSON.stringify([mMods[0], bMods[0]]).slice(0, 300));
+  await pick(pg, '[data-mod=arms][data-mi="1"]', 'Solar Loader'); await pick(pg, '[data-mod=arms][data-mi="2"]', 'Solar Loader');
+  const wn = await pg.$$eval('#builds .bmwarn', x => x.map(e => e.textContent)); wn.length === 1 && /2× Solar Loader/.test(wn[0]) ? ok('a wasted mod copy is named on its armor card') : fail('mod copy warning ' + JSON.stringify(wn));
+  // job checklist: follows the purpose, opens, stays open while the build changes
+  const jl = () => pg.$$eval('#bJobs .jp', x => x.map(e => e.textContent)); const jBoss = await jl(); await pg.click('#bRole [data-role=mech]'); const jMech = await jl();
+  await pg.click('#bJobs>summary'); await pg.waitForTimeout(100); const jRows = await pg.$$eval('#bJobs .jrow', x => x.length); await pg.click('#bRole [data-role=boss]'); await pg.waitForTimeout(100);
+  jBoss.some(t => /Boss damage/.test(t)) && jMech.some(t => /Rapid hits/.test(t)) && jMech.some(t => /Team support/.test(t)) && !jMech.some(t => /Boss damage/.test(t)) && jRows >= jMech.length && await pg.$eval('#bJobs', e => e.open)
+    ? ok('job checklist follows the purpose and stays open') : fail('job checklist ' + JSON.stringify([jBoss, jMech, jRows]));
   // rename, reload, reopen
   await pg.click('#bRen'); await pg.fill('#bNameIn', 'Scorch test'); await pg.click('#bNameOk'); await pg.waitForTimeout(500);
   await pg.reload(); await pg.waitForTimeout(700); await pg.evaluate(() => document.getElementById('intro')?.remove());
@@ -90,10 +101,10 @@ const pick = async (pg, sel, text) => {
   await pg.click('#builds .lrow'); await pg.waitForTimeout(300);
   (await pg.$('#builds .lbody .lsubg .ic')) ? ok('a loadout row unfolds into the DIM-style row') : fail('row did not unfold');
   await pg.click('#builds [data-lact=edit]'); await pg.waitForTimeout(400);
-  const back = await pg.evaluate(() => ({ name: document.querySelector('#bName')?.textContent, frag: document.querySelector('[data-sub=fragments][data-i="0"] .bn')?.textContent, weapon: !!document.querySelector('[data-w=energy] .iwrap') }));
-  back.name === 'Scorch test' && back.frag === 'Ember of Searing' && back.weapon ? ok('build saved and reopened after reload') : fail('reopen ' + JSON.stringify(back));
+  const back = await pg.evaluate(() => ({ name: document.querySelector('#bName')?.textContent, frag: document.querySelector('[data-sub=fragments][data-i="0"] .bn')?.textContent, weapon: !!document.querySelector('[data-w=energy] .iwrap'), role: document.querySelector('#bRole .on')?.dataset.role }));
+  back.name === 'Scorch test' && back.frag === 'Ember of Searing' && back.weapon && back.role === 'boss' ? ok('build saved and reopened after reload') : fail('reopen ' + JSON.stringify(back));
   // a hostile stored build is dropped / cleaned, never rendered as markup
-  await pg.evaluate(() => { const v = JSON.parse(localStorage.getItem('vs:builds')); v.list.push({ id: '<img src=x onerror=alert(1)>', name: 'x' }, { id: 'evil1', name: '<img src=x onerror=window.__x=1>', w: { kinetic: { id: '"><script>', name: 'y' } } }); localStorage.setItem('vs:builds', JSON.stringify(v)); });
+  await pg.evaluate(() => { const v = JSON.parse(localStorage.getItem('vs:builds')); v.list.push({ id: '<img src=x onerror=alert(1)>', name: 'x' }, { id: 'evil1', name: '<img src=x onerror=window.__x=1>', role: '"><img src=x onerror=window.__x=1>', w: { kinetic: { id: '"><script>', name: 'y' } } }); localStorage.setItem('vs:builds', JSON.stringify(v)); });
   await pg.reload(); await pg.waitForTimeout(600); await pg.evaluate(() => document.getElementById('intro')?.remove());
   await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector('#bBack')?.click()); await pg.waitForTimeout(300);
   const nList = await pg.$$eval('#builds .lrow', x => x.length);
@@ -110,7 +121,7 @@ const pick = async (pg, sel, text) => {
   await p2.click('nav.views [data-view=builds]'); await p2.waitForTimeout(300); await p2.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await p2.waitForTimeout(400);
   const m = await p2.evaluate(() => {
     const v = document.querySelector('#builds');
-    const small = [...v.querySelectorAll('.bslot,.bmod,.bpick,.bels .tab,.bclass .seg button,.blist .tab')].filter(e => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 44).map(e => e.className);
+    const small = [...v.querySelectorAll('.bslot,.bmod,.bpick,.bels .tab,.bclass .seg button,.broles button,.bjobs>summary,.blist .tab')].filter(e => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 44).map(e => e.className);
     return { over: v.scrollWidth - v.clientWidth, small };
   });
   m.over <= 1 ? ok('phone: no sideways overflow') : fail('phone: view is ' + m.over + 'px too wide');

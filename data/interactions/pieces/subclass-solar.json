@@ -7,7 +7,7 @@
     "do": "grants",
     "t": "radiant",
     "on": "landing from the dodge",
-    "who": "allies",
+    "who": "team",
     "q": "Upon landing, make yourself and nearby allies radiant.",
     "s": "bungie"
    }
@@ -555,7 +555,7 @@
     "do": "grants",
     "t": "restoration",
     "on": "reviving an ally",
-    "who": "allies",
+    "who": "team",
     "q": "When you revive an ally, you and other nearby allies gain restoration.",
     "s": "bungie"
    },
@@ -681,7 +681,7 @@
    {
     "do": "grants",
     "t": "healthstat",
-    "who": "allies",
+    "who": "team",
     "if": [
      {
       "weapon": "solar"
@@ -729,7 +729,7 @@
     "do": "grants",
     "t": "radiant",
     "on": "powered melee hits",
-    "who": "allies",
+    "who": "team",
     "q": "Powered melee attacks against combatants make you and nearby allies radiant.",
     "s": "bungie"
    }
@@ -1519,7 +1519,7 @@
    {
     "do": "grants",
     "t": "reloadspeed",
-    "who": "allies",
+    "who": "team",
     "q": "grants you and nearby allies increased reload speed and Weapons stat for a short duration",
     "s": "bungie"
    },
@@ -1940,21 +1940,21 @@
    {
     "do": "grants",
     "t": "grenadeenergy",
-    "who": "allies",
+    "who": "team",
     "q": "you and nearby allies regenerate abilities more quickly",
     "s": "bungie"
    },
    {
     "do": "grants",
     "t": "meleeenergy",
-    "who": "allies",
+    "who": "team",
     "q": "you and nearby allies regenerate abilities more quickly",
     "s": "bungie"
    },
    {
     "do": "grants",
     "t": "classenergy",
-    "who": "allies",
+    "who": "team",
     "q": "you and nearby allies regenerate abilities more quickly",
     "s": "bungie"
    },

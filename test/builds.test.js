@@ -496,4 +496,93 @@ t('tuning per copy: one +Stat option = its Tuned stat, several = any tuning (lik
   assert.ok(!C.tuneFits('+Grenade / -Melee', { ...a1, rarity: 'Legendary' }) && C.tuneFits('+Health / -Melee', a1));
   assert.ok(C.tuneAny(a2) && C.tuneFits('+Grenade / -Melee', a2), 'an any-tuning copy takes every pair');
 });
+// build purpose + judgement (data/interactions/philosophy.json), on the real curated data
+const RD = f => JSON.parse(fs.readFileSync(__dirname + '/../data/' + f, 'utf8'));
+const PHX = (() => { const x = { t: {}, p: {}, pending: [], ph: RD('interactions/philosophy.json'), art: RD('interactions/artifacts.json') };
+  for (const f of ['glossary.json', ...fs.readdirSync(__dirname + '/../data/interactions/glossary').map(f => 'glossary/' + f)]) for (const [k, v] of Object.entries(RD('interactions/' + f).terms)) x.t[k] ??= v;
+  for (const f of fs.readdirSync(__dirname + '/../data/interactions/pieces')) for (const r of RD('interactions/pieces/' + f)) if (r.fx) x.p[r.id] = r.fx;
+  return x; })();
+const DP = { ...D, ae: C.prepAegis(RD('aegis.json')) };
+const vt = (role, aspects = ['Controlled Demolition', 'Unbreakable']) => { const s = D.sub.titan.void.s; const x = (k, nm) => s[k].find(a => a.n === nm).h;
+  return C.normBuild({ cls: 'titan', el: 'void', role, sub: { super: x('super', 'Ward of Dawn'), classAbility: x('classAbility', 'Towering Barricade'), grenade: x('grenade', 'Suppressor Grenade'), melee: x('melee', 'Shield Throw'), aspects: aspects.map(a => x('aspects', a)) } }, D); };
+const wep = (name, type, element, ammo, frame = '') => ({ g: 'weapon', slot: 'energy', n: name, it: { kind: 'weapon', name, type, element, ammo, frame, rarity: 'Legendary', perks: [], stats: {} } });
+t('fit score: strength and purpose outrank keyword links', () => {
+  const b = vt('surv'); const P = C.buildPieces(b, DP, new Map()); const asp = nm => C.subScore(b, DP, 'aspects', D.sub.titan.void.s.aspects.find(a => a.n === nm).h, P, PHX);
+  assert.ok(asp('Controlled Demolition').score > asp('Offensive Bulwark').score, 'the strong heal beats the better-linked melee aspect');
+  for (const a of D.sub.titan.void.s.fragments) { const r = C.subScore(b, DP, 'fragments', a.h, P, PHX); assert.ok(r.fit.links <= PHX.ph.linkCap, a.n); assert.ok(Number.isInteger(r.score) && r.score >= 0, a.n); }
+  const e = C.normBuild({ cls: 'titan', el: 'void', role: 'surv' }, D); const es = nm => C.subScore(e, DP, 'aspects', D.sub.titan.void.s.aspects.find(a => a.n === nm).h, C.buildPieces(e, DP, new Map()), PHX);
+  assert.ok(es('Controlled Demolition').score >= es('Unbreakable').score && !es('Controlled Demolition').fit.note, 'an empty build is not missing anything');
+  assert.ok(!asp('Controlled Demolition').fit.note, 'it applies the Volatile it uses');
+  assert.strictEqual(C.roleOf('__proto__', PHX), ''); assert.strictEqual(C.roleOf('boss', PHX), 'boss'); assert.strictEqual(C.roleOf('boss', null), '');
+});
+t('fit score: another source of what the build already makes is worth less', () => {
+  const ix = { t: { weaken: { l: 'Weaken', kind: 'debuff', el: 'void' } }, p: { 'mod:a': [{ do: 'applies', t: 'weaken' }], 'mod:b': [{ do: 'applies', t: 'weaken' }], 'mod:u': [{ do: 'uses', t: 'weaken' }] } };
+  const m = nm => ({ g: 'mod', n: nm });
+  assert.strictEqual(C.fitScore(m('B'), [m('U')], ix, D).fit.links, 2); assert.strictEqual(C.fitScore(m('B'), [m('U'), m('A')], ix, D).fit.links, 1);
+});
+t('fit score: purpose changes what is suggested', () => {
+  const s = (n, slot, role, rest = []) => C.modScore(n, slot, DP, rest, PHX, role).score; const sn = [wep('S', 'Sniper Rifle', 'Solar', 'heavy')];
+  assert.ok(s('Heavy Ammo Finder', 'head', 'mech') > s('Super Font', 'head', 'mech')); assert.ok(s('Super Font', 'head', 'boss') > s('Heavy Ammo Finder', 'head', 'boss'));
+  assert.ok(s('Solar Weapon Surge', 'legs', 'boss', sn) > s('Solar Weapon Surge', 'legs', 'mech', sn));
+  const off = C.modScore('Void Siphon', 'head', DP, sn, PHX, 'mech'); assert.strictEqual(off.score, 0); assert.ok(/no void weapon/.test(off.fit.note));
+  assert.ok(C.modScore('Kinetic Entropy Siphon', 'head', DP, [wep('V', 'Auto Rifle', 'Void', 'primary')], PHX, 'mech').score > 0, 'dual siphons fit either element');
+});
+t('fit score: artifact perks the build cannot use score 0, idle ones keep little', () => {
+  const art = n => PHX.art.find(a => a.p.some(p => p[1] === n)); const sc = (n, rest, role) => { const a = art(n); return C.artPerkScore(a.p.find(p => p[1] === n), a, rest, PHX, DP, role); };
+  assert.strictEqual(sc("Sniper's Meditation", [wep('A', 'Auto Rifle', 'Void', 'primary')], 'boss').score, 0);
+  assert.ok(sc("Sniper's Meditation", [wep('S', 'Sniper Rifle', 'Solar', 'heavy')], 'boss').score >= 12);
+  const pt = sc('Pack Tactics', C.buildPieces(vt('boss'), DP, new Map()), 'boss'); assert.ok(pt.score <= 2 && /Threadling/.test(pt.fit.note), 'no Threadlings, no Pack Tactics');
+});
+t('mod copies: every mod is covered, wasted copies are named and score less', () => {
+  for (const n of new Set(Object.values(D.am).flat().map(x => x[0]))) assert.ok(C.modRule(n, PHX), 'no philosophy row for ' + n);
+  const w = mods => C.modWarnings(C.normBuild({ cls: 'titan', el: 'void', mods }, D), DP, new Map(), PHX).map(x => [x.slot, x.n, x.count, x.max]);
+  assert.deepStrictEqual(w({ arms: [null, 'Void Loader', 'Void Loader'] }), [['arms', 'Void Loader', 2, 1]]);
+  assert.deepStrictEqual(w({ chest: [null, 'Void Resistance', 'Void Resistance', 'Concussive Dampener'], head: [null, 'Heavy Ammo Finder', 'Heavy Ammo Finder', 'Heavy Ammo Finder'] }), []);
+  assert.deepStrictEqual(w({ chest: [null, 'Void Resistance', 'Void Resistance', 'Void Resistance'] }), [['chest', 'Void Resistance', 3, 2]]);
+  const c = k => C.modScore('Void Loader', 'arms', DP, [wep('V', 'Auto Rifle', 'Void', 'primary')], PHX, 'mech', k); assert.ok(c(1).score < c(0).score / 2 && c(1).fit.note);
+});
+t('damage resistance: the generic Resist buff counts once, other sources still multiply', () => {
+  const a = n => ({ g: 'artifact', n }); const w = wep('A', 'Auto Rifle', 'Void', 'primary'); const dr = l => C.ixEval([w, ...l], PHX, DP, 'void').dr;
+  assert.strictEqual(dr([a('Sustained Fire'), a('Total Carnage')]).all.all, 25); assert.strictEqual(dr([a('Sustained Fire'), a('Total Carnage')]).all.shared, true);
+  assert.strictEqual(dr([a('Sustained Fire')]).all.shared, false);
+  assert.strictEqual(dr([a('Sustained Fire'), { g: 'mod', slot: 'chest', n: 'Void Resistance' }]).void.all, 36.3, '25% and 15% multiply');
+  const p = dr([{ g: 'armor', slot: 'set', n: 'So Very Thin' }]).players; assert.strictEqual(p.all, 7.5, 'PvP uses the PvP amount only');
+});
+t('job checklist: says what is covered, missing and doubled up', () => {
+  const heavy = wep('S', 'Sniper Rifle', 'Solar', 'heavy'), trace = wep('T', 'Trace Rifle', 'Strand', 'special'), auto = wep('A', 'Auto Rifle', 'Void', 'primary'), mg = wep('M', 'Machine Gun', 'Void', 'heavy');
+  const jobs = (P, role) => { const r = C.buildJobs(P, C.ixEval(P, PHX, DP, 'void'), PHX, DP, role); return { ...r, s: Object.fromEntries(r.jobs.map(j => [j.id, j.state])), need: r.jobs.filter(j => j.need).map(j => j.id) }; };
+  const m = (n, slot) => ({ g: 'mod', n, slot }); const bare = jobs([heavy], 'mech');
+  assert.strictEqual(bare.s.damage, 'have'); for (const k of ['clear', 'hits', 'ammo', 'alive', 'panic']) assert.strictEqual(bare.s[k], 'none', k);
+  const full = jobs([...C.buildPieces(vt('mech'), DP, new Map()), heavy, trace, m('Heavy Ammo Finder', 'head'), m('Heavy Ammo Scout', 'head')], 'mech');
+  for (const k of ['hits', 'ammo', 'alive', 'panic']) assert.strictEqual(full.s[k], 'have', k);
+  assert.strictEqual(jobs([m('Heavy Ammo Finder', 'head')], 'mech').s.ammo, 'light');
+  assert.strictEqual(jobs([m('Void Resistance', 'chest'), m('Arc Resistance', 'chest'), m('Concussive Dampener', 'chest')], 'mech').s.alive, 'light', 'resistance mods alone are not healing');
+  assert.ok(!bare.need.includes('damage') && jobs([heavy], 'boss').need.includes('damage') && !jobs([heavy], 'boss').need.includes('ammo'));
+  const choir = wep('Choir of One', 'Auto Rifle', 'Void', 'special'); choir.it.hash = '3698448090'; assert.strictEqual(jobs([choir], 'mech').s.clear, 'have', 'exotics count by their use marks');
+  const jolts = ['Ascension', 'Gathering Storm'].map(n => ({ g: 'subclass', slot: 'aspects', n })); assert.strictEqual(jobs(jolts, 'mech').s.clear, 'light', 'small effects never add up to covered');
+  assert.ok(/similar work/.test(jobs([trace, auto, mg], 'mech').notes[0])); assert.strictEqual(jobs([trace], 'mech').notes.length, 0);
+  assert.strictEqual(C.buildJobs([], C.ixEval([], PHX, DP, ''), null, DP, ''), null);
+});
+t('orb healing mods are worth less once a piece already heals on Orbs', () => {
+  const s = D.sub.hunter.prism.s, h = (k, n) => s[k].find(a => a.n === n).h; const b = C.normBuild({ cls: 'hunter', el: 'prism', sub: { super: s.super.find(a => /Golden Gun/.test(a.n)).h, aspects: [h('aspects', 'Ascension'), h('aspects', 'Threaded Specter')], fragments: [h('fragments', 'Facet of Purpose')] } }, D);
+  const P = C.buildPieces(b, DP, new Map()); const without = P.filter(p => p.n !== 'Facet of Purpose'); const f = r => C.modScore('Better Already', 'legs', DP, r, PHX, 'mech');
+  assert.ok(f(P).score < f(without).score && /Facet of Purpose/.test(f(P).fit.note)); assert.ok(!f(without).fit.note);
+  const J = [...P, { g: 'mod', slot: 'legs', n: 'Better Already' }]; assert.ok(C.buildJobs(J, C.ixEval(J, PHX, DP, 'prism'), PHX, DP, 'mech').notes.some(n => /Better Already adds little/.test(n)));
+});
+t('exotics fill the jobs they are built for, and only with the ability or weapon they need', () => {
+  const xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } }), sup = n => ({ g: 'subclass', slot: 'super', n });
+  const jobs = P => { const r = C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'mech'); return { ...r, by: (id, n) => r.jobs.find(j => j.id === id).by.find(x => P[x.i].n === n)?.w || 0 }; };
+  const trace = wep('T', 'Trace Rifle', 'Strand', 'special'), heavy = wep('S', 'Sniper Rifle', 'Solar', 'heavy'), sword = wep('W', 'Sword', 'Void', 'heavy'), bow = wep('B', 'Combat Bow', 'Void', 'primary');
+  const ceno = jobs([xa('Cenotaph Mask'), trace]); assert.strictEqual(ceno.by('ammo', 'Cenotaph Mask'), 2); assert.strictEqual(ceno.by('team', 'Cenotaph Mask'), 2);
+  const no = jobs([xa('Cenotaph Mask'), heavy, sword, bow]); assert.strictEqual(no.by('ammo', 'Cenotaph Mask'), 0); assert.ok(no.notes.includes('Cenotaph Mask needs a Trace Rifle to do its job.'));
+  assert.strictEqual(jobs([xa('Celestial Nighthawk'), sup('Golden Gun: Deadshot')]).by('damage', 'Celestial Nighthawk'), 2); assert.strictEqual(jobs([xa('Celestial Nighthawk'), sup('Gathering Storm')]).by('damage', 'Celestial Nighthawk'), 0);
+  const ex = wep('Xenophage', 'Machine Gun', 'Solar', 'heavy'); assert.strictEqual(jobs([ex]).by('hits', 'Xenophage'), 0, 'slow-firing machine gun'); assert.strictEqual(jobs([ex]).by('clear', 'Xenophage'), 2);
+});
+t('team support: counts what reaches allies and names it', () => {
+  const sub = (slot, n) => ({ g: 'subclass', slot, n }); const team = P => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss').jobs.find(j => j.id === 'team');
+  const well = team([sub('super', 'Well of Radiance')]); assert.strictEqual(well.state, 'have'); assert.ok(well.need && well.by[0].gives.includes('Radiant'));
+  assert.strictEqual(team([sub('aspects', 'Unbreakable')]).by.length, 0, 'a shield only for you is not team support');
+  assert.strictEqual(team([{ g: 'mod', slot: 'head', n: 'Heavy Ammo Scout' }]).state, 'light');
+  assert.strictEqual(team([]).state, 'none');
+});
 console.log(n, 'build tests passed');

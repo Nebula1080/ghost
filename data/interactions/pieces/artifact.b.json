@@ -943,7 +943,7 @@
    {
     "do": "grants",
     "t": "frostarmor",
-    "who": "allies",
+    "who": "team",
     "if": [
      {
       "has": "frostarmor"
