@@ -621,6 +621,42 @@ t('boss fights agree with the raid and dungeon guide picks', () => {
   assert.strictEqual(job([sl]).state, 'have'); assert.strictEqual(job([wep('Hc', 'Hand Cannon', 'Arc', 'primary')]).state, 'none');
 });
 
+t('boss fights and artifacts follow the damage meta: floor, boosts, warnings, openers, Super generation', () => {
+  const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
+  const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } }), art = n => ({ g: 'artifact', slot: 'artifact', n });
+  const f = (P, size) => C.buildFights(P, PHX, DP, size), ok = x => x.state === 'good' || x.state === 'strong';
+  // weak setups stay below good and say why
+  for (const P of [[xw('Outbreak Perfected', 'Pulse Rifle', 'primary')], [xa('Peacekeepers'), wep('Smg', 'Submachine Gun', 'Arc', 'primary')]]) { const r = f(P); assert.ok(![...r.cells.c, ...r.cells.f].some(ok)); assert.ok(r.notes.some(x => /under 6,000/.test(x))); }
+  // Parasite boosts primaries and specials; Path of Burning Steps solar weapons; Turncoat heavy grenade launchers; CCN Thundercrash; Kinetic Rupture Izanagi
+  const st = xw('Still Hunt', 'Hand Cannon', 'special'), par = xw('Parasite', 'Grenade Launcher', 'heavy');
+  assert.ok(f([st, par]).cells.f[0].v >= f([st]).cells.f[0].v); assert.ok(f([st, par]).notes.some(x => /worm byproduct/.test(x)));
+  const sol = wep('Sol', 'Sniper Rifle', 'Solar', 'heavy'); assert.ok(f([sol, xa('The Path of Burning Steps')]).cells.f[1].v > f([sol]).cells.f[1].v);
+  const gl = wep('Gl', 'Grenade Launcher', 'Arc', 'heavy'); assert.ok(f([gl]).cells.f.every(x => x.v < 1.5), 'heavy grenade launchers are under the floor'); assert.ok(f([gl, xw('Turncoat', 'Hand Cannon', 'primary')]).notes.some(x => /carries over/.test(x)));
+  assert.ok(f([sup('Thundercrash'), art('Conductive Cosmic Needle')]).cells.c[0].v > f([sup('Thundercrash')]).cells.c[0].v);
+  const iz = [xw("Izanagi's Burden", 'Sniper Rifle', 'special')]; assert.ok(f([...iz, art('Kinetic Rupture')]).cells.f[1].v > f(iz).cells.f[1].v);
+  assert.ok(f([art('Kinetic Rupture'), sol]).notes.some(x => /lowers damage/.test(x))); assert.ok(!f([art('Kinetic Rupture'), ...iz]).notes.some(x => /lowers damage/.test(x)));
+  // warnings
+  const clash = P => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss').notes;
+  assert.ok(clash([art('Argent Quiver'), wep('Xb', 'Combat Bow', 'Solar', 'heavy')]).some(x => /crossbow swap/.test(x))); assert.ok(!clash([art('Argent Quiver')]).some(x => /crossbow swap/.test(x)));
+  assert.ok(clash([xa('Dawn Chorus'), sup('Song of Flame')]).some(x => /snap ignitions/.test(x)));
+  assert.ok(f([wep('Rl', 'Rocket Launcher', 'Solar', 'heavy')]).notes.some(x => /hurt you/.test(x)));
+  assert.ok(f([xw('Witherhoard', 'Grenade Launcher', 'primary')]).notes.some(x => /only one player/.test(x)));
+  // burst openers
+  assert.ok(f([xw('Truth', 'Rocket Launcher', 'heavy')]).notes.some(x => /^Truth front-loads/.test(x))); assert.ok(!f([wep('Rl', 'Rocket Launcher', 'Solar', 'heavy')]).notes.some(x => /front-loads/.test(x)));
+  // Super generation job
+  const job = P => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss').jobs.find(j => j.id === 'supergen');
+  assert.strictEqual(job([]).state, 'none'); assert.strictEqual(job([wep('Fr', 'Fusion Rifle', 'Arc', 'special')]).state, 'have'); assert.strictEqual(job([art('Elemental Supercharger')]).state, 'have');
+  assert.strictEqual(C.buildJobs([], C.ixEval([], PHX, DP, ''), PHX, DP, 'clear').jobs.find(j => j.id === 'supergen').need, false);
+  // artifact perks by team size, purpose, partner piece and Overload weapon
+  const ap = (n, P, role, size) => C.fitScore(art(n), P, PHX, DP, role, 0, size).score;
+  assert.ok(ap('Solo Operative', [], 'boss', '1') > ap('Solo Operative', [], 'boss', ''));
+  const fus = [wep('Fr', 'Fusion Rifle', 'Arc', 'special')]; assert.ok(ap('Particle Reconstruction', fus, 'boss', '1') > ap('Particle Reconstruction', fus, 'boss', ''));
+  assert.ok(ap('Thunderous Retort', [sup('Thundercrash')], 'boss') > ap('Thunderous Retort', [sup('Golden Gun: Marksman')], 'boss'));
+  const solw = [wep('Sw', 'Auto Rifle', 'Solar', 'primary')]; assert.ok(ap('Cauterized Darkness', solw, 'clear') > ap('Cauterized Darkness', solw, 'boss'));
+  const ov = wep('Ov', 'Auto Rifle', 'Arc', 'primary'); ov.it.breaker = 'Disruption'; assert.ok(ap('Elemental Supercharger', [ov], 'boss') > ap('Elemental Supercharger', [wep('Pl', 'Auto Rifle', 'Arc', 'primary')], 'boss'));
+  { const izk = xw("Izanagi's Burden", 'Sniper Rifle', 'special'); izk.it.element = 'Kinetic'; assert.ok(ap('Kinetic Rupture', [izk], 'boss') > ap('Kinetic Rupture', [wep('Kr', 'Auto Rifle', 'Kinetic', 'primary')], 'boss')); }
+});
+
 t('boss fights: range, length and crit spot follow from the weapons, Super and exotics', () => {
   const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
   const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } });
@@ -636,7 +672,7 @@ t('boss fights: range, length and crit spot follow from the weapons, Super and e
   const hon = xw('Hierarchy of Needs', 'Combat Bow', 'primary'), mq = sup('Shadowshot: Moebius Quiver');
   assert.ok(f([hon, mq]).cells.f[2].v > 2 * f([hon]).cells.f[2].v, 'Hierarchy is a Hunter setup'); assert.ok(f([hon]).notes.some(x => /without Moebius Quiver/.test(x))); assert.ok(!f([hon, mq]).notes.some(x => /without Moebius/.test(x)));
   assert.ok(f([xa("Fortune's Favor")]).notes.some(x => /Healing Rift/.test(x)), 'what the team must bring');
-  const gj = f([xw('Gjallarhorn', 'Rocket Launcher', 'heavy')]); assert.ok(gj.cells.f.every(x => x.v < 1.5), 'under the floor'); assert.ok(gj.notes.some(x => /under 5,000/.test(x)));
+  const gj = f([xw('Gjallarhorn', 'Rocket Launcher', 'heavy')]); assert.ok(gj.cells.f.every(x => x.v < 1.5), 'under the floor'); assert.ok(gj.notes.some(x => /under 6,000/.test(x)));
   assert.strictEqual(f([sup('Grapple'), { g: 'subclass', slot: 'melee', n: 'Combination Blow' }]).cells.c.find(x => x.state !== 'none')?.effort, 3);
   const tl = shot, stl = wep('Ikelos', 'Sniper Rifle', 'Void', 'special'); stl.it.perks = [{ n: 'Shoot to Loot', s: true }];
   assert.ok(f([par, tl]).notes.some(x => /pick up its ammo bricks/.test(x))); assert.ok(!f([par, tl, stl]).notes.some(x => /ammo bricks/.test(x))); assert.ok(!f([par, tl, xa('Speedloader Slacks')]).notes.some(x => /ammo bricks/.test(x)));

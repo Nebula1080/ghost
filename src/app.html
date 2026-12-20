@@ -3729,7 +3729,7 @@ function pickArtifact(b) {
   // fit with this build (curated interactions, like the other pickers): every perk scored against the build without
   // its artifact perks, each artifact by its best set of perks that fits the 7 slots; best fit first
   const pieces = Core.buildPieces(b, D, S.byId);
-  const fit = new Map((D.artp || []).map(a => [a.h, IX ? Core.artBest(a, pieces, IX, D, b.role) : { score: 0, picks: [], perks: [] }]));
+  const fit = new Map((D.artp || []).map(a => [a.h, IX ? Core.artBest(a, pieces, IX, D, b.role, b.size || '') : { score: 0, picks: [], perks: [] }]));
   const arts = (D.artp || []).slice().sort((x, y) => fit.get(y.h).score - fit.get(x.h).score);
   const topH = arts[0] && fit.get(arts[0].h).score > 0 ? arts[0].h : null;
   // one short line per perk: what it uses / provides and from which piece ("uses Scorch · Daybreak, Celestial Fire")
