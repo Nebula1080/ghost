@@ -94,6 +94,15 @@ function check(only) {
       for (const m of j.mods || []) if (!fam.has(m)) err(w, 'unknown mod family ' + m);
       for (const k of [...(j.pieces || []), ...(j.helps || []), ...(j.not || [])]) if (!known.has(k)) err(w, 'unknown piece ' + k);
       for (const k of j.pieces || []) if ((j.helps || []).includes(k)) err(w, k + ' is in both pieces and helps'); }
+    // boss fight strengths: known pieces, three 0-3 values per range, and combos of the checklist
+    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length) err(w, 'a weapon requirement needs ty'); };
+    const row3 = (w, a, hi) => { if (!Array.isArray(a) || a.length !== 3 || !a.every(v => typeof v === 'number' && v >= 0 && v <= hi)) err(w, 'needs three values from 0 to ' + hi); };
+    for (const j of ph.checklist) for (const c of j.combos || []) for (const q of c) req('philosophy combo ' + j.id, q);
+    const F = ph.fights; if (F.len.length !== 3) err('philosophy fights', 'needs three lengths');
+    for (const s of [...F.setups, ...F.types]) { const w = 'philosophy fight ' + JSON.stringify(s.all || s.ty); for (const q of s.all || [s]) req(w, q); row3(w, s.c, 3); row3(w, s.f, 3); if (![0, 1, 2].includes(s.crit)) err(w, 'crit must be 0, 1 or 2'); }
+    for (const b of F.boost) { const w = 'philosophy fight boost ' + b.p; for (const q of [b.p, ...(b.with || []), ...(b.on || [])]) req(w, q); row3(w, b.add, 1); if (!b.on && !b.ty && !b.wep) err(w, 'needs on, ty or wep'); }
+    for (const [k, v] of Object.entries(F.known)) if (!/^[a-z0-9]+$/.test(k) || !(v > 0 && v <= 1)) err('philosophy fight known ' + k, 'needs a name and a value up to 1');
+    for (const k of F.backup) req('philosophy fight backup', k);
     for (const [k, q] of Object.entries(ph.pieceNeeds)) { const w = 'philosophy pieceNeeds ' + k; if (!L.src['xa:' + k] && !L.src['xw:' + k]) err(w, 'unknown exotic');
       if (!q.sub?.length === !q.wty?.length) err(w, 'needs sub or wty'); for (const x of q.sub || []) if (![...abil].some(a => a.includes(flat(x).replace(/[^a-z0-9]/gi, '').toLowerCase()))) err(w, 'no subclass piece named ' + x); }
     for (const [k, v] of Object.entries(ph.escapes)) { if (!abil.has(k)) err('philosophy escape ' + k, 'unknown subclass piece'); vals('philosophy escape ' + k, v); }

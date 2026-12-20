@@ -29,6 +29,11 @@ outrank a piece that does the job.
   (Aegis's exotic use column), `sup` (a Super worth this much for bosses), `pieces` and `t` (terms) do the job alone, `helps` pieces count half and `not` never count;
   `ally` / `allyWeak` are the same for effects that reach allies (the team job);
   `mods` (families, at most `modMax`) count half, and all `weak` terms together count as one half. `fix` is the advice when it's missing.
+  `combos`: pieces that do the job alone only together with the others listed after them.
+- `fights`: which boss fights a build suits (`Core.buildFights`). Each `setups` row scores 0-3 up close (`c`) and at range
+  (`f`) for a short, medium and long damage phase (`len`); `crit`: 0 none needed, 1 crits help, 2 needs an easy crit spot;
+  `n`: what to know. `types` covers other weapons by type, scaled by the weapon's tier (`qual`, or `known` for one Aegis doesn't rank) or an exotic's boss mark
+  (`mark`). `boost`: pieces that improve a setup. `backup`: exotics for when heavy ammo runs out.
 - `pieceNeeds`: the ability (`sub`, part of its name) or weapon type (`wty`) an exotic is built around. Without it the
   exotic fills no job. Every new exotic should be checked against each checklist job.
 - `needs`: weapons an artifact perk can't work without (read from its text). `idle`: share of strength kept by a piece
