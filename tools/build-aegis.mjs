@@ -1,5 +1,5 @@
-// Builds data/aegis.json: every cell of the 27 tabs of Aegis's "Destiny 2: Endgame Analysis" that Ghost uses,
-// matched to the game (weapon hashes, perk / fragment / aspect / set bonus / artifact perk names).
+// Builds data/aegis.json: every cell of the 28 tabs of Aegis's "Destiny 2: Endgame Analysis" that Ghost uses,
+// matched to the game (weapon hashes, exotic armor / perk / fragment / aspect / set bonus / artifact perk names).
 //   node tools/build-aegis.mjs            reuse the cached pages in data/raw/aegis/html/
 //   node tools/build-aegis.mjs --refresh  download the tabs again (about 1 s apart)
 // Source: the sheet's public htmlview page per tab (keeps line breaks inside cells, which the gviz CSV drops:
@@ -29,7 +29,7 @@ const defs = readJson('data/defs.json');
 export const WEAPON_TABS = { Autos: 'Auto Rifle', Bows: 'Combat Bow', HCs: 'Hand Cannon', Pulses: 'Pulse Rifle', Scouts: 'Scout Rifle', Sidearms: 'Sidearm', SMGs: 'Submachine Gun',
   BGLs: 'Grenade Launcher', Fusions: 'Fusion Rifle', Glaives: 'Glaive', Shotguns: 'Shotgun', Snipers: 'Sniper Rifle', 'Rocket Sidearms': 'Sidearm', Traces: 'Trace Rifle',
   HGLs: 'Grenade Launcher', LFRs: 'Linear Fusion Rifle', LMGs: 'Machine Gun', Rockets: 'Rocket Launcher', Swords: 'Sword' };
-const OTHER_TABS = ['Archetypes', 'Exotic Weapons', 'Perks', 'Origin Traits', 'Set Bonuses', 'Artifact Mods', 'Fragments', 'Aspects'];
+const OTHER_TABS = ['Archetypes', 'Exotic Weapons', 'Perks', 'Origin Traits', 'Set Bonuses', 'Artifact Mods', 'Fragments', 'Aspects', 'Exotic Armor'];
 const TABS = [...Object.keys(WEAPON_TABS), ...OTHER_TABS];
 
 async function page(name, gid) {
@@ -87,9 +87,10 @@ const perkNames = new Set([...Object.keys(defs.pi), ...Object.keys(defs.pw || {}
 const subNames = new Set(); for (const c of Object.values(defs.sub)) for (const e of Object.values(c)) for (const arr of Object.values(e.s)) for (const p of (Array.isArray(arr) ? arr : [])) if (p?.n) subNames.add(norm(p.n));
 const bonusNames = new Set(); for (const s of defs.sets) for (const p of s.p) bonusNames.add(norm(p.n));
 const artNames = new Set(); for (const a of readJson('data/interactions/artifacts.json')) for (const p of a.p) artNames.add(norm(p[1]));
+const armorNames = new Set(); for (const r of Object.values(api.i)) if (r[1] === 'a' && /exotic/i.test(r[3])) armorNames.add(norm(r[0]));
 const byName = new Map(); for (const [h, r] of Object.entries(api.i)) if (r[1] === 'w') { const k = norm(r[0]); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(h); }
 
-const AE = { v: defs.v, tabs: TABS, keys: {}, w: [], wh: {}, x: [], xh: {}, p: {}, arch: { cols: [], rows: [] }, sb: {}, fr: {}, asp: {}, am: {} };
+const AE = { v: defs.v, tabs: TABS, keys: {}, w: [], wh: {}, x: [], xh: {}, xa: {}, p: {}, arch: { cols: [], rows: [] }, sb: {}, fr: {}, asp: {}, am: {} };
 const perkList = s => lines(s).filter(n => !/^(none|n\/a|-|\?)$/i.test(n)).filter(n => { if (!perkNames.has(norm(n))) miss('perk', n); return true; }).slice(0, 8);
 
 // weapon tabs: tier, rank, notes, recommended roll, season, source, reserves, upgrade column, tab-specific stats
@@ -119,6 +120,16 @@ for (const [tab, type] of Object.entries(WEAPON_TABS)) {
     const hashes = (byName.get(norm(n)) || []).filter(h => /exotic/i.test(api.i[h][3]));
     if (!hashes.length) miss('exotic', n);
     for (const h of hashes) AE.xh[h] = i;
+  }
+}
+
+// Exotic Armor: tier, class, description, usage and the DPS / Offense / Defense / Utility marks (no order inside a tier)
+{
+  const { rows, key } = await table('Exotic Armor'); AE.keys['Exotic Armor'] = key;
+  for (const o of rows) {
+    const t = tierOf(o.Tier); const n = lines(o.Name)[0]; if (!t || !n) continue;
+    if (!armorNames.has(norm(n))) miss('exotic armor', n);
+    AE.xa[norm(n)] = { n: cap(n, 80), t, s: cap(o.Season, 10), cls: cap(o.Class, 2), d: cap(o.Description), dps: cap(o.DPS, 2), off: cap(o.Offense, 2), def: cap(o.Defense, 2), uti: cap(o.Utility, 2), u: cap(o.Usage) };
   }
 }
 
@@ -177,6 +188,6 @@ for (const tab of ['Perks', 'Origin Traits']) {
 
 for (const [k, v] of Object.entries(missing)) console.log('unmatched', k, v.length, [...new Set(v)].slice(0, 10).join(', '));
 fs.writeFileSync(OUT, JSON.stringify(AE));
-const counts = { weaponRows: wRows, weaponHashes: Object.keys(AE.wh).length, exotics: AE.x.length, perks: Object.keys(AE.p).length, archetypes: AE.arch.rows.length, setBonuses: Object.keys(AE.sb).length, fragments: Object.keys(AE.fr).length, aspects: Object.keys(AE.asp).length, artifactPerks: Object.keys(AE.am).length };
+const counts = { weaponRows: wRows, weaponHashes: Object.keys(AE.wh).length, exotics: AE.x.length, exoticArmor: Object.keys(AE.xa).length, perks: Object.keys(AE.p).length, archetypes: AE.arch.rows.length, setBonuses: Object.keys(AE.sb).length, fragments: Object.keys(AE.fr).length, aspects: Object.keys(AE.asp).length, artifactPerks: Object.keys(AE.am).length };
 console.log('aegis.json', (fs.statSync(OUT).size / 1024).toFixed(0), 'KB', JSON.stringify(counts));
 stamp('aegis-endgame', { ...SRC.snap, tabsRead: TABS.length, ...counts, unmatched: Object.values(missing).reduce((a, v) => a + new Set(v).size, 0) });

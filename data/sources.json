@@ -216,6 +216,7 @@
         "PvE tier for perks and origin traits he lists (default perk tiers); perks only exotics roll take that exotic's tier; other barrels / magazines rise to his recommendation share when it beats the wish lists'",
         "Recommended roll per weapon (barrel, magazine, masterwork, both traits, origin), his rank, season, source and reserves (item panel)",
         "Exotic weapons: Roam / DPS / Challenge / Speed marks, tags, description and usage (item panel, weapon pickers)",
+        "Exotic armor: tier, DPS / Offense / Defense / Utility marks, description and usage (item panel, Subclasses index, armor pickers; strength in Builds)",
         "Archetype tiers, notes and damage / DPS numbers per weapon type and frame (item panel)",
         "Tier, trigger, effect and notes for perks, origin traits, fragments, aspects, set bonuses and artifact perks (every description panel, Builds pickers, Subclasses index, artifact board)"
       ],
@@ -243,6 +244,7 @@
           "Other",
           "Archetypes",
           "Exotic Weapons",
+          "Exotic Armor",
           "Perks",
           "Origin Traits",
           "Set Bonuses",
@@ -255,7 +257,6 @@
           "Changelog",
           "Shopping List",
           "Experimental",
-          "Exotic Armor (ignore)",
           "Builds (ignore)",
           "Subclasses",
           "Encounters"
@@ -276,7 +277,7 @@
         "weapons": 1641,
         "perkTiers": 310,
         "unmatched": 0,
-        "tabsRead": 27,
+        "tabsRead": 28,
         "weaponHashes": 1479,
         "exotics": 141,
         "perks": 310,
@@ -285,7 +286,8 @@
         "fragments": 99,
         "aspects": 60,
         "artifactPerks": 124,
-        "weaponRows": 740
+        "weaponRows": 740,
+        "exoticArmor": 141
       },
       "tabUse": {
         "Autos": "Every column: Name (+ version line), Tier, Notes, # (rank), the recommended Barrel / Mag / MW / Perk 1 / Perk 2 / Origin Trait (one perk per line), Season, Energy, Frame, Source, Ammo (reserves), ⬆️ (Yes = the weapon has gear tiers 1-5 and enhanced perks through upgrades; No doesn't rule out enhanced perks another way) and the tab's own stats (Shield, Charge, Impact). Stun is empty in every row.",
@@ -316,7 +318,7 @@
         "Shopping List": "Not read: weapons to farm by role, with priority and alternatives.",
         "Archetypes": "Every column per weapon type + frame: tier, notes, test conditions (later lines of Frame), magazine %, ammo, damage, scalars, crit multiplier, RPM, magazine, reload, dump, brick, the MDPS / BDPS / EDPS family, scores, totals and ADS falloff range. Stun is empty.",
         "Experimental": "Not read: DPS before and after changes per archetype, with tiers.",
-        "Exotic Armor (ignore)": "Not read (Aegis marks it ignore).",
+        "Exotic Armor": "Every column: Name, Class, Season, Tier (no order inside a tier), DPS / Offense / Defense / Utility marks, Description, Usage and the KEY.",
         "Builds (ignore)": "Not read (Aegis marks it ignore).",
         "Set Bonuses": "Every column: Bonus, Set (+ where it drops), Pcs, Tier, # rank, Season, Tags, Trigger, Effect, Description.",
         "Artifact Mods": "Every column: Mod, Artifact, column (I-III), Tags, Trigger, Effect, Description and Aegis's tier.",

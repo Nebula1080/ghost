@@ -22,11 +22,11 @@ how well it suits the build's **purpose** (`purposes`: mech, boss, clear, surv; 
 (halved for each other piece that already provides the term, capped at `linkCap`). Synergy for its own sake must never
 outrank a piece that does the job.
 - `tags` / `off` / `offCost`: bonus per Aegis tag; a piece tagged only for the opposite job loses `offCost`.
-- `marks` / `use`: Aegis's exotic weapon marks and which column a purpose reads. `weapons`: legendary types by job.
+- `marks` / `use`: Aegis's exotic weapon marks and which column a purpose reads; `useArmor`: the same for exotic armor (best of the listed marks). `weapons`: legendary types by job.
 - `jobs`: glossary terms that count as healing, toughness, damage, ammo or clear, for pieces without tags.
 - `escapes`: subclass pieces worth more than their keywords say because they get you out of trouble.
 - `checklist`: the jobs `Core.buildJobs` looks for. `need`: purposes that want it. `wep` (weapon types / frames), `mark`
-  (Aegis's exotic use column), `sup` (a Super worth this much for bosses), `pieces` and `t` (terms) do the job alone, `helps` pieces count half and `not` never count;
+  (Aegis's exotic use column), `sup` (a Super worth this much for bosses), `pieces` and `t` (terms) do the job alone, `helps` pieces count half, `light` pieces never count more than half even when their effects match `t`, and `not` never count;
   `ally` / `allyWeak` are the same for effects that reach allies (the team job);
   `mods` (families, at most `modMax`) count half, and all `weak` terms together count as one half. `fix` is the advice when it's missing.
   `combos`: pieces that do the job alone only together with the others listed after them.
@@ -36,6 +36,8 @@ outrank a piece that does the job.
   (`mark`). `boost`: pieces that improve a setup. `backup`: exotics for when heavy ammo runs out.
 - `pieceNeeds`: the ability (`sub`, part of its name) or weapon type (`wty`) an exotic is built around. Without it the
   exotic fills no job. Every new exotic should be checked against each checklist job.
+- `exotics`: how an exotic armor piece holds up, shown as a label with its reason: `holds` (works on hits, or adds damage) or `fades`
+  (needs kills) in hard content, `swap` (worn only for a moment). Leave out what no source says.
 - `needs`: weapons an artifact perk can't work without (read from its text). `idle`: share of strength kept by a piece
   that waits for something nothing in the build provides, once the build has `settled` pieces; `always` lists terms every
   build has plenty of.

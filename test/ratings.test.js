@@ -227,6 +227,7 @@ t('prepAegis: rebuilds records from the spec, drops hostile or broken input', ()
     w: [{ n: 'Kindled Orchid', tab: 0, t: 'S', r: 1, of: 68, rec: { b: ['Fluted Barrel', 7], p1: ['Repulsor Brace', 'Shoot to Loot'], o: 'not a list' }, note: evil, x: { Shield: '47', bad: 'x' }, extra: 'dropped' }, 'junk'],
     wh: { 123: 0, abc: 0, 456: 9 },
     x: [{ n: 'Gjallarhorn', t: 'S', roam: '✔', dps: '<b>', tags: ['DPS', { a: 1 }] }], xh: { 1363886209: 0 },
+    xa: { swarmers: { n: 'Swarmers', t: 'F', dps: '✖', off: '<i>', u: evil }, wrongkey: { n: 'Other', t: 'S' }, cerberus: { n: 'Cerberus', t: 'Z' } },
     p: { kindledorchid: { n: 'Not matching key', t: 'S' }, repulsorbrace: { n: 'Repulsor Brace', t: 'S', ef: 'x'.repeat(5000) }, killclip: { n: 'Kill Clip', t: 'Z' } },
     arch: { cols: ['true RPM'], rows: [{ w: 'Hand cannon', f: ['Adaptive'], t: 'A', v: ['140', 'extra'] }, { w: '', f: [] }] },
     fr: { facetofpurpose: { n: 'Facet of Purpose', t: 'S' } }, am: { blindingjolts: [{ n: 'Blinding Jolts', t: 'S', col: 'II' }, { n: 'Other', t: 'S' }] }, sb: '__proto__',
@@ -238,6 +239,7 @@ t('prepAegis: rebuilds records from the spec, drops hostile or broken input', ()
   assert.ok(!('extra' in A.w[0]));
   assert.strictEqual(A.w[0].note, evil, 'kept as plain text; the page escapes it');
   assert.deepStrictEqual([...A.wh.keys()], ['123']);
+  assert.deepStrictEqual([...A.xa.keys()], ['swarmers']); assert.strictEqual(A.xa.get('swarmers').off, '', 'only his marks'); assert.strictEqual(A.xa.get('swarmers').u, evil, 'plain text; the page escapes it');
   assert.strictEqual(A.x[0].roam, '✔'); assert.strictEqual(A.x[0].dps, '', 'only Aegis’s four marks');
   assert.deepStrictEqual(A.x[0].tags, ['DPS']);
   assert.deepStrictEqual([...A.p.keys()], ['repulsorbrace'], 'key must equal norm(name), tier must be S-F');
@@ -263,6 +265,7 @@ t('data/aegis.json: validates without losses and covers every tab Ghost reads', 
   assert.strictEqual(A.w.length, raw.w.length); assert.strictEqual(A.wh.size, Object.keys(raw.wh).length);
   assert.strictEqual(A.x.length, raw.x.length); assert.strictEqual(A.p.size, Object.keys(raw.p).length);
   assert.strictEqual(A.fr.size, Object.keys(raw.fr).length); assert.strictEqual(A.asp.size, Object.keys(raw.asp).length);
+  assert.strictEqual(A.xa.size, Object.keys(raw.xa).length); assert.ok(A.xa.size > 130 && [...A.xa.values()].every(x => x.dps && x.off && x.def && x.uti && /^[HTW]$/.test(x.cls)));
   assert.strictEqual(A.sb.size, Object.keys(raw.sb).length); assert.strictEqual(A.am.size, Object.keys(raw.am).length);
   assert.ok(A.w.length > 600 && A.x.length > 100 && A.p.size > 250 && A.arch.rows.length > 80 && A.fr.size > 80 && A.asp.size > 50 && A.sb.size > 100 && A.am.size > 100);
   assert.ok(A.w.every(w => w.tabName && w.t));

@@ -602,4 +602,21 @@ t('boss fights: range, length and crit spot follow from the weapons, Super and e
   assert.strictEqual(jobs([par, shot])('damage', 'Parasite'), 2); assert.strictEqual(jobs([{ g: 'subclass', slot: 'classAbility', n: 'Empowering Rift' }])('team', 'Empowering Rift'), 2);
   assert.strictEqual(jobs([wep('Sup', 'Auto Rifle', 'Solar', 'primary', 'Support Frame')])('team', 'Sup'), 2); assert.strictEqual(jobs([xw('Hierarchy of Needs', 'Combat Bow', 'primary')])('team', 'Hierarchy of Needs'), 2);
 });
+t('exotic armor: tier and marks set its strength, jobs and labels follow the review', () => {
+  const xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } }), s = (slot, n) => ({ g: 'subclass', slot, n, subEl: 'solar' });
+  const solar = [s('super', 'Well of Radiance'), s('melee', 'Incinerator Snap'), s('grenade', 'Healing Grenade'), s('classAbility', 'Empowering Rift')];
+  const f = (n, role, rest = solar) => C.fitScore(xa(n), rest, PHX, DP, role); const boots = f('Boots of the Assembler', 'mech');
+  assert.strictEqual(boots.fit.tier, 'S'); assert.strictEqual(boots.fit.base, 10); assert.strictEqual(boots.fit.role, 6, 'optimal utility');
+  assert.ok(f('Sanguine Alchemy', 'boss').score > f('Boots of the Assembler', 'boss').score, 'boss damage reads the DPS mark');
+  assert.ok(f('Karnstein Armlets', 'surv').score > f('Sanguine Alchemy', 'surv').score); assert.ok(f('Verity\'s Brow', 'clear').score > f('Claws of Ahamkara', 'clear').score);
+  const gm = f('Geomag Stabilizers', 'boss'); assert.ok(gm.fit.base < 2 && /needs Chaos Reach/.test(gm.fit.note), 'a full solar kit has no room for Chaos Reach');
+  assert.ok(!/needs/.test(f('Geomag Stabilizers', 'boss', []).fit.note), 'an empty build is not missing anything');
+  assert.strictEqual(C.fitScore({ g: 'armor', slot: 'head', n: 'Plain Hood', it: { kind: 'armor', name: 'Plain Hood', perks: [], stats: {} } }, solar, PHX, DP, 'mech').fit.tier, '');
+  const by = (P, id) => C.buildJobs(P, C.ixEval(P, PHX, DP, 'solar'), PHX, DP, 'mech').jobs.find(j => j.id === id).by.find(x => x.i === 0)?.w || 0;
+  assert.strictEqual(by([xa('Dawn Chorus'), ...solar], 'clear'), 2, 'any ignition build, not only Daybreak'); assert.strictEqual(by([xa('Swarmers')], 'clear'), 0);
+  assert.strictEqual(by([xa('Speaker\'s Sight'), ...solar], 'alive'), 1, 'a slow heal only helps'); assert.strictEqual(by([xa('Karnstein Armlets'), ...solar], 'alive'), 2);
+  assert.strictEqual(by([xa('Sanguine Alchemy'), ...solar], 'damage'), 1); assert.strictEqual(by([xa('Sanguine Alchemy'), ...solar, wep('S', 'Sniper Rifle', 'Solar', 'heavy')], 'damage'), 2);
+  assert.deepStrictEqual(C.exoticLabels('Nothing Manacles', PHX).map(x => x.k), ['fades']); assert.deepStrictEqual(C.exoticLabels('Sanguine Alchemy', PHX).map(x => x.l), ['Swap exotic']);
+  assert.deepStrictEqual(C.exoticLabels('__proto__', PHX), []); assert.deepStrictEqual(C.exoticLabels('Nothing Manacles', null), []);
+});
 console.log(n, 'build tests passed');

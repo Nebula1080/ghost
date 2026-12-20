@@ -677,7 +677,7 @@ const Core = (() => {
   // sb {normBonus: set bonus}, fr {normName: fragment}, asp {normName: aspect}, am {normName: [artifact perk rows]}, keys {tab: {mark: meaning}}.
   const AE_MARKS = new Set(['✔', '▲', '!', '✖', '']);
   function prepAegis(raw) {
-    const A = { w: [], wh: new Map(), x: [], xh: new Map(), p: new Map(), arch: { cols: [], rows: [] }, sb: new Map(), fr: new Map(), asp: new Map(), am: new Map(), keys: {}, tabs: [] };
+    const A = { w: [], wh: new Map(), x: [], xh: new Map(), xa: new Map(), p: new Map(), arch: { cols: [], rows: [] }, sb: new Map(), fr: new Map(), asp: new Map(), am: new Map(), keys: {}, tabs: [] };
     if (!raw || typeof raw !== 'object') return A;
     const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
     const arr = (v, n, len) => (Array.isArray(v) ? v : []).slice(0, n).map(x => str(x, len)).filter(Boolean);
@@ -699,6 +699,8 @@ const Core = (() => {
     for (const x of (Array.isArray(raw.x) ? raw.x : []).slice(0, 400)) { const r = rec(x, X); A.x.push(r.n && r.t ? r : null); }
     for (const [h, i] of Object.entries(obj(raw.xh))) if (/^\d{1,10}$/.test(h) && A.x[int(i, 0, A.x.length - 1)]) A.xh.set(h, A.x[i]);
     A.x = A.x.filter(Boolean);
+    const XA = { n: 80, t: 't', s: 10, cls: 2, d: 600, dps: 'm', off: 'm', def: 'm', uti: 'm', u: 600 };
+    for (const [k, v] of Object.entries(obj(raw.xa)).slice(0, 400)) { const r = rec(v, XA); if (name(k, r) && r.t) A.xa.set(k, r); }
     const P = { n: 80, k: 2, t: 't', r: 'n', of: 'n', s: 10, tags: [4, 30], tr: 600, ef: 600, en: 600, d: 600, u: 600, nw: 300 };
     for (const [k, v] of Object.entries(obj(raw.p)).slice(0, 2000)) { const r = rec(v, P); if (name(k, r) && r.t) A.p.set(k, r); }
     const ac = obj(raw.arch); A.arch.cols = arr(ac.cols, 60, 60);
@@ -1468,6 +1470,12 @@ const Core = (() => {
   const wepFits = (it, need) => (!need.ty || need.ty.includes(it.type)) && (!need.el || need.el.includes(norm(it.element))) && (!need.fr || new RegExp(need.fr, 'i').test(it.frame || ''))
     && (!need.ammo || (need.ammo === 'notprimary' ? !/primary/i.test(it.ammo || '') : norm(it.ammo) === need.ammo));
   const avg = a => a.length ? a.reduce((n, x) => n + x, 0) / a.length : null;
+  // exotics built around one ability or weapon type (ph.pieceNeeds): is it here, is there still room for it, and its name
+  const meetsNeed = (q, pieces) => !q || pieces.some(p => q.sub ? p.g === 'subclass' && q.sub.some(x => norm(p.n).includes(norm(x))) : p.g === 'weapon' && p.it && q.wty.includes(p.it.type));
+  const needFull = (q, pieces) => q.sub ? ['super', 'melee', 'grenade', 'classAbility'].every(s => pieces.some(p => p.slot === s)) : pieces.filter(p => p.g === 'weapon').length > 2;
+  const needText = q => (q.sub || q.wty.map(x => (/^[AEIOU]/.test(x) ? 'an ' : 'a ') + x)).join(' or ');
+  // how an exotic holds up (ph.exotics): [{ k: 'fades' | 'holds' | 'swap', l: label, d: why }]
+  function exoticLabels(n, ix) { const E = ix?.ph?.exotics, r = E?.pieces?.[norm(n)]; if (!r) return []; return Object.keys(E.kinds).filter(k => typeof r[k] === 'string').map(k => ({ k, l: E.kinds[k], d: r[k] })); }
   // { tier, base, role, note, off }: strength (0-10) and purpose bonus of one piece, before links. off = it does nothing here.
   function pieceWorth(pc, rest, ix, defs, role, copies = 0) {
     const ph = ix?.ph, ae = defs?.ae; const r = { tier: '', base: 0, role: 0, note: '', off: false };
@@ -1495,7 +1503,13 @@ const Core = (() => {
       if (role) r.role = Math.max(0, ...ph.weapons.filter(y => wepFits(it, y)).map(y => y.v[role] || 0));
       return r;
     }
-    if (pc.g === 'armor') { r.role = byJobs(); return r; }
+    if (pc.g === 'armor') {
+      const x = pc.slot === 'set' ? null : ae?.xa?.get(k); if (!x) { r.role = byJobs(); return r; }
+      r.tier = x.t; r.base = pts(x.t); if (role) r.role = Math.max(...ph.useArmor[role].map(m => ph.marks[x[m]] ?? 0));
+      // built around an ability or weapon this build has chosen not to bring: it keeps only a share of its worth
+      const q = ph.pieceNeeds?.[k]; if (q && !meetsNeed(q, rest) && needFull(q, rest)) { r.base *= ph.idle; r.role = Math.min(0, r.role); r.note = `needs ${needText(q)}`; }
+      return r;
+    }
     if (pc.g === 'artifact') {
       const row = (ae?.am?.get(k) || [])[0]; if (row) { r.tier = row.t; r.base = pts(row.t); r.role = byTags(row.tags); }
       const need = ph.needs['art:' + k];
@@ -1523,8 +1537,7 @@ const Core = (() => {
     const waits = new Set(ev.gaps.map(g => g.i));
     // exotics built around one ability or weapon type do nothing for a job without it (ph.pieceNeeds)
     const needOf = pc => (pc.g === 'armor' || pc.g === 'weapon') ? ph.pieceNeeds?.[norm(pc.n)] : null;
-    const meets = q => !q || pieces.some(p => q.sub ? p.g === 'subclass' && q.sub.some(x => norm(p.n).includes(norm(x))) : p.g === 'weapon' && p.it && q.wty.includes(p.it.type));
-    const idle = pieces.map((pc, i) => { const own = ev.fx.filter(f => f.i === i && !f.implicit); return !meets(needOf(pc)) || (own.length > 0 && !own.some(f => f.ok)); });
+    const idle = pieces.map((pc, i) => { const own = ev.fx.filter(f => f.i === i && !f.implicit); return !meetsNeed(needOf(pc), pieces) || (own.length > 0 && !own.some(f => f.ok)); });
     const jobs = ph.checklist.map(j => {
       const by = []; let mods = 0, minor = 0;
       pieces.forEach((pc, i) => {
@@ -1542,7 +1555,7 @@ const Core = (() => {
           const ts = own.filter(f => f.e.who !== 'allies').map(f => f.e.t), al = own.filter(f => f.e.who === 'allies' || f.e.who === 'team' || f.e.t === 'healallies').map(f => f.e.t);
           const strong = [...ts.filter(t => (j.t || []).includes(t)), ...al.filter(t => (j.ally || []).includes(t))], minorAlly = al.filter(t => (j.allyWeak || []).includes(t));
           if (j.ally) gives = [...new Set([...strong, ...minorAlly, ...ts.filter(t => j.weak.includes(t))])].map(t => tLabel(ix, t));
-          if (strong.length) w = Math.max(w, waits.has(i) ? 1 : 2); else if (!w && minorAlly.length) { w = 1; minor++; } else if (!w && ts.some(t => (j.weak || []).includes(t))) { w = 1; minor++; }
+          if (strong.length) w = Math.max(w, waits.has(i) || j.light?.includes(k) ? 1 : 2); else if (!w && minorAlly.length) { w = 1; minor++; } else if (!w && ts.some(t => (j.weak || []).includes(t))) { w = 1; minor++; }
         }
         if (w) by.push(gives.length ? { i, w, gives } : { i, w });
       });
@@ -1554,8 +1567,7 @@ const Core = (() => {
     const same = (jobs.find(j => j.id === 'hits')?.by || []).filter(x => pieces[x.i].g === 'weapon').map(x => pieces[x.i].n);
     if (same.length > 2 || (same.length === 2 && swap)) notes.push(`${same.slice(0, -1).join(', ')} and ${same[same.length - 1]} do similar work${swap ? `. One of those slots could cover ${swap.l.toLowerCase()} instead` : ''}.`);
     // an exotic that can't do its job, once the slots it depends on are filled
-    const full = { sub: ['super', 'melee', 'grenade', 'classAbility'].every(s => pieces.some(p => p.slot === s)), wty: pieces.filter(p => p.g === 'weapon').length > 2 };
-    for (const pc of pieces) { const q = needOf(pc); if (q && !meets(q) && full[q.sub ? 'sub' : 'wty']) notes.push(`${pc.n} needs ${(q.sub || q.wty.map(x => (/^[AEIOU]/.test(x) ? 'an ' : 'a ') + x)).join(' or ')} to do its job.`); }
+    for (const pc of pieces) { const q = needOf(pc); if (q && !meetsNeed(q, pieces) && needFull(q, pieces)) notes.push(`${pc.n} needs ${needText(q)} to do its job.`); }
     const oh = orbHealer(pieces, ev);
     if (oh) for (const n of new Set(pieces.filter(p => p.g === 'mod' && modRule(p.n, ix)?.orbheal).map(p => p.n))) notes.push(`${n} adds little here: ${oh.n} already heals you when you pick up Orbs.`);
     return { jobs, notes };
@@ -2356,7 +2368,7 @@ const Core = (() => {
   }
 
   return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
