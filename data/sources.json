@@ -272,7 +272,7 @@
       ],
       "refresh": "npm run ratings, then node tools/build-aegis.mjs --refresh.",
       "snap": {
-        "fetched": "2026-11-18",
+        "fetched": "2026-12-20",
         "rows": 889,
         "weapons": 1641,
         "perkTiers": 310,
