@@ -192,7 +192,7 @@ for (const tab of ['Perks', 'Origin Traits']) for (const r of aeSheet[tab] || []
   for (const t of named(k, t => /barrel|magazine|trait|origin/.test(t.kind))) if (!has(t, 'aegis-endgame')) add(t, { s: 'aegis-endgame', w: `PvE perk tier ${String(r.Tier).trim()}`, g: 'Perk ratings (default PvE tier)', raw: aeRaw(tab, x => x === r, false) });
 }
 
-// data/aegis.json (tools/build-aegis.mjs): every column of the 27 tabs, shown in description panels and the item panel
+// data/aegis.json (tools/build-aegis.mjs): every column of the 28 tabs, shown in description panels and the item panel
 const AEJ = fs.existsSync(path.join(ROOT, 'data/aegis.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/aegis.json'), 'utf8')) : null;
 if (AEJ) {
   const val = pairs => ({ t: 'value', x: cut(pairs.filter(([, v]) => v && (!Array.isArray(v) || v.length)).map(([l, v]) => `${l}: ${Array.isArray(v) ? v.join(', ') : v}`).join('\n'), 2000) });
@@ -205,6 +205,7 @@ if (AEJ) {
     add(t, { s: 'aegis-endgame', w: `Tier ${r.t}, trigger, effect and notes (Artifact Mods tab)`, g: G + ', tier badge on the artifact board', raw: val([['Tab', 'Artifact Mods'], ['Artifact', r.art], ['Column', r.col], ['Tier', r.t], ['Tags', r.tags], ['Trigger', r.tr], ['Effect', r.ef], ['Notes', r.d]]) });
   for (const [k, r] of Object.entries(AEJ.p)) for (const t of named(k, t => /barrel|magazine|trait|origin/.test(t.kind)))
     add(t, { s: 'aegis-endgame', w: 'Trigger, effect, enhancement and notes', g: G, raw: val([['Tab', r.k === 'o' ? 'Origin Traits' : 'Perks'], ['Rank', r.r ? `#${r.r} of ${r.of}` : ''], ['Tags', r.tags], ['Trigger', r.tr], ['Effect', r.ef], ['Enhanced', r.en], ['Notes', r.d], ['Usage', r.u], ['Notable weapons', r.nw]]) });
+  for (const [k, r] of Object.entries(AEJ.xa || {})) for (const t of named(k, t => t.kind === 'exotic armor')) add(t, { s: 'aegis-endgame', w: `Tier ${r.t}, DPS / Offense / Defense / Utility marks, usage (Exotic Armor tab)`, g: 'Item panel and Subclasses index; strength in Builds armor pickers', raw: val([['Tab', 'Exotic Armor'], ['Tier', r.t], ['DPS', r.dps], ['Offense', r.off], ['Defense', r.def], ['Utility', r.uti], ['Description', r.d], ['Usage', r.u]]) });
   const aeSeen = new Set();
   // collectively: how many of his weapon rows recommend each perk
   const recBy = new Map();

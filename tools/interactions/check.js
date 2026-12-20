@@ -92,10 +92,10 @@ function check(only) {
       if (!j.l || !j.d || !j.fix || !Array.isArray(j.need) || !j.need.every(x => purposes.has(x))) err(w, 'needs l, d, fix and known purposes in need');
       for (const t of [...(j.t || []), ...(j.weak || []), ...(j.ally || []), ...(j.allyWeak || [])]) if (!L.terms[t]) err(w, 'unknown term ' + t);
       for (const m of j.mods || []) if (!fam.has(m)) err(w, 'unknown mod family ' + m);
-      for (const k of [...(j.pieces || []), ...(j.helps || []), ...(j.not || [])]) if (!known.has(k)) err(w, 'unknown piece ' + k);
-      for (const k of j.pieces || []) if ((j.helps || []).includes(k)) err(w, k + ' is in both pieces and helps'); }
+      for (const k of [...(j.pieces || []), ...(j.helps || []), ...(j.light || []), ...(j.not || [])]) if (!known.has(k)) err(w, 'unknown piece ' + k);
+      for (const k of j.pieces || []) if ((j.helps || []).includes(k) || (j.light || []).includes(k)) err(w, k + ' is in pieces and also helps or light'); }
     // boss fight strengths: known pieces, three 0-3 values per range, and combos of the checklist
-    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length) err(w, 'a weapon requirement needs ty'); };
+    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length && !q?.ammo) err(w, 'a weapon requirement needs ty or ammo'); };
     const row3 = (w, a, hi) => { if (!Array.isArray(a) || a.length !== 3 || !a.every(v => typeof v === 'number' && v >= 0 && v <= hi)) err(w, 'needs three values from 0 to ' + hi); };
     for (const j of ph.checklist) for (const c of j.combos || []) for (const q of c) req('philosophy combo ' + j.id, q);
     const F = ph.fights; if (F.len.length !== 3) err('philosophy fights', 'needs three lengths');
@@ -105,6 +105,9 @@ function check(only) {
     for (const k of F.backup) req('philosophy fight backup', k);
     for (const [k, q] of Object.entries(ph.pieceNeeds)) { const w = 'philosophy pieceNeeds ' + k; if (!L.src['xa:' + k] && !L.src['xw:' + k]) err(w, 'unknown exotic');
       if (!q.sub?.length === !q.wty?.length) err(w, 'needs sub or wty'); for (const x of q.sub || []) if (![...abil].some(a => a.includes(flat(x).replace(/[^a-z0-9]/gi, '').toLowerCase()))) err(w, 'no subclass piece named ' + x); }
+    for (const p of ids) if (!ph.useArmor[p]?.length || !ph.useArmor[p].every(m => ['dps', 'off', 'def', 'uti'].includes(m))) err('philosophy useArmor ' + p, 'needs the exotic armor marks it reads');
+    for (const [k, v] of Object.entries(ph.exotics.pieces)) { const w = 'philosophy exotics ' + k; if (!L.src['xa:' + k]) err(w, 'unknown exotic armor');
+      const ks = Object.keys(v); if (!ks.length || !ks.every(x => ph.exotics.kinds[x] && typeof v[x] === 'string' && v[x].length > 10 && v[x].length < 160)) err(w, 'needs known kinds with a short reason each'); if (v.fades && v.holds) err(w, 'cannot both fade and hold up'); }
     for (const [k, v] of Object.entries(ph.escapes)) { if (!abil.has(k)) err('philosophy escape ' + k, 'unknown subclass piece'); vals('philosophy escape ' + k, v); }
     for (const k of Object.keys(ph.needs)) if (!L.src[k]) err('philosophy need ' + k, 'unknown artifact perk');
     for (const m of ph.mods) { const w = 'philosophy mod ' + m.id; vals(w, m.v); if (!('' in m.v)) err(w, 'needs a general value');

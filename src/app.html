@@ -728,10 +728,14 @@ function aegisInfo(name) {
   return out.join('');
 }
 // Aegis's tier for a perk / subclass piece / set bonus / artifact perk (for list badges), '' if he doesn't list it
-function aegisTierOf(name) { const k = Core.norm(String(name).replace(/^enhanced\s+/i, '')); return (AEG.p.get(k) || AEG.fr.get(k) || AEG.asp.get(k) || AEG.sb.get(k) || (AEG.am.get(k) || [])[0])?.t || ''; }
+function aegisTierOf(name) { const k = Core.norm(String(name).replace(/^enhanced\s+/i, '')); return (AEG.xa.get(k) || AEG.p.get(k) || AEG.fr.get(k) || AEG.asp.get(k) || AEG.sb.get(k) || (AEG.am.get(k) || [])[0])?.t || ''; }
 // weapon pickers: Aegis's weapon tier, and for exotics his Roam / DPS / Challenge / Speed marks
 const aeWeaponChip = it => { const h = String(it.hash || ''); const x = AEG.xh.get(h), w = AEG.wh.get(h); const r = x || w; if (!r) return '';
   return ` · <span class="aechip tier t${esc(r.t)}" title="Tier ${esc(r.t)} in ${AE_CREDIT}">${esc(r.t)}</span>${x ? ' ' + aeUseMini(x) : ''}`; };
+const aeArmorChip = it => { const x = /exotic/i.test(it.rarity) && AEG.xa.get(Core.norm(it.name)); return x ? ` · <span class="aechip tier t${esc(x.t)}" title="Tier ${esc(x.t)} in ${AE_CREDIT}">${esc(x.t)}</span> ${aeUseMini(x, AE_ARMOR_L)}` : ''; };
+// how an exotic holds up in hard content, or that it's one to swap on for damage (philosophy.json exotics)
+const xLabels = n => Core.exoticLabels(n, IX);
+const xLabelHtml = n => xLabels(n).map(x => `<span class="xlab x-${esc(x.k)}" title="${esc(x.d)}">${esc(x.l)}</span>`).join(' ');
 const aeChip = n => { const t = aegisTierOf(n); return t ? ` <span class="aechip tier t${esc(t)}" title="Tier ${esc(t)} in ${AE_CREDIT}">${esc(t)}</span>` : ''; };
 
 // Full detail block for one plug / perk / ability: Bungie text, Clarity, Data Compendium, light.gg link
@@ -1767,7 +1771,7 @@ function openItem(id, paneId, focusPerk) {
       <div class="sec"><div class="h">Notes</div><textarea class="notes" maxlength="${NOTE_MAX}" placeholder="Notes show up on this item in DIM after you import.">${esc(it.notes)}</textarea>
         <div class="nstate"><span class="stat-pill" id="dState">${S.edits[it.id] ? 'Changed here, not yet in DIM' : 'Matches DIM'}</span><button class="btn small mrevert" data-revert ${S.edits[it.id] ? '' : 'disabled'}>Revert to DIM</button></div></div>
       <div class="sec"><div class="h">${it.kind === 'armor' ? 'Perks, set bonus &amp; mods' : 'Perks &amp; mods'}${it.why ? ' · PvE/PvP tiers' : ''}</div>${perkRows ? `<div class="stat-pill" style="margin-bottom:6px">Click any perk, mod or set bonus for its Bungie, Clarity and Data Compendium details.</div>${perkRows}<div class="pdet" id="pdet" hidden></div>` : '<span class="stat-pill">None listed</span>'}</div>
-      ${it.kind === 'weapon' ? ratingWhyHtml(it) : ''}
+      ${it.kind === 'weapon' ? ratingWhyHtml(it) : Core.isExoticArmor(it) ? aegisArmorHtml(it.name) : ''}
       ${triageHtml(it)}
       ${ex ? `<div class="sec"><div class="h">Data Compendium · exotic</div><div class="dctx">${SH(ex)}</div></div>` : ''}
       <div class="sec"><div class="h">Stats</div>${statLegend}${statRows || '<span class="stat-pill">None listed</span>'}</div>
@@ -2577,7 +2581,7 @@ function svSheet(id) {
     const extra = seen => {
       const dxh = p.src === 'xw' ? D.dcx?.[Core.norm(p.n)] : '';
       const dx = dxh && !seenText(seen, dxh) ? `<span class="src2">Data Compendium · exotic weapon</span><div class="dctx">${SH(dxh)}</div>` : '';
-      const ae = p.src === 'xw' && xh ? aegisWeaponHtml({ hash: String(xh), perks: [] }) : '';
+      const ae = p.src === 'xw' && xh ? aegisWeaponHtml({ hash: String(xh), perks: [] }) : p.src === 'xa' ? aegisArmorHtml(p.n) : '';
       const ph = perks.map(([n, r, bd]) => `<div class="sx-xp">${infoHtml(n, { kind: ROLE_L[r] || 'Perk', bd, quiet: true, seen, xName: p.n, ikind: p.src === 'xw' ? 'weapon' : 'armor' })}</div>`).join('');
       return dx + (ae ? `<span class="src2">${AE_CREDIT}</span>${ae}` : '') + (ph ? `<div class="sx-xps">${ph}</div>` : '');
     };
@@ -2879,7 +2883,7 @@ function renderBuilds() {
       const add = k => /^(ROF|Mag|Charge Time|Draw Time)$/.test(k) ? '' : [[mw?.bonus?.[k], 'MW'], [cat?.state === 'has' ? cat.bonus?.[k] : 0, 'catalyst']].filter(([v]) => v).map(([v, l]) => `<i class="bwb ${l === 'MW' ? 'b-mw' : 'b-cat'}">${v > 0 ? '+' : ''}${v} ${l}</i>`).join('');
       const ws = g === 'w' ? STAT_SHOW_W.filter(k => it.stats[k] != null).slice(0, 4).map(k => `<span>${esc(k)} <b>${it.stats[k]}</b>${add(k)}</span>`).join('') : '';
       const mwc = g === 'w' ? [mw?.name ? `<span class="bwm">Masterwork: ${esc(mw.name)}</span>` : '', cat && cat.state !== 'none' ? `<span class="bwm bwc ${cat.state}" data-pk="${esc(cat.name)}">${cat.state === 'has' ? '◆ Catalyst applied' : '◇ Catalyst not applied'}: ${esc(cat.name)}</span>` : ''].join('') : '';
-      body = `${iIcon(it, 48)}<span class="bit"><b style="color:${rarityColor(it.rarity)}">${esc(it.name)}</b><small>${sub.filter(Boolean).map(esc).join(' · ')}${g === 'w' && it.breaker ? ` <span class="bbrk" title="Intrinsic breaker: ${esc(it.breaker)} (stuns ${esc(CHAMP[Core.breakerId(it.breaker)]?.[0] || '')} champions)">${breakerIcon(it.breaker, 'ico')}${esc(it.breaker)}</span>` : ''}</small>${perks.length ? `<small class="bpk">${perks.map(p => `<span data-pk="${esc(p.n)}">${plugIcon(p.n, 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('')}</small>` : ''}${mwc ? `<small class="bwms">${mwc}</small>` : ''}${a3.length ? `<small class="bwms">${a3.map(x => `<span class="bwm">${esc(x)}</span>`).join('')}</small>` : ''}${ws ? `<small class="bws">${ws}</small>` : ''}</span>`;
+      body = `${iIcon(it, 48)}<span class="bit"><b style="color:${rarityColor(it.rarity)}">${esc(it.name)}</b><small>${sub.filter(Boolean).map(esc).join(' · ')}${g === 'w' && it.breaker ? ` <span class="bbrk" title="Intrinsic breaker: ${esc(it.breaker)} (stuns ${esc(CHAMP[Core.breakerId(it.breaker)]?.[0] || '')} champions)">${breakerIcon(it.breaker, 'ico')}${esc(it.breaker)}</span>` : ''}</small>${perks.length ? `<small class="bpk">${perks.map(p => `<span data-pk="${esc(p.n)}">${plugIcon(p.n, 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('')}</small>` : ''}${mwc ? `<small class="bwms">${mwc}</small>` : ''}${a3.length ? `<small class="bwms">${a3.map(x => `<span class="bwm">${esc(x)}</span>`).join('')}</small>` : ''}${ws ? `<small class="bws">${ws}</small>` : ''}${g === 'a' && Core.isExoticArmor(it) ? xLabels(it.name).map(x => `<small class="bwms"><span class="xlab x-${esc(x.k)}">${esc(x.l)}</span><span class="bwm">${esc(x.d)}</span></small>`).join('') : ''}</span>`;
     } else if (ref) body = `<span class="itm ph0" style="--is:48px"></span><span class="bit"><b>${esc(ref.name)}</b><small class="warn">Not in this vault any more. Pick again.</small></span>`;
     else body = `<span class="itm ph0" style="--is:48px">+</span><span class="bit"><b class="faint">Choose ${label.toLowerCase()}</b><small>${S.items.length ? 'From your vault, best fit first' : 'Load your vault to pick items'}</small></span>`;
     let mods = '';
@@ -3693,7 +3697,7 @@ function pickItem(b, g, slot, pieces) {
   const pool = g === 'w' ? S.weapons.filter(it => Core.weaponSlot(it) === slot) : S.armor.filter(it => Core.armorSlot(it) === slot && (!it.equippable || it.equippable === 'Any' || it.equippable === cls));
   const cur = (g === 'w' ? b.w : b.a)[slot]?.id;
   const rows = pool.map(it => { const r = Core.synScore(it, pieces, D, slot, IX, b.role);
-    const sub = (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', it.rating != null ? 'rating ' + it.rating : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '') + (g === 'w' ? aeWeaponChip(it) : '');
+    const sub = (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', it.rating != null ? 'rating ' + it.rating : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '') + (g === 'w' ? aeWeaponChip(it) : aeArmorChip(it) + (Core.isExoticArmor(it) && xLabels(it.name).length ? ' ' + xLabelHtml(it.name) : ''));
     const sk = Core.sockets(it, D);
     const pk = it.kind === 'weapon' ? [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.cols.flatMap(c => c.perks.filter(p => p.s).map(p => [p, c.ty]))] : [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.exotic.map(p => [p, 'x'])];
     const perks = pk.map(([p, ty]) => `<span class="ppk${ty === 't' || ty === 'o' || ty === 'x' ? ' key' : ''}" title="${esc(p.n)}">${plugIcon(p.n, ty === 'i' || ty === 'x' ? 'sq sm' : 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('');
@@ -3989,12 +3993,19 @@ const AE_MARK_L = [['roam', 'Roam'], ['dps', 'DPS'], ['chall', 'Challenge'], ['s
 // what each column rates, and Aegis's key for the marks (✔ Optimal, ▲ Viable, ! Situational, ✖ Wasted)
 const AE_MARK_D = { roam: 'Roaming: open world and general play', dps: 'Boss DPS: single-target boss damage', chall: 'Challenge: how hard it is to use optimally', speed: 'Speed: speedrunning' };
 const AE_MARK_V = { '✔': ['ok', 'Optimal'], '▲': ['via', 'Viable'], '!': ['sit', 'Situational'], '✖': ['bad', 'Wasted'] };
-const aeUseHtml = x => {
-  const cells = AE_MARK_L.filter(([k]) => AE_MARK_V[x[k]]).map(([k, l]) => { const [c, w] = AE_MARK_V[x[k]]; const d = AE_MARK_D[k];
+const AE_ARMOR_L = [['dps', 'DPS'], ['off', 'Offense'], ['def', 'Defense'], ['uti', 'Utility']];
+const AE_ARMOR_D = { dps: 'Boss DPS: single-target boss damage', off: 'Offense: killing things between damage phases', def: 'Defense: keeping you alive', uti: 'Utility: help for your team, energy and movement' };
+const aeUseHtml = (x, L = AE_MARK_L, DS = AE_MARK_D) => {
+  const cells = L.filter(([k]) => AE_MARK_V[x[k]]).map(([k, l]) => { const [c, w] = AE_MARK_V[x[k]]; const d = DS[k];
     return `<div class="aeuse-c m-${c}" title="${esc(d)}: ${esc(w)}"><span class="aeuse-l"><b>${esc(l)}</b><small>${esc(d.replace(/^[^:]*: ?/, '') || d)}</small></span><span class="aeuse-v"><i aria-hidden="true">${esc(x[k])}</i>${esc(w)}</span></div>`; });
   return cells.length ? `<div class="rwmh">Where it’s good <small>· Aegis</small></div><div class="aeuse">${cells.join('')}</div>` : '';
 };
-const aeUseMini = x => AE_MARK_L.filter(([k]) => AE_MARK_V[x[k]]).map(([k, l]) => { const [c, w] = AE_MARK_V[x[k]]; return `<span class="aeuse-m m-${c}" title="${esc(AE_MARK_D[k])}: ${esc(w)}">${esc(l)} ${esc(x[k])}</span>`; }).join(' ');
+const aeUseMini = (x, L = AE_MARK_L, DS = L === AE_MARK_L ? AE_MARK_D : AE_ARMOR_D) => L.filter(([k]) => AE_MARK_V[x[k]]).map(([k, l]) => { const [c, w] = AE_MARK_V[x[k]]; return `<span class="aeuse-m m-${c}" title="${esc(DS[k])}: ${esc(w)}">${esc(l)} ${esc(x[k])}</span>`; }).join(' ');
+// exotic armor: tier, where it's good, what it does and how it holds up (item panel, Subclasses index)
+function aegisArmorHtml(n) {
+  const x = AEG.xa.get(Core.norm(n)), ls = xLabels(n); if (!x && !ls.length) return '';
+  return `<div class="aewp">${x ? `<div class="rwmh">${aeTier(x.t, 'Exotic Armor')} <small>· Exotic Armor</small></div>${aeUseHtml(x, AE_ARMOR_L, AE_ARMOR_D)}` : ''}${ls.map(l => `<p class="xnote"><span class="xlab x-${esc(l.k)}">${esc(l.l)}</span> ${esc(l.d)}</p>`).join('')}${x ? `<dl class="aerec">${aeRow('Usage', x.u)}${aeRow('What it does', x.d)}${aeRow('Season', x.s)}</dl><small class="rsrc">Tier, marks and text from ${AE_CREDIT}.</small>` : ''}</div>`;
+}
 function aegisWeaponHtml(it) {
   const h = String(it.hash || ''); const out = [];
   const have = new Set((it.perks || []).map(p => Core.norm(String(p.n).replace(/^enhanced\s+/i, ''))));
