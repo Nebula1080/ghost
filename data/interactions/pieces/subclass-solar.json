@@ -762,21 +762,21 @@
    {
     "do": "grants",
     "t": "grenadeenergy",
-    "who": "allies",
+    "who": "team",
     "q": "increases weapon damage and ability energy regeneration for those inside it",
     "s": "bungie"
    },
    {
     "do": "grants",
     "t": "meleeenergy",
-    "who": "allies",
+    "who": "team",
     "q": "increases weapon damage and ability energy regeneration for those inside it",
     "s": "bungie"
    },
    {
     "do": "grants",
     "t": "classenergy",
-    "who": "allies",
+    "who": "team",
     "q": "increases weapon damage and ability energy regeneration for those inside it",
     "s": "bungie"
    },
@@ -792,6 +792,7 @@
    {
     "do": "grants",
     "t": "weapondamage",
+    "who": "team",
     "on": "standing in the rift",
     "q": "Conjure a well of power that increases weapon damage",
     "s": "bungie"

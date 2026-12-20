@@ -92,6 +92,9 @@ const pick = async (pg, sel, text) => {
   await pg.click('#bJobs>summary'); await pg.waitForTimeout(100); const jRows = await pg.$$eval('#bJobs .jrow', x => x.length); await pg.click('#bRole [data-role=boss]'); await pg.waitForTimeout(100);
   jBoss.some(t => /Boss damage/.test(t)) && jMech.some(t => /Rapid hits/.test(t)) && jMech.some(t => /Team support/.test(t)) && !jMech.some(t => /Boss damage/.test(t)) && jRows >= jMech.length && await pg.$eval('#bJobs', e => e.open)
     ? ok('job checklist follows the purpose and stays open') : fail('job checklist ' + JSON.stringify([jBoss, jMech, jRows]));
+  // boss fights: always there for a boss build, names the Super, gone when nothing in the build does damage
+  const fgt = await pg.$eval('#bFight', e => ({ cols: e.querySelectorAll('thead th').length, rows: e.querySelectorAll('tbody tr').length, line: e.querySelector('.fline').textContent }));
+  fgt.cols === 3 && fgt.rows === 2 && fgt.line.length > 20 ? ok('boss fights grid shows range by length') : fail('boss fights ' + JSON.stringify(fgt));
   // rename, reload, reopen
   await pg.click('#bRen'); await pg.fill('#bNameIn', 'Scorch test'); await pg.click('#bNameOk'); await pg.waitForTimeout(500);
   await pg.reload(); await pg.waitForTimeout(700); await pg.evaluate(() => document.getElementById('intro')?.remove());

@@ -585,4 +585,21 @@ t('team support: counts what reaches allies and names it', () => {
   assert.strictEqual(team([{ g: 'mod', slot: 'head', n: 'Heavy Ammo Scout' }]).state, 'light');
   assert.strictEqual(team([]).state, 'none');
 });
+t('boss fights: range, length and crit spot follow from the weapons, Super and exotics', () => {
+  const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
+  const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } });
+  const f = P => { const r = C.buildFights(P, PHX, DP); return { ...r, far: r.cells.f.map(x => x.state), near: r.cells.c.map(x => x.state), line: C.fightLine(r, PHX.ph.fights) }; };
+  const truth = f([xw('Truth', 'Rocket Launcher', 'heavy')]); assert.deepStrictEqual(truth.far, ['strong', 'strong', 'some']); assert.strictEqual(truth.line, 'Strong in short and medium fights at range. No crit spot needed.'); assert.ok(/runs out of ammo/.test(truth.notes[0]));
+  const shot = wep('Threat Level', 'Shotgun', 'Kinetic', 'special'); shot.it.hash = '950894542'; const par = xw('Parasite', 'Grenade Launcher', 'heavy');
+  assert.deepStrictEqual(f([par, shot]).near, ['strong', 'strong', 'strong']); assert.ok(/any length up close\. Needs a crit/.test(f([par, shot]).line)); assert.strictEqual(f([par]).near[2], 'none', 'Parasite alone does not last');
+  assert.deepStrictEqual(f([xw('Wolfsbane', 'Sword', 'heavy')]).far, ['none', 'none', 'none']);
+  const a499 = f([xw("Izanagi's Burden", 'Sniper Rifle', 'special'), wep('Refurbished A499', 'Sniper Rifle', 'Kinetic', 'heavy')]); assert.deepStrictEqual(a499.far, ['good', 'strong', 'strong']); assert.strictEqual(a499.cells.f[1].crit, 2);
+  const song = f([sup('Song of Flame'), xa("Winter's Guile")]); assert.deepStrictEqual(song.near, ['strong', 'strong', 'none']); assert.strictEqual(f([sup('Song of Flame')]).near[0], 'good');
+  assert.strictEqual(f([sup('Thundercrash'), xa('Cuirass of the Falling Star')]).near[0], 'strong'); assert.ok(!f([xw('Xenophage', 'Machine Gun', 'heavy')]).far.includes('good'), 'an exotic marked bad for damage stays low');
+  assert.strictEqual(f([xw('Merciless', 'Fusion Rifle', 'special')]).backup.length, 1); assert.ok(/^Nothing here/.test(f([]).line)); assert.strictEqual(C.buildFights([], null, DP), null);
+  const jobs = P => { const r = C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss'); return (id, n) => r.jobs.find(j => j.id === id).by.find(x => P[x.i].n === n)?.w || 0; };
+  assert.strictEqual(jobs([xa("Winter's Guile")])('damage', "Winter's Guile"), 1); assert.strictEqual(jobs([xa("Winter's Guile"), sup('Song of Flame')])('damage', "Winter's Guile"), 2);
+  assert.strictEqual(jobs([par, shot])('damage', 'Parasite'), 2); assert.strictEqual(jobs([{ g: 'subclass', slot: 'classAbility', n: 'Empowering Rift' }])('team', 'Empowering Rift'), 2);
+  assert.strictEqual(jobs([wep('Sup', 'Auto Rifle', 'Solar', 'primary', 'Support Frame')])('team', 'Sup'), 2); assert.strictEqual(jobs([xw('Hierarchy of Needs', 'Combat Bow', 'primary')])('team', 'Hierarchy of Needs'), 2);
+});
 console.log(n, 'build tests passed');

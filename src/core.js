@@ -1535,7 +1535,7 @@ const Core = (() => {
         } else if (pc.g === 'mod') { if ((j.mods || []).includes(modRule(pc.n, ix)?.id) && mods < (j.modMax ?? 9)) { w = 1; mods++; } }
         else if (j.sup && pc.slot === 'super' && (ph.abilities[k]?.boss || 0) >= j.sup) w = 2;
         if (idle[i] && pc.g !== 'weapon') { if (w) by.push({ i, w }); return; }
-        if ((j.pieces || []).includes(k)) w = 2; else if ((j.helps || []).includes(k)) w = Math.max(w, 1);
+        if ((j.pieces || []).includes(k) || (j.combos || []).some(c => c[0] === k && c.slice(1).every(q => pieces.some(p => isPiece(p, q))))) w = 2; else if ((j.helps || []).includes(k)) w = Math.max(w, 1);
         // a Super's own healing or resistance can't be relied on between casts
         if ((w < 2 || j.ally) && pc.g !== 'mod' && !(j.notSuper && pc.slot === 'super') && pc.slot !== 'transcendence') {
           const own = ev.fx.filter(f => f.i === i && f.ok && !f.implicit && !f.pick && PROVIDE.has(f.e.do) && !(f.e.vs?.length && f.e.vs.every(v => v === 'players' || v === 'blocked')));
@@ -1559,6 +1559,46 @@ const Core = (() => {
     const oh = orbHealer(pieces, ev);
     if (oh) for (const n of new Set(pieces.filter(p => p.g === 'mod' && modRule(p.n, ix)?.orbheal).map(p => p.n))) notes.push(`${n} adds little here: ${oh.n} already heals you when you pick up Orbs.`);
     return { jobs, notes };
+  }
+  // a piece named in philosophy.json: its normalized name, or { ty, ammo, el, fr } for any such weapon
+  const isPiece = (p, q) => typeof q === 'string' ? p.g !== 'mod' && norm(p.n) === q : p.g === 'weapon' && !!p.it && wepFits(p.it, q);
+  // ---------- which boss fights a build suits (ph.fights) ----------
+  // Every damage setup the build holds scores 0-3 in six cells: up close (c) / at range (f) x short, medium, long.
+  // A cell takes its best setup. Returns { cells: { c: [cell x3], f: [cell x3] }, notes, backup }, cell = { v, state:
+  // strong|good|some|none, crit: 0 no crit spot needed | 1 crits help | 2 needs an easy one, by: [piece index], help: [...] }.
+  function buildFights(pieces, ix, defs) {
+    const F = ix?.ph?.fights, ae = defs?.ae; if (!F) return null;
+    const at = (q, used = []) => pieces.findIndex((p, i) => !used.includes(i) && isPiece(p, q));
+    const xo = p => p.g === 'weapon' && p.it ? ae?.xh?.get(String(p.it.hash || '')) : null;
+    const exotic = p => !!xo(p) || p.it?.rarity === 'Exotic';
+    // a legendary counts by its tier; an exotic without its own setup by its boss-damage mark
+    const qual = p => F.known?.[norm(p.n)] ?? F.qual[ae?.wh?.get(String(p.it.hash || ''))?.t || ''] ?? F.qual[''];
+    const found = [], named = new Set();
+    for (const s of F.setups) {
+      const by = []; for (const q of s.all) { const i = at(q, by); if (i < 0) break; by.push(i); } if (by.length < s.all.length) continue;
+      by.forEach(i => named.add(i)); found.push({ s, by, q: Math.min(1, ...by.filter((i, n) => typeof s.all[n] !== 'string' && !exotic(pieces[i])).map(i => qual(pieces[i]))) });
+    }
+    pieces.forEach((p, i) => { if (p.g !== 'weapon' || !p.it || (exotic(p) && named.has(i))) return;
+      const s = F.types.find(y => wepFits(p.it, y)); if (s) found.push({ s, by: [i], q: exotic(p) ? F.mark[xo(p)?.dps] ?? 0 : qual(p) }); });
+    const helpers = F.boost.flatMap(b => { const i = at(b.p); return i >= 0 && (b.with || []).every(q => at(q) >= 0) ? [{ ...b, i }] : []; });
+    const helps = (b, o) => b.on ? o.by.some(i => b.on.includes(norm(pieces[i].n))) : o.by.some(i => pieces[i].g === 'weapon' && (b.wep || wepFits(pieces[i].it, b)));
+    const cell = (r, n) => { let best = null;
+      for (const o of found) { let v = (o.s[r][n] || 0) * o.q; if (v < 1) continue;
+        const hs = helpers.filter(b => helps(b, o)); v = Math.min(3, v + Math.max(0, ...hs.map(b => b.add[n]))); if (!best || v > best.v) best = { v, crit: o.s.crit, by: o.by, help: hs.map(b => b.i), o }; }
+      return best ? { ...best, state: best.v >= 2.5 ? 'strong' : best.v >= 1.5 ? 'good' : 'some' } : { v: 0, state: 'none', crit: 0, by: [], help: [] }; };
+    const cells = { c: [0, 1, 2].map(n => cell('c', n)), f: [0, 1, 2].map(n => cell('f', n)) }; const all = [...cells.c, ...cells.f];
+    const notes = [...new Set(all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n))]; for (const x of all) delete x.o;
+    return { cells, notes, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
+  }
+  // one sentence for the strongest cells: "Best in short and medium fights at range, with no crit spot needed."
+  function fightLine(fg, F) {
+    const all = ['c', 'f'].flatMap(r => fg.cells[r].map((x, n) => ({ ...x, r, n }))); const st = all.some(x => x.state === 'strong') ? 'strong' : all.some(x => x.state === 'good') ? 'good' : '';
+    if (!st) return all.some(x => x.state === 'some') ? 'Some boss damage, but nothing it’s good at yet.' : 'Nothing here is good for boss damage yet. Try another heavy weapon or a damage Super.';
+    const set = r => all.filter(x => x.r === r && x.state === st).map(x => x.n), say = ns => ns.length === 3 ? 'fights of any length' : ns.map(n => F.len[n].l.toLowerCase()).join(' and ') + ' fights';
+    const c = set('c'), f = set('f'), same = c.length && c.join() === f.join();
+    const where = same ? `${say(c)}, up close or at range` : [f.length && `${say(f)} at range`, c.length && `${say(c)} up close`].filter(Boolean).join(', and ');
+    const cr = [...new Set(all.filter(x => x.state === st).map(x => x.crit))]; const crit = cr.length > 1 ? '' : [' No crit spot needed.', ' Crits help.', ' Needs a crit spot that’s easy to hit.'][cr[0]];
+    return `${st === 'strong' ? 'Strong' : 'Good'} in ${where}.${crit}`;
   }
   // how well one candidate piece fits the rest of the build (picker suggestions):
   //   score = strength + purpose + links. Links: element terms 2, others 1, once per term and role, halved for every
@@ -2316,7 +2356,7 @@ const Core = (() => {
   }
 
   return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
