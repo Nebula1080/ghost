@@ -242,8 +242,9 @@ for (const o of [...both.values()].sort((x, y) => y.w - x.w).slice(0, 400)) CB.p
 console.log('perk defaults', Object.keys(PK).length, 'with PvE', Object.values(PK).filter(x => x[3]).length, 'with PvP', Object.values(PK).filter(x => x[4]).length, 'combos', CB.length);
 
 const credits = String(parsed.description || '').replace(/\s+/g, ' ').slice(0, 1500);
+const fetched = f => { try { return fs.statSync(path.join(RAW, f)).mtime.toISOString().slice(0, 10); } catch { return ''; } };
 const out = {
-  meta: { wl: new Date().toISOString().slice(0, 10), ae: new Date().toISOString().slice(0, 10), credits },
+  meta: { wl: fetched('wishlist/voltron.txt'), ae: fetched('aegis/htmlview.html'), credits },
   wl: { p: P, n: N, w: W }, ae: { tabs: tabList, n: AN, w: AE }, pk: PK, cb: CB,
 };
 // round-trip through the page's own validator so nothing the page would drop is shipped
@@ -251,6 +252,5 @@ const check = Core.prepGhostRatings(out);
 if (check.wl.w.size !== Object.keys(W).length || check.ae.w.size !== Object.keys(AE).length) throw new Error('validator dropped entries');
 fs.writeFileSync(OUT, JSON.stringify(out));
 console.log(`ratings.json ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);
-const fetched = f => { try { return fs.statSync(path.join(RAW, f)).mtime.toISOString().slice(0, 10); } catch { return ''; } };
 stamp('dim-wishlist', { fetched: fetched('wishlist/voltron.txt'), rolls: parsed.rolls.length, weapons: Object.keys(W).length });
 stamp('aegis-endgame', { fetched: fetched('aegis/htmlview.html'), rows: aeRows, weapons: Object.keys(AE).length, perkTiers: aegisPerk.size, unmatched: aeMiss.length });
