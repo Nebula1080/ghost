@@ -1571,6 +1571,8 @@ const Core = (() => {
     if (same.length > 2 || (same.length === 2 && swap)) notes.push(`${same.slice(0, -1).join(', ')} and ${same[same.length - 1]} do similar work${swap ? `. One of those slots could cover ${swap.l.toLowerCase()} instead` : ''}.`);
     // an exotic that can't do its job, once the slots it depends on are filled
     for (const pc of pieces) { const q = needOf(pc); if (q && !meetsNeed(q, pieces) && needFull(q, pieces)) notes.push(`${pc.n} needs ${needText(q)} to do its job.`); }
+    // pieces that work against each other (ph.clash)
+    for (const c of ph.clash || []) if (pieces.some(p => isPiece(p, c.a)) && pieces.some(p => isPiece(p, c.b))) notes.push(c.n);
     const oh = orbHealer(pieces, ev);
     if (oh) for (const n of new Set(pieces.filter(p => p.g === 'mod' && modRule(p.n, ix)?.orbheal).map(p => p.n))) notes.push(`${n} adds little here: ${oh.n} already heals you when you pick up Orbs.`);
     return { jobs, notes };
@@ -1588,10 +1590,12 @@ const Core = (() => {
     const exotic = p => !!xo(p) || p.it?.rarity === 'Exotic';
     // a legendary counts by its tier; an exotic without its own setup by its boss-damage mark
     const qual = p => F.known?.[norm(p.n)] ?? F.qual[ae?.wh?.get(String(p.it.hash || ''))?.t || ''] ?? F.qual[''];
-    const found = [], named = new Set();
+    const found = [], named = new Set(), lack = new Set();
     for (const s of F.setups) {
       const by = []; for (const q of s.all) { const i = at(q, by); if (i < 0) break; by.push(i); } if (by.length < s.all.length) continue;
-      by.forEach(i => named.add(i)); found.push({ s, by, q: Math.min(1, ...by.filter((i, n) => typeof s.all[n] !== 'string' && !exotic(pieces[i])).map(i => qual(pieces[i]))) });
+      // a setup much weaker without a piece (bow setups without Moebius Quiver) keeps lacks.x of its value, and says why
+      const miss = s.lacks && at(s.lacks.p) < 0; if (miss) lack.add(s.lacks.n);
+      by.forEach(i => named.add(i)); found.push({ s, by, q: (miss ? s.lacks.x : 1) * Math.min(1, ...by.filter((i, n) => typeof s.all[n] !== 'string' && !exotic(pieces[i])).map(i => qual(pieces[i]))) });
     }
     pieces.forEach((p, i) => { if (p.g !== 'weapon' || !p.it || (exotic(p) && named.has(i))) return;
       const s = F.types.find(y => wepFits(p.it, y)); if (s) found.push({ s, by: [i], q: exotic(p) ? F.mark[xo(p)?.dps] ?? 0 : qual(p) }); });
@@ -1602,7 +1606,7 @@ const Core = (() => {
         const hs = helpers.filter(b => helps(b, o)); v = Math.min(3, v + Math.max(0, ...hs.map(b => b.add[n]))); if (!best || v > best.v) best = { v, crit: o.s.crit, by: o.by, help: hs.map(b => b.i), o }; }
       return best ? { ...best, state: best.v >= 2.5 ? 'strong' : best.v >= 1.5 ? 'good' : 'some' } : { v: 0, state: 'none', crit: 0, by: [], help: [] }; };
     const cells = { c: [0, 1, 2].map(n => cell('c', n)), f: [0, 1, 2].map(n => cell('f', n)) }; const all = [...cells.c, ...cells.f];
-    const notes = [...new Set(all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n))]; for (const x of all) delete x.o;
+    const notes = [...new Set([...all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n), ...lack, ...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n)])]; for (const x of all) delete x.o;
     return { cells, notes, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
   }
   // one sentence for the strongest cells: "Best in short and medium fights at range, with no crit spot needed."

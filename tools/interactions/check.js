@@ -104,6 +104,9 @@ function check(only) {
     for (const b of F.boost) { const w = 'philosophy fight boost ' + b.p; for (const q of [b.p, ...(b.with || []), ...(b.on || [])]) req(w, q); row3(w, b.add, 1); if (!b.on && !b.ty && !b.wep) err(w, 'needs on, ty or wep'); }
     for (const [k, v] of Object.entries(F.known)) if (!/^[a-z0-9]+$/.test(k) || !(v > 0 && v <= 1)) err('philosophy fight known ' + k, 'needs a name and a value up to 1');
     for (const k of F.backup) req('philosophy fight backup', k);
+    for (const s of F.setups) if (s.lacks) { req('philosophy fight lacks', s.lacks.p); if (!(s.lacks.x > 0 && s.lacks.x < 1) || !s.lacks.n) err('philosophy fight lacks ' + s.lacks.p, 'needs x between 0 and 1 and a note'); }
+    for (const t of F.team || []) { req('philosophy fight team', t.p); if (!t.n) err('philosophy fight team ' + t.p, 'needs a note'); }
+    for (const c of ph.clash || []) { req('philosophy clash', c.a); req('philosophy clash', c.b); if (!c.n) err('philosophy clash ' + c.a, 'needs a note'); }
     for (const [k, q] of Object.entries(ph.pieceNeeds)) { const w = 'philosophy pieceNeeds ' + k; if (!L.src['xa:' + k] && !L.src['xw:' + k]) err(w, 'unknown exotic');
       if (!q.sub?.length === !q.wty?.length) err(w, 'needs sub or wty'); for (const x of q.sub || []) if (![...abil].some(a => a.includes(flat(x).replace(/[^a-z0-9]/gi, '').toLowerCase()))) err(w, 'no subclass piece named ' + x); }
     for (const p of ids) if (!ph.useArmor[p]?.length || !ph.useArmor[p].every(m => ['dps', 'off', 'def', 'uti'].includes(m))) err('philosophy useArmor ' + p, 'needs the exotic armor marks it reads');

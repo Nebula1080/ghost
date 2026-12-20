@@ -51,18 +51,18 @@
     "setups": [
       {"all":["truth"],"c":[2,2,0],"f":[3,3,1],"crit":0,"n":"Truth runs out of ammo in about 20 seconds."},
       {"all":["leviathansbreath"],"c":[2,2,0],"f":[3,3,1],"crit":1,"n":"Leviathan’s Breath runs out of ammo in about 20 seconds."},
-      {"all":["hierarchyofneeds"],"c":[1,3,3],"f":[1,3,3],"crit":1,"n":"Hierarchy of Needs starts slowly and is best shot through its rings."},
+      {"all":["hierarchyofneeds"],"lacks":{"p":"shadowshotmoebiusquiver","x":0.4,"n":"Hierarchy of Needs does less than half its damage without Moebius Quiver, which only Hunters have."},"c":[1,3,3],"f":[1,3,3],"crit":1,"n":"Hierarchy of Needs starts slowly and is best shot through its rings."},
       {"all":["turncoat",{"ty":["Rocket Launcher"]}],"c":[2,2,0],"f":[3,3,1],"crit":0,"n":"Turncoat and a rocket launcher are spent in under 20 seconds."},
       {"all":["turncoat"],"c":[1,1,0],"f":[1,1,0],"crit":0},
       {"all":["stillhunt",{"ty":["Rocket Launcher"]}],"c":[1,1,0],"f":[3,2,1],"crit":1,"n":"Still Hunt hits hardest in the first few seconds."},
-      {"all":["stillhunt",{"ty":["Sniper Rifle"],"ammo":"heavy"}],"c":[1,1,1],"f":[2,3,3],"crit":2},
+      {"all":["stillhunt",{"ty":["Sniper Rifle"],"ammo":"heavy"}],"c":[1,1,1],"f":[1.5,2,2],"crit":2},
       {"all":["stillhunt"],"c":[1,1,0],"f":[2,2,1],"crit":1},
       {"all":["izanagisburden",{"ty":["Sniper Rifle"],"ammo":"heavy"}],"c":[1,1,1],"f":[2,3,3],"crit":2},
       {"all":["izanagisburden"],"c":[1,1,0],"f":[2,1,1],"crit":2},
       {"all":["euphony",{"ty":["Rocket Launcher"]}],"c":[1,1,1],"f":[2,2,3],"crit":1},
       {"all":["euphony"],"c":[1,1,1],"f":[1,2,2],"crit":1},
-      {"all":["heirloom",{"ty":["Combat Bow"],"ammo":"heavy"}],"c":[2,2,2],"f":[3,3,2],"crit":2,"n":"Heirloom with a heavy crossbow needs practice, and is best shot through a teammate’s Hierarchy of Needs rings."},
-      {"all":["witherhoard",{"ty":["Combat Bow"],"ammo":"heavy"}],"c":[2,2,2],"f":[2,3,3],"crit":2,"n":"Witherhoard with a heavy crossbow is best shot through Hierarchy of Needs rings."},
+      {"lacks":{"p":"shadowshotmoebiusquiver","x":0.45,"n":"Heavy crossbow setups depend on Moebius Quiver, which only Hunters have."},"all":["heirloom",{"ty":["Combat Bow"],"ammo":"heavy"}],"c":[2,2,2],"f":[3,3,2],"crit":2,"n":"Heirloom with a heavy crossbow needs practice, and is best shot through a teammate’s Hierarchy of Needs rings."},
+      {"lacks":{"p":"shadowshotmoebiusquiver","x":0.45,"n":"Heavy crossbow setups depend on Moebius Quiver, which only Hunters have."},"all":["witherhoard",{"ty":["Combat Bow"],"ammo":"heavy"}],"c":[2,2,2],"f":[2,3,3],"crit":2,"n":"Witherhoard with a heavy crossbow is best shot through Hierarchy of Needs rings."},
       {"all":["witherhoard"],"c":[1,1,1.5],"f":[1,1,1.5],"crit":0},
       {"all":["parasite",{"ty":["Shotgun"],"ammo":"special"}],"c":[3,3,3],"f":[1,1,0],"crit":2,"n":"Parasite with a shotgun depends on refilling ammo as you shoot."},
       {"all":["parasite"],"c":[2,1,0],"f":[2,1,0],"crit":0},
@@ -75,7 +75,7 @@
       {"all":["thechaperone"],"c":[1.5,1.5,1.5],"f":[0,0,0],"crit":2},
       {"all":["gjallarhorn"],"c":[1.5,1.5,0],"f":[2,2,0],"crit":0},
       {"all":["onethousandvoices"],"c":[1,1,0],"f":[1.5,2,0],"crit":0,"n":"One Thousand Voices runs out of ammo in about 20 seconds."},
-      {"all":["darci"],"c":[0,0,0],"f":[1,2,2],"crit":2},
+      {"all":["darci"],"c":[0,0,0],"f":[0,1,1],"crit":2},
       {"all":["songofflame","wintersguile"],"c":[3,3,0],"f":[2,2,0],"crit":0,"n":"Song of Flame with Winter’s Guile needs no heavy ammo, but only lasts as long as the Super."},
       {"all":["combinationblow","grapple"],"c":[1.5,2.5,2],"f":[0,0,0],"crit":0,"n":"Combination Blow with Grapple takes a lot of practice."},
       {"all":["thundercrash"],"c":[2,1,0],"f":[1.5,1,0],"crit":0},
@@ -113,6 +113,9 @@
       { "p": "sanguinealchemy", "wep": 1, "add": [0.5, 0.5, 0.5] },
       { "p": "bootsoftheassembler", "with": ["wellofradiance"], "wep": 1, "add": [0.3, 0.3, 0.3] },
       {"p":"lunafactionboots","ty":["Combat Bow","Sniper Rifle","Rocket Launcher"],"add":[0,0,0]}
+    ],
+    "team": [
+      {"p":"fortunesfavor","n":"Fortune’s Favor needs an overshield when damage starts. Ask a Warlock for a Healing Rift: Well of Radiance no longer gives one."}
     ],
     "backup": ["merciless","hierarchyofneeds","praxicblade","thechaperone","euphony","newlandbeyond"]
   },
@@ -174,6 +177,10 @@
       "mechaneerstricksleeves": {"cost": "Only works if you draw your sidearm at critical health."}
     }
   },
+  "clash": [
+    {"a":"hellion","b":"dawnchorus","n":"Hellion caps ignitions at their base damage, so Dawn Chorus can’t double them."},
+    {"a":"parasite","b":"fortunesfavor","n":"Parasite damages you, which breaks the overshield Fortune’s Favor needs."}
+  ],
   "pieceNeeds": {
     "celestialnighthawk": {"sub":["Golden Gun"]},
     "cuirassofthefallingstar": {"sub":["Thundercrash"]},

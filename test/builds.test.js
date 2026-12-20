@@ -597,6 +597,12 @@ t('boss fights: range, length and crit spot follow from the weapons, Super and e
   const song = f([sup('Song of Flame'), xa("Winter's Guile")]); assert.deepStrictEqual(song.near, ['strong', 'strong', 'none']); assert.strictEqual(f([sup('Song of Flame')]).near[0], 'good');
   assert.strictEqual(f([sup('Thundercrash'), xa('Cuirass of the Falling Star')]).near[0], 'strong'); assert.ok(!f([xw('Xenophage', 'Machine Gun', 'heavy')]).far.includes('good'), 'an exotic marked bad for damage stays low');
   assert.strictEqual(f([xw('Merciless', 'Fusion Rifle', 'special')]).backup.length, 1); assert.ok(/^Nothing here/.test(f([]).line)); assert.strictEqual(C.buildFights([], null, DP), null);
+  const hon = xw('Hierarchy of Needs', 'Combat Bow', 'primary'), mq = sup('Shadowshot: Moebius Quiver');
+  assert.ok(f([hon, mq]).cells.f[2].v > 2 * f([hon]).cells.f[2].v, 'Hierarchy is a Hunter setup'); assert.ok(f([hon]).notes.some(x => /without Moebius Quiver/.test(x))); assert.ok(!f([hon, mq]).notes.some(x => /without Moebius/.test(x)));
+  assert.ok(f([xa("Fortune's Favor")]).notes.some(x => /Healing Rift/.test(x)), 'what the team must bring');
+  const clash = P => C.buildJobs(P, C.ixEval(P, PHX, DP, 'solar'), PHX, DP, 'boss').notes;
+  assert.ok(clash([xa('Dawn Chorus'), { g: 'subclass', slot: 'aspects', n: 'Hellion' }]).some(x => /caps ignitions/.test(x))); assert.ok(!clash([xa('Dawn Chorus')]).some(x => /caps ignitions/.test(x)));
+  assert.ok(clash([xa("Fortune's Favor"), par]).some(x => /breaks the overshield/.test(x)));
   const jobs = P => { const r = C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss'); return (id, n) => r.jobs.find(j => j.id === id).by.find(x => P[x.i].n === n)?.w || 0; };
   assert.strictEqual(jobs([xa("Winter's Guile")])('damage', "Winter's Guile"), 1); assert.strictEqual(jobs([xa("Winter's Guile"), sup('Song of Flame')])('damage', "Winter's Guile"), 2);
   assert.strictEqual(jobs([par, shot])('damage', 'Parasite'), 2); assert.strictEqual(jobs([{ g: 'subclass', slot: 'classAbility', n: 'Empowering Rift' }])('team', 'Empowering Rift'), 2);
