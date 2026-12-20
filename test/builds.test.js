@@ -600,9 +600,18 @@ t('boss fights: range, length and crit spot follow from the weapons, Super and e
   const hon = xw('Hierarchy of Needs', 'Combat Bow', 'primary'), mq = sup('Shadowshot: Moebius Quiver');
   assert.ok(f([hon, mq]).cells.f[2].v > 2 * f([hon]).cells.f[2].v, 'Hierarchy is a Hunter setup'); assert.ok(f([hon]).notes.some(x => /without Moebius Quiver/.test(x))); assert.ok(!f([hon, mq]).notes.some(x => /without Moebius/.test(x)));
   assert.ok(f([xa("Fortune's Favor")]).notes.some(x => /Healing Rift/.test(x)), 'what the team must bring');
+  const gj = f([xw('Gjallarhorn', 'Rocket Launcher', 'heavy')]); assert.ok(gj.cells.f.every(x => x.v < 1.5), 'under the floor'); assert.ok(gj.notes.some(x => /under 5,000/.test(x)));
+  assert.strictEqual(f([sup('Grapple'), { g: 'subclass', slot: 'melee', n: 'Combination Blow' }]).cells.c.find(x => x.state !== 'none')?.effort, 3);
+  const tl = shot, stl = wep('Ikelos', 'Sniper Rifle', 'Void', 'special'); stl.it.perks = [{ n: 'Shoot to Loot', s: true }];
+  assert.ok(f([par, tl]).notes.some(x => /pick up its ammo bricks/.test(x))); assert.ok(!f([par, tl, stl]).notes.some(x => /ammo bricks/.test(x))); assert.ok(!f([par, tl, xa('Speedloader Slacks')]).notes.some(x => /ammo bricks/.test(x)));
+  const wb = xw('Wolfsbane', 'Sword', 'heavy'), wbBa = xw('Wolfsbane', 'Sword', 'heavy'); wbBa.it.perks = [{ n: 'Burning Ambition', s: true }];
+  assert.ok(f([wbBa, xa('Dawn Chorus')]).cells.c[0].v > f([wb, xa('Dawn Chorus')]).cells.c[0].v, 'Dawn Chorus doubles Burning Ambition ignitions');
   const clash = P => C.buildJobs(P, C.ixEval(P, PHX, DP, 'solar'), PHX, DP, 'boss').notes;
   assert.ok(clash([xa('Dawn Chorus'), { g: 'subclass', slot: 'aspects', n: 'Hellion' }]).some(x => /caps ignitions/.test(x))); assert.ok(!clash([xa('Dawn Chorus')]).some(x => /caps ignitions/.test(x)));
-  assert.ok(clash([xa("Fortune's Favor"), par]).some(x => /breaks the overshield/.test(x)));
+  assert.ok(clash([xa("Fortune's Favor"), par]).some(x => /only on part of the time/.test(x)));
+  { const a = f([par]).cells, b = f([par, xa("Fortune's Favor")]).cells; for (const k of ['c', 'f']) { assert.strictEqual(a[k][0].v, 2); assert.strictEqual(b[k][0].v, 2.25, 'Fortune’s Favor gives Parasite a partial boost'); } }
+  assert.strictEqual(f([xw('Gjallarhorn', 'Rocket Launcher', 'heavy'), xa("Fortune's Favor")]).cells.f[0].v, Math.min(1.4, f([xw('Gjallarhorn', 'Rocket Launcher', 'heavy')]).cells.f[0].v + 0.5));
+  assert.ok(clash([mq, xw('Tractor Cannon', 'Shotgun', 'heavy')]).some(x => /replaces Tractor/.test(x))); assert.ok(clash([{ g: 'armor', slot: 'set', n: 'High Noon' }, xw('Divinity', 'Trace Rifle', 'special')]).some(x => /Divinity’s bubble/.test(x)));
   const jobs = P => { const r = C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss'); return (id, n) => r.jobs.find(j => j.id === id).by.find(x => P[x.i].n === n)?.w || 0; };
   assert.strictEqual(jobs([xa("Winter's Guile")])('damage', "Winter's Guile"), 1); assert.strictEqual(jobs([xa("Winter's Guile"), sup('Song of Flame')])('damage', "Winter's Guile"), 2);
   assert.strictEqual(jobs([par, shot])('damage', 'Parasite'), 2); assert.strictEqual(jobs([{ g: 'subclass', slot: 'classAbility', n: 'Empowering Rift' }])('team', 'Empowering Rift'), 2);
