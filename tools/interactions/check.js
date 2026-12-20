@@ -87,15 +87,16 @@ function check(only) {
     for (const t of ph.always) if (!L.terms[t]) err('philosophy always', 'unknown term ' + t);
     const abil = new Set(Object.keys(L.src).filter(k => k.startsWith('sub:')).map(k => k.slice(4)));
     for (const [k, v] of Object.entries(ph.abilities)) { if (!abil.has(k)) err('philosophy ability ' + k, 'unknown subclass piece'); vals('philosophy ability ' + k, v); }
-    const purposes = new Set(['', ...ph.purposes.map(p => p.id)]), known = new Set(Object.keys(L.src).map(k => k.replace(/^[a-z]+:/, ''))), fam = new Set(ph.mods.map(m => m.id));
+    const purposes = new Set(['', ...ph.purposes.map(p => p.id)]), known = new Set([...Object.keys(L.src).map(k => k.replace(/^[a-z]+:/, '')), ...Object.keys(readJson(path.join(DIR, '../aegis.json')).xa)]), fam = new Set(ph.mods.map(m => m.id));
     for (const j of ph.checklist) { const w = 'philosophy checklist ' + j.id;
       if (!j.l || !j.d || !j.fix || !Array.isArray(j.need) || !j.need.every(x => purposes.has(x))) err(w, 'needs l, d, fix and known purposes in need');
       for (const t of [...(j.t || []), ...(j.weak || []), ...(j.ally || []), ...(j.allyWeak || [])]) if (!L.terms[t]) err(w, 'unknown term ' + t);
       for (const m of j.mods || []) if (!fam.has(m)) err(w, 'unknown mod family ' + m);
       for (const k of [...(j.pieces || []), ...(j.helps || []), ...(j.light || []), ...(j.not || [])]) if (!known.has(k)) err(w, 'unknown piece ' + k);
       for (const k of j.pieces || []) if ((j.helps || []).includes(k) || (j.light || []).includes(k)) err(w, k + ' is in pieces and also helps or light'); }
+    for (const j of ph.checklist) for (const [k, v] of Object.entries(j.block || {})) for (const x of [k, ...v]) if (!known.has(x)) err('philosophy checklist ' + j.id, 'unknown piece in block: ' + x);
     // boss fight strengths: known pieces, three 0-3 values per range, and combos of the checklist
-    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length && !q?.ammo) err(w, 'a weapon requirement needs ty or ammo'); };
+    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length && !q?.ammo && !q?.el?.length) err(w, 'a weapon requirement needs ty, ammo or el'); };
     const row3 = (w, a, hi) => { if (!Array.isArray(a) || a.length !== 3 || !a.every(v => typeof v === 'number' && v >= 0 && v <= hi)) err(w, 'needs three values from 0 to ' + hi); };
     for (const j of ph.checklist) for (const c of j.combos || []) for (const q of c) req('philosophy combo ' + j.id, q);
     const F = ph.fights; if (F.len.length !== 3) err('philosophy fights', 'needs three lengths');

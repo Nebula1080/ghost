@@ -27,6 +27,7 @@ outrank a piece that does the job.
 - `escapes`: subclass pieces worth more than their keywords say because they get you out of trouble.
 - `checklist`: the jobs `Core.buildJobs` looks for. `need`: purposes that want it. `wep` (weapon types / frames), `mark`
   (Aegis's exotic use column), `sup` (a Super worth this much for bosses), `pieces` and `t` (terms) do the job alone, `helps` pieces count half, `light` pieces never count more than half even when their effects match `t`, and `not` never count;
+  `block`: an exotic that takes the job away from the pieces listed (Hoarfrost-Z and barricades), which `buildJobs` also says in a note;
   `ally` / `allyWeak` are the same for effects that reach allies (the team job);
   `mods` (families, at most `modMax`) count half, and all `weak` terms together count as one half. `fix` is the advice when it's missing.
   `combos`: pieces that do the job alone only together with the others listed after them.
@@ -37,7 +38,7 @@ outrank a piece that does the job.
 - `pieceNeeds`: the ability (`sub`, part of its name) or weapon type (`wty`) an exotic is built around. Without it the
   exotic fills no job. Every new exotic should be checked against each checklist job.
 - `exotics`: how an exotic armor piece holds up, shown as a label with its reason: `holds` (works on hits, or adds damage) or `fades`
-  (needs kills) in hard content, `swap` (worn only for a moment). Leave out what no source says.
+  (needs kills) in hard content, `swap` (worn only for a moment), `cost` (it takes something away from you). Leave out what no source says.
 - `needs`: weapons an artifact perk can't work without (read from its text). `idle`: share of strength kept by a piece
   that waits for something nothing in the build provides, once the build has `settled` pieces; `always` lists terms every
   build has plenty of.

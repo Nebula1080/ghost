@@ -617,6 +617,20 @@ t('exotic armor: tier and marks set its strength, jobs and labels follow the rev
   assert.strictEqual(by([xa('Speaker\'s Sight'), ...solar], 'alive'), 1, 'a slow heal only helps'); assert.strictEqual(by([xa('Karnstein Armlets'), ...solar], 'alive'), 2);
   assert.strictEqual(by([xa('Sanguine Alchemy'), ...solar], 'damage'), 1); assert.strictEqual(by([xa('Sanguine Alchemy'), ...solar, wep('S', 'Sniper Rifle', 'Solar', 'heavy')], 'damage'), 2);
   assert.deepStrictEqual(C.exoticLabels('Nothing Manacles', PHX).map(x => x.k), ['fades']); assert.deepStrictEqual(C.exoticLabels('Sanguine Alchemy', PHX).map(x => x.l), ['Swap exotic']);
+  // Titan and Hunter
+  const one = (n, id, ...rest) => by([xa(n), ...rest], id), heavy = wep('S', 'Sniper Rifle', 'Solar', 'heavy');
+  const maul = [s('super', 'Burning Maul'), s('melee', 'Throwing Hammer'), s('grenade', 'Thermite Grenade'), s('classAbility', 'Towering Barricade')];
+  assert.strictEqual(one('Fortune\'s Favor', 'damage'), 1); assert.strictEqual(one('Fortune\'s Favor', 'damage', heavy), 2, 'a weapon damage exotic needs the weapon');
+  for (const n of ['Hazardous Propulsion', 'Hallowfire Heart', 'Armamentarium']) assert.strictEqual(one(n, 'damage', ...maul), 1, n + ' only helps');
+  assert.strictEqual(one('Lucky Pants', 'damage', wep('H', 'Hand Cannon', 'Solar', 'primary')), 1); assert.strictEqual(one('Oathkeeper', 'damage', wep('B', 'Combat Bow', 'Solar', 'primary')), 0);
+  for (const n of ['Synthoceps', 'Wormgod Caress']) assert.strictEqual(one(n, 'clear'), 2, n);
+  assert.strictEqual(one('Mask of Bakris', 'clear', heavy), 1); assert.strictEqual(one('Mask of Bakris', 'clear', wep('A', 'Fusion Rifle', 'Arc', 'special')), 2, 'its bonus is for Arc and Stasis weapons');
+  for (const n of ['Dunemarchers', 'Balance of Power', 'Raiju\'s Harness']) assert.strictEqual(one(n, 'clear', s('melee', 'Threaded Specter')), 0, n);
+  assert.strictEqual(one('Aeon Safe', 'ammo'), 1); assert.strictEqual(one('Crest of Alpha Lupi', 'team', ...maul), 1); assert.strictEqual(one('Antaeus Wards', 'alive'), 0); assert.strictEqual(one('Loreley Splendor Helm', 'alive', ...maul), 1);
+  const wall = s('classAbility', 'Towering Barricade'), panic = (...P) => { const r = C.buildJobs(P, C.ixEval(P, PHX, DP, 'stasis'), PHX, DP, 'mech'); return [r.jobs.find(j => j.id === 'panic').state, r.notes.some(x => /changes Towering Barricade/.test(x))]; };
+  assert.deepStrictEqual(panic(xa('Synthoceps'), wall), ['have', false]); assert.deepStrictEqual(panic(xa('Hoarfrost-Z'), wall, s('super', 'Glacial Quake')), ['none', true], 'a wall of crystals is no panic button'); assert.deepStrictEqual(panic(xa('Hoarfrost-Z'), wall, s('super', 'Burning Maul')), ['have', false], 'it only changes the barricade with a Stasis Super');
+  assert.ok(C.buildJobs([xa('Arbor Warden'), wall], C.ixEval([xa('Arbor Warden'), wall], PHX, DP, 'solar'), PHX, DP, 'mech').notes.some(x => /Arbor Warden changes/.test(x)));
+  for (const [n, k] of [['Hoarfrost-Z', 'cost'], ['Mechaneer\'s Tricksleeves', 'cost'], ['Shinobu\'s Vow', 'holds'], ['Caliban\'s Hand', 'fades'], ['Fr0st-EE5', 'swap']]) assert.deepStrictEqual(C.exoticLabels(n, PHX).map(x => x.k), [k], n);
   assert.deepStrictEqual(C.exoticLabels('__proto__', PHX), []); assert.deepStrictEqual(C.exoticLabels('Nothing Manacles', null), []);
 });
 console.log(n, 'build tests passed');
