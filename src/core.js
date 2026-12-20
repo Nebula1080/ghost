@@ -1468,7 +1468,8 @@ const Core = (() => {
     return m ? { ...m, els: MOD_EL[key] || (key.match(PH_EL) || []).map(x => x.toLowerCase()) } : null;
   }
   const wepFits = (it, need) => (!need.ty || need.ty.includes(it.type)) && (!need.el || need.el.includes(norm(it.element))) && (!need.fr || new RegExp(need.fr, 'i').test(it.frame || ''))
-    && (!need.ammo || (need.ammo === 'notprimary' ? !/primary/i.test(it.ammo || '') : norm(it.ammo) === need.ammo));
+    && (!need.ammo || (need.ammo === 'notprimary' ? !/primary/i.test(it.ammo || '') : norm(it.ammo) === need.ammo))
+    && (!need.perk || (it.perks || []).some(x => x.s !== false && norm(x.n) === norm(need.perk)));
   const avg = a => a.length ? a.reduce((n, x) => n + x, 0) / a.length : null;
   // exotics built around one ability or weapon type (ph.pieceNeeds): is it here, is there still room for it, and its name
   const meetsNeed = (q, pieces) => !q || pieces.some(p => q.sub ? p.g === 'subclass' && q.sub.some(x => norm(p.n).includes(norm(x))) : p.g === 'weapon' && p.it && q.wty.includes(p.it.type));
@@ -1585,8 +1586,11 @@ const Core = (() => {
   // Every damage setup the build holds scores 0-3 in six cells: up close (c) / at range (f) x short, medium, long.
   // A cell takes its best setup. Returns { cells: { c: [cell x3], f: [cell x3] }, notes, backup }, cell = { v, state:
   // strong|good|some|none, crit: 0 no crit spot needed | 1 crits help | 2 needs an easy one, by: [piece index], help: [...] }.
-  function buildFights(pieces, ix, defs) {
-    const F = ix?.ph?.fights, ae = defs?.ae; if (!F) return null;
+  // size: '' raid (6), '3' dungeon, '1' solo. Setups that need teammates (Hierarchy rings) lose value in small teams, Supers gain it,
+  // and the damage floor drops because small-team bosses ask for less. Row m = a boss that moves a lot: each setup keeps mv of its best range.
+  function buildFights(pieces, ix, defs, size = '') {
+    const F = ix?.ph?.fights, ae = defs?.ae; if (!F) return null; size = F.sizes?.some(z => z.id === size) ? size : '';
+    const floor = F.floorBy?.[size] ?? F.floor;
     const at = (q, used = []) => pieces.findIndex((p, i) => !used.includes(i) && isPiece(p, q));
     const xo = p => p.g === 'weapon' && p.it ? ae?.xh?.get(String(p.it.hash || '')) : null;
     const exotic = p => !!xo(p) || p.it?.rarity === 'Exotic';
@@ -1597,22 +1601,26 @@ const Core = (() => {
       const by = []; for (const q of s.all) { const i = at(q, by); if (i < 0) break; by.push(i); } if (by.length < s.all.length) continue;
       // a setup much weaker without a piece (bow setups without Moebius Quiver) keeps lacks.x of its value, and says why
       const miss = s.lacks && at(s.lacks.p) < 0; if (miss) lack.add(s.lacks.n);
-      by.forEach(i => named.add(i)); found.push({ s, by, q: (miss ? s.lacks.x : 1) * Math.min(1, ...by.filter((i, n) => typeof s.all[n] !== 'string' && !exotic(pieces[i])).map(i => qual(pieces[i]))) });
+      by.forEach(i => named.add(i)); found.push({ s, by, q: (miss ? s.lacks.x : 1) * (s.size?.[size] ?? 1) * Math.min(1, ...by.filter((i, n) => typeof s.all[n] !== 'string' && !exotic(pieces[i])).map(i => qual(pieces[i]))) });
     }
     pieces.forEach((p, i) => { if (p.g !== 'weapon' || !p.it || (exotic(p) && named.has(i))) return;
       const s = F.types.find(y => wepFits(p.it, y)); if (s) found.push({ s, by: [i], q: exotic(p) ? F.mark[xo(p)?.dps] ?? 0 : qual(p) }); });
     const helpers = F.boost.flatMap(b => { const i = at(b.p); return i >= 0 && (b.with || []).every(q => at(q) >= 0) ? [{ ...b, i }] : []; });
-    const helps = (b, o) => b.not && o.by.some(i => b.not.includes(norm(pieces[i].n))) ? false : b.perk ? o.by.some(i => hasPerk(pieces[i], b.perk)) : b.on ? o.by.some(i => b.on.includes(norm(pieces[i].n))) : o.by.some(i => pieces[i].g === 'weapon' && (b.wep || wepFits(pieces[i].it, b)));
+    const helps = (b, o) => b.crit !== undefined ? o.s.crit >= b.crit && o.by.some(i => pieces[i].g === 'weapon') : b.not && o.by.some(i => b.not.includes(norm(pieces[i].n))) ? false : b.perk ? o.by.some(i => hasPerk(pieces[i], b.perk)) : b.on ? o.by.some(i => b.on.includes(norm(pieces[i].n))) : o.by.some(i => pieces[i].g === 'weapon' && (b.wep || wepFits(pieces[i].it, b)));
+    const base = (s, r, n) => r === 'm' ? Math.max(s.c[n] || 0, s.f[n] || 0) * (s.mv ?? F.move ?? 0.7) : s[r][n] || 0;
     const cell = (r, n) => { let best = null;
-      for (const o of found) { let v = (o.s[r][n] || 0) * o.q; if (v < 1) continue;
-        const hs = helpers.filter(b => helps(b, o)); v = Math.min(3, v + Math.max(0, ...hs.map(b => b.add[n]))); // a setup measured below the floor (F.floor damage per second) can't rate good, however it's boosted
-        if (o.s.dps && F.floor && o.s.dps < F.floor && v >= 1.5) { v = 1.4; low.add(o.s); }
-        if (!best || v > best.v) best = { v, crit: o.s.crit, effort: o.s.effort || 0, by: o.by, help: hs.map(b => b.i), o }; }
+      for (const o of found) { let v = base(o.s, r, n) * o.q; if (v < 1) continue;
+        const hs = helpers.filter(b => (!b.rows || b.rows.includes(r)) && helps(b, o)); v = Math.min(3, v + Math.max(0, ...hs.map(b => b.add[n]))); // a setup measured below the floor (F.floor damage per second) can't rate good, however it's boosted
+        if (o.s.dps && floor && o.s.dps < floor && v >= 1.5) { v = 1.4; low.add(o.s); }
+        // Divinity makes any crit easy to hit
+        const crit = hs.some(b => b.crit !== undefined) ? 0 : o.s.crit;
+        if (!best || v > best.v) best = { v, crit, effort: o.s.effort || 0, by: o.by, help: hs.map(b => b.i), o }; }
       return best ? { ...best, state: best.v >= 2.5 ? 'strong' : best.v >= 1.5 ? 'good' : 'some' } : { v: 0, state: 'none', crit: 0, by: [], help: [] }; };
-    const cells = { c: [0, 1, 2].map(n => cell('c', n)), f: [0, 1, 2].map(n => cell('f', n)) }; const all = [...cells.c, ...cells.f];
+    const cells = { c: [0, 1, 2].map(n => cell('c', n)), f: [0, 1, 2].map(n => cell('f', n)), m: [0, 1, 2].map(n => cell('m', n)) }; const all = [...cells.c, ...cells.f, ...cells.m];
     const notes = [...new Set([...all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n), ...lack, ...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n),
       ...(F.needs || []).filter(q => at(q.p) >= 0 && !q.any.some(x => at(x) >= 0)).map(q => q.n),
-      ...[...low].map(s => `${s.all ? s.all.map(q => typeof q === 'string' ? (pieces[at(q)]?.n || q) : q.ty?.join(' or ')).join(' with ') : s.ty.join(' or ')} measured under ${F.floor.toLocaleString('en-US')} damage per second, below what most teams need.`)])]; for (const x of all) delete x.o;
+      ...[...low].map(s => `${s.all ? s.all.map(q => typeof q === 'string' ? (pieces[at(q)]?.n || q) : q.ty?.join(' or ')).join(' with ') : s.ty.join(' or ')} measured under ${floor.toLocaleString('en-US')} damage per second, below what most ${size ? 'small teams' : 'teams'} need.`),
+      ...(size && all.some(x => x.v) && F.small ? [F.small] : [])])]; for (const x of all) delete x.o;
     return { cells, notes, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
   }
   // one sentence for the strongest cells: "Best in short and medium fights at range, with no crit spot needed."
@@ -1623,7 +1631,8 @@ const Core = (() => {
     const c = set('c'), f = set('f'), same = c.length && c.join() === f.join();
     const where = same ? `${say(c)}, up close or at range` : [f.length && `${say(f)} at range`, c.length && `${say(c)} up close`].filter(Boolean).join(', and ');
     const cr = [...new Set(all.filter(x => x.state === st).map(x => x.crit))]; const crit = cr.length > 1 ? '' : [' No crit spot needed.', ' Crits help.', ' Needs a crit spot that’s easy to hit.'][cr[0]];
-    return `${st === 'strong' ? 'Strong' : 'Good'} in ${where}.${crit}`;
+    const m = (fg.cells.m || []).some(x => x.state === 'strong' || x.state === 'good'), mv = !fg.cells.m ? '' : m ? ' Holds up when the boss moves.' : ' Struggles when the boss moves.';
+    return `${st === 'strong' ? 'Strong' : 'Good'} in ${where}.${crit}${mv}`;
   }
   // how well one candidate piece fits the rest of the build (picker suggestions):
   //   score = strength + purpose + links. Links: element terms 2, others 1, once per term and role, halved for every

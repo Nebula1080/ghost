@@ -585,11 +585,47 @@ t('team support: counts what reaches allies and names it', () => {
   assert.strictEqual(team([{ g: 'mod', slot: 'head', n: 'Heavy Ammo Scout' }]).state, 'light');
   assert.strictEqual(team([]).state, 'none');
 });
+t('boss fights agree with the raid and dungeon guide picks', () => {
+  const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
+  const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } });
+  const f = (P, size) => C.buildFights(P, PHX, DP, size), E = PHX.ph.fights.effort, ok = x => x.state === 'good' || x.state === 'strong';
+  const fv = wep('Found Verdict', 'Shotgun', 'Arc', 'special'); fv.it.hash = '694500607'; const an = xw('Anarchy', 'Grenade Launcher', 'heavy'), mq = sup('Shadowshot: Moebius Quiver');
+  const izzy = [xw("Izanagi's Burden", 'Sniper Rifle', 'special'), wep('Refurbished A499', 'Sniper Rifle', 'Kinetic', 'heavy')], div = xw('Divinity', 'Trace Rifle', 'special');
+  // short melee phases: Anarchy with Found Verdict, the easy pick
+  const af = f([an, fv]); assert.strictEqual(af.cells.c[0].state, 'strong'); assert.strictEqual(E[af.cells.c[0].effort], 'Easy and consistent');
+  // long phases up close: Wolfsbane over Anarchy
+  assert.ok(f([xw('Wolfsbane', 'Sword', 'heavy')]).cells.c[2].v > af.cells.c[2].v);
+  // long ranged phases: Izanagi with A499 is the easy default; it holds on a moving boss with Divinity, and Divinity makes the crit easy
+  const iz = f(izzy); assert.strictEqual(iz.cells.f[2].state, 'strong'); assert.strictEqual(E[iz.cells.f[2].effort], 'Easy and consistent');
+  const izd = f([...izzy, div]); assert.ok(izd.cells.m[2].v > iz.cells.m[2].v); assert.strictEqual(izd.cells.m[2].state, 'strong'); assert.strictEqual(izd.cells.m[2].crit, 0);
+  // Leviathan's Breath with Moebius Quiver: convenient in short and medium phases, runs dry in long ones
+  const lb = f([xw("Leviathan's Breath", 'Combat Bow', 'heavy'), mq]); assert.strictEqual(lb.cells.f[0].state, 'strong'); assert.ok(!ok(lb.cells.f[2])); assert.ok(ok(lb.cells.m[0]));
+  // Truth: strong burst, but it takes setup and fades in long phases
+  const tr = f([xw('Truth', 'Rocket Launcher', 'heavy')]); assert.strictEqual(E[tr.cells.f[0].effort], 'Takes practice'); assert.ok(tr.notes.some(x => /Truthseeker/.test(x))); assert.ok(!ok(tr.cells.f[2]));
+  // rockets and shotguns struggle on a moving boss; One Thousand Voices holds
+  const hz = wep('Hezen Vengeance', 'Rocket Launcher', 'Void', 'heavy'); hz.it.hash = '2265407516'; const st = f([xw('Still Hunt', 'Hand Cannon', 'special'), hz]); assert.ok(st.cells.m[0].v < st.cells.f[0].v);
+  const ok1 = f([xw('One Thousand Voices', 'Fusion Rifle', 'heavy')]); assert.strictEqual(ok1.cells.m[1].v, ok1.cells.f[1].v); assert.ok(ok1.notes.some(x => /agree on it as a team/.test(x)));
+  // parasite then Super for very short windows
+  assert.ok(ok(f([xw('Parasite', 'Grenade Launcher', 'heavy')]).cells.f[0]));
+  // Moebius crossbows and Hierarchy for long phases with a huge crit, best in a full team
+  const hn = [xw('Hierarchy of Needs', 'Combat Bow', 'primary'), mq]; assert.strictEqual(f(hn).cells.f[2].state, 'strong'); assert.ok(f(hn, '1').cells.f[2].v < f(hn).cells.f[2].v, 'Hierarchy needs a teammate’s ring');
+  // dungeons: Supers carry more, the floor is lower, and the small-team note shows
+  assert.ok(f([sup('Blade Barrage')], '3').cells.f[0].v > f([sup('Blade Barrage')]).cells.f[0].v);
+  const lin = [wep('Lin', 'Linear Fusion Rifle', 'Arc', 'heavy')]; assert.ok(!ok(f(lin).cells.f[2])); assert.ok(ok(f(lin, '3').cells.f[2]), 'a linear is enough for a dungeon');
+  assert.ok(f(lin, '3').notes.some(x => /small team/.test(x))); assert.ok(!f(lin).notes.some(x => /small team/.test(x)));
+  assert.ok(f([xw('Gjallarhorn', 'Rocket Launcher', 'heavy')]).notes.some(x => /teammates’ rocket/.test(x))); assert.strictEqual(C.buildFights([], PHX, DP, 'bogus').cells.f[0].state, 'none');
+  // mechanics tools: a rapid-fire sniper, a rocket sidearm, a trace or Shoot to Loot
+  const job = P => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'mech').jobs.find(j => j.id === 'tools');
+  assert.strictEqual(job([]).state, 'none'); assert.ok(job([]).need); assert.strictEqual(job([wep('Rf', 'Sniper Rifle', 'Arc', 'special', 'Rapid-Fire Frame')]).state, 'have');
+  assert.strictEqual(job([wep('Rs', 'Sidearm', 'Arc', 'special', 'Rocket-Assisted Frame')]).state, 'have'); const sl = wep('Sl', 'Hand Cannon', 'Arc', 'primary'); sl.it.perks = [{ n: 'Shoot to Loot', s: true }];
+  assert.strictEqual(job([sl]).state, 'have'); assert.strictEqual(job([wep('Hc', 'Hand Cannon', 'Arc', 'primary')]).state, 'none');
+});
+
 t('boss fights: range, length and crit spot follow from the weapons, Super and exotics', () => {
   const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
   const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } });
   const f = P => { const r = C.buildFights(P, PHX, DP); return { ...r, far: r.cells.f.map(x => x.state), near: r.cells.c.map(x => x.state), line: C.fightLine(r, PHX.ph.fights) }; };
-  const truth = f([xw('Truth', 'Rocket Launcher', 'heavy')]); assert.deepStrictEqual(truth.far, ['strong', 'strong', 'some']); assert.strictEqual(truth.line, 'Strong in short and medium fights at range. No crit spot needed.'); assert.ok(/runs out of ammo/.test(truth.notes[0]));
+  const truth = f([xw('Truth', 'Rocket Launcher', 'heavy')]); assert.deepStrictEqual(truth.far, ['strong', 'strong', 'some']); assert.strictEqual(truth.line, 'Strong in short and medium fights at range. No crit spot needed. Holds up when the boss moves.'); assert.ok(/runs out of ammo/.test(truth.notes[0]));
   const shot = wep('Threat Level', 'Shotgun', 'Kinetic', 'special'); shot.it.hash = '950894542'; const par = xw('Parasite', 'Grenade Launcher', 'heavy');
   assert.deepStrictEqual(f([par, shot]).near, ['strong', 'strong', 'strong']); assert.ok(/any length up close\. Needs a crit/.test(f([par, shot]).line)); assert.strictEqual(f([par]).near[2], 'none', 'Parasite alone does not last');
   assert.deepStrictEqual(f([xw('Wolfsbane', 'Sword', 'heavy')]).far, ['none', 'none', 'none']);
