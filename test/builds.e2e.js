@@ -94,7 +94,11 @@ const pick = async (pg, sel, text) => {
     ? ok('job checklist follows the purpose and stays open') : fail('job checklist ' + JSON.stringify([jBoss, jMech, jRows]));
   // boss fights: always there for a boss build, names the Super, gone when nothing in the build does damage
   const fgt = await pg.$eval('#bFight', e => ({ cols: e.querySelectorAll('thead th').length, rows: e.querySelectorAll('tbody tr').length, line: e.querySelector('.fline').textContent }));
-  fgt.cols === 3 && fgt.rows === 2 && fgt.line.length > 20 ? ok('boss fights grid shows range by length') : fail('boss fights ' + JSON.stringify(fgt));
+  fgt.cols === 3 && fgt.rows === 3 && fgt.line.length > 20 ? ok('boss fights grid shows range by length, plus moving bosses') : fail('boss fights ' + JSON.stringify(fgt));
+  await pg.click('#bFight [data-size="3"]'); await pg.waitForFunction(() => (JSON.parse(localStorage.getItem('vs:builds') || '{}').list || []).some(x => x.size === '3'), null, { timeout: 3000 }).catch(() => {});
+  const sz = await pg.evaluate(() => ({ on: document.querySelector('#bFight [data-size="3"]')?.getAttribute('aria-pressed'), saved: (JSON.parse(localStorage.getItem('vs:builds') || '{}').list || []).some(x => x.size === '3') }));
+  sz.on === 'true' && sz.saved ? ok('team size button switches and is saved with the build') : fail('team size ' + JSON.stringify(sz));
+  await pg.click('#bFight [data-size=""]'); await pg.waitForTimeout(150);
   // rename, reload, reopen
   await pg.click('#bRen'); await pg.fill('#bNameIn', 'Scorch test'); await pg.click('#bNameOk'); await pg.waitForTimeout(500);
   await pg.reload(); await pg.waitForTimeout(700); await pg.evaluate(() => document.getElementById('intro')?.remove());
