@@ -74,6 +74,33 @@ function check(only) {
     if (!r.on) err(w, 'missing on');
     const nk = Object.keys(r.need || {}); if (nk.some(k => !['grenadeEl', 'term', 'wtype', 'frame', 'wel', 'piece'].includes(k))) err(w, 'unknown need key');
     if (r.need?.term && !L.terms[r.need.term]) err(w, 'need.term unknown'); }
+  // philosophy.json: build purposes, strengths and mod copy rules (names must exist, copy rules must quote the packet)
+  const phf = path.join(DIR, 'philosophy.json');
+  if (fs.existsSync(phf)) { const ph = readJson(phf); const ids = new Set(ph.purposes.map(p => p.id));
+    const num = v => typeof v === 'number' && v >= -10 && v <= 10;
+    const vals = (w, o) => { for (const [k, v] of Object.entries(o || {})) { if (k !== '' && !ids.has(k)) err(w, 'unknown purpose ' + k); if (!num(v)) err(w, 'value out of range for ' + (k || 'general')); } };
+    if (!/^\d{4}-\d\d-\d\d$/.test(ph.reviewed || '')) err('philosophy', 'reviewed must be a date');
+    for (const p of ph.purposes) if (!/^[a-z]{2,8}$/.test(p.id) || !p.l || !p.d) err('philosophy purpose ' + p.id, 'needs id, l and d');
+    for (const [k, j] of Object.entries(ph.jobs)) { for (const t of j.t) if (!L.terms[t]) err('philosophy job ' + k, 'unknown term ' + t); vals('philosophy job ' + k, j.v); }
+    for (const k of Object.keys(ph.tags)) if (!ids.has(k) || !ph.off[k] || !ph.use[k]) err('philosophy tags ' + k, 'unknown purpose, or missing off / use');
+    for (const w of ph.weapons) vals('philosophy weapon ' + w.ty, w.v);
+    for (const t of ph.always) if (!L.terms[t]) err('philosophy always', 'unknown term ' + t);
+    const abil = new Set(Object.keys(L.src).filter(k => k.startsWith('sub:')).map(k => k.slice(4)));
+    for (const [k, v] of Object.entries(ph.abilities)) { if (!abil.has(k)) err('philosophy ability ' + k, 'unknown subclass piece'); vals('philosophy ability ' + k, v); }
+    const purposes = new Set(['', ...ph.purposes.map(p => p.id)]), known = new Set(Object.keys(L.src).map(k => k.replace(/^[a-z]+:/, ''))), fam = new Set(ph.mods.map(m => m.id));
+    for (const j of ph.checklist) { const w = 'philosophy checklist ' + j.id;
+      if (!j.l || !j.d || !j.fix || !Array.isArray(j.need) || !j.need.every(x => purposes.has(x))) err(w, 'needs l, d, fix and known purposes in need');
+      for (const t of [...(j.t || []), ...(j.weak || []), ...(j.ally || []), ...(j.allyWeak || [])]) if (!L.terms[t]) err(w, 'unknown term ' + t);
+      for (const m of j.mods || []) if (!fam.has(m)) err(w, 'unknown mod family ' + m);
+      for (const k of [...(j.pieces || []), ...(j.helps || []), ...(j.not || [])]) if (!known.has(k)) err(w, 'unknown piece ' + k);
+      for (const k of j.pieces || []) if ((j.helps || []).includes(k)) err(w, k + ' is in both pieces and helps'); }
+    for (const [k, q] of Object.entries(ph.pieceNeeds)) { const w = 'philosophy pieceNeeds ' + k; if (!L.src['xa:' + k] && !L.src['xw:' + k]) err(w, 'unknown exotic');
+      if (!q.sub?.length === !q.wty?.length) err(w, 'needs sub or wty'); for (const x of q.sub || []) if (![...abil].some(a => a.includes(flat(x).replace(/[^a-z0-9]/gi, '').toLowerCase()))) err(w, 'no subclass piece named ' + x); }
+    for (const [k, v] of Object.entries(ph.escapes)) { if (!abil.has(k)) err('philosophy escape ' + k, 'unknown subclass piece'); vals('philosophy escape ' + k, v); }
+    for (const k of Object.keys(ph.needs)) if (!L.src[k]) err('philosophy need ' + k, 'unknown artifact perk');
+    for (const m of ph.mods) { const w = 'philosophy mod ' + m.id; vals(w, m.v); if (!('' in m.v)) err(w, 'needs a general value');
+      if (!Array.isArray(m.x) || m.x.length !== 3 || !m.x.every(num)) err(w, 'x needs three copy values');
+      if (m.max) { if (!m.why) err(w, 'a copy rule needs why'); if (!L.src[m.src]) err(w, 'unknown src ' + m.src); else if (!m.q || !sourceText(L.src[m.src], 'clarity').includes(flat(m.q))) err(w, 'quote not in clarity of ' + m.src + ': "' + m.q + '"'); } } }
   const files = fs.existsSync(path.join(DIR, 'pieces')) ? fs.readdirSync(path.join(DIR, 'pieces')).filter(f => f.endsWith('.json')) : [];
   const seen = new Set(); const covered = {};
   for (const f of files) {
@@ -102,6 +129,7 @@ function check(only) {
         if (e.t === 'damageresistance' && e.do === 'grants') {
           if (e.amt != null && !(typeof e.amt === 'number' && e.amt > 0 && e.amt < 100)) err(we, 'amt must be a number between 0 and 100 (percent)');
           if (e.amt != null && !String(e.q).includes(String(e.amt))) err(we, 'the quote must contain the amount ' + e.amt);
+          if (e.who && !['self', 'allies', 'team', 'enemies'].includes(e.who)) err(we, 'bad who ' + e.who);
           for (const v of e.vs || []) if (!DR_VS.has(v)) err(we, 'bad vs ' + v);
           if (e.amts != null && (!Array.isArray(e.amts) || !e.amts.every(x => typeof x === 'number' && x > 0 && x < 100 && String(e.q).includes(String(x))))) err(we, 'amts must be percents that all appear in the quote');
         }

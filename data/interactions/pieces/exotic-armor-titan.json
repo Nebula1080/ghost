@@ -1438,7 +1438,7 @@
     "do": "grants",
     "t": "reloadspeed",
     "perk": "Glacial Fortification",
-    "who": "allies",
+    "who": "team",
     "if": [
      {
       "slot": "super",
@@ -2531,7 +2531,7 @@
     "do": "grants",
     "t": "overshieldgeneric",
     "perk": "Kintsugi",
-    "who": "allies",
+    "who": "team",
     "q": "After reviving or being revived, you gain an aura that provides overshields to you and nearby allies.",
     "s": "bungie"
    },

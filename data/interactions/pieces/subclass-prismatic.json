@@ -199,7 +199,7 @@
    {
     "do": "grants",
     "t": "healing",
-    "who": "allies",
+    "who": "team",
     "if": [
      {
       "has": "transcendence"
@@ -401,7 +401,7 @@
     "do": "grants",
     "t": "radiant",
     "on": "powered melee kill",
-    "who": "allies",
+    "who": "team",
     "q": "Powered melee final blows make you and nearby allies radiant.",
     "s": "bungie"
    },
@@ -708,7 +708,7 @@
     "do": "grants",
     "t": "transcendenceenergy",
     "on": "Super kill",
-    "who": "allies",
+    "who": "team",
     "q": "Defeating targets with your Super grants you and nearby allies bonus Transcendence energy.",
     "s": "bungie"
    },

@@ -153,6 +153,11 @@ if (ixd / 'glossary.json').exists():
     # champion stuns from pieces whose text says so (data/interactions/breakers.json, checked by check.js)
     bf = ixd / 'breakers.json'
     if bf.exists(): ix['bk'] = [{k: r[k] for k in ('id', 'b', 'q', 'on', 'need') if k in r} for r in json.loads(bf.read_text(encoding='utf-8'))]
+    # build-crafting judgement: purposes, strengths, copy rules (data/interactions/philosophy.json, checked by check.js)
+    pf = ixd / 'philosophy.json'
+    if pf.exists():
+        ph = json.loads(pf.read_text(encoding='utf-8')); ph.pop('_comment', None)
+        ix['ph'] = {**ph, 'mods': [{k: v for k, v in m.items() if k not in ('q', 'src')} for m in ph['mods']]}
     s = s.replace('/*__IX__*/null', page_json(ix))
     print(f'[{TARGET}] interactions: {len(ix["p"])} curated pieces, {len(ix["t"])} terms, {len(ix["pending"])} pending')
 else:

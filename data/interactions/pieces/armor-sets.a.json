@@ -1186,7 +1186,7 @@
    {
     "do": "grants",
     "t": "overshield",
-    "who": "allies",
+    "who": "team",
     "on": "finisher on a powerful combatant",
     "q": "spawns 3 Loyal Void Moths that each grant 22.5HP Void Overshield to the user and their allies on impact.",
     "s": "compendium"
@@ -1312,7 +1312,7 @@
    {
     "do": "grants",
     "t": "meleeenergy",
-    "who": "allies",
+    "who": "team",
     "on": "weapon final blows",
     "note": "10.2% melee energy to you and allies within 15 m",
     "q": "Weapon final blows grant the wearer and nearby allies melee energy.",

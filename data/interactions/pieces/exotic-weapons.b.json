@@ -1400,7 +1400,7 @@
    {
     "do": "grants",
     "t": "wovenmail",
-    "who": "allies",
+    "who": "team",
     "perk": "Protective Weave",
     "q": "Firing this weapon at an ally grants Woven Mail to both the user and the target.",
     "s": "bungie",
@@ -1777,7 +1777,7 @@
    {
     "do": "grants",
     "t": "overshield",
-    "who": "allies",
+    "who": "team",
     "perk": "M1R Distribution Matrix",
     "q": "Blocking damage with your shield gradually bestows Void overshields to yourself and nearby allies.",
     "s": "bungie",

@@ -15,7 +15,7 @@
     "do": "grants",
     "t": "healing",
     "on": "casting your Super",
-    "who": "allies",
+    "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
     "s": "bungie"
@@ -33,7 +33,7 @@
     "do": "grants",
     "t": "meleeenergy",
     "on": "casting your Super",
-    "who": "allies",
+    "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
     "s": "bungie"
@@ -42,7 +42,7 @@
     "do": "grants",
     "t": "grenadeenergy",
     "on": "casting your Super",
-    "who": "allies",
+    "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
     "s": "bungie"
@@ -51,7 +51,7 @@
     "do": "grants",
     "t": "classenergy",
     "on": "casting your Super",
-    "who": "allies",
+    "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
     "s": "bungie"
@@ -474,7 +474,7 @@
     "do": "creates",
     "t": "ammobrick",
     "on": "ally kills a target you marked with a Trace Rifle",
-    "who": "allies",
+    "who": "team",
     "perk": "High Priority",
     "q": "When an ally defeats the marked target, Special ammo is generated for you and Heavy ammo for your allies.",
     "s": "bungie"
@@ -2096,7 +2096,7 @@
    {
     "do": "grants",
     "t": "radiant",
-    "who": "allies",
+    "who": "team",
     "if": [
      {
       "slot": "super",
@@ -2120,7 +2120,7 @@
    {
     "do": "grants",
     "t": "cure",
-    "who": "allies",
+    "who": "team",
     "if": [
      {
       "slot": "super",
@@ -2994,7 +2994,7 @@
     "do": "grants",
     "t": "damageresistance",
     "by": "rift",
-    "who": "allies",
+    "who": "team",
     "perk": "Dearly Departed",
     "q": "Grants 25% [5%] Damage Resistance (Resist x2) to you and allies inside Rifts you create.",
     "s": "clarity",
@@ -3026,7 +3026,7 @@
     "t": "damageresistance",
     "by": "rift",
     "perk": "Dearly Departed",
-    "who": "allies",
+    "who": "team",
     "on": "standing in your Rift",
     "amt": 5,
     "vs": [

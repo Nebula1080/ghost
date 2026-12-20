@@ -826,7 +826,7 @@
    {
     "do": "grants",
     "t": "wovenmail",
-    "who": "allies",
+    "who": "team",
     "on": "exiting the weave",
     "q": "Reactivate your air dodge or cast your Rift to exit the weave, generating Woven Mail for you and nearby allies.",
     "s": "bungie"

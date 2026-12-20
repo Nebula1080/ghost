@@ -1876,7 +1876,7 @@
    {
     "do": "grants",
     "t": "boltcharge",
-    "who": "allies",
+    "who": "team",
     "note": "Exotic rocket launcher intrinsic (Compendium).",
     "q": "Grants x1 Bolt Charge to the user and allies within ? meters for every 2 Rockets fired.",
     "s": "compendium"
@@ -2063,7 +2063,7 @@
    {
     "do": "grants",
     "t": "overshield",
-    "who": "allies",
+    "who": "team",
     "note": "Glaive intrinsic: blocking with weapon energy.",
     "q": "Gradually grants Void Overshield at a rate of 14 Overshield HP per second to the user and allies within 15 metres.",
     "s": "compendium"
