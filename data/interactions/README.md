@@ -35,6 +35,8 @@ outrank a piece that does the job.
   (`f`) for a short, medium and long damage phase (`len`); `crit`: 0 none needed, 1 crits help, 2 needs an easy crit spot;
   `n`: what to know. `types` covers other weapons by type, scaled by the weapon's tier (`qual`, or `known` for one Aegis doesn't rank) or an exotic's boss mark
   (`mark`). `boost`: pieces that improve a setup. `backup`: exotics for when heavy ammo runs out.
+  `lacks` on a setup: `{p, x, n}`, the setup keeps `x` of its value without piece `p` and shows note `n` (bow setups need Moebius Quiver). `team`: `{p, n}`, what piece `p` needs from teammates, shown as a note.
+- `clash`: `{a, b, n}`, two pieces that work against each other; the job checklist shows `n` when both are in the build.
 - `pieceNeeds`: the ability (`sub`, part of its name) or weapon type (`wty`) an exotic is built around. Without it the
   exotic fills no job. Every new exotic should be checked against each checklist job.
 - `exotics`: how an exotic armor piece holds up, shown as a label with its reason: `holds` (works on hits, or adds damage) or `fades`
