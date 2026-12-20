@@ -1478,7 +1478,7 @@ const Core = (() => {
   // how an exotic holds up (ph.exotics): [{ k: 'fades' | 'holds' | 'swap' | 'cost', l: label, d: why }]
   function exoticLabels(n, ix) { const E = ix?.ph?.exotics, r = E?.pieces?.[norm(n)]; if (!r) return []; return Object.keys(E.kinds).filter(k => typeof r[k] === 'string').map(k => ({ k, l: E.kinds[k], d: r[k] })); }
   // { tier, base, role, note, off }: strength (0-10) and purpose bonus of one piece, before links. off = it does nothing here.
-  function pieceWorth(pc, rest, ix, defs, role, copies = 0) {
+  function pieceWorth(pc, rest, ix, defs, role, copies = 0, size = '') {
     const ph = ix?.ph, ae = defs?.ae; const r = { tier: '', base: 0, role: 0, note: '', off: false };
     if (!ph) return r;
     const pts = t => ph.tier[t] ?? 0; const k = norm(pc.n); const weps = rest.filter(p => p.g === 'weapon' && p.it).map(p => p.it);
@@ -1514,8 +1514,14 @@ const Core = (() => {
     if (pc.g === 'artifact') {
       const row = (ae?.am?.get(k) || [])[0]; if (row) { r.tier = row.t; r.base = pts(row.t); r.role = byTags(row.tags); }
       const need = ph.needs['art:' + k];
-      if (need?.solo) { r.base *= ph.idle; r.role = 0; r.note = 'only works when you play alone'; }
-      else if (need && !weps.some(it => wepFits(it, need))) { r.off = true; r.note = `needs a ${[need.el?.join(' or '), need.ty?.join(' or ') || 'weapon', need.fr ? '(micro-missile frame)' : ''].filter(Boolean).join(' ')}`; }
+      if (need?.solo && size !== '1') { r.base *= ph.idle; r.role = 0; r.note = 'only works when you play alone'; }
+      else if (need && !need.solo && !weps.some(it => wepFits(it, need))) { r.off = true; r.note = `needs a ${[need.el?.join(' or '), need.ty?.join(' or ') || 'weapon', need.fr ? '(micro-missile frame)' : ''].filter(Boolean).join(' ')}`; }
+      // ph.artFit: worth more in a small team, for a purpose, with a piece or an Overload weapon; or only with one piece
+      const af = ph.artFit?.[k]; if (af && !r.off) {
+        const has = q => rest.some(p => isPiece(p, q));
+        if (af.only && !af.only.some(has)) { r.base *= ph.idle; r.role = Math.min(0, r.role); r.note = af.n; }
+        r.role += (af.size?.[size] || 0) + (af.role?.[role] ?? 0) + (af.with?.some(has) ? af.add : 0) + (af.brk && weps.some(it => new RegExp(af.brk === 'overload' ? 'overload|disruption' : af.brk, 'i').test(it.breaker || '')) ? af.add : 0);
+      }
       return r;
     }
     if (pc.g === 'subclass') {
@@ -1620,7 +1626,8 @@ const Core = (() => {
     const notes = [...new Set([...all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n), ...lack, ...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n),
       ...(F.needs || []).filter(q => at(q.p) >= 0 && !q.any.some(x => at(x) >= 0)).map(q => q.n),
       ...[...low].map(s => `${s.all ? s.all.map(q => typeof q === 'string' ? (pieces[at(q)]?.n || q) : q.ty?.join(' or ')).join(' with ') : s.ty.join(' or ')} measured under ${floor.toLocaleString('en-US')} damage per second, below what most ${size ? 'small teams' : 'teams'} need.`),
-      ...(size && all.some(x => x.v) && F.small ? [F.small] : [])])]; for (const x of all) delete x.o;
+      ...(size && all.some(x => x.v) && F.small ? [F.small] : []),
+      ...[...new Set(all.filter(x => x.v >= 1.5 && x.o.s.open).map(x => x.o.s))].map(s => F.openNote?.replace('{x}', s.all.filter(q => typeof q === 'string').map(q => pieces[at(q)]?.n || q).join(' with '))).filter(Boolean)])]; for (const x of all) delete x.o;
     return { cells, notes, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
   }
   // one sentence for the strongest cells: "Best in short and medium fights at range, with no crit spot needed."
@@ -1640,7 +1647,7 @@ const Core = (() => {
   //   piece it switches on (Healing Rift turns on Child of the Old Gods' energy); capped at ph.linkCap.
   // A piece whose own effects can't run here scores 0; one that waits for something nothing provides keeps ph.idle of it,
   // once the build has ph.settled pieces (a build just started isn't missing anything yet).
-  function fitScore(mine, rest, ix, defs, role, copies = 0) {
+  function fitScore(mine, rest, ix, defs, role, copies = 0, size = '') {
     const all = [...rest, mine]; const me = all.length - 1; const ph = ix?.ph; role = roleOf(role, ix);
     const subEl = all.find(p => p.subEl)?.subEl; const ev = ixEval(all, ix, defs, subEl); const base = ixEval(rest, ix, defs, subEl);
     const why = []; let links = 0; const counted = new Set();
@@ -1655,7 +1662,7 @@ const Core = (() => {
     for (const f of ev.fx) if (f.key && f.i !== me && f.ok && was.get(f.key + '@' + f.i) === false) { links += 2; why.push({ k: f.e.t, l: tLabel(ix, f.e.t), role: 'on', other: all[f.i].n }); }
     if (ph) links = Math.min(links, ph.linkCap);
     const own = ev.fx.filter(f => f.key && f.i === me); mine.fxOk = own.filter(f => f.ok && PROVIDE.has(f.e.do)).map(f => f.e);
-    const v = pieceWorth(mine, rest, ix, defs, role, copies);
+    const v = pieceWorth(mine, rest, ix, defs, role, copies, size);
     if (mine.g === 'mod' && modRule(mine.n, ix)?.orbheal) { const oh = orbHealer(all, ev, me); if (oh) { v.base *= 0.4; v.note ||= `${oh.n} already heals you on Orb pickups`; } }
     if (own.length && !own.some(f => f.ok)) { v.off = true; v.note ||= 'its effects aren’t active in this build'; }
     else if (ph && !v.off && rest.length >= ph.settled && mine.g !== 'weapon' && mine.g !== 'mod' && !ev.links.some(l => l.to === me)) {
@@ -1697,12 +1704,12 @@ const Core = (() => {
   // best set that fits the 7 slots. The slot rules (≤2 tier 3, ≤5 tier 2-3, ≤7 in all) form a matroid, so taking the
   // highest-scoring perk whenever it still fits gives the best total.
   const artFits = ps => { const n = [0, 0, 0]; for (const p of ps) n[p[2] - 1]++; return ps.length <= ART_MAX && n[2] <= ART_SLOTS[2] && n[1] + n[2] <= ART_SLOTS[1] + ART_SLOTS[2]; };
-  function artPerkScore(p, art, pieces, ix, defs, role) {
+  function artPerkScore(p, art, pieces, ix, defs, role, size = '') {
     const mine = { g: 'artifact', slot: 'artifact', n: p[1], label: `${art.n} · tier ${p[2]}`, parts: p[3] ? [['Bungie', p[3]]] : [] };
-    return fitScore(mine, pieces.filter(q => q.g !== 'artifact'), ix, defs, role);
+    return fitScore(mine, pieces.filter(q => q.g !== 'artifact'), ix, defs, role, 0, size);
   }
-  function artBest(art, pieces, ix, defs, role) {
-    const perks = (art?.p || []).map(p => ({ p, ...artPerkScore(p, art, pieces, ix, defs, role) }));
+  function artBest(art, pieces, ix, defs, role, size = '') {
+    const perks = (art?.p || []).map(p => ({ p, ...artPerkScore(p, art, pieces, ix, defs, role, size) }));
     const picks = [];
     for (const x of perks.filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.p[2] - b.p[2])) if (artFits([...picks.map(y => y.p), x.p])) picks.push(x);
     return { score: picks.reduce((n, x) => n + x.score, 0), picks, perks };
