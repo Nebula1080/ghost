@@ -36,6 +36,7 @@ outrank a piece that does the job.
   `n`: what to know. `types` covers other weapons by type, scaled by the weapon's tier (`qual`, or `known` for one Aegis doesn't rank) or an exotic's boss mark
   (`mark`). `boost`: pieces that improve a setup. `backup`: exotics for when heavy ammo runs out.
   `lacks` on a setup: `{p, x, n}`, the setup keeps `x` of its value without piece `p` and shows note `n` (bow setups need Moebius Quiver). `team`: `{p, n}`, what piece `p` needs from teammates, shown as a note.
+  `dps` on a setup or type: measured core damage per second; under `floor` it can't rate good, and a note says so. `effort` (2 or 3) labels setups that are hard to play, from `effort`. `needs`: `{p, any, n}`, note `n` when piece `p` has none of `any` with it (`{perk}` = a weapon with that perk selected). A `boost` may use `perk` instead of `on`, and `not` lists setups it skips (Fortune's Favor gives Parasite only +0.25, since Parasite's self-damage breaks the overshield part of the time).
 - `clash`: `{a, b, n}`, two pieces that work against each other; the job checklist shows `n` when both are in the build.
 - `pieceNeeds`: the ability (`sub`, part of its name) or weapon type (`wty`) an exotic is built around. Without it the
   exotic fills no job. Every new exotic should be checked against each checklist job.

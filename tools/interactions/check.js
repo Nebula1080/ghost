@@ -87,7 +87,7 @@ function check(only) {
     for (const t of ph.always) if (!L.terms[t]) err('philosophy always', 'unknown term ' + t);
     const abil = new Set(Object.keys(L.src).filter(k => k.startsWith('sub:')).map(k => k.slice(4)));
     for (const [k, v] of Object.entries(ph.abilities)) { if (!abil.has(k)) err('philosophy ability ' + k, 'unknown subclass piece'); vals('philosophy ability ' + k, v); }
-    const purposes = new Set(['', ...ph.purposes.map(p => p.id)]), known = new Set([...Object.keys(L.src).map(k => k.replace(/^[a-z]+:/, '')), ...Object.keys(readJson(path.join(DIR, '../aegis.json')).xa)]), fam = new Set(ph.mods.map(m => m.id));
+    const purposes = new Set(['', ...ph.purposes.map(p => p.id)]), known = new Set([...Object.keys(L.src).map(k => k.replace(/^[a-z]+:/, '')), ...Object.keys(readJson(path.join(DIR, '../aegis.json')).xa), ...readJson(path.join(DIR, '../aegis.json')).w.map(r => flat(r.n).replace(/[^a-z0-9]/g, ''))]), fam = new Set(ph.mods.map(m => m.id));
     for (const j of ph.checklist) { const w = 'philosophy checklist ' + j.id;
       if (!j.l || !j.d || !j.fix || !Array.isArray(j.need) || !j.need.every(x => purposes.has(x))) err(w, 'needs l, d, fix and known purposes in need');
       for (const t of [...(j.t || []), ...(j.weak || []), ...(j.ally || []), ...(j.allyWeak || [])]) if (!L.terms[t]) err(w, 'unknown term ' + t);
@@ -96,15 +96,17 @@ function check(only) {
       for (const k of j.pieces || []) if ((j.helps || []).includes(k) || (j.light || []).includes(k)) err(w, k + ' is in pieces and also helps or light'); }
     for (const j of ph.checklist) for (const [k, v] of Object.entries(j.block || {})) for (const x of [k, ...v]) if (!known.has(x)) err('philosophy checklist ' + j.id, 'unknown piece in block: ' + x);
     // boss fight strengths: known pieces, three 0-3 values per range, and combos of the checklist
-    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length && !q?.ammo && !q?.el?.length) err(w, 'a weapon requirement needs ty, ammo or el'); };
+    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length && !q?.ammo && !q?.el?.length && !q?.perk) err(w, 'a weapon requirement needs ty, ammo, el or perk'); };
     const row3 = (w, a, hi) => { if (!Array.isArray(a) || a.length !== 3 || !a.every(v => typeof v === 'number' && v >= 0 && v <= hi)) err(w, 'needs three values from 0 to ' + hi); };
     for (const j of ph.checklist) for (const c of j.combos || []) for (const q of c) req('philosophy combo ' + j.id, q);
     const F = ph.fights; if (F.len.length !== 3) err('philosophy fights', 'needs three lengths');
     for (const s of [...F.setups, ...F.types]) { const w = 'philosophy fight ' + JSON.stringify(s.all || s.ty); for (const q of s.all || [s]) req(w, q); row3(w, s.c, 3); row3(w, s.f, 3); if (![0, 1, 2].includes(s.crit)) err(w, 'crit must be 0, 1 or 2'); }
-    for (const b of F.boost) { const w = 'philosophy fight boost ' + b.p; for (const q of [b.p, ...(b.with || []), ...(b.on || [])]) req(w, q); row3(w, b.add, 1); if (!b.on && !b.ty && !b.wep) err(w, 'needs on, ty or wep'); }
+    for (const b of F.boost) { const w = 'philosophy fight boost ' + b.p; for (const q of [b.p, ...(b.with || []), ...(b.on || []), ...(b.not || [])]) req(w, q); row3(w, b.add, 1); if (!b.on && !b.ty && !b.wep && !b.perk) err(w, 'needs on, ty, wep or perk'); if (b.perk && !known.has(flat(b.perk).replace(/[^a-z0-9]/g, ''))) err(w, 'unknown perk ' + b.perk); }
     for (const [k, v] of Object.entries(F.known)) if (!/^[a-z0-9]+$/.test(k) || !(v > 0 && v <= 1)) err('philosophy fight known ' + k, 'needs a name and a value up to 1');
     for (const k of F.backup) req('philosophy fight backup', k);
     for (const s of F.setups) if (s.lacks) { req('philosophy fight lacks', s.lacks.p); if (!(s.lacks.x > 0 && s.lacks.x < 1) || !s.lacks.n) err('philosophy fight lacks ' + s.lacks.p, 'needs x between 0 and 1 and a note'); }
+    for (const s of [...F.setups, ...F.types]) { if (s.dps !== undefined && !(s.dps > 0 && s.dps < 100000)) err('philosophy fight dps', 'needs a measured number'); if (s.effort !== undefined && !F.effort?.[s.effort]) err('philosophy fight effort', 'unknown effort ' + s.effort); }
+    for (const q of F.needs || []) { req('philosophy fight needs', q.p); for (const x of q.any || []) if (typeof x === 'string') req('philosophy fight needs', x); else if (!x.perk || !known.has(flat(x.perk).replace(/[^a-z0-9]/g, ''))) err('philosophy fight needs ' + q.p, 'unknown perk'); if (!q.any?.length || !q.n) err('philosophy fight needs ' + q.p, 'needs any and a note'); }
     for (const t of F.team || []) { req('philosophy fight team', t.p); if (!t.n) err('philosophy fight team ' + t.p, 'needs a note'); }
     for (const c of ph.clash || []) { req('philosophy clash', c.a); req('philosophy clash', c.b); if (!c.n) err('philosophy clash ' + c.a, 'needs a note'); }
     for (const [k, q] of Object.entries(ph.pieceNeeds)) { const w = 'philosophy pieceNeeds ' + k; if (!L.src['xa:' + k] && !L.src['xw:' + k]) err(w, 'unknown exotic');

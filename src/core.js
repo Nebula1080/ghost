@@ -1578,7 +1578,9 @@ const Core = (() => {
     return { jobs, notes };
   }
   // a piece named in philosophy.json: its normalized name, or { ty, ammo, el, fr } for any such weapon
-  const isPiece = (p, q) => typeof q === 'string' ? p.g !== 'mod' && norm(p.n) === q : p.g === 'weapon' && !!p.it && wepFits(p.it, q);
+  const isPiece = (p, q) => typeof q === 'string' ? p.g !== 'mod' && norm(p.n) === q : q.perk ? hasPerk(p, q.perk) : p.g === 'weapon' && !!p.it && wepFits(p.it, q);
+  // a weapon whose selected perks include this one (Shoot to Loot, Burning Ambition)
+  const hasPerk = (p, n) => p.g === 'weapon' && !!p.it && (p.it.perks || []).some(x => x.s !== false && norm(x.n) === norm(n));
   // ---------- which boss fights a build suits (ph.fights) ----------
   // Every damage setup the build holds scores 0-3 in six cells: up close (c) / at range (f) x short, medium, long.
   // A cell takes its best setup. Returns { cells: { c: [cell x3], f: [cell x3] }, notes, backup }, cell = { v, state:
@@ -1590,7 +1592,7 @@ const Core = (() => {
     const exotic = p => !!xo(p) || p.it?.rarity === 'Exotic';
     // a legendary counts by its tier; an exotic without its own setup by its boss-damage mark
     const qual = p => F.known?.[norm(p.n)] ?? F.qual[ae?.wh?.get(String(p.it.hash || ''))?.t || ''] ?? F.qual[''];
-    const found = [], named = new Set(), lack = new Set();
+    const found = [], named = new Set(), lack = new Set(), low = new Set();
     for (const s of F.setups) {
       const by = []; for (const q of s.all) { const i = at(q, by); if (i < 0) break; by.push(i); } if (by.length < s.all.length) continue;
       // a setup much weaker without a piece (bow setups without Moebius Quiver) keeps lacks.x of its value, and says why
@@ -1600,13 +1602,17 @@ const Core = (() => {
     pieces.forEach((p, i) => { if (p.g !== 'weapon' || !p.it || (exotic(p) && named.has(i))) return;
       const s = F.types.find(y => wepFits(p.it, y)); if (s) found.push({ s, by: [i], q: exotic(p) ? F.mark[xo(p)?.dps] ?? 0 : qual(p) }); });
     const helpers = F.boost.flatMap(b => { const i = at(b.p); return i >= 0 && (b.with || []).every(q => at(q) >= 0) ? [{ ...b, i }] : []; });
-    const helps = (b, o) => b.on ? o.by.some(i => b.on.includes(norm(pieces[i].n))) : o.by.some(i => pieces[i].g === 'weapon' && (b.wep || wepFits(pieces[i].it, b)));
+    const helps = (b, o) => b.not && o.by.some(i => b.not.includes(norm(pieces[i].n))) ? false : b.perk ? o.by.some(i => hasPerk(pieces[i], b.perk)) : b.on ? o.by.some(i => b.on.includes(norm(pieces[i].n))) : o.by.some(i => pieces[i].g === 'weapon' && (b.wep || wepFits(pieces[i].it, b)));
     const cell = (r, n) => { let best = null;
       for (const o of found) { let v = (o.s[r][n] || 0) * o.q; if (v < 1) continue;
-        const hs = helpers.filter(b => helps(b, o)); v = Math.min(3, v + Math.max(0, ...hs.map(b => b.add[n]))); if (!best || v > best.v) best = { v, crit: o.s.crit, by: o.by, help: hs.map(b => b.i), o }; }
+        const hs = helpers.filter(b => helps(b, o)); v = Math.min(3, v + Math.max(0, ...hs.map(b => b.add[n]))); // a setup measured below the floor (F.floor damage per second) can't rate good, however it's boosted
+        if (o.s.dps && F.floor && o.s.dps < F.floor && v >= 1.5) { v = 1.4; low.add(o.s); }
+        if (!best || v > best.v) best = { v, crit: o.s.crit, effort: o.s.effort || 0, by: o.by, help: hs.map(b => b.i), o }; }
       return best ? { ...best, state: best.v >= 2.5 ? 'strong' : best.v >= 1.5 ? 'good' : 'some' } : { v: 0, state: 'none', crit: 0, by: [], help: [] }; };
     const cells = { c: [0, 1, 2].map(n => cell('c', n)), f: [0, 1, 2].map(n => cell('f', n)) }; const all = [...cells.c, ...cells.f];
-    const notes = [...new Set([...all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n), ...lack, ...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n)])]; for (const x of all) delete x.o;
+    const notes = [...new Set([...all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n), ...lack, ...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n),
+      ...(F.needs || []).filter(q => at(q.p) >= 0 && !q.any.some(x => at(x) >= 0)).map(q => q.n),
+      ...[...low].map(s => `${s.all ? s.all.map(q => typeof q === 'string' ? (pieces[at(q)]?.n || q) : q.ty?.join(' or ')).join(' with ') : s.ty.join(' or ')} measured under ${F.floor.toLocaleString('en-US')} damage per second, below what most teams need.`)])]; for (const x of all) delete x.o;
     return { cells, notes, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
   }
   // one sentence for the strongest cells: "Best in short and medium fights at range, with no crit spot needed."
