@@ -54,7 +54,7 @@
     "floorBy": {"1": 4000, "3": 4000},
     "move": 0.7,
     "openNote": "{x} front-loads its damage: open the damage phase with it, then swap to your steady damage.",
-    "sizes": [{"id":"","l":"Raid (6)"},{"id":"3","l":"Dungeon (3)"},{"id":"1","l":"Solo"}],
+    "sizes": [{"id":"","l":"Raid · 6"},{"id":"3","l":"Dungeon · 3"},{"id":"1","l":"Solo"}],
     "small": "In a small team nobody else may bring Tractor Cannon, Divinity or Boots of the Assembler. Debuff your own Supers, and lean on artifact debuffs such as Particle Reconstruction for fusion rifles.",
     "finalStand": "On hard difficulties, save a Super for the boss’s final stand.",
     "len": [{"l":"Short","d":"a few seconds"},{"l":"Medium","d":"about 30 seconds"},{"l":"Long","d":"over a minute"}],

@@ -1623,12 +1623,14 @@ const Core = (() => {
         if (!best || v > best.v) best = { v, crit, effort: o.s.effort || 0, by: o.by, help: hs.map(b => b.i), o }; }
       return best ? { ...best, state: best.v >= 2.5 ? 'strong' : best.v >= 1.5 ? 'good' : 'some' } : { v: 0, state: 'none', crit: 0, by: [], help: [] }; };
     const cells = { c: [0, 1, 2].map(n => cell('c', n)), f: [0, 1, 2].map(n => cell('f', n)), m: [0, 1, 2].map(n => cell('m', n)) }; const all = [...cells.c, ...cells.f, ...cells.m];
-    const notes = [...new Set([...all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n), ...lack, ...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n),
+    // notes in three groups: warn (what holds the build back), team (what it needs from or gives teammates), tip (how to play it)
+    const warn = [...new Set([...all.filter(x => x.v >= 1.5 && x.o.s.n).map(x => x.o.s.n), ...lack,
       ...(F.needs || []).filter(q => at(q.p) >= 0 && !q.any.some(x => at(x) >= 0)).map(q => q.n),
-      ...[...low].map(s => `${s.all ? s.all.map(q => typeof q === 'string' ? (pieces[at(q)]?.n || q) : q.ty?.join(' or ')).join(' with ') : s.ty.join(' or ')} measured under ${floor.toLocaleString('en-US')} damage per second, below what most ${size ? 'small teams' : 'teams'} need.`),
-      ...(size && all.some(x => x.v) && F.small ? [F.small] : []),
-      ...[...new Set(all.filter(x => x.v >= 1.5 && x.o.s.open).map(x => x.o.s))].map(s => F.openNote?.replace('{x}', s.all.filter(q => typeof q === 'string').map(q => pieces[at(q)]?.n || q).join(' with '))).filter(Boolean)])]; for (const x of all) delete x.o;
-    return { cells, notes, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
+      ...[...low].map(s => `${s.all ? s.all.map(q => typeof q === 'string' ? (pieces[at(q)]?.n || q) : q.ty?.join(' or ')).join(' with ') : s.ty.join(' or ')} measured under ${floor.toLocaleString('en-US')} damage per second, below what most ${size ? 'small teams' : 'teams'} need.`)])];
+    const team = [...new Set([...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n), ...(size && all.some(x => x.v) && F.small ? [F.small] : [])])];
+    const tip = [...new Set([...new Set(all.filter(x => x.v >= 1.5 && x.o.s.open).map(x => x.o.s))].map(s => F.openNote?.replace('{x}', s.all.filter(q => typeof q === 'string').map(q => pieces[at(q)]?.n || q).join(' with '))).filter(Boolean))];
+    for (const x of all) delete x.o;
+    return { cells, notes: [...warn, ...team, ...tip], groups: { warn, team, tip }, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
   }
   // one sentence for the strongest cells: "Best in short and medium fights at range, with no crit spot needed."
   function fightLine(fg, F) {
