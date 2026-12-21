@@ -484,6 +484,8 @@ a{color:var(--light)}
   .pane{height:auto}
   .pane-body{overflow:visible;flex:none}
   #paneChips{position:sticky;top:0;z-index:6}
+  /* The Cut Edge Rule: a strip that scrolls sideways fades out at its edge instead of slicing a chip in half */
+  #paneChips,.pane .qchips,.tabs.bels{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
   #subv.open{overflow-y:auto;overscroll-behavior-y:contain}
   #subv>*{flex:none}
   .sv-body{min-height:0}
@@ -676,7 +678,7 @@ a{color:var(--light)}
 .bstat .tr i{display:block;height:100%;background:var(--dim)}.bstat .tr i.mod{background:var(--accent)}.bstat .tr i.frag{background:var(--good)}
 .bstat small{grid-column:3;font-size:11px;color:var(--faint)}
 .modal-pick #pkq,#pkq{width:100%;max-width:none}
-.plist{display:grid;gap:4px;margin-top:10px;max-height:min(62vh,640px);overflow:auto;overscroll-behavior:contain}
+.plist{display:grid;gap:4px;margin-top:10px;max-height:min(62vh,640px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);background:var(--well);padding:4px}
 .prow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px;background:var(--panel);border:1px solid var(--line);color:var(--text);cursor:pointer}
 .prow:hover{border-color:var(--line2)}
 .prow.on{border-color:var(--light);background:var(--raise)}
@@ -696,10 +698,12 @@ a{color:var(--light)}
 .fitl .warn{color:var(--mid)}
 .bfight{margin-top:10px;border:1px solid var(--line);background:var(--well);padding:10px 12px}
 .bfight h3{margin:0;font:600 13px var(--ui)}
-.bfight .fline{margin:4px 0 10px}
+.bfight .fintro{margin:2px 0 8px;font-size:12.5px;color:var(--dim);max-width:70ch}
+.bfight .fline{margin:4px 0 10px;font-weight:600}
+.bfight .fcorner{vertical-align:bottom}.bfight .fcorner small{font-size:11px;color:var(--faint)}.bfight .fcorner small+small{margin-top:6px}
 .bfight table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}
 .bfight th,.bfight td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-weight:400;overflow-wrap:break-word}
-.bfight thead td{border-color:transparent}
+.bfight thead td{background:var(--bg2)}
 .bfight small{display:block;color:var(--dim);font-size:11.5px}
 .bfight td>span:not(.sr){display:block;color:var(--text)}
 .bfight td>b{font-weight:600;color:var(--dim)}
@@ -711,11 +715,11 @@ a{color:var(--light)}
 .fwarn,.jwarn{border-left:1px solid var(--accent);padding-left:10px}.fwarn h4,.jwarn h4{color:var(--accent)}.fwarn p,.jwarn p{font-size:13px;color:var(--text)}
 .bjobs>.jwarn{margin:0;padding:10px 12px 4px 12px;border-top:1px solid var(--line)}
 .bteam{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px}.bteam .blab{font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-.bteam .bsizes{flex:1 1 auto}
+.bteam .bsizes{flex:0 0 auto}
 .artfor{margin:0 0 8px}
 .bfight .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-width:760px){.bfight thead td,.bfight tbody th{width:58px}.bfight th,.bfight td{padding:6px 5px}}
-@media (min-width:761px){.bfight thead td,.bfight tbody th{width:90px}}
+@media (max-width:760px){.bfight thead td,.bfight tbody th{width:72px}.bfight .fcorner small{font-size:10px}.bfight th,.bfight td{padding:6px 5px}}
+@media (min-width:761px){.bfight thead td,.bfight tbody th{width:118px}}
 .bjobs{margin-top:10px;border:1px solid var(--line);background:var(--well)}
 .bjobs>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;min-height:44px;cursor:pointer}
 .bjobs>summary small{color:var(--dim);font-size:12px}
@@ -1455,3 +1459,11 @@ button.pendlink{background:none;border:0;padding:0;font:inherit;color:inherit;cu
 .x-holds{--mc:var(--good)}.x-fades{--mc:var(--mid)}.x-cost{--mc:var(--bad)}
 .xnote{margin:6px 0;font-size:12.5px}
 .bwms .xlab{align-self:center}
+
+/* picker "Narrow down" chips: square slabs; a tap adds the term to the search */
+.prefine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.prefine .prl{font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+.prefine button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);font:500 12.5px var(--ui);cursor:pointer;transition:border-color .25s,background-color .25s}
+.prefine button small{color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums}
+.prefine button:hover,.prefine button:focus-visible{border-color:var(--light);background:var(--raise)}
+@media (max-width:760px){.prefine button{min-height:44px}}

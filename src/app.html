@@ -2982,8 +2982,9 @@ function renderBuilds() {
   const fCell = x => `<td class="f-${x.state}"><b>${x.state === 'none' ? '<span aria-hidden="true">–</span><span class="sr">Nothing</span>' : FST[x.state]}</b>${(x.state === 'strong' || x.state === 'good') && fSets.length > 1 && fName(x) !== fMain ? `<span>${esc(fName(x))}</span>` : ''}</td>`;
   const fLegend = fSets.map(x => `<li><b>${esc(fName(x))}</b> ${FCR[x.crit].toLowerCase()}${x.effort > 0 ? ` · ${esc(IX.ph.fights.effort[x.effort].toLowerCase())}` : ''}</li>`).join('');
   const fGroup = (h, list, cls = '') => list.length ? `<div class="fnotes ${cls}"><h4>${h}</h4>${list.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '';
-  const fightHtml = !fg || !(b.role === 'boss' || [...fg.cells.c, ...fg.cells.f].some(x => x.v)) ? '' : `<div class="bfight" id="bFight"><h3>Boss fights</h3><p class="fline">${esc(Core.fightLine(fg, IX.ph.fights))}</p>
-    <table><caption class="sr">Boss fight strengths by range and fight length</caption><thead><tr><td></td>${FL.map(x => `<th scope="col">${esc(x.l)}<small>${esc(x.d)}</small></th>`).join('')}</tr></thead><tbody>${[['f', 'At range'], ['c', 'Up close'], ['m', 'Moving boss']].map(([r, l]) => `<tr><th scope="row">${l}</th>${fg.cells[r].map(fCell).join('')}</tr>`).join('')}</tbody></table>
+  const fDmg = pieces.some(p => p.g === 'weapon' || p.slot === 'super');
+  const fightHtml = !fg ? '' : `<div class="bfight" id="bFight"><h3>Boss damage check</h3><p class="fintro">How much damage this build can do to a boss, by how long the damage phase lasts and how close you stand. It updates as you add pieces.</p><p class="fline">${esc(fDmg ? Core.fightLine(fg, IX.ph.fights) : 'Add a Super and weapons to see how this build handles boss damage phases.')}</p>
+    <table><caption class="sr">Boss damage by where you stand and how long the damage phase lasts</caption><thead><tr><td class="fcorner"><small>Phase length →</small><small>Your range ↓</small></td>${FL.map(x => `<th scope="col">${esc(x.l)}<small>${esc(x.d)}</small></th>`).join('')}</tr></thead><tbody>${[['f', 'At range'], ['c', 'Up close'], ['m', 'Moving boss']].map(([r, l]) => `<tr><th scope="row">${l}</th>${fg.cells[r].map(fCell).join('')}</tr>`).join('')}</tbody></table>
     ${fLegend ? `<ul class="flegend">${fLegend}</ul>` : ''}
     ${fGroup('Watch out', fg.groups.warn, 'fwarn')}${fGroup('Team', fg.groups.team)}${fGroup('Tips', [...fg.groups.tip, ...(fg.backup.length ? [`When heavy ammo runs out: ${fg.backup.map(i => pieces[i].n).join(', ')}.`] : []), ...(IX.ph.fights.finalStand ? [IX.ph.fights.finalStand] : [])])}<p class="snote">A guide from tested damage setups. It doesn’t include surges or your team’s buffs.</p></div>`;
   const roleHtml = IX?.ph ? `<section class="bsec" id="bRole"><h2 class="bh">Purpose</h2><div class="seg broles" role="group" aria-label="What this build is for">${[{ id: '', l: 'General' }, ...IX.ph.purposes].map(p => `<button data-role="${esc(p.id)}" class="${p.id === (b.role || '') ? 'on' : ''}" aria-pressed="${p.id === (b.role || '')}">${esc(p.l)}</button>`).join('')}</div><p class="snote">${esc(role ? role.d : 'Suggestions rank strong all-round pieces first. Choose what the build is for to rank them for that job.')}</p>${IX.ph.fights?.sizes ? `<div class="bteam"><span class="blab" id="bTeamL">Team</span><div class="seg bsizes" role="group" aria-labelledby="bTeamL">${IX.ph.fights.sizes.map(z => `<button data-size="${esc(z.id)}" class="${z.id === (b.size || '') ? 'on' : ''}" aria-pressed="${z.id === (b.size || '')}">${esc(z.l)}</button>`).join('')}</div></div>` : ''}${fightHtml}${jobsHtml}</section>` : '';
@@ -3661,7 +3662,7 @@ function fitLine(f) {
 }
 // picker sheet: a searchable list of choices, best fit first
 function openPicker(title, rows, onPick, opt = {}) {
-  modal(`<h2>${esc(title)}</h2>${opt.note ? `<p class="stat-pill">${opt.note}</p>` : ''}<input class="qin" id="pkq" type="search" placeholder="${esc(opt.placeholder || 'Search names and descriptions…')}" aria-label="Search choices" autocomplete="off" spellcheck="false"><div class="pkn" id="pkn" aria-live="polite"></div>
+  modal(`<h2>${esc(title)}</h2>${opt.note ? `<p class="stat-pill">${opt.note}</p>` : ''}<input class="qin" id="pkq" type="search" placeholder="${esc(opt.placeholder || 'Search names and descriptions…')}" aria-label="Search choices" autocomplete="off" spellcheck="false">${opt.refine ? '<div class="prefine" id="pkr" role="group" aria-label="Narrow down"></div>' : ''}<div class="pkn" id="pkn" aria-live="polite"></div>
     <div class="plist" id="plist">${opt.clear ? '<button class="prow none" data-k="">Empty this slot</button>' : ''}${rows.map(r => `<button class="prow${r.on ? ' on' : ''}${r.off ? ' off' : ''}${r.fluff ? ' fluff' : ''}${r.cls ? ' ' + r.cls : ''}" data-k="${esc(r.k)}" data-s="${esc(r.s.toLowerCase())}">${r.icon}<span class="pt"><b>${esc(r.n)}</b>${r.sub ? `<small>${r.sub}</small>` : ''}${r.perks ? `<span class="ppks">${r.perks}</span>` : ''}${fitLine(r.fit)}${r.why?.length ? `<span class="whys">${whyHtml(r.why)}</span>` : ''}</span>${r.score ? `<span class="pscore" title="Fit for this build: strength + purpose + links">${r.score}</span>` : ''}</button>`).join('') || '<div class="empty">Nothing to choose here.</div>'}</div>
     <div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>`);
   // item pickers search with Ghost's query language (names, perks, descriptions, is:void, frame:…); others match text
@@ -3674,8 +3675,13 @@ function openPicker(title, rows, onPick, opt = {}) {
     const words = t.toLowerCase().replace(/\b(is|el|element|name|desc):/g, '').split(/\s+/).filter(Boolean);
     all.forEach(r => { const hide = !!t && (keep ? !keep.has(r.dataset.k) : !words.every(w => r.dataset.s.includes(w))); r.hidden = hide; if (!hide) n++; });
     $('#pkn').textContent = t ? (n ? `${n} of ${all.length} match` : 'Nothing matches this search.') : '';
+    // suggested ways to narrow the results: tap one to add it to the search
+    const rf = $('#pkr'); if (rf) { const chips = (t ? n : all.length) > 4 ? opt.refine(t, keep) : [];
+      rf.innerHTML = chips.length ? `<span class="prl">Narrow down</span>${chips.map(([l, term, c]) => `<button type="button" data-term="${esc(term)}">${esc(l)}<small>${c}</small></button>`).join('')}` : '';
+      rf.querySelectorAll('[data-term]').forEach(x => x.onclick = () => { q.value = (q.value.trim() + ' ' + x.dataset.term).trim(); filter(); if (!isMobile()) q.focus(); }); }
   };
   q.oninput = () => { clearTimeout(tq); tq = setTimeout(filter, 120); };
+  if (opt.refine) filter();
   $('#plist').querySelectorAll('.prow').forEach(r => r.onclick = () => { if (r.classList.contains('off')) return toast(r.title || 'Already in this build.'); closeModal(); onPick(r.dataset.k); });
   if (!isMobile()) q.focus();
 }
@@ -3713,7 +3719,23 @@ function pickItem(b, g, slot, pieces) {
     return { k: it.id, n: it.name, icon: iIcon(it, 40), sub, perks, s: [it.name, it.type, it.frame, it.element, it.set, ...it.perks.filter(p => p.s).map(p => p.n)].join(' '), score: r.score, fit: r.fit, why: r.why, on: it.id === cur, it }; })
     .sort((x, y) => (y.score - x.score) || ((x.it.tag === 'junk') - (y.it.tag === 'junk')) || ((y.it.rating ?? y.it.stats.Total ?? -1) - (x.it.rating ?? x.it.stats.Total ?? -1)) || ((y.it.power ?? 0) - (x.it.power ?? 0))).slice(0, 400);
   let qctx = null;
-  const query = t => new Set(Core.runQuery(Core.parseQuery(t), pool, qctx ||= Core.buildCtx(S.items, new Set(pendingIds()), D)).keys());
+  const types = [...new Set((g === 'w' ? S.weapons : S.armor).map(it => it.type).filter(Boolean))].sort((x, y) => y.length - x.length);
+  const asType = t => { let s = t; for (const ty of types) { const re = new RegExp(`(^|\\s)${ty.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')}s?(?=\\s|$)`, 'i'); s = s.replace(re, `$1exacttype:"${ty}"`); } return s; };
+  const query = t => new Set(Core.runQuery(Core.parseQuery(asType(t)), pool, qctx ||= Core.buildCtx(S.items, new Set(pendingIds()), D)).keys());
+  const refine = (t, keep) => {
+    const hits = keep ? pool.filter(it => keep.has(it.id)) : pool, have = asType(t).toLowerCase(), out = [];
+    const facet = (key, val, term, max) => { const c = new Map(); for (const it of hits) for (const v of [].concat(val(it) || [])) c.set(v, (c.get(v) || 0) + 1);
+      if (c.size < 2 && !(key === 'perk' && c.size)) return; [...c].sort((x, y) => y[1] - x[1]).slice(0, max).forEach(([v, n]) => { const tm = term(v); if (!have.includes(tm.toLowerCase())) out.push([v, tm, n]); }); };
+    const qv = v => /\s/.test(v) ? `"${v}"` : v;
+    if (!/exacttype:/.test(have)) facet('type', it => it.type, v => 'exacttype:' + qv(v), 6);
+    facet('frame', it => it.frame, v => 'exactframe:' + qv(v), 8);
+    if (g === 'a') facet('set', it => it.set, v => 'exactset:' + qv(v), 6);
+    else facet('el', it => it.element, v => 'element:' + v.toLowerCase(), 6);
+    // perk text: the last plain word, matched against the names and descriptions of perks these items roll
+    const w = (asType(t).split(/\s+/).filter(x => x && !/[:"]/.test(x)).pop() || '').toLowerCase();
+    if (w.length >= 3) facet('perk', it => [...new Set(it.perks.map(p => p.n).filter(n => { const d = Core.plugOf(n, D, it.kind); return n.toLowerCase().includes(w) || (d?.[2] || '').toLowerCase().includes(w) || (D.cl?.[Core.norm(n)]?.h || '').toLowerCase().includes(w); }))], v => 'exactperk:' + qv(v), 8);
+    return out.slice(0, 16);
+  };
   openPicker(`${g === 'w' ? W_LABEL[slot] + ' weapon' : A_LABEL[slot]}${g === 'a' ? ' · ' + cls : ''}`, rows, id => {
     const refs = g === 'w' ? b.w : b.a;
     if (!id) { delete refs[slot]; saveBuilds(); renderBuilds(); return; }
@@ -3721,7 +3743,7 @@ function pickItem(b, g, slot, pieces) {
     // one exotic weapon and one exotic armor piece: a new exotic replaces the other one
     if (/exotic/i.test(it.rarity)) for (const [s, r] of Object.entries(refs)) { const o = S.byId.get(r.id); if (s !== slot && o && /exotic/i.test(o.rarity)) { delete refs[s]; toast(`Only one exotic ${g === 'w' ? 'weapon' : 'armor piece'}: removed ${o.name}.`); } }
     refs[slot] = itemRef(it); saveBuilds(); renderBuilds();
-  }, { query, placeholder: g === 'w' ? 'Search: name, perk, is:void, frame:…' : 'Search: name, perk, set:, is:exotic…', clear: !!cur, note: pool.length ? `${pool.length} in your vault. Best fit for this build first.` : `No ${g === 'w' ? W_LABEL[slot].toLowerCase() + ' weapons' : cls + ' ' + A_LABEL[slot].toLowerCase()} in this vault.` });
+  }, { query, refine, placeholder: g === 'w' ? 'Search: name, type, perk or perk text' : 'Search: name, archetype, set or perk', clear: !!cur, note: pool.length ? `${pool.length} in your vault. Best fit for this build first.` : `No ${g === 'w' ? W_LABEL[slot].toLowerCase() + ' weapons' : cls + ' ' + A_LABEL[slot].toLowerCase()} in this vault.` });
 }
 // artifact sheet: pick one of the artifacts, then up to 7 perks (2 tier-1 slots, 3 for tier 1-2, 2 for any tier)
 // the artifact's 7 slots as the game shows them: one line, bracketed ◆ (2 slots: tier I perks), ◆◆ (3: tier I-II),
