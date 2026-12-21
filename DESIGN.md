@@ -248,6 +248,10 @@ Ghost is flat and lit, not lifted. Surfaces sit at tonal steps (well, ground, ra
 - **Float** (`box-shadow: 0 24px 70px rgba(0,0,0,.55)`): modals. Toasts use `0 10px 30px rgba(0,0,0,.4)`.
 
 ### Named Rules
+**The Closed Box Rule.** A box draws all four sides or is a single rule (top or bottom hairline). Never three sides, never an empty table corner beside drawn cells, and a bordered control is as wide as its contents. `test/visual.e2e.js` checks every view on desktop and phone (open boxes, lines the pixels don't show, clipped and stretched boxes); mark a deliberate exception with `data-vok="reason"`.
+
+**The Cut Edge Rule.** Content cut by a scroll area is cut at a drawn line of that area (a framed list) or fades out (a sideways chip strip with a mask). A box is never sliced in half against nothing.
+
 **The Lit Not Lifted Rule.** Resting surfaces never cast drop shadows. Emphasis is an inset glow or a coloured hairline; only modals and toasts float.
 
 ## Shapes
