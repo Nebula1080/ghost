@@ -1591,7 +1591,7 @@ function statLines(k, v, b, pieces) {
   const S = D?.stats; const f = S && Core.statAt(k, v, D); if (!f) return { lines: STAT_FX[k](v).filter(Boolean), tip: '' };
   const SLOT = { Grenade: 'grenade', Melee: 'melee', Class: 'classAbility', Super: 'super' }[k];
   const a = SLOT && subPick(b, SLOT, b.sub?.[SLOT]); const cd = a && Core.abilityCooldown(SLOT, a, v, b, D);
-  const cdLine = cd ? `${a.n}: ${SLOT === 'super' ? '' : 'recharges in '}${cd.cd} s${SLOT === 'super' ? ' cooldown (the Super stat doesn’t change it)' : ` (base ${cd.base} s${cd.applied.length ? `, ${cd.applied.join(', ')}` : ''})`}${cd.src === 'compendium' ? ' · Compendium base' : ''}` : '';
+  const cdLine = cd ? `${a.n}: ${SLOT === 'super' ? '' : 'recharges in '}${cd.cd} s${SLOT === 'super' ? ' cooldown (the Super stat doesn’t change it)' : ` at ${k} ${v} (base ${cd.base} s${cd.applied.length ? `, ${cd.applied.join(', ')}` : ''})`}${cd.src === 'compendium' ? ' · Compendium base' : ''}` : '';
   const E = v > 100; const L = [];
   if (k === 'Weapons') { L.push(`Reload ${r1(f.ReloadSpeed)}% and handling ${r1(f.Handling)}% faster; +${r1(f.NonBossDamageIncrease)}% weapon damage vs minor, elite and miniboss combatants`);
     if (E) L.push(`↑ +${r1(f.SpecialDamageIncrease)}% Special and +${r1(f.PowerDamageIncrease)}% Power weapon damage vs bosses, +${r1(f.PVPDamageIncrease)}% vs players, ${r1(f.LargeAmmoBrickChance)}% chance of Large Ammo Bricks`); }
@@ -2959,9 +2959,9 @@ function renderBuilds() {
     return `<span class="sarm" title="${esc(armor.map(([, n, sl, v]) => `${A_LABEL[sl] || sl}: ${n} ${v}`).join('\n'))}">${s.armor} armor</span>` + [...g.values()].map(e => `<span class="${e.v > 0 ? 'up ' + (SRC_CLS[e.p] || 'b-mod') : 'dn'}" title="${esc(e.at.length ? e.at.join(', ') : e.what)}">${e.v > 0 ? '+' : ''}${e.v} ${esc(e.what)}${e.at.length > 1 ? ` ×${e.at.length}` : e.at.length ? ` <i>${esc(e.at[0])}</i>` : ''}</span>`).join(''); };
   const statHtml = Core.STAT_ORDER.map(k => { const s = st.stats[k]; const w = x => Math.max(0, Math.min(100, x / 2)); const v = Math.max(0, Math.min(200, s.total));
     const { lines: fx, tip } = statLines(k, v, b, pieces);
-    return `<div class="bstat" tabindex="0" data-stip>${tip ? `<div class="bstip" role="tooltip"><b>${esc(k)} ${v}</b>${esc(tip).replace(/\n/g, '<br>')}<small>Clarity Character Stats v2 · Clarity marks these values as placeholders until tested</small></div>` : ''}<span class="sn">${esc(k)}${tip ? ' <i class="sinfo">i</i>' : ''}</span><b class="${s.total > 200 ? 'over' : ''}">${s.total}${statDelta(b, k, s.total)}</b><span class="tr" title="${PARTS.map(([p, l]) => `${l} ${s[p]}`).join(', ')}">${PARTS.map(([p]) => s[p] > 0 ? `<i class="p-${p}" style="width:${w(s[p])}%"></i>` : '').join('')}<i class="t100"></i></span>
+    return `<div class="bstat" tabindex="0" data-stip${tip ? ' role="button" aria-expanded="false"' : ''}><span class="sn">${esc(k)}${tip ? ' <i class="sinfo">i</i>' : ''}</span><b class="${s.total > 200 ? 'over' : ''}">${s.total}${statDelta(b, k, s.total)}</b><span class="tr" title="${PARTS.map(([p, l]) => `${l} ${s[p]}`).join(', ')}">${PARTS.map(([p]) => s[p] > 0 ? `<i class="p-${p}" style="width:${w(s[p])}%"></i>` : '').join('')}<i class="t100"></i></span>
       <small class="bsrc">${statSrcHtml(s)}${s.total > 200 ? ' <span class="dn">over the 200 cap</span>' : ''}</small>
-      <div class="bfx">${fx.map(t => `<span class="${/^↑/.test(t) ? 'enh' : ''}">${esc(t)}</span>`).join('')}</div></div>`; }).join('');
+      <div class="bfx">${fx.map(t => `<span class="${/^↑/.test(t) ? 'enh' : ''}">${esc(t)}</span>`).join('')}</div>${tip ? `<div class="bstip"><b>${esc(k)} ${v}</b>${esc(tip).replace(/\n/g, '<br>')}<small>Clarity Character Stats v2 · Clarity marks these values as placeholders until tested</small></div>` : ''}</div>`; }).join('');
   const subName = sc?.n || '';
   const role = purposeOf(b.role);
   // job checklist (Core.buildJobs): shown once the build has a few pieces; the fold stays as you left it
@@ -2986,7 +2986,7 @@ function renderBuilds() {
   const fightHtml = !fg ? '' : `<div class="bfight" id="bFight"><h3>Boss damage check</h3><p class="fintro">How much damage this build can do to a boss, by how long the damage phase lasts and how close you stand. It updates as you add pieces.</p><p class="fline">${esc(fDmg ? Core.fightLine(fg, IX.ph.fights) : 'Add a Super and weapons to see how this build handles boss damage phases.')}</p>
     <table><caption class="sr">Boss damage by where you stand and how long the damage phase lasts</caption><thead><tr><td class="fcorner"><small>Phase length →</small><small>Your range ↓</small></td>${FL.map(x => `<th scope="col">${esc(x.l)}<small>${esc(x.d)}</small></th>`).join('')}</tr></thead><tbody>${[['f', 'At range'], ['c', 'Up close'], ['m', 'Moving boss']].map(([r, l]) => `<tr><th scope="row">${l}</th>${fg.cells[r].map(fCell).join('')}</tr>`).join('')}</tbody></table>
     ${fLegend ? `<ul class="flegend">${fLegend}</ul>` : ''}
-    ${fGroup('Watch out', fg.groups.warn, 'fwarn')}${fGroup('Team', fg.groups.team)}${fGroup('Tips', [...fg.groups.tip, ...(fg.backup.length ? [`When heavy ammo runs out: ${fg.backup.map(i => pieces[i].n).join(', ')}.`] : []), ...(IX.ph.fights.finalStand ? [IX.ph.fights.finalStand] : [])])}<p class="snote">A guide from tested damage setups. It doesn’t include surges or your team’s buffs.</p></div>`;
+    ${fGroup('Watch out', fg.groups.warn, 'fwarn')}<p class="snote">A guide from tested damage setups. It doesn’t include surges or your team’s buffs.</p></div>`;
   const roleHtml = IX?.ph ? `<section class="bsec" id="bRole"><h2 class="bh">Purpose</h2><div class="seg broles" role="group" aria-label="What this build is for">${[{ id: '', l: 'General' }, ...IX.ph.purposes].map(p => `<button data-role="${esc(p.id)}" class="${p.id === (b.role || '') ? 'on' : ''}" aria-pressed="${p.id === (b.role || '')}">${esc(p.l)}</button>`).join('')}</div><p class="snote">${esc(role ? role.d : 'Suggestions rank strong all-round pieces first. Choose what the build is for to rank them for that job.')}</p>${IX.ph.fights?.sizes ? `<div class="bteam"><span class="blab" id="bTeamL">Team</span><div class="seg bsizes" role="group" aria-labelledby="bTeamL">${IX.ph.fights.sizes.map(z => `<button data-size="${esc(z.id)}" class="${z.id === (b.size || '') ? 'on' : ''}" aria-pressed="${z.id === (b.size || '')}">${esc(z.l)}</button>`).join('')}</div></div>` : ''}${fightHtml}${jobsHtml}</section>` : '';
   v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1><span id="bName" class="bname" tabindex="0" title="Rename">${esc(b.name)}</span></h1><p class="sum"><b style="color:${EL_COL[b.el]}">${esc(subName)}</b> · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · <button class="linkbtn" id="bJump">${nLinks} interaction${nLinks === 1 ? '' : 's'}</button> · ${st.total} stat total</p></div>
       <div class="band-actions"><button class="btn" id="bBack">← Loadouts</button><button class="btn primary" id="bSynBtn" aria-expanded="${SYNOPEN}">Synergies</button>${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
@@ -2998,9 +2998,9 @@ function renderBuilds() {
       <section class="bsec"><div class="bh-row"><h2 class="bh">Armor &amp; mods</h2><button class="btn" id="bOpt" title="Pick stat targets; Ghost finds the armor, stat mods and tuning that reach them.">Find armor for target stats</button></div><div class="bcards">${Core.A_SLOTS.map(s => itemCard('a', s)).join('')}</div></section>
       ${setHtml}
       <section class="bsec"><h2 class="bh">Artifact <small>${Core.artOf(b, D) ? `${(b.art || []).length}/${Core.ART_MAX} perks` : ''}</small></h2>${artHtml}</section>
-      <section class="bsec"><h2 class="bh">Notes</h2><textarea class="notes" id="bNotes" maxlength="1024" placeholder="How to play it, what to swap…">${esc(b.notes)}</textarea></section>
+      <section class="bsec" id="bNoteSec"><h2 class="bh">Notes</h2>${tipsHtml(Core.buildTips(pieces, syn, IX, D, b.role, b.size || ''))}<textarea class="notes" id="bNotes" maxlength="1024" aria-label="Your own notes" placeholder="Your own notes: how to play it, what to swap…">${esc(b.notes)}</textarea></section>
     </div><aside class="bld-side">
-      <section class="bsec"><h2 class="bh">Stats <small>${st.total} total</small></h2>${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Hover or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
+      <section class="bsec"><h2 class="bh">Stats <small>${st.total} total</small></h2>${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Click or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
     </aside></div>
     <aside class="syndr${SYNOPEN ? ' open' : ''}" id="bSynD" aria-label="Synergies" style="--ec:${EL_COL[b.el] || 'var(--accent)'}"><div class="syndr-h"><b>Synergies</b><small>${esc(b.name)}</small><button class="btn" id="bSynX">Close</button></div>
       <section class="bsec syn" id="bSyn"><h2 class="bh">Interactions <small>${nLinks}</small></h2>${synHtml}</section>
@@ -3019,6 +3019,8 @@ const FILL_KEYS = ['sub', 'w', 'a', 'mods', 'artA', 'art'];
 const fillPart = b => Object.fromEntries(FILL_KEYS.map(k => [k, structuredClone(b[k])]));
 const fillSame = b => FILLED?.id === b.id && JSON.stringify(fillPart(b)) === FILLED.after;
 const modCount = n => `${n} mod${n === 1 ? '' : 's'}`;
+// how to play the build, written by Core.buildTips and refreshed with every change; the player's own notes stay below
+const tipsHtml = tips => tips.length ? `<div class="btips"><p class="snote">Ghost writes these from the loops, synergies and lessons it finds in this build, and updates them as you change it. They go to DIM after your own notes.</p>${tips.map(g => `<div class="btip"><h3>${esc(g.h)}</h3><ul>${g.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>` : '';
 function fillBar(b) {
   if (!IX?.ph || !S.items.length) return '';
   if (fillSame(b)) return `<div class="bfill done"><span><b>Ghost finished this build</b><small>Change anything you like, or put it back the way it was.</small></span><button class="btn" id="bFillUndo">Undo</button></div>`;
@@ -3279,7 +3281,8 @@ function bindBuild(v, b, pieces, syn) {
   $('#bDim').onclick = () => openDimLink(b);
   $('#bShare').onclick = () => openShareImage(b);
   const eb = $('#bEquip'); if (eb) eb.onclick = () => equipBuild(b);
-  v.querySelectorAll('[data-stip]').forEach(x => x.onclick = () => { const o = x.classList.contains('open'); v.querySelectorAll('[data-stip].open').forEach(y => y.classList.remove('open')); x.classList.toggle('open', !o); });
+  v.querySelectorAll('[data-stip]').forEach(x => { x.onclick = e => { if (e.target.closest('.bstip')) return; const o = x.classList.contains('open'); v.querySelectorAll('[data-stip].open').forEach(y => { y.classList.remove('open'); y.setAttribute('aria-expanded', 'false'); }); x.classList.toggle('open', !o); x.setAttribute('aria-expanded', String(!o)); };
+    x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); x.click(); } }; });
   // the Synergies drawer (interactions + damage resistance) slides in over the build; the state survives redraws
   const synOpen = on => { SYNOPEN = on; v.querySelector('#bSynD')?.classList.toggle('open', on); v.querySelector('#bSynBtn')?.setAttribute('aria-expanded', on); };
   // a click or tap outside the drawer closes it (sheets and the item panel opened from inside it don't count)
@@ -3554,7 +3557,8 @@ async function openShareImage(b) {
   if (cv) cv.toBlob(blob => { if (blob) addShareButton($('#shDl'), { file: new File([blob], fname, { type: 'image/png' }) }); }, 'image/png');
 }
 function openDimLink(b) {
-  const lo = Core.dimLoadout(b, D, S.byId, globalThis.crypto?.randomUUID?.() || 'ghost-' + uid());
+  const pcs = Core.buildPieces(b, D, S.byId), notes = Core.tipNotes(b.notes, IX ? Core.buildTips(pcs, Core.synergy(pcs, IX, D, b.el), IX, D, b.role, b.size || '') : []);
+  const lo = Core.dimLoadout({ ...b, notes }, D, S.byId, globalThis.crypto?.randomUUID?.() || 'ghost-' + uid());
   const url = Core.dimLink(lo);
   const nItems = lo.equipped.filter(x => x.hash !== scAll(b)?.h).length;
   const nSub = Object.keys(lo.equipped[0]?.socketOverrides || {}).length;
@@ -3737,7 +3741,7 @@ function fitLine(f) {
 // picker sheet: a searchable list of choices, best fit first
 function openPicker(title, rows, onPick, opt = {}) {
   modal(`<h2>${esc(title)}</h2>${opt.note ? `<p class="stat-pill">${opt.note}</p>` : ''}<input class="qin" id="pkq" type="search" placeholder="${esc(opt.placeholder || 'Search names and descriptions…')}" aria-label="Search choices" autocomplete="off" spellcheck="false">${opt.refine ? '<div class="prefine" id="pkr" role="group" aria-label="Narrow down"></div>' : ''}<div class="pkn" id="pkn" aria-live="polite"></div>
-    <div class="plist" id="plist">${opt.clear ? '<button class="prow none" data-k="">Empty this slot</button>' : ''}${rows.map(r => `<button class="prow${r.on ? ' on' : ''}${r.off ? ' off' : ''}${r.fluff ? ' fluff' : ''}${r.cls ? ' ' + r.cls : ''}" data-k="${esc(r.k)}" data-s="${esc(r.s.toLowerCase())}">${r.icon}<span class="pt"><b>${esc(r.n)}</b>${r.sub ? `<small>${r.sub}</small>` : ''}${r.perks ? `<span class="ppks">${r.perks}</span>` : ''}${fitLine(r.fit)}${r.why?.length ? `<span class="whys">${whyHtml(r.why)}</span>` : ''}</span>${r.score ? `<span class="pscore" title="Fit for this build: strength + purpose + links">${r.score}</span>` : ''}</button>`).join('') || '<div class="empty">Nothing to choose here.</div>'}</div>
+    <div class="plist" id="plist">${opt.clear ? '<button class="prow none" data-k="">Empty this slot</button>' : ''}${rows.map(r => `<button class="prow${r.on ? ' on' : ''}${r.off ? ' off' : ''}${r.fluff ? ' fluff' : ''}${r.cls ? ' ' + r.cls : ''}" data-k="${esc(r.k)}" data-s="${esc(r.s.toLowerCase())}">${r.icon}<span class="pt"><b>${esc(r.n)}</b>${r.sub ? `<small>${r.sub}</small>` : ''}${r.perks ? `<span class="ppks">${r.perks}</span>` : ''}${fitLine(r.fit)}${r.why?.length ? `<span class="whys">${whyHtml(r.why)}</span>` : ''}</span>${r.side || ''}${r.score ? `<span class="pscore" title="Fit for this build: strength + purpose + links">${r.score}</span>` : ''}</button>`).join('') || '<div class="empty">Nothing to choose here.</div>'}</div>
     <div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>`);
   // item pickers search with Ghost's query language (names, perks, descriptions, is:void, frame:…); others match text
   const q = $('#pkq'); let tq;
@@ -3750,8 +3754,8 @@ function openPicker(title, rows, onPick, opt = {}) {
     all.forEach(r => { const hide = !!t && (keep ? !keep.has(r.dataset.k) : !words.every(w => r.dataset.s.includes(w))); r.hidden = hide; if (!hide) n++; });
     $('#pkn').textContent = t ? (n ? `${n} of ${all.length} match` : 'Nothing matches this search.') : '';
     // suggested ways to narrow the results: tap one to add it to the search
-    const rf = $('#pkr'); if (rf) { const chips = (t ? n : all.length) > 4 ? opt.refine(t, keep) : [];
-      rf.innerHTML = chips.length ? `<span class="prl">Narrow down</span>${chips.map(([l, term, c]) => `<button type="button" data-term="${esc(term)}">${esc(l)}<small>${c}</small></button>`).join('')}` : '';
+    const rf = $('#pkr'); if (rf) { const chips = (t ? n : all.length) > 1 ? opt.refine(t, keep).filter(c => c[3] || (t ? n : all.length) > 4) : [], gs = [...new Set(chips.map(c => c[3] || 'Narrow down'))];
+      rf.innerHTML = gs.map(g => `<div class="prg"><span class="prl">${esc(g)}</span>${chips.filter(c => (c[3] || 'Narrow down') === g).map(([l, term, c]) => `<button type="button" data-term="${esc(term)}">${esc(l)}<small>${c}</small></button>`).join('')}</div>`).join('');
       rf.querySelectorAll('[data-term]').forEach(x => x.onclick = () => { q.value = (q.value.trim() + ' ' + x.dataset.term).trim(); filter(); if (!isMobile()) q.focus(); }); }
   };
   q.oninput = () => { clearTimeout(tq); tq = setTimeout(filter, 120); };
@@ -3766,11 +3770,16 @@ function pieceEl(b, sec, n) {
   const e = Object.entries(D.sub[b.cls] || {}).find(([k, sc]) => k !== 'prism' && (sc.s[sec] || []).some(x => x.n === n))?.[0];
   return (e ? EL_NAME[e] + ' ' : '') + 'prismatic';
 }
+// an ability's recharge before any stat; the Stats panel shows it at the build's own stats
+function baseCd(b, sec, a) {
+  if (!['super', 'classAbility', 'melee', 'grenade'].includes(sec)) return ''; const cd = Core.abilityCooldown(sec, a, 0, b, D); if (!cd) return '';
+  return `<span class="bcd">Base ${sec === 'super' ? 'cooldown' : 'recharge'} <b>${cd.base} s</b>${cd.charges > 1 ? ` · ${cd.charges} charges` : ''}</span>`;
+}
 function pickSub(b, sec, i, pieces) {
   const list = Core.subList(scAll(b), sec); const many = sec === 'aspects' || sec === 'fragments';
   const cur = many ? b.sub[sec][i] : b.sub[sec];
   const rows = list.map(a => { const r = Core.subScore(b, D, sec, a.h, pieces, IX); const used = many && b.sub[sec].includes(a.h) && a.h !== cur;
-    return { k: String(a.h), n: a.n, icon: plugIcon(a.n, 'sq', a.i), sub: `${esc(a.d.replace(/\[[^\]]*\]\s*/g, '').slice(0, 160))}${a.d.length > 160 ? '…' : ''}${a.fc ? ` <span class="bst">${a.fc} fragment slots</span>` : ''}${statChips(a.st)}${aeChip(a.n)}`, s: a.n + ' ' + a.d + ' ' + pieceEl(b, sec, a.n), score: r.score, fit: r.fit, why: r.why, on: a.h === cur, off: used }; })
+    return { k: String(a.h), n: a.n, icon: plugIcon(a.n, 'sq', a.i), sub: `${esc(a.d.replace(/\[[^\]]*\]\s*/g, '').slice(0, 160))}${a.d.length > 160 ? '…' : ''}${baseCd(b, sec, a)}${a.fc ? ` <span class="bst">${a.fc} fragment slots</span>` : ''}${statChips(a.st)}${aeChip(a.n)}`, s: a.n + ' ' + a.d + ' ' + pieceEl(b, sec, a.n), score: r.score, fit: r.fit, why: r.why, on: a.h === cur, off: used }; })
     .sort((x, y) => (y.score - x.score) || x.n.localeCompare(y.n));
   rows.forEach(r => { if (r.off) r.n += ' (in build)'; });
   openPicker(`${SUB_L[sec]}${many ? ` ${i + 1}` : ''} · ${scAll(b)?.n || ''}`, rows, k => {
@@ -3779,6 +3788,12 @@ function pickSub(b, sec, i, pieces) {
     else if (h) b.sub[sec] = h; else delete b.sub[sec];
     saveBuilds(); renderBuilds();
   }, { clear: cur != null });
+}
+// a piece's two highest stats (roll + masterwork, without the mods on it)
+function topStats(it, slot) {
+  const p = Core.armorParts(it, D, slot); if (!p) return '';
+  const l = Core.STAT_ORDER.map(k => [k, (p.base[k] || 0) + (p.mw[k] || 0)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 2);
+  return l.length ? `<span class="ptop" title="Its two highest stats, without mods">${l.map(([k, v]) => `<span><b>${v}</b> ${esc(k)}</span>`).join('')}</span>` : '';
 }
 function pickItem(b, g, slot, pieces) {
   if (!S.items.length) return toast('Load your vault first (DIM CSVs or Bungie sign-in).');
@@ -3790,7 +3805,7 @@ function pickItem(b, g, slot, pieces) {
     const sk = Core.sockets(it, D);
     const pk = it.kind === 'weapon' ? [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.cols.flatMap(c => c.perks.filter(p => p.s).map(p => [p, c.ty]))] : [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.exotic.map(p => [p, 'x'])];
     const perks = pk.map(([p, ty]) => `<span class="ppk${ty === 't' || ty === 'o' || ty === 'x' ? ' key' : ''}" title="${esc(p.n)}">${plugIcon(p.n, ty === 'i' || ty === 'x' ? 'sq sm' : 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('');
-    return { k: it.id, n: it.name, icon: iIcon(it, 40), sub, perks, s: [it.name, it.type, it.frame, it.element, it.set, ...it.perks.filter(p => p.s).map(p => p.n)].join(' '), score: r.score, fit: r.fit, why: r.why, on: it.id === cur, it }; })
+    return { k: it.id, n: it.name, icon: iIcon(it, 40), sub, perks, s: [it.name, it.type, it.frame, it.element, it.set, ...it.perks.filter(p => p.s).map(p => p.n)].join(' '), score: r.score, fit: r.fit, why: r.why, on: it.id === cur, it, side: g === 'a' && !Core.isExoticArmor(it) ? topStats(it, slot) : '' }; })
     .sort((x, y) => (y.score - x.score) || ((x.it.tag === 'junk') - (y.it.tag === 'junk')) || ((y.it.rating ?? y.it.stats.Total ?? -1) - (x.it.rating ?? x.it.stats.Total ?? -1)) || ((y.it.power ?? 0) - (x.it.power ?? 0))).slice(0, 400);
   let qctx = null;
   const types = [...new Set((g === 'w' ? S.weapons : S.armor).map(it => it.type).filter(Boolean))].sort((x, y) => y.length - x.length);
@@ -3805,10 +3820,11 @@ function pickItem(b, g, slot, pieces) {
     facet('frame', it => it.frame, v => 'exactframe:' + qv(v), 8);
     if (g === 'a') facet('set', it => it.set, v => 'exactset:' + qv(v), 6);
     else facet('el', it => it.element, v => 'element:' + v.toLowerCase(), 6);
-    // perk text: the last plain word, matched against the names and descriptions of perks these items roll
-    const w = (asType(t).split(/\s+/).filter(x => x && !/[:"]/.test(x)).pop() || '').toLowerCase();
-    if (w.length >= 3) facet('perk', it => [...new Set(it.perks.map(p => p.n).filter(n => { const d = Core.plugOf(n, D, it.kind); return n.toLowerCase().includes(w) || (d?.[2] || '').toLowerCase().includes(w) || (D.cl?.[Core.norm(n)]?.h || '').toLowerCase().includes(w); }))], v => 'exactperk:' + qv(v), 8);
-    return out.slice(0, 16);
+    // perks about the last plain word: the same keyword match the search uses, so ignite, ignites and ignition agree
+    const w = (asType(t).split(/\s+/).filter(x => x && !/[:"]/.test(x)).pop() || '').toLowerCase(), rest = out.splice(0).slice(0, 12);
+    if (w.length >= 3) { const re = (qctx ||= Core.buildCtx(S.items, new Set(pendingIds()), D)).kw(w), bare = n => n.replace(/^Enhanced\s+/i, '');
+      facet('perk', it => [...new Set([...it.perks.filter(p => p.n.toLowerCase().includes(w)).map(p => p.n), ...Core.descHits(it, re, D).filter(x => x.startsWith('perk:')).map(x => x.slice(5))].map(bare))], v => 'exactperk:' + qv(v), 10); }
+    return [...out.map(x => [...x, `Perks about “${w}”`]), ...rest.filter(r => !out.some(o => o[0] === r[0]))];
   };
   openPicker(`${g === 'w' ? W_LABEL[slot] + ' weapon' : A_LABEL[slot]}${g === 'a' ? ' · ' + cls : ''}`, rows, id => {
     const refs = g === 'w' ? b.w : b.a;

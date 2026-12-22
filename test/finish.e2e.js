@@ -13,6 +13,8 @@ async function flow(b, tag, opt) {
   await pg.setInputFiles('#file', fx); await pg.waitForTimeout(1000); await pg.evaluate(() => document.querySelector('#modal').classList.remove('open'));
   await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(300);
   await pg.click('#builds [data-cls=titan]'); await pg.click('#builds [data-el=solar]'); await pg.click('[data-role=boss]');
+  await pg.click('#builds [data-sub=grenade]'); await pg.waitForTimeout(200);
+  check(await pg.$$eval('#plist .bcd', x => x.length > 2 && x.every(e => /^Base recharge [\d.]+ s/.test(e.innerText))), tag + ': ability picker shows the base recharge'); await pg.click('#modalBox [data-close]');
   await pg.click('#builds [data-sub=super]'); await pg.waitForTimeout(200); await pg.locator('#plist .prow').first().click(); await pg.waitForTimeout(300);
   const state = async () => { await pg.waitForTimeout(450); return pg.evaluate(() => { const v = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('builds')))); const b = v.list.find(x => x.id === v.cur); return { sub: b.sub, w: b.w, a: b.a, art: b.art, n: b.sub.aspects.length }; }); };
   const s0 = await state(); await pg.click('#bFill'); await pg.waitForSelector('#fUse', { timeout: 30000 });
@@ -24,6 +26,8 @@ async function flow(b, tag, opt) {
   if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `finish-${tag}.png`) });
   const wk = keys.find(k => k.startsWith('w:')); await pg.locator(`[data-fk="${wk}"]`).uncheck(); await pg.click('#fUse'); await pg.waitForTimeout(400);
   const s1 = await state(); check(s1.sub.super === s0.sub.super && s1.n === 2 && s1.sub.melee && s1.art.length > 0, tag + ': fills the subclass and artifact, keeps the Super');
+  check(await pg.$$eval('#bNoteSec .btip li', x => x.length > 3), tag + ': Ghost writes tips in Notes'); check(await pg.$$eval('#bFight h4', x => !x.some(e => /team|tips/i.test(e.innerText))), tag + ': no team or tips in the boss box');
+  check(await pg.evaluate(() => { const st = [...document.querySelectorAll('.bstat')], s = st[2], y = st[3].getBoundingClientRect().top; s.click(); const t = s.querySelector('.bstip').getBoundingClientRect(), n = st[3].getBoundingClientRect(); const okk = t.height > 40 && n.top >= t.bottom && n.top > y; s.click(); return okk; }), tag + ': stat details push the other stats down');
   check(!s1.w[wk.slice(2)], tag + ': an unticked weapon stays out');
   await pg.locator('#bFillUndo').scrollIntoViewIfNeeded(); if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `finished-${tag}.png`) });
   await pg.click('#bFillUndo'); await pg.waitForTimeout(300);
