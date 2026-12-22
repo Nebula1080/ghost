@@ -21,7 +21,7 @@
     "shielded"
    ],
    "def": "An overshield that isn't the Void Overshield buff (e.g. from exotic armor); extra health on top of your shields.",
-   "q": "Killing the highlighted enemy grants Vengeance, which is a 95 HP Overshield, for 6 seconds.",
+   "q": "Restores 50 HP and grants a 95 HP Overshield for 6 seconds.",
    "src": "xa:oneeyedmask"
   },
   "shotgun": {

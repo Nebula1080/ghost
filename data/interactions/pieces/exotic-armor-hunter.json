@@ -201,10 +201,10 @@
   ] },
  { "id": "xa:orpheusrig", "n": "Orpheus Rig",
   "fx": [
-   { "do": "grants", "t": "superenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "Refunds X% Super Energy, up to a maximum of 50% Super Energy.", "s": "compendium" },
-   { "do": "grants", "t": "grenadeenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "For each enemy that gets tethered to a Deadfall anchor: Grants 10% Grenade, Melee, and Class Ability Energy.", "s": "compendium" },
-   { "do": "grants", "t": "meleeenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "For each enemy that gets tethered to a Deadfall anchor: Grants 10% Grenade, Melee, and Class Ability Energy.", "s": "compendium" },
-   { "do": "grants", "t": "classenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "For each enemy that gets tethered to a Deadfall anchor: Grants 10% Grenade, Melee, and Class Ability Energy.", "s": "compendium" },
+   { "do": "grants", "t": "superenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "Refunds Super Energy, up to a maximum of 50% Super Energy.", "s": "compendium" },
+   { "do": "grants", "t": "grenadeenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "Grants 10% Grenade, Melee, and Class Ability Energy for each tethered enemy.", "s": "compendium" },
+   { "do": "grants", "t": "meleeenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "Grants 10% Grenade, Melee, and Class Ability Energy for each tethered enemy.", "s": "compendium" },
+   { "do": "grants", "t": "classenergy", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Deadfall"] }], "on": "each enemy tethered", "q": "Grants 10% Grenade, Melee, and Class Ability Energy for each tethered enemy.", "s": "compendium" },
    { "do": "modifies", "t": "super", "perk": "Uncanny Arrows", "if": [{ "slot": "super", "is": ["Shadowshot: Moebius Quiver"] }], "q": "Moebius Quiver has an additional shot.", "s": "bungie", "note": "Moebius Quiver also lasts 4 s longer", "pay": "an extra Moebius Quiver volley" }
   ] },
  { "id": "xa:radiantdancemachines", "n": "Radiant Dance Machines",
@@ -230,7 +230,7 @@
   "fx": [
    { "do": "uses", "t": "classability", "perk": "Spirit of the Dragon", "q": "Using your class ability temporarily increases this benefit and reloads your equipped weapon from reserves.", "s": "bungie", "pay": "stronger weapon stability/ready buff and a reload from reserves" },
    { "do": "grants", "t": "reload", "perk": "Spirit of the Dragon", "on": "using your class ability", "q": "Using your class ability temporarily increases this benefit and reloads your equipped weapon from reserves.", "s": "bungie", "note": "Compendium: reloads all weapons, picks up nearby Ammo Bricks and activates on-reload perks" },
-   { "do": "grants", "t": "handling", "perk": "Spirit of the Dragon", "on": "using your class ability", "q": "Wraithmetal Mail: +35 Stability and +? Handling.", "s": "compendium" },
+   { "do": "grants", "t": "handling", "perk": "Spirit of the Dragon", "on": "using your class ability", "q": "Stat Bonus becomes +25 Stability, +35 Handling, and 0.9x Ready/Stow Duration Multiplier.", "s": "compendium" },
    { "do": "uses", "t": "grenade", "perk": "Spirit of the Cyrtarachne", "q": "Gain Woven Mail when you use your grenade.", "s": "bungie", "pay": "Woven Mail when you use your grenade" },
    { "do": "grants", "t": "wovenmail", "perk": "Spirit of the Cyrtarachne", "on": "using your grenade", "q": "Gain Woven Mail when you use your grenade.", "s": "bungie" }
   ] },
@@ -245,7 +245,7 @@
   "fx": [
    { "do": "uses", "t": "melee", "perk": "Nightmare Fuel", "q": "Powered melee and finisher final blows grant Nightmare Fuel, increasing handling and airborne effectiveness.", "s": "bungie", "from": ["poweredmelee"], "pay": "Nightmare Fuel: handling, airborne effectiveness and bonus damage for freshly drawn weapons", "pq": "While active, freshly drawn weapons deal additional damage and grant Nightmare Fuel on final blows." },
    { "do": "uses", "t": "finisher", "perk": "Nightmare Fuel", "q": "Powered melee and finisher final blows grant Nightmare Fuel, increasing handling and airborne effectiveness.", "s": "bungie", "pay": "Nightmare Fuel: handling, airborne effectiveness and bonus damage for freshly drawn weapons", "pq": "While active, freshly drawn weapons deal additional damage and grant Nightmare Fuel on final blows." },
-   { "do": "uses", "t": "grapplemelee", "perk": "Nightmare Fuel", "q": "On Powered Melee/Grapple Melee Kill or Finisher: Grants Nightmare Fuel for 7 seconds.", "s": "compendium", "pay": "Nightmare Fuel (weapon damage, handling, airborne effectiveness) on grapple melee kills", "pq": "35% [20%] increased damage, +? Handling and +50 Airborne Effectiveness." },
+   { "do": "uses", "t": "grapplemelee", "perk": "Nightmare Fuel", "q": "On Powered Melee/Grapple Melee Kill or Finisher: Grants Nightmare Fuel for 7 seconds.", "s": "compendium", "pay": "Nightmare Fuel (weapon damage, handling, airborne effectiveness) on grapple melee kills", "pq": "35% [20%] increased damage, +100 Handling and +50 Airborne Effectiveness." },
    { "do": "grants", "t": "handling", "perk": "Nightmare Fuel", "on": "powered melee or finisher final blows", "q": "Powered melee and finisher final blows grant Nightmare Fuel, increasing handling and airborne effectiveness.", "s": "bungie" },
    { "do": "grants", "t": "weapondamage", "perk": "Nightmare Fuel", "on": "readying a weapon with Nightmare Fuel", "q": "While active, freshly drawn weapons deal additional damage and grant Nightmare Fuel on final blows.", "s": "bungie", "note": "35% Empowering buff; does not stack with other Empowering buffs" },
    { "do": "grants", "t": "reload", "perk": "Nightmare Fuel", "on": "gaining Nightmare Fuel", "q": "Gaining Nightmare Fuel reloads all holstered weapons.", "s": "bungie" }
@@ -302,7 +302,7 @@
   "fx": [
    { "do": "uses", "t": "dodge", "perk": "Wraithmetal Mail", "q": "Dodging temporarily increases this benefit, reloads your equipped weapon from reserves, grants improved movement speed, and increases your class ability stat.", "s": "bungie", "note": "Clarity/Compendium: no Class stat is actually granted; triggers on any class ability", "pay": "Wraithmetal Mail: stability, handling, movement speed and a reload" },
    { "do": "grants", "t": "reload", "perk": "Wraithmetal Mail", "on": "dodging", "q": "Dodging temporarily increases this benefit, reloads your equipped weapon from reserves", "s": "bungie", "note": "counts as a manual reload and collects nearby ammo bricks" },
-   { "do": "grants", "t": "handling", "perk": "Wraithmetal Mail", "on": "dodging", "q": "Wraithmetal Mail: +35 Stability and +? Handling.", "s": "compendium" }
+   { "do": "grants", "t": "handling", "perk": "Wraithmetal Mail", "on": "dodging", "q": "Stat Bonus becomes +25 Stability, +35 Handling, and 0.9x Ready/Stow Duration Multiplier.", "s": "compendium" }
   ] },
  { "id": "xa:thesixthcoyote", "n": "The Sixth Coyote",
   "fx": [

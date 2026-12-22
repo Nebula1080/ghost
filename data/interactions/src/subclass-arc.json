@@ -184,7 +184,7 @@
   ],
   "src": {
    "bungie": "Unleash a long-range channeled beam of concentrated Arc energy. Sustained damage on a single target creates a jolting lightning strike at their position.\n\n [Super]  while active to deactivate your Super early, saving Super energy.",
-   "compendium": "General Super Information\nDamage Resistance: 90% [55%]\nBase Duration: 4 seconds, or 25% Super Drain per Second\nMovement Speed: 4.5 meters per second.\nChannels a long range beam towards the reticle, dealing 378 [?] damage every 0.13 seconds. Does not deal damage for the first 0.67 seconds of the animation.\nScoring 7 hits on an enemy summons a jolting lightning strike on the enemy's location, dealing 202 [?] damage.\nPartially refunds Super Energy on early deactivation, up to a maximum of 30% Super Energy if immediately cancelled."
+   "compendium": "General Super Information\nDamage Resistance: 80% [55%]\nBase Duration: 4 seconds, or 25% Super Drain per Second\nMovement Speed: 4.5 meters per second.\nChannels a long range beam towards the reticle, dealing 378 [?] damage every 0.13 seconds. Does not deal damage for the first 0.67 seconds of the animation.\nScoring 7 hits on an enemy summons a jolting lightning strike on the enemy's location, dealing 202 [?] damage.\nPartially refunds Super Energy on early deactivation, up to a maximum of 30% Super Energy if immediately cancelled."
   }
  },
  {
@@ -306,7 +306,7 @@
   "src": {
    "bungie": "Defeating a jolted target makes you amplified.\n\nWhile you are amplified, your dodge recharges more quickly, you are more resilient while dodging, and your reload speed is greatly increased.",
    "clarity": "Killing a Jolted enemy grants Amplified.\nGrants the following benefits while Amplified:\n• 200% Increased Base Class Ability Rengeneration Rate\n• 66% [32%] Damage Resistance during your Dodge animation\n• 50 Reload Speed\n• 20% Decreased Reload Animation Duration",
-   "compendium": "Scoring a Jolted Enemy Kill grants Amplified. \nWhile Amplified:\n200% Additional Base Class Ability Regeneration Rate, +50 Reload Speed, and 0.8x Reload Duration Multiplier.\n66% [32%] Damage Resist during Dodge Animation."
+   "compendium": "Scoring a Jolted Enemy Kill grants Amplified. \nWhile Amplified:\n200% Additional Base Class Ability Regeneration Rate, +50 Reload Speed, and 0.8x Reload Duration Multiplier.\n32% Damage Resist during Dodge Animation. Reduced to 10% while in Super Ability."
   }
  },
  {
@@ -984,7 +984,7 @@
   ],
   "src": {
    "bungie": "Chain Arc Lightning from your hands to electrify targets with devastating streams of Arc Light that intensify over time. Casting Stormtrance creates a jolting shockwave underneath you.\n\n[Sprint]  : Teleport forward, consuming a small amount of Super energy.",
-   "compendium": "General Super Information\nDamage Resistance: 90% [58%]\nBase Duration: 16 seconds, or 6.25% Super Drain per Second.\nOn Super Cast:\nDeals up to 690 [?] damage in a 6 meter radius, knocking enemies back, and releases 5 Lightning Seekers around the caster.\nLightning Seekers deal 440 [150] damage and inflict jolt for 16 seconds.\nLight Attack | Drains ?% Super Energy.\nTargets enemies within 12 meters, releasing chain lighting that deals 178 [90] damage every 0.34 seconds.\nDamage ramps up over time, increasing by 5% every 0.33 seconds, up to 65% increased damage after 3.33 seconds.\n Damage Increase decays after 2 seconds of not dealing damage.\nHeavy Attack | Sprint\nPerforms an Ionic Blink, consuming 6.25% Super Energy and teleporting up to 7 meters away towards the currently input movement direction."
+   "compendium": "General Super Information\nDamage Resistance: 80% [58%]\nBase Duration: 16 seconds, or 6.25% Super Drain per Second.\nOn Super Cast:\nDeals up to 690 [?] damage in a 6 meter radius, knocking enemies back, and releases 5 Lightning Seekers around the caster.\nLightning Seekers deal 440 [150] damage and inflict jolt for 16 seconds.\nLight Attack | Drains ?% Super Energy.\nTargets enemies within 12 meters, releasing chain lighting that deals 178 [90] damage every 0.34 seconds.\nDamage ramps up over time, increasing by 5% every 0.33 seconds, up to 65% increased damage after 3.33 seconds.\n Damage Increase decays after 2 seconds of not dealing damage.\nHeavy Attack | Sprint\nPerforms an Ionic Blink, consuming 6.25% Super Energy and teleporting up to 7 meters away towards the currently input movement direction."
   }
  },
  {

@@ -46,6 +46,7 @@ outrank a piece that does the job.
   exotic fills no job. Every new exotic should be checked against each checklist job.
 - `exotics`: how an exotic armor piece holds up, shown as a label with its reason: `holds` (works on hits, or adds damage) or `fades`
   (needs kills) in hard content, `swap` (worn only for a moment), `cost` (it takes something away from you). Leave out what no source says.
+  `fill` takes points off for such labels when Ghost picks a build by itself (*Finish this build*), per purpose.
 - `needs`: weapons an artifact perk can't work without (read from its text). `idle`: share of strength kept by a piece
   that waits for something nothing in the build provides, once the build has `settled` pieces; `always` lists terms every
   build has plenty of.

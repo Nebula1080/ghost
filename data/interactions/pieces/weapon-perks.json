@@ -290,7 +290,7 @@
     "q": "While Amplified:",
     "s": "compendium",
     "pay": "more reload speed and aim assist (catalyst)",
-    "pq": "+? Reload Speed, +10? Aim Assist"
+    "pq": "+50 Reload Speed, +20 Aim Assist"
    }
   ]
  },
@@ -1452,7 +1452,7 @@
     "q": "Scoring a kill or picking up a Void Breach grants Nightsworn Sight",
     "s": "compendium",
     "pay": "Nightsworn Sight: more precision damage and reload speed",
-    "pq": "15% increased Precision Damage and +? Reload Speed."
+    "pq": "15% increased Precision Damage and +50 Reload Speed."
    },
    {
     "do": "applies",
@@ -2425,7 +2425,7 @@
     "q": "Triggers on any yellow damage number, such as bodyshots on Weakened Enemies.",
     "s": "compendium",
     "pay": "body hits on weakened targets build Rapid Hit stacks (stability, reload)",
-    "pq": "Rapid Hit grants Stability, Reload Speed, and Reload Duration Multiplier."
+    "pq": "Rapid Hit x1 | +3 Stability, +6 Reload Speed, 0.993x Reload Duration Multiplier."
    }
   ]
  },
@@ -2823,7 +2823,7 @@
     "do": "creates",
     "t": "threadling",
     "note": "Weapon intrinsic.",
-    "q": "Scoring 6 hits within ? seconds of each spawns 3 Threadlings.",
+    "q": "Scoring 6 hits within 3 seconds of each spawns 3 Threadlings.",
     "s": "compendium"
    }
   ]
@@ -2915,7 +2915,7 @@
     "q": "Receiving Arc Damage activates Arc Conductor for 6 seconds.",
     "s": "compendium",
     "pay": "Arc Conductor: more damage, handling, Arc resist and chain lightning",
-    "pq": "10% increased damage, +100 Handling, and 50% [15%] Arc Damage Resist."
+    "pq": "10% increased damage, +100 Handling, and 50% [15% Non-Super] Arc Damage Resist."
    }
   ]
  },
@@ -3023,7 +3023,7 @@
    {
     "do": "uses",
     "t": "stasiscrystal",
-    "q": "Hitting Stasis Crystals will consume 34% Arc Overcharge to call down a lightning strike on them.",
+    "q": "Hitting Stasis Crystals will consume 34% (-7s) Arc Overcharge to call down a lightning strike on them.",
     "s": "compendium",
     "pay": "shooting a crystal calls down a lightning strike (Arc overcharge)",
     "note": "Arc mode while overcharged"
@@ -3490,7 +3490,7 @@
     "q": "Upon dealing Melee Damage:\n35% increased damage",
     "s": "compendium",
     "pay": "35% more weapon damage, faster reload and charge time for 8.5 seconds",
-    "pq": "35% increased damage, +? Reload Speed, and 0.85x Charge Time Multiplier for 8.5 seconds.",
+    "pq": "35% increased damage, +60 Reload Speed, and 0.85x Charge Time Multiplier for 8.5 seconds.",
     "from": [
      "melee"
     ]
@@ -3789,7 +3789,6 @@
    "wp:fanaticallance",
    "wp:firefly",
    "wp:frameofreference",
-   "wp:harmonicresonance",
    "wp:hereticalbehavior",
    "wp:hkkebreacharmaments",
    "wp:impetus",

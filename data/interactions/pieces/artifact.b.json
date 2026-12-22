@@ -287,7 +287,7 @@
     "on": "Stasis final blows on slowed or frozen targets",
     "q": "Stasis final blows against slowed or frozen targets release a burst that slows combatants and grants Frost Armor to allies caught in the blast.",
     "s": "bungie",
-    "note": "Compendium: 6 m burst, x20 Slow"
+    "note": "Compendium: 6 m burst, x10 Slow"
    },
    {
     "do": "grants",
@@ -501,7 +501,7 @@
     "t": "healing",
     "by": "boltcharge",
     "on": "triggering a Bolt Discharge",
-    "q": "Restores ~55 HP.",
+    "q": "Restores 50 HP.",
     "s": "compendium",
     "note": "also starts health regeneration, not shields"
    }
@@ -549,7 +549,7 @@
     "on": "giving an ally an elemental buff",
     "q": "Granting allies an elemental buff gives class ability energy.",
     "s": "bungie",
-    "note": "Compendium: ~15%, cooldown per ally; buffs such as Radiant, Amplified, Devour, Frost Armor, Woven Mail"
+    "note": "Compendium: 13%, cooldown per ally; buffs such as Radiant, Amplified, Devour, Frost Armor, Woven Mail"
    }
   ]
  },
@@ -563,7 +563,7 @@
     "on": "defeating targets",
     "q": "Defeating targets has the chance to create an Elemental pickup matching your equipped Super element.",
     "s": "bungie",
-    "note": "Compendium: 4-7 kills for Firesprites/Void Breaches, 9-11 for Ionic Traces/Stasis Shards/Tangles; pickup follows your Super element"
+    "note": "Compendium: 4-5 kills for Firesprites/Void Breaches, 8-10 for Ionic Traces/Stasis Shards, 10-12 for Tangles; pickup follows your Super element"
    },
    {
     "do": "creates",
@@ -581,7 +581,7 @@
      }
     ],
     "on": "kills with a Solar Super equipped",
-    "q": "Firesprites, Void Breaches: 4–7 kills.",
+    "q": "Firesprites, Void Breaches = 4–5 kills",
     "s": "compendium"
    },
    {
@@ -600,7 +600,7 @@
      }
     ],
     "on": "kills with a Void Super equipped",
-    "q": "Firesprites, Void Breaches: 4–7 kills.",
+    "q": "Firesprites, Void Breaches = 4–5 kills",
     "s": "compendium"
    },
    {
@@ -619,7 +619,7 @@
      }
     ],
     "on": "kills with an Arc Super equipped",
-    "q": "Ionic Trace, Stasis Shards, Tangles: 9–11 kills.",
+    "q": "Ionic Trace, Stasis Shards = 8–10 kills",
     "s": "compendium"
    },
    {
@@ -638,7 +638,7 @@
      }
     ],
     "on": "kills with a Stasis Super equipped",
-    "q": "Ionic Trace, Stasis Shards, Tangles: 9–11 kills.",
+    "q": "Ionic Trace, Stasis Shards = 8–10 kills",
     "s": "compendium"
    },
    {
@@ -657,7 +657,7 @@
      }
     ],
     "on": "kills with a Strand Super equipped",
-    "q": "Ionic Trace, Stasis Shards, Tangles: 9–11 kills.",
+    "q": "Tangles = 10–12 kills",
     "s": "compendium"
    }
   ]
@@ -763,7 +763,7 @@
     "do": "grants",
     "t": "weapondamage",
     "on": "picking up an Elemental pickup or Tangle",
-    "q": "22% [?%] increased Pickup-Matching Weapon Damage for 7 seconds.",
+    "q": "22% [6%] increased Pickup-Matching Weapon Damage for 7 seconds.",
     "s": "compendium",
     "note": "only weapons matching the pickup element; shows as Weapon Surge but stacks with it"
    }
@@ -810,14 +810,13 @@
    {
     "do": "grants",
     "t": "damageresistance",
-    "amt": 5,
+    "amt": 10,
     "vs": [
      "combatants"
     ],
     "on": "always",
-    "q": "5%? Damage Resist against Combatants.",
-    "s": "compendium",
-    "note": "exact value unconfirmed"
+    "q": "10% Damage Resist against Combatants.",
+    "s": "compendium"
    }
   ]
  },

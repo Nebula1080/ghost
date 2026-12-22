@@ -139,7 +139,7 @@
      "all"
     ],
     "on": "sustained precision damage while within 15 m of two allies",
-    "q": "25% Damage Resist (Resist x2) for 10? seconds",
+    "q": "25% Damage Resist (Resist x2) for 3 seconds.",
     "s": "compendium"
    }
   ]
@@ -255,7 +255,7 @@
     "t": "wovenmail",
     "q": "Your Strand weapons gain Unraveling Rounds whenever you gain Woven Mail while your Strand or Prismatic subclass is equipped.",
     "s": "bungie",
-    "pay": "Unraveling Rounds for 8 seconds each time you gain Woven Mail"
+    "pay": "Unraveling Rounds for 10 seconds each time you gain Woven Mail"
    },
    {
     "do": "grants",
@@ -399,7 +399,7 @@
     "t": "tangle",
     "q": "Destroying a Tangle with [Strand]Strand damage increases the radius of the explosion and its damage.",
     "s": "bungie",
-    "pay": "Tangles destroyed with Strand damage explode bigger and harder (extra 17 m blast)"
+    "pay": "Tangles destroyed with Strand damage explode bigger and harder (extra 16 m blast)"
    }
   ]
  },
@@ -526,7 +526,7 @@
     "t": "healing",
     "who": "allies",
     "on": "killing a severed target",
-    "q": "Releases 3 healing pulses on Enemy Death Location, restoring 15 HP",
+    "q": "Pulses restore 15 HP",
     "s": "compendium"
    },
    {
@@ -534,7 +534,7 @@
     "t": "healallies",
     "who": "allies",
     "on": "killing a severed target",
-    "q": "restoring 15 HP and granting Woven Mail for 10 seconds to the user and allies",
+    "q": "Pulses restore 15 HP and grant Woven Mail for 10 seconds to the user and allies",
     "s": "compendium"
    }
   ]
@@ -594,7 +594,7 @@
     "on": "rapid precision hits or kills on jolted or blinded targets",
     "q": "Rapid precision hits or rapid final blows on targets affected by Jolt or Blind will generate Ionic Traces.",
     "s": "bungie",
-    "note": "4 second cooldown"
+    "note": "5 second cooldown"
    },
    {
     "do": "grants",
@@ -631,7 +631,7 @@
     "on": "weapon kills while Transcendent, paid out when it ends",
     "q": "Weapon final blows while transcendent refund Light and Dark energy after Transcendence ends.",
     "s": "bungie",
-    "note": "4.2% per kill, up to 50% after 12 kills"
+    "note": "4.17% per kill, up to 50% after 12 kills"
    }
   ]
  },

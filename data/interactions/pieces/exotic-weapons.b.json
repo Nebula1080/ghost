@@ -2060,7 +2060,7 @@
     "perk": "Resurgence Directive",
     "cat": "wolfsbanehandle",
     "note": "the value depends on the equipped handle; only one applies",
-    "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 25% DR after 4 hits",
+    "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 30% DR after 4 hits",
     "s": "compendium"
    },
    {
@@ -2074,13 +2074,13 @@
     "perk": "Resurgence Directive",
     "cat": "wolfsbanehandle",
     "note": "the value depends on the equipped handle; only one applies",
-    "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 25% DR after 4 hits",
+    "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 30% DR after 4 hits",
     "s": "compendium"
    },
    {
     "do": "grants",
     "t": "damageresistance",
-    "amt": 25,
+    "amt": 30,
     "vs": [
      "all"
     ],
@@ -2088,7 +2088,7 @@
     "perk": "Resurgence Directive",
     "cat": "wolfsbanehandle",
     "note": "the value depends on the equipped handle; only one applies",
-    "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 25% DR after 4 hits",
+    "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 30% DR after 4 hits",
     "s": "compendium"
    },
    {

@@ -7,7 +7,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Taking significant damage in a short time generates a Protective Wish that makes it harder for combatants to hit you, and grants increased reload speed and flinch resistance.",
-   "compendium": "Upon receiving ? damage within ? seconds of each damage instance:\nGrants Protective Wish for 7 seconds.\nIncurs a 5 second cooldown once the buff expires before it can be triggered again.\nProtective Wish:\n+? Reload Speed and 0.?x Reload Duration Multiplier\nCombatants are less accurate at targeting the wearer."
+   "compendium": "Upon receiving 50 [120] damage within 2 seconds of each damage instance:\nGrants Protective Wish for 7 seconds.\nIncurs a 5 second cooldown once the buff expires before it can be triggered again.\nProtective Wish:\n+30 Reload Speed, 0.95x Reload Duration Multiplier, and 10% Flinch Resist.\nCombatants are less accurate at targeting the wearer."
   }
  },
  {
@@ -18,7 +18,7 @@
   "pieces": 4,
   "src": {
    "bungie": "When the Protective Wish expires, it cures you. \n\nRapid final blows prematurely end the Protective Wish.",
-   "compendium": "On Protective Wish expiry:\nGrants Cure x1.\nUpon scoring ? Kills within ? seconds of each:\nProtective Wish expires prematurely."
+   "compendium": "On Protective Wish expiry:\nGrants Cure x1.\nProtective Wish expires prematurely upon scoring a kill."
   }
  },
  {
@@ -29,7 +29,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Picking up an ammo brick gives you a stacking bonus to weapon swap and stow speeds until you die.",
-   "compendium": "On Ammo Brick Pickup:\nGrants stacks of Accretion, up to a maximum of 20 stacks. Stacks persist until death.\nSpecial Ammo Bricks grant 1 stack of Accretion. Heavy Ammo Bricks grant 3 stacks of Accretion.\nAccretion:\nGrants a Ready/Stow Animation Duration Multiplier per stack, up to a maximum of 0.8x Ready/Stow Animation Duration at 20 stacks."
+   "compendium": "On Ammo Brick Pickup:\nGrants stacks of Accretion, up to a maximum of 20 stacks. Stacks persist until death.\nSpecial Ammo Bricks grant 1 stack of Accretion. Heavy Ammo Bricks grant 3 stacks of Accretion.\nAccretion:\nGrants a Ready/Stow Animation Duration Multiplier per stack, up to a maximum of 0.75x Ready/Stow Animation Duration at 20 stacks."
   }
  },
  {
@@ -40,7 +40,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Sprinting for a short time grants a period of improved reload speed and handling. Final blows extend this period.",
-   "compendium": "Upon sprinting for 0.5 seconds:\nGrants Adrenal Rush for 5 seconds.\nScoring a kill or retriggering the perk refreshes the buff duration.\nAdrenal Rush | +40 Handling, +30 Reload Speed, and 0.95x Reload Duration Multiplier."
+   "compendium": "Upon sprinting for 0.75 seconds:\nGrants Adrenal Rush for 5 seconds.\nScoring a kill or retriggering the perk refreshes the buff duration.\nAdrenal Rush | +40 Handling, +30 Reload Speed, and 0.95x Reload Duration Multiplier."
   }
  },
  {
@@ -51,7 +51,7 @@
   "pieces": 4,
   "src": {
    "bungie": "After a final blow on a powerful combatant, the next time your shields are broken, you become invisible.",
-   "compendium": "On Elite+ Kill:\nGrants Ascendant Escape.\nAscendant Escape: Upon reaching Critical Health or being damaged while at Critical Health:\nInvisibility for 6+? seconds."
+   "compendium": "On Elite+ Kill:\nGrants Ascendant Escape.\nAscendant Escape: Upon reaching Critical Health or being damaged while at Critical Health:\nInvisibility for 5.5+2.75 seconds."
   }
  },
  {
@@ -73,7 +73,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Your grenade abilities release an additional disorienting pulse shortly after detonating.",
-   "compendium": "On Grenade Ability Detonation: \nDisorients enemies within 10 meters for 2.7 seconds.\nDoes not work on Grapple. \nDoes not work on Young Ahamkara Spine's Tripmines."
+   "compendium": "On Grenade Ability Detonation: \nDisorients enemies within 9 meters for 2.7 [4] seconds.\nDoes not work on Grapple. \nDoes not work on Young Ahamkara Spine's Tripmines."
   }
  },
  {
@@ -84,7 +84,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Powered melees release an additional disorienting pulse when used to defeat a target.",
-   "compendium": "On Powered Melee Kill:\nTarget releases a Disorienting Pulse over 10 meters after 0.67 seconds of dying.\nDisorienting Pulse inflicts Disorient for 2.5 seconds.\nIncurs a 0.5? second cooldown between triggers."
+   "compendium": "On Powered Melee Kill:\nTarget releases a Disorienting Pulse over 9 meters after 0.67 seconds of dying.\nDisorienting Pulse inflicts Disorient for 2.5 [4?] seconds."
   }
  },
  {
@@ -95,7 +95,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Final blows versus subclass-debuffed targets have an escalating chance to spawn an Orb of Power.",
-   "compendium": "Upon scoring 3 Elementally-Debuffed Enemy Kills:\nSpawns an Orb of Power that grants ?% Super Energy.\nNo cooldown between Orbs?"
+   "compendium": "Upon scoring 3 Elementally-Debuffed Enemy Kills:\nSpawns an Orb of Power that grants 0.875% Super Energy."
   }
  },
  {
@@ -128,7 +128,7 @@
   "pieces": 4,
   "src": {
    "bungie": "When you stow a weapon, restore health based on the number of Built Bitter stacks lost.",
-   "compendium": ">>DISABLED IN CRUCIBLE<< \nOn Weapon Stow, while Built Bitter stacks are active.\nBegins Critical Health Regeneration.\nRestores Health based on the amount of Built Bitter stacks lost by swapping weapons.\nDo note there are some weird inconsistencies that can result in MUCH higher healing values.\nx1 = ~35 [?] | x2 = ~65 [?] | x3 = 87.5 [?] | x4 = ~105 [?] | x5 = 130 [?]\nx6 = ~170 [?] | x7 = 195 [?] | x8 = Full Heal [?] | x9 = Full Heal [?] | x10 = Full Heal [?] \nBut acktually you should test with Brawn beyond x8!\nNo, thank you, I'd rather chew bricks."
+   "compendium": ">>DISABLED IN CRUCIBLE<< \nOn Weapon Stow, while Built Bitter stacks are active.\nBegins Critical Health Regeneration.\nRestores Health based on the amount of damage taken, with a minimum of 24 HP restored after taking 50 damage.\nHeals for 50% of damage taken, up to 240 HP at 500 damage taken.\nFrost Armor and Woven Mail each increase the damage-to-healing ratio by +50% each, up to 100% (150%!!! if combined) damage ratio."
   }
  },
  {
@@ -139,7 +139,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Briefly guard with a Sword to ready Blade Focus. While Blade Focus is readied, hitting a target with your sword increases Sword damage and lunge distance for a moderate duration.",
-   "compendium": "Upon guarding for 1.35 seconds:\nGrants Blade Focus Ready for 1 second.\n Swinging while it is active AND scoring a hit consumes Blade Focus Ready to grant Blade Focus for 7 seconds.\nBlade Focus:\n10% Increased Sword Damage and 100% Increased Sword Lunge Distance\nCombat Meditation Energy Gains are increased to 8% Grenade and Class Ability Energy.\nBlade Focus is removed upon guarding or stowing the sword."
+   "compendium": "Upon guarding for 1.25 seconds:\nGrants Blade Focus Ready for 1 second.\n Swinging while it is active AND scoring a hit consumes Blade Focus Ready to grant Blade Focus for 7 seconds.\nBlade Focus:\n10% Increased Sword Damage and 120% Increased Sword Lunge Distance\nCombat Meditation Energy Gains are increased to 5% Grenade and 10% Class Ability Energy.\nBlade Focus is removed upon guarding or stowing the sword."
   }
  },
  {
@@ -150,7 +150,7 @@
   "pieces": 4,
   "src": {
    "bungie": "While Adrenal Rush is active, final blows grant Special Ammo progress. Final Blows against powerful combatants, Guardians, and Taken grants additional progress.",
-   "compendium": ">>DISABLED IN CRUCIBLE<<\nWhile Adrenal Rush is active:\nRank-and-File Combatant Kills grant +3% Special Ammo Progress.\nElite+ Combatants Kills grant +16% Special Ammo Progress.\nElite+ Taken Combatant Kills grant +24% Special Ammo Progress.\nGuardian Kills grant +?% Special Ammo Progress.\nBuff can be triggered by destroying \"destroyable entities\" as well as Constructs, granting +16% Special Ammo Progress."
+   "compendium": ">>DISABLED IN CRUCIBLE<<\nWhile Adrenal Rush is active:\nRank-and-File Combatant Kills grant +6% Special Ammo Progress.\nElite+ Combatants Kills grant +16% Special Ammo Progress.\nElite+ Taken Combatant Kills grant +24% Special Ammo Progress.\nGuardian Kills grant +24% Special Ammo Progress.\nBuff can be triggered by destroying \"destroyable entities\" as well as Constructs, granting +16% Special Ammo Progress."
   }
  },
  {
@@ -161,7 +161,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Taking damage increases the reload speed of your equipped weapon until it is stowed. Taking more damage increases the effect.",
-   "compendium": "Grants a stack of Built Bitter for every ? damage taken, up to 10 stacks after receiving ? damage.\nSelf damage does not count. Stacks are lost when stowing.\nBuilt Bitter grants Reload Speed and Reload Duration Multiplier per stack until stowed.\nGrants up to +50?? Reload Speed and ~0.85–0.9x Reload Duration Multiplier.\n+? | +? | +? | +? | +? | +? | +? | +? | +? | +50?? Reload Speed.\n?x | ?x | ?x | ?x | ?x | ?x | ?x | ?x | ?x | ~0.85x–0.9x Reload Duration Multiplier."
+   "compendium": "Grants a (visual-only) stack of Built Bitter for every 50 damage taken from Enemies, up to 10 stacks after receiving 500 damage.\nSelf damage does not count. Stacks are lost when stowing.\nBuilt Bitter grants +0.12 Reload Speed and 0.9982x Reload Duration Multiplier for every Damage point received.\n+6 Reload Speed and 0.95x per stack, up to +60 Reload Speed and 0.9x Reload Duration Multiplier at 10 stacks."
   }
  },
  {
@@ -194,7 +194,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Rapid Solar final blows heal you.",
-   "compendium": "Upon scoring 3 Solar Kills within 3? seconds of each:\nRestores 30 HP.\nIncurs a 1 second cooldown between heals."
+   "compendium": "Upon scoring 3 Solar Kills within 2 seconds of each:\nRestores 30 HP.\nIncurs a 1 second cooldown between heals."
   }
  },
  {
@@ -205,7 +205,7 @@
   "pieces": 4,
   "src": {
    "bungie": "While you have a subclass buff, dealing sustained damage creates an Orb of Power.",
-   "compendium": "Upon scoring 5 damage instances while any Elemental Buff is active:\nSpawns an Orb of Power on the user that grants 0.8?% Super Energy.\nIncurs a 1 second cooldown upon spawning an Orb where additional damage instances will not count.\nOnly counts a hit up to once every 0.8s, meaning the perk takes AT LEAST 4 seconds to trigger. \nConsecutive triggers take a minimum of 5 seconds to reproc.\nDamage Instances dealt to Immune Enemies count towards spawning Orbs.\nElemental Buffs:\nAmplified, Bolt Charge | Cure, Radiant, Restoration | Devour, Invisibility, Overshield\nFrost Armor | Woven Mail\nAnd also standing in a Healing Rift for no reason"
+   "compendium": "Upon scoring 5 damage instances while any Elemental Buff is active:\nSpawns an Orb of Power on the user that grants 0.5% Super Energy.\nIncurs a 1 second cooldown upon spawning an Orb where additional damage instances will not count.\nOnly counts a hit up to once every 0.8s, meaning the perk takes AT LEAST 4 seconds to trigger. \nConsecutive triggers take a minimum of 5 seconds to reproc.\nDamage Instances dealt to Immune Enemies count towards spawning Orbs.\nElemental Buffs:\nAmplified, Bolt Charge | Cure, Radiant, Restoration | Devour, Invisibility, Overshield\nFrost Armor | Woven Mail\nAnd also standing in a Healing Rift for no reason"
   }
  },
  {
@@ -216,7 +216,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Sword hits return grenade and class energy. Bonus energy is granted if Blade Focus is active.",
-   "compendium": "On Sword Hit:\n3% Grenade and Class Ability Energy."
+   "compendium": "On Sword Hit:\n3% Grenade and 7% Class Ability Energy."
   }
  },
  {
@@ -227,7 +227,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Defeating powerful combatants or breaking a combatant shield with Kinetic damage releases a disorienting Kinetic shockwave.",
-   "compendium": "Upon killing an Elite+ Combatant, or breaking a Combatant Shield with Kinetic Damage:\nTriggers a disorienting Kinetic blast, dealing up to 162 Kinetic Damage, heavily staggering, and inflicting disorient to enemies within 10 meters for ? seconds."
+   "compendium": "Upon killing an Elite+ Combatant, or breaking a Combatant Shield with Kinetic Damage:\nTriggers a disorienting Kinetic blast, dealing up to 162 Kinetic Damage, heavily staggering, and inflicting disorient to enemies within 9 meters for 4 seconds."
   }
  },
  {
@@ -249,7 +249,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Melee final blows trigger a Cursed Thrall explosion.",
-   "compendium": "On Melee Kill:\nCauses the enemy to explode, dealing up to ? [?] Arc? Damage over a 4.5 metre radius.\nGlaive Melees also trigger it.\nIncurs a 0.5? second cooldown between triggers."
+   "compendium": "Passively grants 50% Damage Resist against Cursed Thrall.\nOn Melee Kill:\nCauses the enemy to explode, dealing up to ? [?] Arc? Damage over a 6 meter radius.\nGlaive Melees also trigger it."
   }
  },
  {
@@ -293,7 +293,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Performing a finisher versus a powerful combatant grants Devour. While you have Devour, gain damage resistance versus combatants.",
-   "compendium": "On Elite+ Finisher:\nDevour for 6+3 seconds.\nWhile Devour is active:\n20?% Damage Resist against Combatants."
+   "compendium": "On Elite+ Finisher:\nDevour for 6+3 seconds.\nWhile Devour is active:\n20% Damage Resist against Combatants."
   }
  },
  {
@@ -304,7 +304,7 @@
   "pieces": 2,
   "src": {
    "bungie": "When your shields become broken, collect all nearby Orbs of Power and ammo bricks.",
-   "compendium": "Upon reaching Critical Health:\nPicks up Ammo Bricks and Orbs of Power within 10? meters.\nPicking up multiple Orbs of Power will count as simultaneous gains for the Repurposed Charges."
+   "compendium": "Upon reaching Critical Health:\nPicks up Ammo Bricks and Orbs of Power within 15 meters.\nPicking up multiple Orbs of Power will count as simultaneous gains for the Repurposed Charges."
   }
  },
  {
@@ -326,7 +326,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Precision final blows with any weapon grant a stacking bonus to reload speed, target acquisition, and weapon damage against non-boss combatants for a short duration.\n\nWeapon final blows with non-precision direct hits end this effect early.",
-   "compendium": "On Precision Kill:\nGrants a stack of Field Expertise for 15 seconds, up to a maximum of 5 stacks.\nScoring a Non-Precision Weapon Kill immediately removes all stacks.\nField Expertise x1 | 3.5% Increased Non-Boss Combatant Damage, +? Reload Speed, +? Aim Assist.\nField Expertise x2 | 7% Increased Non-Boss Combatant Damage, +? Reload Speed, +? Aim Assist.\nField Expertise x3 | 8% Increased Non-Boss Combatant Damage, +? Reload Speed, +? Aim Assist.\nField Expertise x4 | 9% Increased Non-Boss Combatant Damage, +? Reload Speed, +? Aim Assist.\nField Expertise x5 | 10% Increased Non-Boss Combatant Damage, +? Reload Speed, +? Aim Assist."
+   "compendium": "On Precision Kill:\nGrants a stack of Field Expertise for 15 seconds, up to a maximum of 5 stacks.\nScoring a Non-Precision Weapon Kill immediately removes all stacks.\nField Expertise x1 | 3.5% Increased Non-Boss Combatant Damage, +30 Reload Speed, +5 Aim Assist.\nField Expertise x2 | 7% Increased Non-Boss Combatant Damage, +30 Reload Speed, +5 Aim Assist.\nField Expertise x3 | 8% Increased Non-Boss Combatant Damage, +30 Reload Speed, +5 Aim Assist.\nField Expertise x4 | 9% Increased Non-Boss Combatant Damage, +30 Reload Speed, +5 Aim Assist.\nField Expertise x5 | 10% Increased Non-Boss Combatant Damage, +30 Reload Speed, +5 Aim Assist."
   }
  },
  {
@@ -337,7 +337,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Final blows with a Rocket Launcher, Grenade Launcher, or micro-missile temporarily decrease incoming area-of-effect damage.",
-   "compendium": "Upon scoring a Missile, Rocket Launcher or Grenade Launcher Kill:\n20% Area-of-Effect Damage Resist and 60% Explosive Self-Damage Resist for 15 seconds.\nMissiles:\nQuicksilver Storm's Rocket Tracer, Nanotech Tracer Round, Exhaustive Research Rockets, Rocket Frames, Grand Overture Missiles, and Hazardous Propulsion's Exodus Rockets."
+   "compendium": "Upon scoring a Missile, Rocket Launcher or Grenade Launcher Kill:\n20% [5%] Area-of-Effect Damage Resist and 60% Explosive Self-Damage Resist for 16 seconds.\nMissiles:\nQuicksilver Storm's Rocket Tracer, Nanotech Tracer Round, Exhaustive Research Rockets, Rocket Frames, Grand Overture Missiles, and Hazardous Propulsion's Exodus Rockets."
   }
  },
  {
@@ -348,7 +348,7 @@
   "pieces": 2,
   "src": {
    "bungie": "After a final blow with a Rocket Launcher, Grenade Launcher, or micro-missile, sprint for a short time to gain Speed Booster.",
-   "compendium": "Upon scoring a Micro-Missile, Rocket Launcher or Grenade Launcher Kill:\nGrants Force Converter.\nSprinting while Force Converter is active grants Speed Booster.\nMissiles:\nQuicksilver Storm's Rocket Tracer, Nanotech Tracer Rounds, Exhaustive Research Rockets, Rocket Frames, Grand Overture Missiles, and Hazardous Propulsion's Exodus Rockets."
+   "compendium": "Upon scoring a Micro-Missile, Rocket Launcher or Grenade Launcher Kill:\nGrants Force Converter.\nUpon sprinting for 1.2 seconds while Force Converter is active:\nGrants Speed Booster.\nMissiles:\nQuicksilver Storm's Rocket Tracer, Nanotech Tracer Rounds, Exhaustive Research Rockets, Rocket Frames, Grand Overture Missiles, and Hazardous Propulsion's Exodus Rockets."
   }
  },
  {
@@ -359,7 +359,7 @@
   "pieces": 4,
   "src": {
    "bungie": "After being out of combat for a moderate duration, slowly gain Frost Armor until you reenter combat.",
-   "compendium": ">>DISABLED IN CRUCIBLE<<\nAfter having maintained a state of not dealing or receiving damage for at least 12 seconds:\nGrants a stack of Frost Armor every 3 seconds.\nStacks up to x5 Frost Armor, refreshing its duration every 3 seconds."
+   "compendium": ">>DISABLED IN CRUCIBLE<<\nAfter having maintained a state of not dealing or receiving damage for at least 9 seconds:\nGrants a stack of Frost Armor every 3 seconds.\nStacks up to x5 Frost Armor, refreshing its duration every 3 seconds."
   }
  },
  {
@@ -381,7 +381,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Rapidly defeating combatants with Void energy spawns a Void breach.",
-   "compendium": "Upon scoring 3 Void Kills within 5? seconds of each:\nSpawns a Void Breach."
+   "compendium": "Upon scoring 3 Void Kills within 4.5 seconds of each:\nSpawns a Void Breach."
   }
  },
  {
@@ -414,7 +414,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Freshly drawn weapons deal increased precision damage to combatants for a short period. Weapons with the Tex Balanced Stock Origin Trait equipped or Exotics manufactured by the Tex Mechanica Foundry gain further increased benefits.",
-   "compendium": "Upon readying a weapon:\n7% Increased Weakspot Damage against Combatants for 4 seconds.\nBuffs \"Precision Hits\" against Shielded Combatants and works on weapons without Precision Multipliers as long as they hit the weakspot.\nWeakspot Buffs do not work on a Divinity Bubble\nBonus is doubled to 14% Increased Weakspot Damage for the following:\nWeapons with the Tex Balanced Stock Origin Trait and Tex Mechanica Exotics.\nDead Man's Tale | Huckleberry | Last Word | Tarrabah | Chaperone | Prospector"
+   "compendium": "Upon readying a weapon:\n7% Increased Weakspot Damage against Combatants for 4 seconds.\nBuffs \"Precision Hits\" against Shielded Combatants and works on weapons without Precision Multipliers as long as they hit the weakspot.\nWeakspot Buffs do not work on a Divinity Bubble\nBonus is increased to 15% Increased Weakspot Damage for the following:\nWeapons with the Tex Balanced Stock Origin Trait and Tex Mechanica Exotics.\nDead Man's Tale | Huckleberry | Last Word | Tarrabah | Chaperone | Prospector"
   }
  },
  {
@@ -425,7 +425,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Dealing final blows while Reflex Action is active grants a bonus to weapon stat and increases stability, reload, and aim assist for Heat weapons, Submachine Guns, and Hand Cannons for a moderate duration.",
-   "compendium": "While Reflex Action is active:\nScoring a kill grants Hotshot for 10 seconds.\nBuff can be refreshed by retriggering Hotshot.\nHotshot | +15? Stability, +20 Reload Speed, and +? Aim Assist for Heat Weapons, Submachine Guns, and Hand Cannons. Additionally, it grants +30 Weapons stat."
+   "compendium": "While Reflex Action is active:\nScoring a kill grants Hotshot for 10 seconds.\nBuff can be refreshed by retriggering Hotshot.\nHotshot | +20 Stability, +20 Reload Speed, and +20 Aim Assist for Heat Weapons, Submachine Guns, and Hand Cannons. Additionally, it grants +30 Weapons stat."
   }
  },
  {
@@ -436,7 +436,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Final blows with freshly drawn or reloaded weapons heal you.",
-   "compendium": "Upon scoring a Weapon Kill within 4 seconds of reloading or readying a weapon:\nRestores 40 HP.\nIncurs a 3 second cooldown upon triggering. Must reload or swap weapons after the cooldown is over for the effect to trigger on kill."
+   "compendium": "Upon scoring a Weapon Kill within 5 seconds of reloading or readying a weapon:\nRestores 40 HP.\nIncurs a 3 second cooldown upon triggering. Must reload or swap weapons after the cooldown is over for the effect to trigger on kill."
   }
  },
  {
@@ -447,7 +447,7 @@
   "pieces": 2,
   "src": {
    "bungie": "While amplified, your Fusion Rifles, Linear Fusion Rifles, and Heat weapons gain increased handling, reload, and vent speeds.",
-   "compendium": "While Amplified:\n(Linear) Fusion Rifles and Heat Weapons are granted +? Handling and +? Reload Speed."
+   "compendium": "While Amplified:\n(Linear) Fusion Rifles and Heat Weapons are granted 0.93x Handling Duration Multiplier and 0.93x Reload Duration Multiplier."
   }
  },
  {
@@ -458,7 +458,7 @@
   "pieces": 4,
   "src": {
    "bungie": "When your shields become broken, you gain increased ammo generation, flinch resistance, and damage resistance against nearby combatants for a short time. Final blows extend this effect.",
-   "compendium": "Upon reaching Critical Health:\n+35 Ammo Generation Stat, ?% Flinch Resist, and 15% Damage Resist against Combatants within 10 meters for 7 seconds.\nAdditional kills while the buff is active refreshes the buff duration.\nBuff cannot retrigger until any Shield HP is recovered."
+   "compendium": "Upon reaching Critical Health:\n+35 Ammo Generation Stat, 20% Flinch Resist, and 15% Damage Resist against Combatants within 10 meters for 7 seconds.\nAdditional kills while the buff is active refreshes the buff duration.\nBuff cannot retrigger until any Shield HP is recovered."
   }
  },
  {
@@ -491,7 +491,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Defeating an unraveled combatant grants grenade ability energy. If you have max grenade energy, you are granted Special ammo meter progress instead.",
-   "compendium": "On Unraveled Enemy Kill:\n10% Grenade Ability Energy.\n+10% Special Ammo Progress if at maximum Grenade Ability Energy."
+   "compendium": "On Unraveled Enemy Kill:\n10% Grenade Ability Energy.\n+7% Special Ammo Progress if at maximum Grenade Ability Energy."
   }
  },
  {
@@ -502,7 +502,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Activating your grenade or the Nanotech Tracer Missiles Origin Trait provides stacking resistance to incoming damage at point-blank range.",
-   "compendium": "On Grenade Ability Usage, or upon triggering either the Nanotech Tracer Missile Origin Trait or Quicksilver Storm's Missile Tracer: \nGrants a stack of License to Thrill for 15 seconds, up to a maximum of 10 stacks.\nBuff duration is refreshed upon retriggering.\nLicense to Thrill | 12% [2%] Damage Resist against enemies within <5 metres, increased by +?% [?%] per stack afterwards, up to 30% [5%] Damage Resist."
+   "compendium": "On Grenade Ability Usage, or upon triggering either the Nanotech Tracer Missile Origin Trait or Quicksilver Storm's Missile Tracer: \nGrants a stack of License to Thrill for 15 seconds, up to a maximum of 10 stacks.\nBuff duration is refreshed upon retriggering.\nLicense to Thrill | 11.3% [1.9%] Damage Resist against enemies within <5 metres, increasing per stack afterwards, up to 30% [5%] Damage Resist at 10 stacks.\n11.3% | 16.7% | 19.8% | 22.8% | 24.7% | 26% | 27.4% | 28.7% | 29.7% | 30%\n1.9% | 2.8% | 3.3% | 3.8% | 4.1% | 4.3% | 4.6% | 4.8% | 4.9% | 5%"
   }
  },
  {
@@ -524,7 +524,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Performing a finisher on powerful combatants heals you and generates loyal Void moths.",
-   "compendium": "On Elite+ Finisher:\nRestores 50? HP and spawns 3 Loyal Void Moths that each grant 22.5HP Void Overshield to the user and their allies on impact."
+   "compendium": "On Elite+ Finisher:\nRestores 70 HP and spawns 3 Loyal Void Moths that each grant 22.5HP Void Overshield to the user and their allies on impact."
   }
  },
  {
@@ -557,7 +557,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Your weapons gain a temporary increase to handling and aim-down-sights speed when an ally is defeated or you revive an ally.",
-   "compendium": "On Ally Death or Ally Revival:\n+? Handling and 0.?x ADS Duration Multiplier for 10 seconds."
+   "compendium": "On Ally Death or Ally Revival:\n+15 Handling and 0.85x Handling Duration Multiplier for 10 seconds."
   }
  },
  {
@@ -568,7 +568,7 @@
   "pieces": 4,
   "src": {
    "bungie": "While you have Radiant, Restoration, or Cure, your melee hits release a burst that will scorch the target.",
-   "compendium": "While Cure, Radiant, or Restoration are active:\nMelee and Glaive Hits trigger a Solar Burst on the target, dealing 28 [17] Damage and inflicting x20+10 Scorch within 7 meters.\nIncurs a 1 second cooldown per trigger.\nWill NOT trigger if the Melee Hit granted a Solar Buff, such as Ember of Torches, unless the Melee Ability intrinsically inflicts Scorch. (Exotics do NOT count)"
+   "compendium": "While Cure, Radiant, or Restoration are active:\n+30 Health Stat.\nMelee and Glaive Hits trigger a Solar Burst on the target, dealing 28 [17] Damage and inflicting x20+10 Scorch over 6.5 meters.\nIncurs a 1 second cooldown per trigger.\nWill NOT trigger if the Melee Hit granted a Solar Buff, such as Ember of Torches, unless the Melee Ability intrinsically inflicts Scorch. (Exotics do NOT count)"
   }
  },
  {
@@ -579,7 +579,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Being near allies creates a relay network that gives the wearer improved handling and reload speed. \n\nBeing near other allied Network Admins additionally grants the wearer a bonus to Health stat.",
-   "compendium": "While an ally is within 15? meters:\n+? Handling and +? Reload Speed.\n+? Health Stat while an allied Network Admin is within 15m."
+   "compendium": "While an ally is within 15 meters:\n+30 Handling and +40 Reload Speed.\n+30 Health Stat while an allied Network Admin is within 15m."
   }
  },
  {
@@ -590,7 +590,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Weapon final blows grant the wearer and nearby allies melee energy.",
-   "compendium": "On Weapon Kill:\n10.2% Melee Energy for the user and their allies within 15? meters."
+   "compendium": "On Weapon Kill:\n10.2% Melee Energy for the user and their allies within 15 meters."
   }
  },
  {
@@ -612,7 +612,7 @@
   "pieces": 4,
   "src": {
    "bungie": "When you have Unstable Essence, rapid weapon damage or final blows heal you and begin health regeneration.",
-   "compendium": "While Unstable Essence is active:\nUpon scoring a total of 8 weapon damage instances within 3 seconds of each, counted up to once every 0.45 seconds: \nBegins Critical Health Regeneration and restores 20 HP.\nIncurs a 2 second cooldown upon triggering before hits count again. \nPerk takes AT LEAST 3.6 seconds to initially trigger, then 5.6 seconds for the next reactivation assuming nonstop damage."
+   "compendium": "While Unstable Essence is active:\nUpon scoring a total of 8 weapon damage instances within 5 seconds of each, counted up to once every 0.45 seconds: \nBegins Critical Health Regeneration and restores 20 HP.\nIncurs a 2 second cooldown upon triggering before hits count again. \nPerk takes AT LEAST 3.6 seconds to initially trigger, then 5.6 seconds for the next reactivation assuming nonstop damage."
   }
  },
  {
@@ -623,7 +623,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Stowing a weapon after defeating a powerful combatant or a Guardian heals you a small amount and disorients nearby combatants.",
-   "compendium": "On Weapon Stow after scoring an Elite+ or Guardian Weapon Kill:\nRestores 40? HP and disorients Combatants within 12 meters.\nIncurs a 2? second cooldown between activations"
+   "compendium": "On Weapon Stow after scoring an Elite+ or Guardian Weapon Kill:\nRestores 40 HP and disorients Combatants within 12 meters for 4 seconds.\nIncurs a 3 second cooldown between activations"
   }
  },
  {
@@ -634,7 +634,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Final blows with grenades grant Heat weapons bonus stability and vent speed and grant Primary ammo weapons bonus stability and reload speed.",
-   "compendium": "Upon scoring a Grenade Kill:\nGrants Opening Act for 15 seconds.\nOpening Act | +? Stability and +? Vent Speed to Heat Weapons. Primary Weapons are instead granted +? Stability and +? Reload Speed."
+   "compendium": "Upon scoring a Grenade Kill:\nGrants Opening Act for 15.5 seconds.\nOpening Act | +20 Stability and +20 Vent Speed to Heat Weapons. Primary Weapons are instead granted +20 Stability and +20 Reload Speed."
   }
  },
  {
@@ -645,7 +645,7 @@
   "pieces": 4,
   "src": {
    "bungie": "While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provide more of their respective energy, and Strand Tangles deal increased damage. When your shields are broken, all stacks are converted into a fountain of Orbs of Power.",
-   "compendium": ">>DISABLED IN CRUCIBLE<<\nWhile at x5 Untold Greed or higher:\nElemental Pickups are massively improved.\nNo discernible effect on Orbs of Power.\nFiresprites (+120%) | 11.25% -> 25% Grenade Energy\nIonic Traces (+100% Class, +85% Grenade/Melee) | 11.25% Grenade/Melee + 13.5% Class -> 21% Grenade/Melee + 27% Class + 2% Super\nVoid Breaches (+120%) | 11.25% -> 25% Class Energy\nStasis Shards (+260%) | 10% -> 36% Melee Energy. Additive to Hunger's +60%, totalling 42.5% Energy per pickup.\nStrand Tangles | 350% increased damage. Affects Whirling Maelstrom too!\nUpon reaching Critical Health while having x5 Untold Greed or higher:\nConsumes ALL STACKS to spawn 4 Orbs of Power that each grant ~3.15% Super Energy.\nThe Orbs of Power are ejected in front of the user at high speeds, likely clipping inside walls.\nLooking upwards/downwards does not affect where the Orbs go.\nAllied Guardians get the Orbs, too."
+   "compendium": ">>DISABLED IN CRUCIBLE<<\nWhile at x5 Untold Greed or higher:\nElemental Pickups grant +15% Ability Energy to their respective Ability.\nIonic Traces grant +2% Super Energy, +10% Grenade/Melee, and +15% Class Energy.\nStrand Tangles deal 350% increased damage.\nNo effect on Orbs of Power, despite description.\nFiresprites = 25% Grenade\nIonic Traces = 2% Super, 20% Grenade/Melee, 25% Class\nVoid Breaches = 25% Class\nStasis Shards = 36% Melee Energy\nUpon reaching Critical Health while having x5 Untold Greed or higher:\nConsumes ALL STACKS to spawn 4 Orbs of Power that each grant ~3.15% Super Energy.\nThe Orbs of Power are ejected in front of the user at high speeds, likely clipping inside walls.\nLooking upwards/downwards does not affect where the Orbs go.\nAllied Guardians get the Orbs, too."
   }
  },
  {
@@ -656,7 +656,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Primary ammo weapons gain a bonus to flinch resistance after sliding.",
-   "compendium": "Upon sliding:\n?% Flinch Resist for ? seconds."
+   "compendium": "Upon sliding:\n15% Flinch Resist for 1.5 seconds."
   }
  },
  {
@@ -667,7 +667,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Receiving healing temporarily grants your Solar weapons increased flinch resistance, handling, and reload speed.",
-   "compendium": "Upon receiving ANY healing while not at Full HP:\n+20? Handling, +10 Reload Speed, 0.85x Reload Duration Multiplier, and ?% Flinch Resist for Solar Weapons for 4 seconds.\nWorks with ANY source of healing, such as Orb Pickups. Restoration constantly refreshes it"
+   "compendium": "Upon receiving ANY healing while not at Full HP:\n+15 Handling, +10 Reload Speed, 0.85x Reload Duration Multiplier, and 25% Flinch Resist for Solar Weapons for 4 seconds.\nWorks with ANY source of healing, such as Orb Pickups. Restoration constantly refreshes it"
   }
  },
  {
@@ -678,7 +678,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Reloading an Auto Rifle, Scout Rifle, or Sidearm after a final blow slowly restores health until you reenter combat.",
-   "compendium": "Upon finishing an Auto Rifle, Scout Rifle, or Sidearm reload within 3 seconds of a kill:\nRestores 2HP/s until firing any weapon, casting Grenade, Melee, Class, or Super Ability, or upon taking damage from an enemy. \nCan be triggered multiple times from a single kill if another reload is performed within the time window.\nReceiving Environmental Damage, or dealing damage through other means does not stop the health regen."
+   "compendium": "Upon finishing an Auto Rifle, Scout Rifle, or Sidearm reload within 3.5 seconds of a kill:\nRestores 2HP/s until firing any weapon, casting Grenade, Melee, Class, or Super Ability, or upon taking damage from an enemy. \nCan be triggered multiple times from a single kill if another reload is performed within the time window.\nReceiving Environmental Damage, or dealing damage through other means does not stop the health regen."
   }
  },
  {
@@ -700,7 +700,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Being in combat for a duration grants progressively more flinch resistance and damage resistance versus combatants.",
-   "compendium": "While maintaining a state of dealing or receiving damage every 7 seconds:\nGrants a stack of Power of the Son after 12 seconds, up to 2 stacks after 24 seconds.\nPower of the Son x1 | 15% Damage Resist against Combatants and ?% Flinch Resist.\nPower of the Son x2 | 25% Damage Resist against Combatants and ?% Flinch Resist."
+   "compendium": "Passively grants 15% Flinch Resist.\nWhile maintaining a state of dealing or receiving damage every 5 seconds:\nGrants a stack of Power of the Son after 12 seconds, up to 2 stacks after 24 seconds.\nCombat Timer is extended to 7 seconds once triggered.\nPower of the Son x1 | 15% Damage Resist against Combatants.\nPower of the Son x2 | 25% Damage Resist against Combatants."
   }
  },
  {
@@ -711,7 +711,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Primary ammo weapon final blows grant a stacking bonus to mobility and Primary weapon range and handling until you are defeated.",
-   "compendium": "On Primary Ammo Weapon Kill:\nGrants a stack of Primary Chain, up to a maximum of 3 stacks.\nStacks are only lost on death.\nPrimary Chain | +5 Mobility, +5 Range, and +10? Handling for Primary Ammo Weapons per stack.\nMaxes out at +15 Mobility, +15 Range, and +30? Handling after scoring 3 Primary Ammo Weapon Kills."
+   "compendium": "On Primary Ammo Weapon Kill:\nGrants a stack of Primary Chain, up to a maximum of 3 stacks.\nStacks are only lost on death.\nPrimary Chain | +5 Mobility, +5 Range, and +15 Handling for Primary Ammo Weapons per stack.\nMaxes out at +15 Mobility, +15 Range, and +45 Handling after scoring 3 Primary Ammo Weapon Kills."
   }
  },
  {
@@ -722,7 +722,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Increases handling and reload speed for Primary ammo weapons. Primary ammo weapons gain increased damage against non-boss combatants based on your Weapons stat.",
-   "compendium": "+15 Handling and 0.9x Reload Duration Multiplier for Primary Weapons.\nIncreased Primary Weapon Damage against Non-Boss Combatants based on the Weapons stat.\nCompared to the damage dealt at the equivalent Weapons Stat:\n20 Stat = 0.6% | 40 = 1.2% | 60 = 1.8% | 80 = 2.4% | 100 = 3%\n120 = 4.75% | 140 = 6.6% | 160 = 8.35% | 180 = 10.2% | 200 = 12%"
+   "compendium": "0.9x Handling Duration Multiplier and 0.9x Reload Duration Multiplier for Primary Weapons.\nIncreased Primary Weapon Damage against Non-Boss Combatants based on the Weapons stat.\nCompared to the damage dealt at the equivalent Weapons Stat:\n20 Stat = 0.6% | 40 = 1.2% | 60 = 1.8% | 80 = 2.4% | 100 = 3%\n120 = 4.75% | 140 = 6.6% | 160 = 8.35% | 180 = 10.2% | 200 = 12%"
   }
  },
  {
@@ -744,7 +744,7 @@
   "pieces": 2,
   "src": {
    "bungie": "When an ally is defeated, Primary ammo weapons gain increased handling, reload speed, target acquisition, and reduced flinch. Bonus increases when multiple allies are dead at the same time or when you are running solo.",
-   "compendium": "On Ally Death:\nGrants a stack of Primary Survivor for ? seconds.\nPrimary Survivor x2 is always active while solo.\nPrimary Survivor x1 | Primary Weapons are granted +? Handling, +? Reload Speed, +? Aim Assist, and ?% Flinch Resist.\nPrimary Survivor x2 | Primary Weapons are granted +? Handling, +? Reload Speed, +? Aim Assist, and ?% Flinch Resist."
+   "compendium": "On Ally Death:\nGrants a stack of Primary Survivor for 7 seconds.\nSwapping to a Non-Primary Weapon removes all stacks.\nPrimary Survivor x2 is always active while solo.\nPrimary Survivor x1 | Primary Weapons are granted +25 Handling, +10 Reload Speed, +20 Aim Assist, 20% Flinch Resist, and -5% Spreadshot HC Pellet Spread.\nPrimary Survivor x2 | Primary Weapons are granted +100 Handling, +40 Reload Speed, +80 Aim Assist, 80% Flinch Resist, and -20% Spreadshot HC Pellet Spread."
   }
  },
  {
@@ -755,7 +755,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Gain a powerful overshield while performing your finisher. When you finish a target, release a slowing burst around you.",
-   "compendium": "Finishers grant a 200? HP Overshield for the duration of the finisher (+0.3s).\nOn Finisher:\nInflicts x? Slow to enemies within 7 meters."
+   "compendium": "Finishers grant a 200 HP Overshield for 2 seconds.\nOn Finisher:\nInflicts x10 Slow for 4.75 seconds to enemies within 6 meters."
   }
  },
  {
@@ -766,7 +766,7 @@
   "pieces": 2,
   "src": {
    "bungie": "After picking up an Orb of Power, the next time your shields are broken, gain a bonus to Health stat for a short duration and release a burst of radiolaria around you.",
-   "compendium": "On Orb of Power Pickup:\nGrants Radiolaria Breach.\nCan only trigger once per Full Heal.\nUpon reaching Critical Health:\nConsumes Radiolaria Breach to trigger an explosion that deals up to 360 [11] Damage over 7 meters.\n+50 Health Stat for 7.5 seconds and releases 4 Radiolaria Pools 5 meters away from the user.\nRadiolaria Pools deal 14 Arc Damage every 0.5 seconds."
+   "compendium": "On Orb of Power Pickup or upon taking Shock-labelled damage (Radiolaria):\nGrants Radiolaria Breach.\nGrants 50% Damage Resist against Vex Exploder Combatants while Radiolaria Breach is active.\nCan only trigger once per Full Heal.\nUpon reaching Critical Health:\nConsumes Radiolaria Breach to trigger an explosion that deals up to 360 [11] Damage over 7 meters.\n+50 Health Stat and +50 Mobility for 7.5 seconds and releases 4 Radiolaria Pools 5 meters away from the user.\nRadiolaria Pools deal 14 Arc Damage every 0.5 seconds."
   }
  },
  {
@@ -777,7 +777,7 @@
   "pieces": 2,
   "src": {
    "bungie": "When your shields begin to regenerate, you gain flinch resistance and damage resistance for a short time.",
-   "compendium": "Upon healing Shield HP:\n 10% [2.5%] Damage Resist (Resist x1) and ?% Flinch Resist for 7 seconds.\nCan only trigger once per Full Heal."
+   "compendium": "Upon healing Shield HP:\n 10% [2.5%] Damage Resist (Resist x1) and 10% Flinch Resist for 7 seconds.\nCan only trigger once per Full Heal."
   }
  },
  {
@@ -788,7 +788,7 @@
   "pieces": 4,
   "src": {
    "bungie": "While you have Warmind Charges, defeating powerful combatants, destroying a construct, or destroying a Tangle releases a Solar detonation that damages combatants and heals allies.\n\nConstructs include barricades, turrets, Stasis crystals, and other objects created in the field.",
-   "compendium": "Upon killing an Elite+ Combatant or destroying a Construct/Tangle while having Warmind Charges:\nTriggers a Warmind Detonation, centered on the Combatant/Construct.\nDetonation (from Elite Kill) deals 405 [?] Solar Damage and restores 50 HP to the user and their allies over 10 meters without falloff.\nDetonation (from destroying a Construct) deals half the damage and restores half the health. <---NEEDS MORE THOROUGH TESTING\nDetonation Kills can grant Warmind Charges, but will not chain into additional Warmind Detonations.\nIncurs a 0.3? second internal cooldown between explosions? Hard to test sometimes"
+   "compendium": "Upon killing an Elite+ Combatant or destroying a Construct/Tangle while having Warmind Charges:\nTriggers a Warmind Detonation, centered on the Combatant/Construct.\nDetonation (from Elite+ Kill) deals 405 [35?] Solar Damage and restores 50 HP to the user and their allies over 10 meters without falloff.\nDetonation (from destroying a Stasis Crystal) deals half the damage and restores 25 HP.\nDetonation Kills can grant Warmind Charges, but will not chain into additional Warmind Detonations.\nIncurs a 0.3 second internal cooldown between explosions."
   }
  },
  {
@@ -821,7 +821,7 @@
   "pieces": 4,
   "src": {
    "bungie": "When Force Absorption is active, taking melee damage causes you to emit a disorienting burst once.",
-   "compendium": "While Force Absorption is active:\nBeing hit by a Melee Attack triggers a Disorienting Burst, disorienting enemies within ? meters for ? seconds.\nCan only trigger once per Reactive Shock activation."
+   "compendium": "While Force Absorption is active:\nBeing hit by a Melee Attack triggers a Disorienting Burst, disorienting enemies within 7.2 meters for 4 seconds.\nCan only trigger once per Reactive Shock activation."
   }
  },
  {
@@ -832,7 +832,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Swapping to a Heat weapon, Submachine Gun, or Hand Cannon grants a short period of increased handling and accuracy. This effect is extended by dealing damage with that weapon.",
-   "compendium": "Upon readying a Heat Weapon, Submachine Gun, or Hand Cannon:\nGrants Reflex Action for 1.5 seconds.\n Dealing Additional Weapon Damage refreshes the buff duration.\nReflex Action | +50? Handling, 0.6?x Ready Duration Multiplier, and -2.5% Accuracy Cone Size for 1.5 seconds."
+   "compendium": "Upon readying a Heat Weapon, Submachine Gun, or Hand Cannon:\nGrants Reflex Action for 1.5 seconds.\n Dealing Additional Weapon Damage refreshes the buff duration.\nReflex Action | 0.6x Ready/Stow Duration Multiplier, -10% Accuracy Cone Size, -10% Accuracy Cone Growth for 1.5 seconds."
   }
  },
  {
@@ -843,7 +843,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Performing a finisher stores power. The next time your shields are broken, consume stored power to immediately heal and start health regeneration.",
-   "compendium": "On Finisher:\nGrants Regenerative Threshold.\nUpon reaching Critical Health:\nConsumes Regenerative Threshold.\nRestores 20 HP and begins Health Regeneration."
+   "compendium": "On Finisher:\nGrants Regenerative Threshold.\nUpon reaching Critical Health:\nConsumes Regenerative Threshold.\nRestores 10 HP and begins Health Regeneration."
   }
  },
  {
@@ -854,7 +854,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Whenever you gain, lose, or spend an Armor Charge, heal and gain damage reduction for a short time.\n\nThis effect scales with the amount of Armor Charge gained, lost, or spent.",
-   "compendium": "Gaining, losing, or consuming Armor Charges restores 5? HP and grants stacks of Repurposed Charge.\nRepurposed Charge stacks are based on the amount of simultaneously(!) gained/lost/consumed Armor charges + 1.\nMaxes out at x7 with 6 Armor Charges simultaneously lost/spent through Kickstart or Finisher Mods.\nInitial Buff duration as well as Buff Extensions are equal to (3 seconds X Repurposed Charge Stacks gained/lost/consumed)\n Buff can be extended to a maximum of 30 seconds, maintaining the highest stack.\nExamples: Orb Pickups grant x2 (13% DR) for +6 seconds.\n Special Finisher will grant x4 (29.5% DR) for +12 seconds. Picking up an Orb afterwards will maintain x4 stacks and add +6 seconds.\nRepurposed Charge:\nGrant Damage Resist per Repurposed Charge stack, up to 35% [?%] DR at 7 stacks.\nx1 = 0% [0%] | x2 = 13% [?%] | x3 = 21% [?%] | x4 = 29.5% [?%] | x5 = 31% [?%] | x6 = 33% [?%] | x7 = 35% [?%]"
+   "compendium": "Gaining, losing, or consuming Armor Charges grants stacks of Repurposed Charge.\nRepurposed Charge stacks are based on the amount of simultaneously(!) gained/lost/consumed Armor charges + 1.\nMaxes out at x7 with 6 Armor Charges simultaneously lost/spent through Kickstart or Finisher Mods.\nInitial Buff duration as well as Buff Extensions are equal to (3 seconds X Repurposed Charge Stacks gained/lost/consumed)\n Buff can be extended to a maximum of 30 seconds, maintaining the highest stack.\nExamples: Orb Pickups grant x2 (13% DR) for +6 seconds.\n Special Finisher will grant x4 (29.5% DR) for +12 seconds. Picking up an Orb afterwards will maintain x4 stacks and add +6 seconds.\nRepurposed Charge:\nGrant Damage Resist per Repurposed Charge stack, up to 35% [?%] DR at 7 stacks.\nx1 = 0% [0%] | x2 = 13.1% [?%] | x3 = 21.5% [?%] | x4 = 29.8% [?%] | x5 = 31.5% [?%] | x6 = 33.25% [?%] | x7 = 35% [3%]"
   }
  },
  {
@@ -865,7 +865,7 @@
   "pieces": 4,
   "src": {
    "bungie": "While you have Stable Resonance, continued weapon damage occasionally generates a resonance burst that damages and exhausts targets.",
-   "compendium": "While Stable Resonance is active:\nDealing 600? Weapon Damage within ? seconds of each triggers an Exhausting Blast, centered on the enemy.\nIncurs an 2? second cooldown between Exhausting Blasts.\nExhausting Blast deals ? Damage and inflicts Exhaust over 8 meters, reducing Combatant Damage Output by 25%."
+   "compendium": ">>DISABLED IN CRUCIBLE<<\nWhile Stable Resonance is active:\nDealing ~565 Weapon Damage within 10 seconds of each triggers an Exhausting Blast, centered on the enemy.\nIncurs a 3 second cooldown upon triggering. Damage dealt during the cooldown does not count for the next blast.\nDamage requirement IGNORES Power-Delta, but considers ACTUAL DAMAGE DEALT. It requires the same \"base damage\" regardless of reduced damage from PL deltas.\nExhausting Blast deals 47 Damage and inflicts Exhaust for 5 seconds over 8 meters, reducing Combatant Damage Output by 25%."
   }
  },
  {
@@ -876,7 +876,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Your health begins regenerating immediately after taking melee damage from a powerful combatant.",
-   "compendium": "Upon receiving a Melee Attack from a Miniboss+ Combatant:\nBegins Health Regeneration."
+   "compendium": "Upon receiving a Melee Attack from a Miniboss+ Combatant within 7 meters:\nBegins Health Regeneration."
   }
  },
  {
@@ -887,7 +887,7 @@
   "pieces": 2,
   "src": {
    "bungie": "After being out of combat for a moderate duration, your next final blow grants additional ammo progress and creates an Orb of Power.",
-   "compendium": "Scoring a kill spawns an Orb of Power that grants 1?% Super Energy, as well as +20% Special Ammo Progress and +20% Heavy Ammo Progress.\nIncurs a 12 second cooldown before it can retrigger."
+   "compendium": "Scoring a kill spawns an Orb of Power on the Enemy that grants 0.875% Super Energy, as well as +20% Special Ammo Progress and +20% Heavy Ammo Progress.\nIncurs a 12 second cooldown before it can retrigger."
   }
  },
  {
@@ -898,7 +898,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Fast movement builds up a charge that gradually increases your health regeneration speed. Once you are Fully Revved, sprinting grants Speed Booster.",
-   "compendium": "While Movement Speed is at least ?m/s:\nGrants a stack of Revving Up, with a maximum of 10 stacks.\nTransforms into Fully Revved at 10 stacks.\nEach Revving Up stack grants increased Critical Health Regeneration Speed. Does not affect Shields in any way.\nBy default, it takes 1.75 seconds for Critical Health to begin regenerating at a rate of 27.5%HP/s.\nAt x5 stacks, it takes 1.5 seconds to begin regenerating at a rate of ~37.5% HP/s.\nAt x10 stacks, it takes 1.25 seconds to begin regenerating at a rate of 45% HP/s\nSprinting: 5 seconds per stack, takes 45 seconds to max out regardless of speed.\nOther movement (Jumping, Falling, Sword Swinging, Sparrows) greatly accelerate the rate based on their speed, down to a minimum of 1.25 seconds per stack.\nMost easily achieved by using a Sparrow, as those reach the Movement Cap.\nWhile Movement Speed is lower than 3m/s:\nRapidly removes 4 stacks per second after a 0.5 second delay.\nWhile Fully Revved is ready:\nSprinting for 2.5 seconds grants Speed Booster.\nTriggering Speed Booster and sliding at least once grants Extended Slide Distance until death."
+   "compendium": "While Movement Speed is at least 2m/s:\nContinuous movement slowly progresses the Revving Up 10-point counter, up to a maximum of 10 stacks.\nTransforms into Fully Revved at 10 stacks.\nFailing to meet the Movement Speed criteria rapidly removes 3 stacks per second after a 0.5 second delay. Sliding and Finishers halt the decay.\nEach Revving Up stack grants increased Critical Health Regeneration Speed. \nGrants up to 0.65x Health Regeneration Delay Multiplier and 0.75x Health Refill Time Multiplier. Does not affect Shields in any way.\nBase = 1.75s Regen Delay at 30.3%HP/s | x5 stacks = 1.45s Regen Delay at 38% HP/s | x10 stacks = 1.2s Regen Delay at 40.4% HP/s\nMovement Speed > 7.5m/s (Sprinting) | 5 seconds per stack (+0.02 points every 0.1s). Requires 50 seconds of sprinting to reach 10 stacks.\nMovement Speed > 15m/s | ~1.25 seconds per stack (+0.08 points every 0.1s)\nMovement Speed > 30m/s | 0.5 seconds per stack (+0.2 points every 0.1s)\nWhile Fully Revved is ready:\nSprinting for 2.5 seconds grants Speed Booster.\nTriggering Speed Booster and sliding at least once grants Extended Slide Distance until death."
   }
  },
  {
@@ -909,7 +909,7 @@
   "pieces": 2,
   "src": {
    "bungie": "When you pick up an Orb of Power, gain a brief period of rapidly decaying damage reduction.",
-   "compendium": "On Orb of Power Pickup:\nGrants Ride Together, Die Together for 3 seconds.\nRide Together, Die Together initially grants 40% [5%] Damage Resist.\nDamage Resist scales down to ~30?% with 1.5 seconds left, further reduced to 24?% with 1 second left, decreasing down to 0% over the remaining second."
+   "compendium": "On Orb of Power Pickup:\nGrants Ride Together, Die Together for 3 seconds.\nRide Together, Die Together initially grants 40% [5%] Damage Resist.\nDamage Resist rapidly scales down over time, being most effective within the first 1.5 seconds."
   }
  },
  {
@@ -931,7 +931,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Sliding collects nearby ammo and temporarily grants enhanced reload speed and handling to your weapons.",
-   "compendium": "Upon scooting:\nPick ups Ammo Bricks within 15 meters. Will also pick up Gambit/Pale Heart Motes and Crests.\n+25 Handling and +25 Reload Speed for 10 seconds."
+   "compendium": "Upon scooting:\nPick ups Ammo Bricks within 12.7 meters. Will also pick up Gambit/Pale Heart Motes and Crests.\n+25 Handling and +25 Reload Speed for 10 seconds."
   }
  },
  {
@@ -942,7 +942,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Final blows with Jolt or against jolted combatants create Ionic Traces.",
-   "compendium": "Upon scoring a Jolt Kill or a Jolted Enemy Kill:\nCreates an Ionic Trace."
+   "compendium": "Upon scoring a Jolt Kill or a Jolted Enemy Kill within 30 meters:\nCreates an Ionic Trace."
   }
  },
  {
@@ -953,7 +953,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Dealing damage with your weapons temporarily grants enhanced sliding. Sliding provides damage resistance.",
-   "compendium": "Upon dealing Weapon Damage:\nIncreases Scoot Distance from 6.5 meters to 8.5 meters for 3? seconds.\nWhile scooting:\n50% [10%] Damage Resist (Resist x4)"
+   "compendium": "Upon dealing Weapon Damage:\nIncreases Scoot Distance from 6.5 meters to 8.5 meters for 3 seconds.\nWhile scooting:\n50% [10%] Damage Resist (Resist x4)"
   }
  },
  {
@@ -964,7 +964,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Taking damage from combatants sometimes spawns a Threadling.",
-   "compendium": "Upon receiving ? damage from Combatants or upon reaching Critical Health:\nSpawns a Threadling.\nIncurs a 5 second cooldown between Threadling spawns from damage and a 5 second cooldown between Threadlings spawns from reaching Critical Health."
+   "compendium": "Upon reaching Critical Health, or with a 20% chance every time Combatant Damage is taken:\nSpawns a Threadling.\nIncurs a 5 second cooldown between Threadling spawns from damage and a 5 second cooldown between Threadlings spawns from reaching Critical Health."
   }
  },
  {
@@ -986,7 +986,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Final blows with Light weapons grants additional grenade energy. Final blows with Dark or Kinetic weapons grants additional melee energy. Rapid final blows that alternate between Light and Darkness grant a short period of damage resistance.",
-   "compendium": "Light Weapon Kills grant 18% Grenade Energy.\nKinetic/Dark Weapon Kills grant 18% Melee Energy.\nUpon scoring a Light Weapon Kill within 10 seconds of scoring a Dark Weapon Kill, or vice versa:\nResist x3 (40% [7.5%] DR) for 5 seconds.\nRefreshable by retriggering the effect.\nBoth effects can be triggered by destroying \"destroyable entities\" as well as Constructs."
+   "compendium": "Light Weapon Kills grant 20% Grenade Energy.\nKinetic/Dark Weapon Kills grant 20% Melee Energy.\nEnergy Gains are decreased to 15% if an opposite alignment weapon kill was scored within the last 10 seconds.\nUpon scoring a Light Weapon Kill within 10 seconds of scoring a Dark Weapon Kill, or vice versa:\nResist x3 (40% [7.5%] DR) for 5 seconds.\nRefreshable by retriggering the effect.\nBoth effects can be triggered by destroying \"destroyable entities\" as well as Constructs."
   }
  },
  {
@@ -1008,7 +1008,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Defeating a powerful combatant generates Stable Resonance, which grants damage resistance and increased weapon damage for the duration.",
-   "compendium": "On Elite+ Kill:\n7% Increased Weapon Damage and Resist x2 (25% DR) for 12 seconds."
+   "compendium": ">>DISABLED IN CRUCIBLE<<\nOn Elite+ Kill:\n7% Increased Weapon Damage and Resist x2 (25% DR) for 12.5 seconds."
   }
  },
  {
@@ -1019,7 +1019,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Defeating targets with unique elemental damage grants a stacking bonus to Transcendence energy gains while Transcendence is inactive.",
-   "compendium": "Scoring a kill with each unique element grants a stack of Stack 'Em Up for 24 seconds.\nStacks up to a maximum of 5 stacks by scoring an Arc, Solar, Void, Stasis, and Strand Kill.\nBuff duration is refreshed upon gaining a stack, and cannot be refreshed once 5 stacks have been reached.\nStack 'Em Up grants x1 = 1.2% | x2 = 2.4% | x3 = 3.6% | x4 = 4.8% | x5 = 6% Light+Dark Transcendence Energy.\nGrants 18% Light+Dark Transcendence Energy after having scored kills with every element over the 5 stacks.\nBuff duration serves as a \"cooldown\", during which additional kills will not grant extra Transcendence energy nor additional stacks with the elements already used."
+   "compendium": "Scoring a kill with each unique element grants a stack of Stack 'Em Up for 23 seconds.\nStacks up to a maximum of 5 stacks by scoring an Arc, Solar, Void, Stasis, and Strand Kill.\nBuff duration is refreshed upon gaining a stack, and cannot be refreshed once 5 stacks have been reached.\nStack 'Em Up grants x1 = 1.2% | x2 = 2.4% | x3 = 3.6% | x4 = 4.8% | x5 = 6% Light+Dark Transcendence Energy.\nGrants 18% Light+Dark Transcendence Energy after having scored kills with every element over the 5 stacks.\nBuff duration serves as a \"cooldown\", during which additional kills will not grant extra Transcendence energy nor additional stacks with the elements already used."
   }
  },
  {
@@ -1041,7 +1041,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Increases mobility and grants enhanced sprint speed and slide distance.",
-   "compendium": "Passively grants +20 Mobility, increases Sprint Speed from 8 m/s to 8.5m/s, and increases Slide Distance from 6.5 meters to 8.5 meters."
+   "compendium": "Passively grants +15 Mobility, increases Sprint Speed from 8 m/s to 8.5m/s, and increases Slide Distance from 6.5 meters to 8.5 meters."
   }
  },
  {
@@ -1052,7 +1052,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Final blows while your Super is active refund Super energy when it ends.",
-   "compendium": "Upon scoring kills while in a Super Ability:\nx1 = ~5?% | x2 = ?% | x3 = ?% | x4 = ?% | x5 = ?% | x6 = ~33% Super Ability Energy once it ends.\nUpon scoring kills with Super Damage while NOT in a Super Ability:\nx1 = ~5?% | x2 = ?% | x3 = ?% | x4 = ?% | x5 = ?% | x6 = ~33% Super Ability Energy.\nSuper Ability Refund Cap is reset on Super Ability Cast or upon swaping off of Supercyclical and then reacquiring the 4 Piece Perk by changing gear."
+   "compendium": "Upon scoring kills while in a Super Ability:\n5.5% Super Energy per Kill, up to 33% Super Ability Energy once Super Ability ends.\nUpon scoring kills with Super Damage while NOT in a Super Ability:\n5.5% Super Energy per Kill, up to 33% Super Ability Energy.\nSuper Ability Refund Cap is reset on Super Ability Cast or upon swaping off of Supercyclical and then reacquiring the 4 Piece Perk by changing gear."
   }
  },
  {
@@ -1074,7 +1074,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Reloading a weapon grants it a bonus to handling and reduces incoming flinch for a short time. Weapons with the SUROS Synergy Origin Trait are granted increased range instead.",
-   "compendium": "Upon finishing a reload:\nSUROS Harmony | +30? Handling and ?% Flinch Resist for 6 seconds.\nWeapons that have the SUROS Synergy Origin Trait equipped, as well as SUROS Regime are additionally granted +15 Range. \nFor some reason, the +Range benefit's timer begins only once you are able to shoot in the reload animation instead of when the ammo is refilled.\nSUROS Harmony persists through stow, but only on the weapon that it was triggered on. \nCan be refreshed by retriggering the buff unless it is a SUROS Weapon lmao."
+   "compendium": "Upon finishing a reload:\nSUROS Harmony | +30 Handling, 0.9x ADS Duration Multiplier, and 20% Flinch Resist for 6 seconds.\nSUROS Synergy Origin Trait Weapons | +30 Handling, 0.9x ADS Duration Multiplier, and 20% Flinch Resist for 6 seconds.\nSUROS Regime | additionally granted +15 Range. \nFor some reason, the +Range benefit's timer begins only once you are able to shoot in the reload animation instead of when the ammo is refilled.\nSUROS Harmony persists through stow, but only on the weapon that it was triggered on. \nCan be refreshed by retriggering the buff unless it is a SUROS Weapon lmao."
   }
  },
  {
@@ -1107,7 +1107,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Hitting combatants with melee attacks or Sword strikes grants a stack of Initiative, giving bonus handling and reload. Stacks decay slowly over time.",
-   "compendium": "Upon scoring a Melee, Glaive Melee, or Sword Damage Instance:\nGrants a stack of Initiative for 8 seconds, up to a maximum of 5 stacks.\nInitiative grants +Handling and +Reload Speed.\nStacks decay one at a time.\nCan stack on Immune Enemies and with DoT as well, such as Sword Storm Combo, Smoke Bomb, and Scorch Ticks.\nInitiative\n+? | +? | +? | +? | +? Handling and Reload Speed"
+   "compendium": "Upon scoring a Melee, Glaive Melee, or Sword Damage Instance:\nGrants a stack of Initiative for 8 seconds, up to a maximum of 5 stacks. Stacks decay one at a time.\nCan stack on Immune Enemies and with DoT as well, such as Sword Storm Combo, Smoke Bomb, and Scorch Ticks.\nInitiative grants up to +30 Handling, 0.85x Handling Duration Multiplier, +30 Reload Speed, and 0.85x Reload Duration Multiplier at 5 stacks.\nInitiative\n+6 | +12 | +18 | +24 | +30 Handling and Reload Speed\n0.97x | 0.94x | 0.91x | 0.88x | 0.85x Handling and Reload Duration Multipliers"
   }
  },
  {
@@ -1118,7 +1118,7 @@
   "pieces": 4,
   "src": {
    "bungie": "After collecting a Void breach, your next final blow with a Void weapon triggers a detonation. The detonation is more powerful if it is triggered quickly after collecting a Void breach.",
-   "compendium": "On Void Breach Pickup:\nGrants Techeun's Clairvoyance for 7 seconds.\nThe next Void Weapon Kill consumes Techeun's Clairvoyance to trigger a Potent Void Detonation.\nPotent Void Detonation deals up to 173 [?] Damage over 5 meters.\nOn Techeun's Clairvoyance timer expiry:\nDowngrades to Techeun's Foresight.\nThe next Void Weapon Kill consumes Techeun's Foresight to trigger a Void Detonation.\nVoid Detonation deals 87 [?] Damage over 3 meters."
+   "compendium": "On Void Breach Pickup:\nGrants Techeun's Clairvoyance for 7 seconds.\nThe next Void Weapon Kill consumes Techeun's Clairvoyance to trigger a Potent Void Detonation.\nPotent Void Detonation deals up to 173 [?] Damage over 6 meters.\nOn Techeun's Clairvoyance timer expiry:\nDowngrades to Techeun's Foresight.\nThe next Void Weapon Kill consumes Techeun's Foresight to trigger a Void Detonation.\nVoid Detonation deals 87 [?] Damage over 3 meters."
   }
  },
  {
@@ -1151,7 +1151,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Defeating a powerful combatant with a finisher grants you Special ammo progress and replenishes a small amount of health.",
-   "compendium": "On Elite+ Finisher:\nRestores 32 HP and +16% Special Ammo Progress."
+   "compendium": "On Elite+ Finisher:\nRestores 30 HP and +16% Special Ammo Progress."
   }
  },
  {
@@ -1162,7 +1162,7 @@
   "pieces": 4,
   "src": {
    "bungie": "Gain increasing damage resistance when you deal damage or land final blows. Finishers grant accelerated progress. At max stacks, the recharge rate of your abilities is also increased.",
-   "compendium": "Each damage instance scored grants a stack of Truth, up to a maximum of x999 stacks. wherein it gets renamed to Power.\nKills and Finishers grant many more stacks, although it seems to have different gains depending on the stack amount.\nKills tend to be within 20-35 stacks. Finishers tend to give around 60-90 stacks. \nALL stacks are removed on death.\nTruth grants Damage Resist per stack, up to 15% DR at maximum.\n250 = 3.75% | 500 = 7.5% | 750 = 10% | 999 = 15% Damage Resist\nTruth to Power Effect at x999 stacks:\n+50% Additional Base Grenade, and Melee Regeneration Rate.\n+35% Additional Base Class Regeneration Rate\n15% Damage Resist."
+   "compendium": "Each damage instance scored grants a stack of Truth, up to a maximum of x999 stacks. wherein it gets renamed to Power.\nKills randomly give between 20 – 35 stacks. Finishers grant an additional +60 stacks. \nALL stacks are removed on death.\nTruth grants Damage Resist per stack, up to 15% [10%] DR at maximum.\n250 = 3.75% | 500 = 7.5% | 750 = 10% | 999 = 15% Damage Resist\nTruth to Power Effect at x999 stacks:\n+50% Additional Base Grenade, Melee, and Class Ability Regeneration Rate.\n15% [10%] Damage Resist."
   }
  },
  {
@@ -1184,7 +1184,7 @@
   "pieces": 2,
   "src": {
    "bungie": "Picking up ammo, Orbs of Power, Elemental pickups, or destroying a Strand Tangle grants stacks of Untold Greed, slightly reducing damage taken and providing reload speed to equipped weapons. When your shields are broken, some stacks are lost.",
-   "compendium": "Upon picking up an Ammo Brick, an Orb of Power, on Elemental Pickup, or destroying a Tangle:\nGrants a stack of Untold Greed, up to a maximum of 100 stacks.\nUpon reaching Critical Health:\nRemoves 10 stacks.\nUntold Greed:\nUp to +? Reload Speed and 15% Damage Resist at x25 stacks.\nx5 = 6% DR | x10 = 9% DR | x15 = 11% DR | x20 = 13% DR | x25+ = 15% DR"
+   "compendium": "Upon picking up an Ammo Brick, an Orb of Power, on Elemental Pickup, or destroying a Tangle:\nGrants a stack of Untold Greed, up to a maximum of 100 stacks.\nUpon reaching Critical Health:\nRemoves 5 stacks. \nUntold Greed:\nUp to +50 Reload Speed and 15% Damage Resist at x25 stacks.\nx5 = +19 Reload, 6% DR | x10 = +31 Reload, 9% DR | x15 = +37 Reload, 11% DR | x20 = +44 Reload, 13% DR | x25+ = +50 Reload, 15% DR"
   }
  },
  {
@@ -1195,7 +1195,7 @@
   "pieces": 2,
   "src": {
    "bungie": "As your health gets lower, your weapons gain increased stability and handling. Weapon final blows while your shields are depleted heal you.",
-   "compendium": "As Shield HP drops, initially triggering at ? Shield HP, maxing out in effect at ? Shield HP:\nLinearly? grants up to +? Stability and +? Handling\nWhile at Critical Health:\nWeapon Kills restore 30HP.\nIncurs a 5 second cooldown between triggers."
+   "compendium": "Grants up to +40 Stability and +40 Handling as Shields and Health are lowered.\n50% Shields = +10 Stability and Handling | 0% Shields (Critical) = +20 | 50% Health = +30 | 1 HP = +40\nWhile at <10% Shields:\nWeapon Kills restore 30HP.\nIncurs a 5 second cooldown between triggers."
   }
  },
  {

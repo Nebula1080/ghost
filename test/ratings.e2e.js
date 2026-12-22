@@ -8,9 +8,9 @@ const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Applicat
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
 const url = 'file://' + path.join(root, 'dist/index.html').split(path.sep).join('/');
 const fails = []; const ok = m => console.log('  ok  ', m); const fail = m => { fails.push(m); console.log('  FAIL', m); };
-const reed = pg => pg.evaluate(() => { const c = [...document.querySelectorAll('#panes .card')].find(x => /Reed's Regret/.test(x.textContent)); return c ? c.querySelector('.rate')?.textContent.trim() : null; });
+const reed = pg => pg.evaluate(() => { const c = [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001'); return c ? c.querySelector('.rate')?.textContent.trim() : null; });
 const openReed = async pg => {
-  const h = await pg.evaluateHandle(() => [...document.querySelectorAll('#panes .card')].find(x => /Reed's Regret/.test(x.textContent)));
+  const h = await pg.evaluateHandle(() => [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001'));
   await h.asElement().click(); await pg.waitForTimeout(700);
 };
 (async () => {
@@ -23,7 +23,7 @@ const openReed = async pg => {
   const card0 = await reed(pg);
   /^\d+/.test(card0 || '') ? ok('cards show the rating (' + card0 + ')') : fail('card rating missing: ' + card0);
   // the total on a card opens the breakdown, not the item panel
-  await pg.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => /Reed's Regret/.test(x.textContent)).querySelector('.rate[data-rbd]').click());
+  await pg.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001').querySelector('.rate[data-rbd]').click());
   await pg.waitForTimeout(400);
   const bd = await pg.evaluate(() => ({ modal: document.querySelector('#modal').classList.contains('open') && !!document.querySelector('#modalBox .rbd .rtot'), drawer: document.querySelector('#drawer').classList.contains('open'), parts: document.querySelectorAll('#modalBox .rwhy').length }));
   bd.modal && !bd.drawer && bd.parts === 3 ? ok('clicking the card rating opens the breakdown panel only') : fail('card rating click ' + JSON.stringify(bd));
@@ -108,7 +108,7 @@ const openReed = async pg => {
   fs.writeFileSync(hostile, fs.readFileSync(fx[0], 'utf8').replace(/Firing Line/g, '<img src=x onerror=window.__y=1>'));
   await pg.setInputFiles('#file', [hostile]); await pg.waitForTimeout(900);
   const m = await pg.$('#modal.open'); if (m) await pg.click('#modal [data-close]').catch(() => {});
-  await pg.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => /Reed's Regret/.test(x.textContent))?.querySelector('.rate[data-rbd]')?.click());
+  await pg.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001')?.querySelector('.rate[data-rbd]')?.click());
   await pg.waitForTimeout(400);
   const inert = await pg.evaluate(() => ({ y: window.__y, imgs: document.querySelectorAll('#modalBox img[onerror], #drawer img[onerror]').length, text: document.querySelector('#modalBox')?.textContent.includes('<img src=x') }));
   !inert.y && !inert.imgs && inert.text ? ok('hostile perk names in the breakdown stay text') : fail('breakdown renders markup ' + JSON.stringify(inert));
@@ -142,11 +142,11 @@ const openReed = async pg => {
   await pp.fill('#rq', 'triple tap'); await pp.waitForTimeout(400);
   await pp.selectOption('#ratings .rrow[data-k="tripletap"] [data-pm="p"]', 'F'); await pp.waitForTimeout(500);
   await pp.click('#rClose'); await pp.waitForTimeout(400);
-  await pp.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => /Reed's Regret/.test(x.textContent))?.scrollIntoView());
+  await pp.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001')?.scrollIntoView());
   await openReed(pp);
   await pp.keyboard.press('Escape'); await pp.waitForTimeout(300);
-  await pp.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => /Reed's Regret/.test(x.textContent)).querySelector('.rate[data-rbd]')?.scrollIntoView({ block: 'center' }));
-  const rb = await pp.evaluate(() => { const r = [...document.querySelectorAll('#panes .card')].find(x => /Reed's Regret/.test(x.textContent)).querySelector('.rate[data-rbd]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await pp.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001').querySelector('.rate[data-rbd]')?.scrollIntoView({ block: 'center' }));
+  const rb = await pp.evaluate(() => { const r = [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001').querySelector('.rate[data-rbd]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
   await pp.touchscreen.tap(rb[0], rb[1]); await pp.waitForTimeout(500);
   const psheet = await pp.evaluate(() => { const b = document.querySelector('#modalBox'); const r = b.getBoundingClientRect(); return { open: document.querySelector('#modal').classList.contains('open') && !!b.querySelector('.rbd'), bottom: Math.round(innerHeight - r.bottom), drawer: document.querySelector('#drawer').classList.contains('open') }; });
   psheet.open && !psheet.drawer && psheet.bottom <= 2 ? ok('phone: tapping the rating opens the breakdown as a bottom sheet') : fail('phone breakdown ' + JSON.stringify(psheet));
