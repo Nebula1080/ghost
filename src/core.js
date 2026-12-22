@@ -1265,23 +1265,25 @@ const Core = (() => {
     return out;
   }
   // every piece of a build with its text: { g: group, slot, n: name, label, it?, parts }
-  function buildPieces(b, defs, byId) {
+  // lite: without the description texts (Core.fillSearch grades thousands of drafts and only needs the pieces)
+  function buildPieces(b, defs, byId, lite = false) {
+    const text = lite ? () => [] : pieceText;
     const out = []; const sc = subOf(b, defs);
     out.subEl = b.el;
     if (sc) {
       const SEC_L = { super: 'Super', classAbility: 'Class ability', movement: 'Movement', melee: 'Melee', grenade: 'Grenade', aspects: 'Aspect', fragments: 'Fragment' };
       // an ability's own element (Prismatic borrows abilities from the other subclasses)
       const elOf = (k, n) => b.el !== 'prism' ? b.el : Object.entries(defs.sub[b.cls] || {}).find(([e, s]) => e !== 'prism' && (s.s[k] || []).some(x => x.n === n))?.[0] || '';
-      for (const k of SUB_SINGLE) { const a = findSub(sc, k, b.sub?.[k]); if (a) out.push({ g: 'subclass', slot: k, n: a.n, label: SEC_L[k], el: elOf(k, a.n), parts: pieceText(a.n, defs, a.d) }); }
-      for (const k of ['aspects', 'fragments']) for (const h of b.sub?.[k] || []) { const a = findSub(sc, k, h); if (a) out.push({ g: 'subclass', slot: k, n: a.n, label: SEC_L[k], st: a.st, parts: pieceText(a.n, defs, a.d) }); }
-      for (const a of subList(sc, 'transcendence')) out.push({ g: 'subclass', slot: 'transcendence', n: a.n, label: 'Transcendence', parts: pieceText(a.n, defs, a.d) });
+      for (const k of SUB_SINGLE) { const a = findSub(sc, k, b.sub?.[k]); if (a) out.push({ g: 'subclass', slot: k, n: a.n, label: SEC_L[k], el: elOf(k, a.n), parts: text(a.n, defs, a.d) }); }
+      for (const k of ['aspects', 'fragments']) for (const h of b.sub?.[k] || []) { const a = findSub(sc, k, h); if (a) out.push({ g: 'subclass', slot: k, n: a.n, label: SEC_L[k], st: a.st, parts: text(a.n, defs, a.d) }); }
+      for (const a of subList(sc, 'transcendence')) out.push({ g: 'subclass', slot: 'transcendence', n: a.n, label: 'Transcendence', parts: text(a.n, defs, a.d) });
     }
     const itemPieces = (it, slot, g) => {
       const label = g === 'weapon' ? { kinetic: 'Kinetic', energy: 'Energy', power: 'Power' }[slot] : { head: 'Helmet', arms: 'Arms', chest: 'Chest', legs: 'Legs', class: 'Class item' }[slot];
       const sk = sockets(it, defs);
       const perks = g === 'weapon' ? [...sk.intrinsic, ...sk.exotic, ...sk.cols.flatMap(c => c.perks.filter(p => p.s && c.ty !== 'b' && c.ty !== 'm')), ...sk.catalyst.filter(p => p.s)] : [...sk.exotic];
       const parts = [];
-      for (const p of perks) for (const [src, t] of pieceText(p.n, defs, null, it.kind, intrinsicHash(it, p.n, defs))) parts.push([`${p.n} · ${src}`, t]);
+      for (const p of perks) for (const [src, t] of text(p.n, defs, null, it.kind, intrinsicHash(it, p.n, defs))) parts.push([`${p.n} · ${src}`, t]);
       if (g === 'weapon' && /exotic/i.test(it.rarity) && !perks.length && defs?.dcx?.[norm(it.name)]) parts.push(['Data Compendium', stripTags(defs.dcx[norm(it.name)])]);
       out.push({ g, slot, n: it.name, label, it, parts });
     };
@@ -1291,7 +1293,7 @@ const Core = (() => {
     const setN = {};
     for (const s of A_SLOTS) { const it = byId?.get(b.a?.[s]?.id); const si = it && defs?.as?.[it.hash]; if (si != null) setN[si] = (setN[si] || 0) + 1; }
     for (const [si, n] of Object.entries(setN)) for (const p of defs.sets[si]?.p || []) if (n >= p.c) out.push({ g: 'armor', slot: 'set', n: p.n, label: `${defs.sets[si].n} · ${p.c}-piece bonus`, parts: [['Bungie', p.d]] });
-    for (const s of A_SLOTS) for (const n of (b.mods?.[s] || []).filter(n => n && n !== MOD_NONE && !modLocked(n, defs))) out.push({ g: 'mod', slot: s, n, label: 'Armor mod', parts: pieceText(n, defs, null, 'armor') });
+    for (const s of A_SLOTS) for (const n of (b.mods?.[s] || []).filter(n => n && n !== MOD_NONE && !modLocked(n, defs))) out.push({ g: 'mod', slot: s, n, label: 'Armor mod', parts: text(n, defs, null, 'armor') });
     // artifact perks (one artifact per build)
     const art = artOf(b, defs);
     for (const h of b.art || []) { const p = art?.p.find(x => x[0] === h); if (p) out.push({ g: 'artifact', slot: 'artifact', n: p[1], label: `${art.n} · tier ${p[2]}`, parts: p[3] ? [['Bungie', p[3]]] : [] }); }
@@ -1643,6 +1645,17 @@ const Core = (() => {
     const m = (fg.cells.m || []).some(x => x.state === 'strong' || x.state === 'good'), mv = !fg.cells.m ? '' : m ? ' Holds up when the boss moves.' : ' Struggles when the boss moves.';
     return `${st === 'strong' ? 'Strong' : 'Good'} in ${where}.${crit}${mv}`;
   }
+  // a piece whose own effects can't run here is off; one that waits for something nothing here provides keeps ph.idle
+  function idleRule(v, mine, me, own, ev, nRest, ix, subEl) {
+    const ph = ix?.ph;
+    if (own.length && !own.some(f => f.ok)) { v.off = true; v.note ||= 'its effects aren’t active in this build'; }
+    else if (ph && !v.off && nRest >= ph.settled && mine.g !== 'weapon' && mine.g !== 'mod' && !ev.links.some(l => l.to === me)) {
+      // what it builds on (a buff, debuff or object it uses or changes) that nothing here provides
+      const nat = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && n === subEl); };
+      const g = own.find(f => f.ok && CONSUME.has(f.e.do) && ['buff', 'debuff', 'object'].includes(ix?.t?.[f.e.t]?.kind) && !nat(f.e.t) && !ph.always.includes(f.e.t)
+        && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { v.base *= ph.idle; v.role = Math.min(0, v.role); v.note ||= `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
+    }
+  }
   // how well one candidate piece fits the rest of the build (picker suggestions):
   //   score = strength + purpose + links. Links: element terms 2, others 1, once per term and role, halved for every
   //   other piece that already provides the term (a fifth source of scorch goes unnoticed); +2 per effect of another
@@ -1666,13 +1679,7 @@ const Core = (() => {
     const own = ev.fx.filter(f => f.key && f.i === me); mine.fxOk = own.filter(f => f.ok && PROVIDE.has(f.e.do)).map(f => f.e);
     const v = pieceWorth(mine, rest, ix, defs, role, copies, size);
     if (mine.g === 'mod' && modRule(mine.n, ix)?.orbheal) { const oh = orbHealer(all, ev, me); if (oh) { v.base *= 0.4; v.note ||= `${oh.n} already heals you on Orb pickups`; } }
-    if (own.length && !own.some(f => f.ok)) { v.off = true; v.note ||= 'its effects aren’t active in this build'; }
-    else if (ph && !v.off && rest.length >= ph.settled && mine.g !== 'weapon' && mine.g !== 'mod' && !ev.links.some(l => l.to === me)) {
-      // what it builds on (a buff, debuff or object it uses or changes) that nothing here provides
-      const nat = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && n === subEl); };
-      const g = own.find(f => f.ok && CONSUME.has(f.e.do) && ['buff', 'debuff', 'object'].includes(ix?.t?.[f.e.t]?.kind) && !nat(f.e.t) && !ph.always.includes(f.e.t)
-        && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { v.base *= ph.idle; v.role = Math.min(0, v.role); v.note ||= `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
-    }
+    idleRule(v, mine, me, own, ev, rest.length, ix, subEl);
     if (v.off) v.base = v.role = links = 0;
     const r1 = x => Math.round(x * 10) / 10; const seen = new Set();
     return { score: Math.max(0, Math.round(v.base + v.role + links)), fit: { tier: v.tier, base: r1(v.base), role: r1(v.role), links: r1(links), note: v.note },
@@ -2331,6 +2338,169 @@ const Core = (() => {
     return out;
   }
 
+  // ---------- Finish this build: fill every empty slot from the vault ----------
+  // Whatever the build already holds stays. The rest is searched as a whole, not slot by slot: a small beam of drafts
+  // goes through exotic armor, Super, weapons, aspects, abilities and fragments, each draft graded by fillGrade, then a
+  // polish pass retries every slot it filled, so an early pick can't trap the result. Legendary armor follows the
+  // purpose's stat plan (ph.statPlan) and set bonuses; artifact perks and mods come last, inside the game's limits.
+  const FILL = { beam: 6, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 5 }, link: 0.6, mod: 0.5 };
+  const isExo = it => /exotic/i.test(it?.rarity || '');
+  const fillClone = b => ({ ...b, sub: { ...b.sub, aspects: [...(b.sub?.aspects || [])], fragments: [...(b.sub?.fragments || [])] }, w: { ...b.w }, a: { ...b.a }, mods: Object.fromEntries(A_SLOTS.map(s => [s, [...(b.mods?.[s] || [])]])), art: [...(b.art || [])] });
+  // one number for a whole build: piece strength and purpose, jobs covered, boss damage, links, minus clashes
+  function fillGrade(b, defs, byId, ix) {
+    const P = buildPieces(b, defs, byId, true), ph = ix?.ph, role = roleOf(b.role, ix), size = b.size || ''; if (!ph) return { v: 0 };
+    const ev = ixEval(P, ix, defs, b.el); let v = 0;
+    const byI = new Map(); for (const f of ev.fx) if (f.key) { if (!byI.has(f.i)) byI.set(f.i, []); byI.get(f.i).push(f); }
+    P.forEach((p, i) => { p.fxOk = (byI.get(i) || []).filter(f => f.ok && PROVIDE.has(f.e.do)).map(f => f.e); });
+    P.forEach((p, i) => {
+      const w = pieceWorth(p, P.filter(q => q !== p), ix, defs, role, 0, size); idleRule(w, p, i, byI.get(i) || [], ev, P.length - 1, ix, b.el);
+      if (w.off) return;
+      v += Math.max(0, w.base + w.role) * (p.g === 'mod' ? FILL.mod : 1);
+      if (p.g === 'weapon' && p.it?.rating != null) v += p.it.rating / 25;       // the better roll, up to 4 points
+    });
+    for (const k of ev.keys) v += (k.el ? 2 : 1) * FILL.link * Math.min(3, k.u.length);
+    const jb = buildJobs(P, ev, ix, defs, role);
+    for (const j of jb?.jobs || []) v += j.need ? j.state === 'have' ? FILL.jobNeed : j.state === 'light' ? FILL.jobLight : 0 : j.state === 'have' ? FILL.jobExtra : 0;
+    v -= (jb?.notes.length || 0) * FILL.note;
+    const fg = buildFights(P, ix, defs, size);
+    if (fg) { const all = [...fg.cells.c, ...fg.cells.f, ...fg.cells.m]; v += all.reduce((n, x) => n + x.v, 0) / all.length * (FILL.fight[role] ?? 2); }
+    for (const p of P) if (p.st) for (const [k, n] of Object.entries(p.st)) v += n * 0.05 * (ph.statPlan?.[role]?.[k]?.[1] || 0);
+    return { v, pieces: P, ev, jobs: jb, fights: fg };
+  }
+  // the slots a build still has open: ['sub:super', 'w:power', 'a:head', 'art', 'mods', …]
+  function fillOpen(b, defs) {
+    const out = []; const sc = subOf(b, defs);
+    if (sc) { for (const k of SUB_SINGLE) if (!b.sub?.[k] && subList(sc, k).length) out.push('sub:' + k);
+      if ((b.sub?.aspects || []).length < Math.min(2, subList(sc, 'aspects').length)) out.push('sub:aspects');
+      if ((b.sub?.aspects || []).length < 2 || (b.sub?.fragments || []).length < fragSlots(b, defs)) out.push('sub:fragments'); }
+    for (const s of W_SLOTS) if (!b.w?.[s]) out.push('w:' + s);
+    for (const s of A_SLOTS) if (!b.a?.[s]) out.push('a:' + s);
+    if (A_SLOTS.some(s => modLayout(b.a?.[s]?.hash, defs).some(([, c], i) => (c === 'g' || c === 's') && !b.mods?.[s]?.[i]))) out.push('mods');
+    if ((defs?.artp || []).length && (b.art || []).length < ART_MAX) out.push('art');
+    return out;
+  }
+  // generator: yields { done, total } while it works, returns { b: the finished draft, empty: [slots nothing fits], stats }
+  function* fillSearch(b0, items, defs, ix) {
+    const ph = ix?.ph, role = roleOf(b0.role, ix), byId = new Map(items.map(it => [it.id, it])); const base = normBuild(fillClone(b0), defs); const sc = subOf(base, defs);
+    const ref = it => ({ id: it.id, hash: it.hash, name: it.name });
+    const usable = items.filter(it => it.tag !== 'junk' && it.tag !== 'infuse');
+    const plan = ph?.statPlan?.[role] || ph?.statPlan?.[''] || {}; const tgt = ARMOR3.map(k => plan[k] || [100, 0.5]);
+    // the further a stat is below its target the more a point is worth; points past it count a little, never past 200
+    const statVal = st => { let n = 0; for (let i = 0; i < 6; i++) { const [t, w] = tgt[i], x = Math.max(0, Math.min(OPT_CAP, st[i])); const m = 1 - Math.min(x, t) / t; n += w * t * (1 - m * m) + 0.12 * Math.max(0, x - t); } return n; };
+    let steps = 0; const total = 9; const tick = () => ({ done: ++steps, total });
+    const grade = b => fillGrade(b, defs, byId, ix).v;
+    // ---- candidates
+    const worth = (p, r = role) => { const w = pieceWorth(p, [], ix, defs, r); return w.base + w.role; };
+    const wPool = Object.fromEntries(W_SLOTS.map(s => {
+      const best = new Map(); for (const it of usable) if (it.kind === 'weapon' && weaponSlot(it) === s) { const o = best.get(it.hash); if (!o || (it.rating ?? -1) > (o.rating ?? -1)) best.set(it.hash, it); }
+      const l = [...best.values()].map(it => ({ it, v: worth({ g: 'weapon', slot: s, n: it.name, it }) + (it.rating ?? 0) / 25 })).sort((x, y) => y.v - x.v);
+      const ty = new Set(); return [s, l.filter((x, i) => { const k = x.it.type + isExo(x.it), first = !ty.has(k); ty.add(k); return i < 16 || first; }).map(x => x.it)];
+    }));
+    const mine = usable.filter(it => it.kind === 'armor' && (norm(it.equippable || '') === base.cls || !it.equippable || /^any$/i.test(it.equippable)));
+    const opt = new Map(mine.map(it => [it.id, optPiece(it, defs)]).filter(x => x[1]));
+    const pieceVal = it => { const o = opt.get(it.id); return o ? o.st.reduce((n, v, i) => n + v * tgt[i][1], 0) : -1; };
+    const locA = A_SLOTS.map(s => byId.get(base.a[s]?.id)).filter(Boolean), exoLocked = locA.some(isExo);
+    const xPool = exoLocked ? [] : (() => { const best = new Map(); for (const it of mine) if (isExo(it) && !base.a[armorSlot(it)]) { const o = best.get(it.hash); if (!o || pieceVal(it) > pieceVal(o)) best.set(it.hash, it); }
+      return [...best.values()].map(it => ({ it, v: worth({ g: 'armor', slot: armorSlot(it), n: it.name, it }) })).sort((x, y) => y.v - x.v).slice(0, 16).map(x => x.it); })();
+    // ---- moves: every way to fill one slot of a draft
+    const setSub = (k, h) => b => { const c = fillClone(b); c.sub[k] = h; return c; };
+    const setW = (s, it) => b => { if (isExo(it) && W_SLOTS.some(o => o !== s && isExo(byId.get(b.w[o]?.id)))) return null; const c = fillClone(b); c.w[s] = ref(it); return c; };
+    const setX = it => b => { const c = fillClone(b); for (const s of A_SLOTS) if (!base.a[s]) delete c.a[s]; c.a[armorSlot(it)] = ref(it); return c; };
+    const aspL = subList(sc, 'aspects').map(a => a.h), keepA = base.sub.aspects;
+    const aspSets = keepA.length >= 2 ? [] : keepA.length ? aspL.filter(h => !keepA.includes(h)).map(h => [...keepA, h]) : aspL.flatMap((h, i) => aspL.slice(i + 1).map(g => [h, g]));
+    const setAsp = l => b => { const c = fillClone(b); c.sub.aspects = l; c.sub.fragments = c.sub.fragments.slice(0, Math.max(keepF.length, fragSlots(c, defs))); return c; };
+    const keepF = base.sub.fragments, frL = subList(sc, 'fragments').map(a => a.h);
+    const stages = [];
+    if (xPool.length) stages.push(['x', xPool.map(setX)]);
+    for (const k of ['super']) if (sc && !base.sub[k]) stages.push([k, subList(sc, k).map(a => setSub(k, a.h))]);
+    if (sc && aspSets.length) stages.push(['aspects', aspSets.map(setAsp)]);
+    for (const s of ['power', 'energy', 'kinetic']) if (!base.w[s] && wPool[s].length) stages.push(['w' + s, wPool[s].map(it => setW(s, it))]);
+    for (const k of ['classAbility', 'grenade', 'melee', 'movement']) if (sc && !base.sub[k]) stages.push([k, subList(sc, k).map(a => setSub(k, a.h))]);
+    let beam = [{ b: base, v: grade(base) }];
+    const spread = Math.ceil(stages.length / 4) || 1;
+    for (let n = 0; n < stages.length; n++) {
+      const next = []; let c = 0;
+      for (const d of beam) for (const mv of stages[n][1]) { const x = mv(d.b); if (x) next.push({ b: x, v: grade(x) }); if (++c % 12 === 0) yield { done: steps, total }; }
+      if (!next.length) continue; next.sort((x, y) => y.v - x.v);
+      // keep different exotics alive for as long as weapons are still open: at most two drafts per exotic + Super
+      const seen = {}; beam = next.filter(d => { const k = A_SLOTS.map(s => d.b.a[s]?.hash).join() + d.b.sub.super; return (seen[k] = (seen[k] || 0) + 1) <= (n < stages.length - 4 ? 2 : FILL.beam); }).slice(0, FILL.beam);
+      if ((n + 1) % spread === 0 && steps < 4) yield tick();
+    }
+    steps = 4;
+    // ---- fragments: one at a time, the best next one
+    function* frags(d) {
+      let cur = d;
+      while (sc && cur.b.sub.fragments.length < fragSlots(cur.b, defs)) {
+        let best = null; for (const h of frL) { if (cur.b.sub.fragments.includes(h)) continue; const c = fillClone(cur.b); c.sub.fragments.push(h); const v = grade(c); if (!best || v > best.v) best = { b: c, v }; }
+        yield { done: steps, total }; if (!best) break; cur = best;
+      }
+      return cur;
+    }
+    const fin = []; for (const d of beam.slice(0, 3)) fin.push(yield* frags(d)); yield tick();
+    let cur = fin.sort((x, y) => y.v - x.v)[0];
+    // ---- polish: retry every slot this search filled until nothing improves
+    for (let pass = 0; pass < 2; pass++) { const was = cur.v;
+      for (const [, mvs] of stages) for (const mv of mvs) { let x = mv(cur.b); if (!x) continue; let v = grade(x); yield { done: steps, total };
+        if (sc && x.sub.fragments.length < fragSlots(x, defs)) { if (v < cur.v - 25) continue; const f = yield* frags({ b: x, v }); x = f.b; v = f.v; }
+        if (v > cur.v + 0.01) cur = { b: x, v }; }
+      for (let i = keepF.length; i < cur.b.sub.fragments.length; i++) for (const h of frL) { if (cur.b.sub.fragments.includes(h)) continue; const c = fillClone(cur.b); c.sub.fragments[i] = h; const v = grade(c); if (v > cur.v + 0.01) cur = { b: c, v }; }
+      yield { done: steps, total }; if (cur.v <= was + 0.01) break; }
+    yield tick();
+    // ---- legendary armor: the best stats for the plan, plus set bonuses this build can use
+    const b = cur.b; const openA = A_SLOTS.filter(s => !b.a[s]); const pcs = () => buildPieces(b, defs, byId, true);
+    if (openA.length) {
+      const P = pcs(); const bonus = new Map(); const setOf = it => defs?.as?.[it.hash];
+      const setVal = (si, n) => { const k = si + ':' + n; if (!bonus.has(k)) bonus.set(k, (defs.sets?.[si]?.p || []).filter(p => n >= p.c).reduce((t, p) => t + 2 * fitScore({ g: 'armor', slot: 'set', n: p.n, label: '', parts: [] }, P, ix, defs, role).score, 0)); return bonus.get(k); };
+      const st0 = [0, 0, 0, 0, 0, 0], n0 = {};
+      for (const s of A_SLOTS) { const it = byId.get(b.a[s]?.id), o = it && (opt.get(it.id) || optPiece(it, defs)); if (o) o.st.forEach((v, i) => { st0[i] += v; }); if (it && setOf(it) != null) n0[setOf(it)] = (n0[setOf(it)] || 0) + 1; }
+      for (const h of b.sub.fragments) for (const [k, v] of Object.entries(findSub(sc, 'fragments', h)?.st || {})) { const i = ARMOR3.indexOf(k); if (i >= 0) st0[i] += v; }
+      const val = d => { let n = statVal(d.st); for (const si in d.n) n += setVal(si, d.n[si]); return n; };
+      let ds = [{ st: st0, n: n0, ids: [] }];
+      for (const s of openA) {
+        const l = mine.filter(it => !isExo(it) && armorSlot(it) === s && opt.has(it.id)).map(it => [it, pieceVal(it)]).sort((x, y) => y[1] - x[1]); const per = {};
+        const pool = l.filter(([it], i) => { const k = setOf(it) ?? '-'; per[k] = (per[k] || 0) + 1; return i < 30 || per[k] <= 2; }).map(x => x[0]);
+        yield { done: steps, total }; if (!pool.length) { ds = ds.map(d => ({ ...d, ids: [...d.ids, null] })); continue; }
+        ds = ds.flatMap(d => pool.map(it => { const x = { st: d.st.map((v, i) => v + opt.get(it.id).st[i]), n: { ...d.n }, ids: [...d.ids, it] }; const k = setOf(it); if (k != null) x.n[k] = (x.n[k] || 0) + 1; x.v = val(x); return x; })).sort((x, y) => y.v - x.v).slice(0, 120);
+      }
+      openA.forEach((s, i) => { if (ds[0].ids[i]) b.a[s] = ref(ds[0].ids[i]); });
+    }
+    yield tick();
+    // ---- artifact: the best perks for the free slots (of the chosen artifact, or the one that helps most)
+    if (b.art.length < ART_MAX && defs?.artp?.length) {
+      const P = pcs(); let best = null;
+      // an artifact perk that works against a piece already here (ph.clash) is left out
+      const fights = (n, ps) => (ph?.clash || []).some(c => [[c.a, c.b], [c.b, c.a]].some(([x, y]) => typeof x === 'string' && x === norm(n) && ps.some(p => isPiece(p, y))));
+      for (const a of b.artA ? [artOf(b, defs)].filter(Boolean) : defs.artp) { const keep = b.art.map(h => a.p.find(p => p[0] === h)).filter(Boolean), r = artBest(a, P, ix, defs, role, b.size || ''); const l = keep.slice(); let n = 0;
+        for (const x of r.perks.filter(x => x.score > 0).sort((p, q) => q.score - p.score || p.p[2] - q.p[2])) if (!l.includes(x.p) && artFits([...l, x.p]) && !fights(x.p[1], P)) { l.push(x.p); n += x.score; }
+        if (n && (!best || n > best.n)) best = { a, l, n }; yield { done: steps, total }; }
+      if (best) { b.artA = best.a.h; b.art = artValid(best.l.map(p => p[0]), best.a); }
+    }
+    yield tick();
+    // ---- mods: a stat mod for the stat that gains most, then the best slot mods that still fit the armor's energy
+    const gain = (st, m) => { const x = st.slice(); for (const [k, v] of Object.entries(m)) { const i = ARMOR3.indexOf(k); if (i >= 0) x[i] += v; } return statVal(x) - statVal(st); };
+    const dead = n => modLocked(n, defs) || /deprecated|no longer functions/i.test(plugOf(n, defs, 'armor')?.[2] || '');
+    const live = {}; const modsOf = (s, c) => live[c === 's' ? s : c] ||= modsFor(s, defs, c).filter(m => !/^empty|^default/i.test(m[0]) && !dead(m[0]));
+    for (const s of A_SLOTS) {
+      const it = byId.get(b.a[s]?.id); if (!it) continue;
+      const pt = armorParts(it, defs, s), lay = pt.lay, cap = it.energy ?? 10; const cur2 = lay.map((_, i) => b.mods[s]?.[i] ?? null);
+      const cost = n => n && n !== MOD_NONE ? modCost(n, s, defs) : 0; let left = cap - cur2.reduce((n, m) => n + cost(m), 0);
+      const now = () => ARMOR3.map(k => buildStats({ ...b, mods: { ...b.mods, [s]: cur2 } }, defs, byId).stats[k].total);
+      for (const [i, [, c]] of lay.entries()) { if (cur2[i] || !'gta'.includes(c)) continue; const st = now(); if (c !== 't') for (const [k, v] of Object.entries(pt.inserted[i] ? modStatsOn(pt.inserted[i], s, pt.base, defs) : {})) st[ARMOR3.indexOf(k)] -= v;
+        const l = modsOf(s, c).filter(m => m[1] <= left && (c !== 't' || tuneFits(m[0], it))).map(m => [m, gain(st, modStatsOn(m[0], s, pt.base, defs))]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1] || x[0][1] - y[0][1]);
+        if (l.length) { cur2[i] = l[0][0][0]; left -= l[0][0][1]; } }
+      b.mods[s] = cur2;
+      for (const [i, [, c]] of lay.entries()) { if (cur2[i] || c !== 's') continue; const P = pcs(); const cnt = n => cur2.filter(m => m === n).length;
+        const l = modsOf(s, 's').filter(m => m[1] <= left).map(m => [m, pieceWorth({ g: 'mod', slot: s, n: m[0], subEl: b.el }, P, ix, defs, role, cnt(m[0]))]).filter(x => !x[1].off && x[1].base > 0).sort((x, y) => y[1].base - x[1].base).slice(0, 8)
+          .map(([m]) => [m, modScore(m[0], s, defs, P, ix, role, cnt(m[0])).score]).filter(x => x[1] > 1).sort((x, y) => y[1] - x[1] || x[0][1] - y[0][1]);
+        if (l.length) { cur2[i] = l[0][0][0]; left -= l[0][0][1]; } yield { done: steps, total }; }
+      // a mod already on the armor stays in a socket nothing was planned for, unless its energy is needed
+      for (const [i] of lay.entries()) if (!cur2[i] && pt.inserted[i]) { const n = cost(pt.inserted[i]); if (n <= left) left -= n; else cur2[i] = MOD_NONE; }
+    }
+    normBuild(b, defs); yield tick();
+    return { b, empty: fillOpen(b, defs).filter(k => k !== 'mods' && k !== 'art'), plan: Object.fromEntries(ARMOR3.map((k, i) => [k, tgt[i][0]])) };
+  }
+  function fillBuild(b, items, defs, ix) { const g = fillSearch(b, items, defs, ix); let r; do r = g.next(); while (!r.done); return r.value; }
+
   // ---------- Subclasses index: everything that touches a subclass's keywords ----------
   // ix = window.VS_IX ({t: glossary terms, p: id -> effects, m: id -> [name, kind, classes, subclass elements]}),
   // wix = window.VS_WIX (tools/build-weapon-index.mjs). Roles: make (creates/applies/grants), pay (uses/consumes),
@@ -2400,6 +2570,6 @@ const Core = (() => {
 
   return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
-    MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods };
+    MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, fillGrade, fillSearch, fillBuild, fillOpen };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

@@ -7,6 +7,14 @@
     {"id":"clear","l":"Add clear","d":"Kill groups fast and turn the kills into ammo, orbs and energy."},
     {"id":"surv","l":"Survival","d":"Healing and damage resistance first, for risky roles and solo play."}
   ],
+  "statPlan": {
+    "_comment": "Stat targets by purpose for Finish this build: [target, weight] per stat. mech and boss follow the lesson presets; the others are Ghost's own starting point.",
+    "": { "Weapons": [100, 1], "Health": [100, 0.8], "Class": [100, 0.8], "Super": [70, 0.6], "Grenade": [70, 0.6], "Melee": [70, 0.4] },
+    "mech": { "Weapons": [200, 1], "Class": [100, 0.9], "Health": [70, 0.7], "Super": [70, 0.4], "Grenade": [70, 0.5], "Melee": [70, 0.4] },
+    "boss": { "Weapons": [200, 1], "Super": [100, 0.9], "Health": [70, 0.4], "Class": [70, 0.4], "Grenade": [70, 0.2], "Melee": [70, 0.2] },
+    "clear": { "Weapons": [100, 0.8], "Grenade": [100, 0.9], "Melee": [100, 0.6], "Health": [70, 0.7], "Class": [70, 0.7], "Super": [70, 0.4] },
+    "surv": { "Health": [100, 1], "Class": [100, 0.9], "Weapons": [100, 0.6], "Grenade": [70, 0.6], "Melee": [70, 0.4], "Super": [70, 0.4] }
+  },
   "tier": {"S":10,"A":8,"B":6,"C":3,"D":1,"E":0,"F":0},
   "linkCap": 4,
   "idle": 0.25,
