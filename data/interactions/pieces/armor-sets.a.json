@@ -16,7 +16,7 @@
     "t": "reloadspeed",
     "by": "protectivewish",
     "note": "Protective Wish also gives flinch resistance and makes combatants less accurate against you",
-    "q": "+? Reload Speed and 0.?x Reload Duration Multiplier",
+    "q": "+30 Reload Speed, 0.95x Reload Duration Multiplier, and 10% Flinch Resist.",
     "s": "compendium"
    }
   ]
@@ -57,7 +57,7 @@
     "do": "grants",
     "t": "invisibility",
     "on": "shields broken after an Elite+ final blow",
-    "q": "Invisibility for 6+? seconds.",
+    "q": "Invisibility for 5.5+2.75 seconds.",
     "s": "compendium"
    }
   ]
@@ -92,7 +92,7 @@
     "t": "disorient",
     "on": "grenade detonation",
     "note": "does not work on Grapple or Young Ahamkara's Spine tripmines",
-    "q": "Disorients enemies within 10 meters for 2.7 seconds.",
+    "q": "Disorients enemies within 9 meters for 2.7 [4] seconds.",
     "s": "compendium"
    }
   ]
@@ -112,7 +112,7 @@
     "do": "applies",
     "t": "disorient",
     "on": "powered melee final blow",
-    "q": "Disorienting Pulse inflicts Disorient for 2.5 seconds.",
+    "q": "Disorienting Pulse inflicts Disorient for 2.5 [4?] seconds.",
     "s": "compendium"
    }
   ]
@@ -340,8 +340,8 @@
    {
     "do": "grants",
     "t": "bladefocus",
-    "on": "guarding 1.35 s, then landing a sword hit",
-    "note": "removed when you guard again or stow the sword; raises Combat Meditation (4-piece) energy to 8% per hit",
+    "on": "guarding 1.25 s, then landing a sword hit",
+    "note": "removed when you guard again or stow the sword; raises Combat Meditation (4-piece) energy to 5% grenade and 10% class ability per hit",
     "q": "Swinging while it is active AND scoring a hit consumes Blade Focus Ready to grant Blade Focus for 7 seconds.",
     "s": "compendium"
    }
@@ -356,14 +356,14 @@
     "t": "builtbitter",
     "on": "taking damage",
     "note": "self-damage does not count; stacks are lost on stow",
-    "q": "Grants a stack of Built Bitter for every ? damage taken, up to 10 stacks",
+    "q": "stack of Built Bitter for every 50 damage taken from Enemies, up to 10 stacks",
     "s": "compendium"
    },
    {
     "do": "grants",
     "t": "reloadspeed",
     "by": "builtbitter",
-    "q": "Built Bitter grants Reload Speed and Reload Duration Multiplier per stack until stowed.",
+    "q": "+6 Reload Speed and 0.95x per stack, up to +60 Reload Speed",
     "s": "compendium"
    }
   ]
@@ -561,14 +561,14 @@
     "do": "grants",
     "t": "grenadeenergy",
     "on": "sword hits",
-    "q": "3% Grenade and Class Ability Energy.",
+    "q": "3% Grenade and 7% Class Ability Energy.",
     "s": "compendium"
    },
    {
     "do": "grants",
     "t": "classenergy",
     "on": "sword hits",
-    "q": "3% Grenade and Class Ability Energy.",
+    "q": "3% Grenade and 7% Class Ability Energy.",
     "s": "compendium"
    },
    {
@@ -748,7 +748,7 @@
      "combatants"
     ],
     "on": "while Devour is active",
-    "q": "20?% Damage Resist against Combatants.",
+    "q": "20% Damage Resist against Combatants.",
     "s": "compendium"
    }
   ]
@@ -822,8 +822,8 @@
      "explosive"
     ],
     "on": "after a Rocket Launcher, Grenade Launcher or micro-missile final blow",
-    "note": "15 s; also 60% resistance to your own explosive damage",
-    "q": "20% Area-of-Effect Damage Resist and 60% Explosive Self-Damage Resist for 15 seconds.",
+    "note": "16 s; also 60% resistance to your own explosive damage",
+    "q": "20% [5%] Area-of-Effect Damage Resist and 60% Explosive Self-Damage Resist for 16 seconds.",
     "s": "compendium"
    }
   ]
@@ -843,7 +843,7 @@
    {
     "do": "uses",
     "t": "sprinting",
-    "q": "Sprinting while Force Converter is active grants Speed Booster.",
+    "q": "Upon sprinting for 1.2 seconds while Force Converter is active:",
     "s": "compendium",
     "pay": "Speed Booster after a Rocket/Grenade Launcher kill"
    },
@@ -851,7 +851,7 @@
     "do": "grants",
     "t": "speedbooster",
     "on": "sprinting after a Rocket Launcher, Grenade Launcher or micro-missile final blow",
-    "q": "Sprinting while Force Converter is active grants Speed Booster.",
+    "q": "Upon sprinting for 1.2 seconds while Force Converter is active:",
     "s": "compendium"
    }
   ]
@@ -863,7 +863,7 @@
    {
     "do": "grants",
     "t": "frostarmor",
-    "on": "out of combat for 12 s",
+    "on": "out of combat for 9 s",
     "note": "1 stack every 3 s up to 5; disabled in Crucible",
     "q": "After being out of combat for a moderate duration, slowly gain Frost Armor until you reenter combat.",
     "s": "bungie"
@@ -958,7 +958,7 @@
     "do": "grants",
     "t": "weapondamage",
     "on": "readying a weapon",
-    "note": "precision damage only; 14% with Tex Balanced Stock or Tex Mechanica exotics",
+    "note": "precision damage only; 15% with Tex Balanced Stock or Tex Mechanica exotics",
     "q": "7% Increased Weakspot Damage against Combatants for 4 seconds.",
     "s": "compendium"
    }
@@ -971,7 +971,7 @@
    {
     "do": "grants",
     "t": "healing",
-    "on": "weapon final blow within 4 s of reloading or readying",
+    "on": "weapon final blow within 5 s of reloading or readying",
     "note": "3 s cooldown",
     "q": "Restores 40 HP.",
     "s": "compendium"
@@ -1080,25 +1080,25 @@
    {
     "do": "grants",
     "t": "damageresistance",
-    "amt": 12,
+    "amt": 11.3,
     "vs": [
      "all"
     ],
     "on": "using your grenade (enemies within 5 m)",
-    "note": "first stack 12%, rising to 30% at 10 stacks; 15 s, refreshed on retrigger; also triggered by Nanotech Tracer Missiles / Quicksilver Storm",
-    "q": "12% [2%] Damage Resist against enemies within <5 metres, increased by +?% [?%] per stack afterwards, up to 30% [5%] Damage Resist.",
+    "note": "first stack 11.3%, rising to 30% at 10 stacks; 15 s, refreshed on retrigger; also triggered by Nanotech Tracer Missiles / Quicksilver Storm",
+    "q": "11.3% [1.9%] Damage Resist against enemies within <5 metres, increasing per stack afterwards, up to 30% [5%] Damage Resist at 10 stacks.",
     "s": "compendium"
    },
    {
     "do": "grants",
     "t": "damageresistance",
-    "amt": 2,
+    "amt": 1.9,
     "vs": [
      "players"
     ],
     "on": "using your grenade (enemies within 5 m)",
-    "note": "PvP: 2% rising to 5% at 10 stacks",
-    "q": "12% [2%] Damage Resist against enemies within <5 metres, increased by +?% [?%] per stack afterwards, up to 30% [5%] Damage Resist.",
+    "note": "PvP: 1.9% rising to 5% at 10 stacks",
+    "q": "11.3% [1.9%] Damage Resist against enemies within <5 metres, increasing per stack afterwards, up to 30% [5%] Damage Resist at 10 stacks.",
     "s": "compendium"
    }
   ]
@@ -1286,7 +1286,7 @@
     "do": "applies",
     "t": "scorch",
     "on": "melee hits while Radiant, Restoration or Cure",
-    "q": "Melee and Glaive Hits trigger a Solar Burst on the target, dealing 28 [17] Damage and inflicting x20+10 Scorch within 7 meters.",
+    "q": "inflicting x20+10 Scorch over 6.5 meters.",
     "s": "compendium"
    }
   ]
@@ -1364,7 +1364,7 @@
     "do": "grants",
     "t": "healing",
     "on": "rapid weapon damage while you have Unstable Essence",
-    "note": "8 weapon hits within 3 s each; 2 s cooldown",
+    "note": "8 weapon hits within 5 s each; 2 s cooldown",
     "q": "Begins Critical Health Regeneration and restores 20 HP.",
     "s": "compendium"
    }

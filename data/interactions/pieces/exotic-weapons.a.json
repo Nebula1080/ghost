@@ -631,13 +631,13 @@
    {
     "do": "grants",
     "t": "damageresistance",
-    "amt": 20,
+    "amt": 15,
     "vs": [
      "all"
     ],
     "on": "Soulfire Zeal catalyst trait: a Soulfire Crystal explodes within 15 m (7 s, up to 20 s)",
-    "note": "catalyst trait; the Compendium marks the 20% as unconfirmed",
-    "q": "Soulfire Zeal | Soulfire Crystal Explosions within 15 meters grant maximized movement speed and 20?% Damage Resist",
+    "note": "catalyst trait",
+    "q": "Soulfire Crystal Explosions within 15 meters grant +50% Movement Speed and 15% [5%] Damage Resist for +7 seconds, up to 20 seconds.",
     "s": "compendium"
    }
   ]
@@ -1492,7 +1492,7 @@
     "t": "stasiscrystal",
     "perk": "Temporal Anomaly",
     "on": "hitting Stasis crystals in Arc mode while overcharged",
-    "q": "Hitting Stasis Crystals will consume 34% Arc Overcharge to call down a lightning strike on them.",
+    "q": "Hitting Stasis Crystals will consume 34% (-7s) Arc Overcharge to call down a lightning strike on them.",
     "s": "compendium",
     "pay": "calls a lightning strike on the crystal (costs overcharge)"
    }

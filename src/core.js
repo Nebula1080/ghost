@@ -774,7 +774,9 @@ const Core = (() => {
   // tier (barrel/mag ×1, traits ×2, origin ×0.5) and the best rated combo among the chosen perks counts ×2.
   // Ties prefer the equipped perks. The result lists the chosen perks and which ones differ from equipped.
   const BEST_MAX = 20000; // selections tried per weapon and mode; past this each column keeps its top 4 options
-  function perkPart(cols, mode, R, U, cmap) {
+  // miss = trait columns a full roll would have and this weapon doesn't (low-rarity weapons): each counts as the lowest
+  // tier, so having fewer perks never raises a score.
+  function perkPart(cols, mode, R, U, cmap, miss = 0) {
     const cand = cols.map(c => {
       const eq = equippedOf(c);
       const rated = c.perks.map(p => ({ p, t: perkTier(p.n, mode, R, U) })).filter(x => x.t);
@@ -793,6 +795,7 @@ const Core = (() => {
         if (t && (!combo || TIER_SCORE[t] > TIER_SCORE[combo.tier])) combo = { a: sel[i].p.n, b: sel[j].p.n, tier: t, score: TIER_SCORE[t], equipped: sel[i].p === cand[i].eq && sel[j].p === cand[j].eq };
       }
       if (combo) { sum += combo.score * 2; w += 2; }
+      if (w) { sum += miss * RATE_COL_W.t * TIER_SCORE.F; w += miss * RATE_COL_W.t; }
       return { score: w ? sum / w : null, eqN, combo };
     };
     let best = null, bestSel = null;
@@ -811,7 +814,7 @@ const Core = (() => {
       return { ty: x.c.ty, pick: pick?.n || '', tier: pick ? s.t : '', eq: x.eq?.n || '', eqTier: x.eq ? perkTier(x.eq.n, mode, R, U) : '',
         switched: !!(pick && x.eq && pick !== x.eq), score: pick ? TIER_SCORE[s.t] : null };
     });
-    return { score: best ? Math.round(best.score) : null, cols: why, combos: best?.combo ? [best.combo] : [],
+    return { miss, score: best ? Math.round(best.score) : null, cols: why, combos: best?.combo ? [best.combo] : [],
       equipped: eqR.score != null ? Math.round(eqR.score) : null, switched: why.filter(c => c.switched).map(c => c.pick) };
   }
   // Wish-list match: per listed roll, each perk set scores 1 if the equipped perk is in it, 0.4 if only another
@@ -863,7 +866,9 @@ const Core = (() => {
     if (it.kind !== 'weapon' || !R) return;
     const W = U?.w || DEFAULT_WEIGHTS; cmap = cmap || combos(R, U);
     const cols = sockets(it, defs).cols.filter(c => c.perks.length);
-    const pe = perkPart(cols, 'e', R, U, cmap), pp = perkPart(cols, 'p', R, U, cmap);
+    // a full roll has barrel + magazine + two traits (origin aside); exotics are built differently, so they're never marked down
+    const miss = norm(it.rarity) === 'exotic' ? 0 : Math.max(0, 2 - Math.max(0, cols.filter(c => c.ty !== 'o').length - 2));
+    const pe = perkPart(cols, 'e', R, U, cmap, miss), pp = perkPart(cols, 'p', R, U, cmap, miss);
     const wl = wishPart(it, cols, R);
     const ae = R.ae.w.get(String(it.hash)) || null;
     it.pve = mixParts({ perks: pe.score, wish: wl?.e?.score ?? null, aegis: ae ? TIER_SCORE[ae.tier] : null }, W);
@@ -877,19 +882,24 @@ const Core = (() => {
   }
 
   // ---------- query language ----------
+  // Words split at spaces ("quotes" keep them together). A bracket is its own token when it opens a word ("(", "-(",
+  // "not:(") or closes an open group; brackets inside a word, like "Hung(Adept)", stay part of it.
   function tokenize(s) {
-    const out = []; const re = /(-?)([a-z%]+[a-z0-9.%]*)?(:|>=|<=|>|<|=)?("[^"]*"|\S+)?/gi;
-    // simpler manual scanner
-    let i = 0; s = s.trim();
+    const out = []; let i = 0, depth = 0; s = s.trim();
     while (i < s.length) {
       while (s[i] === ' ') i++;
       if (i >= s.length) break;
-      let tok = '';
+      const open = /^(-|not:)?\(/i.exec(s.slice(i, i + 5));
+      if (open) { out.push(open[1] ? '-(' : '('); depth++; i += open[0].length; continue; }
+      let tok = '', inner = 0;
       while (i < s.length && s[i] !== ' ') {
-        if (s[i] === '"') { const j = s.indexOf('"', i + 1); const end = j < 0 ? s.length : j; tok += s.slice(i, end + 1); i = end + 1; }
-        else tok += s[i++];
+        if (s[i] === '"') { const j = s.indexOf('"', i + 1); const end = j < 0 ? s.length : j; tok += s.slice(i, end + 1); i = end + 1; continue; }
+        if (s[i] === '(') inner++;
+        else if (s[i] === ')') { if (inner) inner--; else if (depth) break; }
+        tok += s[i++];
       }
       if (tok) out.push(tok);
+      if (s[i] === ')') { out.push(')'); depth--; i++; }
     }
     return out;
   }
@@ -900,29 +910,78 @@ const Core = (() => {
     if (tok.startsWith('not:')) { neg = !neg; tok = tok.slice(4); }
     // key:op:val | key:opval | keyopval
     let m = tok.match(/^([a-z%][a-z0-9_%]*)(?::([a-z0-9_ "'\-.]+?))?(?::)?(>=|<=|>|<|=)(-?[\d.]+)$/i);
-    if (m && /^(power|tier|stat|basestat|rating|pve|pvp|level|kills|season|year|energy|mwtier|total|count)$/i.test(m[1])) {
+    if (m && /^(power|tier|stat|basestat|rating|pve|pvp|level|kills|season|year|energy|mwtier|total|count|rank)$/i.test(m[1])) {
       return { neg, key: m[1].toLowerCase(), sub: m[2] ? unq(m[2]) : '', op: m[3], val: parseFloat(m[4]) };
     }
     m = tok.match(/^([a-z][a-z0-9_]*):(.*)$/i);
     if (m) {
       const key = m[1].toLowerCase(); let val = unq(m[2]);
-      if (/^(power|tier|rating|pve|pvp|level|kills|season|year|energy|mwtier|total|count)$/.test(key) && /^-?[\d.]+$/.test(val)) return { neg, key, sub: '', op: '=', val: parseFloat(val) };
+      if (/^(power|tier|rating|pve|pvp|level|kills|season|year|energy|mwtier|total|count|rank)$/.test(key) && /^-?[\d.]+$/.test(val)) return { neg, key, sub: '', op: '=', val: parseFloat(val) };
       if (/^(stat|basestat)$/.test(key)) { const s2 = val.match(/^([a-z0-9 ]+):?(>=|<=|>|<|=)?(-?[\d.]+)$/i); if (s2) return { neg, key, sub: s2[1], op: s2[2] || '>=', val: parseFloat(s2[3]) }; }
       return { neg, key, val };
     }
     return { neg, key: 'text', val: unq(tok) };
   }
+  const MAX_NEST = 20; // brackets nested deeper than this are read as if they weren't there
+  // { groups: [[term…]…], sort }: groups are alternatives, the terms in one are all required; a bracketed part is a term
+  // { key: '(', neg, groups }; no typed word can produce that key, so `group:x` stays an ordinary (unknown) term.
   function parseQuery(q) {
-    const toks = tokenize(q || '');
-    const groups = [[]]; let sort = null;
-    for (const t of toks) {
-      if (/^or$/i.test(t) || t === '|') { groups.push([]); continue; }
+    const root = { groups: [[]] }, stack = [root]; let sort = null, skip = 0;
+    const close = () => { const g = stack.pop(); g.groups = g.groups.filter(x => x.length); if (g.groups.length) { const up = stack[stack.length - 1]; up.groups[up.groups.length - 1].push(g); } };
+    for (const t of tokenize(q || '')) {
+      const cur = stack[stack.length - 1];
+      if (t === '(' || t === '-(') { if (stack.length > MAX_NEST) skip++; else stack.push({ neg: t === '-(', key: '(', groups: [[]] }); continue; }
+      if (t === ')') { if (skip) skip--; else if (stack.length > 1) close(); continue; }
+      if (/^or$/i.test(t) || t === '|') { cur.groups.push([]); continue; }
       if (/^and$/i.test(t)) continue;
       const pt = parseTerm(t);
       if (pt.key === 'sort') { sort = pt.val; continue; }
-      groups[groups.length - 1].push(pt);
+      cur.groups[cur.groups.length - 1].push(pt);
     }
-    return { groups: groups.filter(g => g.length), sort };
+    while (stack.length > 1) close();
+    return { groups: root.groups.filter(g => g.length), sort };
+  }
+  // ---- terms that can never match: a filter Ghost doesn't have, or a value it doesn't know. Without this a typo just
+  // shows an empty list. Returns [{ term, hint }] with hint = the closest real term, or ''.
+  const IS_WORDS = ['weapon', 'armor', 'armour', ...['kinetic', 'arc', 'solar', 'void', 'stasis', 'strand', 'prismatic'], 'exotic', 'legendary', 'rare', 'uncommon', 'common',
+    'primary', 'special', 'heavy', 'titan', 'hunter', 'warlock', 'crafted', 'new', 'breaker', 'champion', 'antichampion', 'intrinsicbreaker', 'artifactbreaker',
+    'shieldpiercing', 'antibarrier', 'disruption', 'overload', 'stagger', 'unstoppable', 'setbonus', 'armorset', 'locked', 'unlocked', 'equipped', 'vault', 'invault', 'holofoil',
+    'featured', 'newgear', 'masterwork', 'masterworked', 'catalyst', 'catalyzed', 'nocatalyst', 'catalystmissing', 'tagged', 'untagged', 'hasnotes', 'notes', 'dupe', 'dupes', 'duplicate',
+    'rated', 'unrated', 'outclassed', 'edited', 'pending'];
+  const IS_TYPES = ['autorifle', 'handcannon', 'pulserifle', 'scoutrifle', 'sidearm', 'submachinegun', 'combatbow', 'crossbow', 'shotgun', 'sniperrifle', 'fusionrifle', 'linearfusionrifle', 'tracerifle',
+    'grenadelauncher', 'rocketlauncher', 'machinegun', 'sword', 'glaive', 'helmet', 'gauntlets', 'chestarmor', 'legarmor', 'classitem', 'kineticslot', 'energyslot', 'powerslot'];
+  const TYPE_ALIAS = { smg: 'submachinegun', lmg: 'machinegun', gl: 'grenadelauncher', lfr: 'linearfusionrifle' };
+  const NUM_KEYS = ['power', 'tier', 'rating', 'pve', 'pvp', 'rank', 'level', 'kills', 'season', 'year', 'energy', 'mwtier', 'total', 'count'];
+  const TERM_KEYS = ['is', 'tag', 'notes', 'note', 'name', 'exactname', 'exacttype', 'exactframe', 'exactarchetype', 'exactsource', 'exactset', 'rarity', 'element', 'damage', 'dmg', 'type', 'weapontype', 'archetype', 'frame',
+    'intrinsic', 'source', 'ammo', 'breaker', 'champion', 'set', 'armorset', 'desc', 'perkdesc', 'clarity', 'class', 'slot', 'category', 'owner', 'location', 'tertiary', 'tertiarystat', 'tuning', 'tunedstat', 'mw',
+    'masterwork', 'event', 'foundry', 'perk', 'exactperk', 'perksel', 'perkname', 'stat', 'basestat', 'text', 'sort', 'id', ...NUM_KEYS];
+  const editDist = (a, b) => { let r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(n[j - 1] + 1, r[j] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = n; } return r[b.length]; };
+  function closest(w, list) {
+    if (w.length < 2 || w.length > 30) return '';
+    const pre = list.find(x => x.startsWith(w)); if (pre) return pre;
+    let best = '', d = w.length < 5 ? 2 : 3; for (const x of list) { const n = editDist(w, x); if (n < d) { d = n; best = x; } } return best;
+  }
+  function queryIssues(parsed, items) {
+    const out = [], add = (term, hint) => { if (out.length < 3 && !out.some(x => x.term === term)) out.push({ term, hint }); };
+    const walk = gs => { for (const g of gs) for (const t of g) {
+      if (t.key === '(') { walk(t.groups); continue; }
+      if (t.key === 'text') continue;
+      const v = norm(t.val), k = t.key;
+      if (!TERM_KEYS.includes(k)) {
+        const text = `${k}:${t.val}`; if (items.some(it => has(it.name, text) || it.perks.some(p => has(p.n, text)))) continue; // a name with a colon in it
+        const h = closest(k, TERM_KEYS); add(text, h ? `${h}${NUM_KEYS.includes(h) ? '>=' : ':'}${t.val}` : ''); continue;
+      }
+      if (v === '' && !t.op) continue; // still being typed
+      if (k === 'is') { if (!IS_WORDS.includes(v) && !TYPE_ALIAS[v] && !IS_TYPES.some(x => x.includes(v)) && !items.some(it => has(it.type, v) || has(it.category, v))) { const h = closest(v, [...IS_WORDS, ...IS_TYPES]); add('is:' + t.val, h ? 'is:' + h : ''); } }
+      else if (k === 'tag') { const T = ['favorite', 'keep', 'junk', 'infuse', 'archive', 'none', 'any']; if (!T.includes(String(t.val).toLowerCase())) { const h = closest(v, T); add('tag:' + t.val, h ? 'tag:' + h : ''); } }
+      else if (NUM_KEYS.includes(k)) { if (!t.op || !Number.isFinite(t.val)) add(`${k}:${t.val}`, `${k}>=10`); }
+      else if (k === 'stat' || k === 'basestat') {
+        const n = t.op ? t.sub : String(t.val).replace(/[^a-z ].*$/i, ''); const names = [...new Set(items.flatMap(it => Object.keys(it.stats)))]; if (!names.length) continue;
+        const known = items.some(it => findStat(it.stats, n)[0]); if (known && t.op) continue;
+        const h = known ? norm(n) : closest(norm(n), names.map(norm)); add(t.op ? `${k}:${t.sub}${t.op}${t.val}` : `${k}:${t.val}`, h ? `${k}:${h}${t.op || '>='}${t.op ? t.val : 50}` : '');
+      }
+    } };
+    walk(parsed.groups); return out;
   }
   const cmp = (a, op, b) => a !== null && a !== undefined && (op === '>=' ? a >= b : op === '<=' ? a <= b : op === '>' ? a > b : op === '<' ? a < b : a === b);
   const has = (hay, needle) => norm(hay).includes(norm(needle));
@@ -938,6 +997,7 @@ const Core = (() => {
   function evalTerm(t, it, ctx) {
     const v = String(t.val ?? '').toLowerCase();
     switch (t.key) {
+      case '(': { const h = evalGroups(t.groups, it, ctx); return h ? [...h] : null; }
       case 'is': {
         if (v === 'weapon') return it.kind === 'weapon' ? ['kind'] : null;
         if (v === 'armor' || v === 'armour') return it.kind === 'armor' ? ['kind'] : null;
@@ -967,9 +1027,10 @@ const Core = (() => {
         if (v === 'dupe' || v === 'dupes' || v === 'duplicate') return (ctx.dupeCount[it.name + '|' + it.kind] || 0) > 1 ? ['name'] : null;
         if (v === 'rated') return it.rating != null ? ['rating'] : null;
         if (v === 'unrated') return it.rating == null && it.kind === 'weapon' ? ['rating'] : null;
+        if (v === 'outclassed') return ctx.outclassed(it) ? ['rating'] : null;
         if (v === 'edited' || v === 'pending') return ctx.edited.has(it.id) ? ['tag', 'notes'] : null;
         // fall through: type match e.g. is:handcannon / is:helmet
-        return has(it.type, v) ? ['type'] : (has(it.category, v) ? ['type'] : null);
+        const ty = TYPE_ALIAS[v] || v; return has(it.type, ty) ? ['type'] : (has(it.category, ty) ? ['type'] : null);
       }
       case 'tag': {
         if (v === 'none') return !it.tag ? ['tag'] : null;
@@ -1034,6 +1095,7 @@ const Core = (() => {
       case 'rating': return cmp(it.rating, t.op, t.val) ? ['rating'] : null;
       case 'pve': return cmp(it.pve, t.op, t.val) ? ['rating'] : null;
       case 'pvp': return cmp(it.pvp, t.op, t.val) ? ['rating'] : null;
+      case 'rank': return cmp(ctx.rank(it), t.op, t.val) ? ['rating'] : null;
       case 'count': return cmp(ctx.dupeCount[it.name + '|' + it.kind] || 0, t.op, t.val) ? ['name'] : null;
       case 'total': { const [k, val] = findStat(it.stats, 'total'); return cmp(val, t.op, t.val) ? ['stat:' + k] : null; }
       case 'stat': case 'basestat': {
@@ -1068,31 +1130,44 @@ const Core = (() => {
       }
     }
   }
+  // the alternatives of a query against one item: the union of what matched, or null
+  function evalGroups(groups, it, ctx) {
+    let matched = null;
+    for (const g of groups) {
+      const hits = new Set(); let ok = true;
+      for (const t of g) {
+        const h = evalTerm(t, it, ctx);
+        if (t.neg ? h : !h) { ok = false; break; }
+        if (!t.neg) h.forEach(x => hits.add(x));
+      }
+      if (ok) { matched = matched || new Set(); hits.forEach(x => matched.add(x)); }
+    }
+    return matched;
+  }
   // returns Map(id -> Set(hitKeys)) of matching items
   function runQuery(parsed, items, ctx) {
     const res = new Map();
     if (!parsed.groups.length) { items.forEach(it => res.set(it.id, new Set())); return res; }
-    for (const it of items) {
-      let matched = null;
-      for (const g of parsed.groups) {
-        const hits = new Set(); let ok = true;
-        for (const t of g) {
-          const h = evalTerm(t, it, ctx);
-          if (t.neg ? h : !h) { ok = false; break; }
-          if (!t.neg) h.forEach(x => hits.add(x));
-        }
-        if (ok) { matched = matched || new Set(); hits.forEach(x => matched.add(x)); }
-      }
-      if (matched) res.set(it.id, matched);
-    }
+    for (const it of items) { const m = evalGroups(parsed.groups, it, ctx); if (m) res.set(it.id, m); }
     return res;
+  }
+  // Where a weapon's rating stands in this vault: rank(it) = the share (0–100) of your rated weapons of the same rarity that
+  // score lower; outclassed(it) = you own a better-rated copy of the same weapon. Ratings bunch up (good vaults mostly
+  // hold good rolls), so "low" and "top" only mean something next to the rest of the vault.
+  function ratingRanks(items) {
+    let by = null, best = null;
+    const init = () => { by = new Map(); best = new Map(); for (const it of items) if (it.kind === 'weapon' && it.rating != null) { const r = norm(it.rarity), n = norm(it.name); if (!by.has(r)) by.set(r, []); by.get(r).push(it.rating); best.set(n, Math.max(best.get(n) ?? -1, it.rating)); } };
+    return {
+      rank: it => { if (it.kind !== 'weapon' || it.rating == null) return null; if (!by) init(); const l = by.get(norm(it.rarity)) || []; return l.length ? 100 * l.filter(r => r < it.rating).length / l.length : null; },
+      outclassed: it => { if (it.kind !== 'weapon' || it.rating == null) return false; if (!by) init(); return (best.get(norm(it.name)) ?? -1) > it.rating; },
+    };
   }
   function buildCtx(items, edited, defs) {
     const dupeCount = {};
     items.forEach(it => { const k = it.name + '|' + it.kind; dupeCount[k] = (dupeCount[k] || 0) + 1; });
     const kwCache = new Map();
     const kw = v => { if (!kwCache.has(v)) kwCache.set(v, keywordRe(v)); return kwCache.get(v); };
-    return { dupeCount, edited: edited || new Set(), defs: defs || null, kw };
+    return { dupeCount, edited: edited || new Set(), defs: defs || null, kw, ...ratingRanks(items) };
   }
 
   // ---------- sorting / grouping ----------
@@ -2432,6 +2507,7 @@ const Core = (() => {
   // purpose's stat plan (ph.statPlan) and set bonuses; artifact perks and mods come last, inside the game's limits.
   const FILL = { beam: 6, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 5 }, link: 0.6, mod: 0.5 };
   const isExo = it => /exotic/i.test(it?.rarity || '');
+  const exoticCost = (n, ix, role) => { const F = ix?.ph?.exotics?.fill; return F ? exoticLabels(n, ix).reduce((t, x) => t + (F[x.k]?.[role] || 0), 0) : 0; };
   const fillClone = b => ({ ...b, sub: { ...b.sub, aspects: [...(b.sub?.aspects || [])], fragments: [...(b.sub?.fragments || [])] }, w: { ...b.w }, a: { ...b.a }, mods: Object.fromEntries(A_SLOTS.map(s => [s, [...(b.mods?.[s] || [])]])), art: [...(b.art || [])] });
   // one number for a whole build: piece strength and purpose, jobs covered, boss damage, links, minus clashes
   function fillGrade(b, defs, byId, ix) {
@@ -2445,6 +2521,8 @@ const Core = (() => {
       v += Math.max(0, w.base + w.role) * (p.g === 'mod' ? FILL.mod : 1);
       if (p.g === 'weapon' && p.it?.rating != null) v += p.it.rating / 25;       // the better roll, up to 4 points
     });
+    // exotics Ghost itself warns about (fades in hard content, only worn for a moment) need a real reason to be picked
+    for (const p of P) if (p.it && isExo(p.it)) v -= exoticCost(p.n, ix, role);
     for (const k of ev.keys) v += (k.el ? 2 : 1) * FILL.link * Math.min(3, k.u.length);
     const jb = buildJobs(P, ev, ix, defs, role);
     for (const j of jb?.jobs || []) v += j.need ? j.state === 'have' ? FILL.jobNeed : j.state === 'light' ? FILL.jobLight : 0 : j.state === 'have' ? FILL.jobExtra : 0;
@@ -2488,7 +2566,7 @@ const Core = (() => {
     const pieceVal = it => { const o = opt.get(it.id); return o ? o.st.reduce((n, v, i) => n + v * tgt[i][1], 0) : -1; };
     const locA = A_SLOTS.map(s => byId.get(base.a[s]?.id)).filter(Boolean), exoLocked = locA.some(isExo);
     const xPool = exoLocked ? [] : (() => { const best = new Map(); for (const it of mine) if (isExo(it) && !base.a[armorSlot(it)]) { const o = best.get(it.hash); if (!o || pieceVal(it) > pieceVal(o)) best.set(it.hash, it); }
-      return [...best.values()].map(it => ({ it, v: worth({ g: 'armor', slot: armorSlot(it), n: it.name, it }) })).sort((x, y) => y.v - x.v).slice(0, 16).map(x => x.it); })();
+      return [...best.values()].map(it => ({ it, v: worth({ g: 'armor', slot: armorSlot(it), n: it.name, it }) - exoticCost(it.name, ix, role) })).sort((x, y) => y.v - x.v).slice(0, 16).map(x => x.it); })();
     // ---- moves: every way to fill one slot of a draft
     const setSub = (k, h) => b => { const c = fillClone(b); c.sub[k] = h; return c; };
     const setW = (s, it) => b => { if (isExo(it) && W_SLOTS.some(o => o !== s && isExo(byId.get(b.w[o]?.id)))) return null; const c = fillClone(b); c.w[s] = ref(it); return c; };
@@ -2655,7 +2733,7 @@ const Core = (() => {
     return { kind: e[0], now: e[1].map(row).filter(Boolean), old: e[2].map(row).filter(Boolean) };
   }
 
-  return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen };
 })();

@@ -41,7 +41,7 @@
       "refresh": "After each game update: npm run defs, then node tools/build-api-defs.mjs, npm run weapons, node tools/interactions/sources.mjs, npm run icons.",
       "snap": {
         "version": "245114.26.10.13.2000-1-bnet.66137",
-        "fetched": "2026-11-15",
+        "fetched": "2026-12-22",
         "weapons": 2208,
         "plugs": 1750,
         "sets": 56
@@ -85,7 +85,7 @@
       ],
       "refresh": "npm run defs (downloads clarity.json again).",
       "snap": {
-        "fetched": "2026-11-15",
+        "fetched": "2026-12-22",
         "entries": 1719,
         "used": 1297
       }
@@ -172,8 +172,8 @@
       ],
       "refresh": "npm run defs and node tools/build-stats.mjs --refresh.",
       "snap": {
-        "fetched": "2026-11-15",
-        "entries": 1823,
+        "fetched": "2026-12-22",
+        "entries": 1900,
         "exotics": 142,
         "setBonuses": 57
       },
@@ -272,7 +272,7 @@
       ],
       "refresh": "npm run ratings, then node tools/build-aegis.mjs --refresh.",
       "snap": {
-        "fetched": "2026-12-20",
+        "fetched": "2026-12-22",
         "rows": 889,
         "weapons": 1641,
         "perkTiers": 310,
@@ -391,9 +391,9 @@
       ],
       "refresh": "npm run ratings.",
       "snap": {
-        "fetched": "2026-11-18",
-        "rolls": 289968,
-        "weapons": 1261
+        "fetched": "2026-12-22",
+        "rolls": 294584,
+        "weapons": 1271
       }
     },
     "dim-csv": {

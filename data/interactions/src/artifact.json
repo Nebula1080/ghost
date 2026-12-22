@@ -71,7 +71,7 @@
   ],
   "src": {
    "bungie": "Firing a Rocket Launcher consumes one stack of Armor Charge, granting increased damage and reload speed until you reload or stow your Rocket Launcher.",
-   "compendium": "Firing a Rocket Launcher consumes x1 Armor Charge to grant Godslayer Warheads for 4.5 seconds:\nGodslayer Warheads:\n15% Increased Damage. Stacks with everything.\n+? Reload Speed and 0.?x Reload Duration Multiplier.\nDoes not consume additional Armor Charges while the buff is active."
+   "compendium": "Firing a Rocket Launcher consumes x1 Armor Charge to grant Godslayer Warheads for 4.5 seconds:\nGodslayer Warheads:\n15% Increased Damage. Stacks with everything.\n+100 Reload Speed and +20 Handling.\nDoes not consume additional Armor Charges while the buff is active."
   }
  },
  {
@@ -86,7 +86,7 @@
   ],
   "src": {
    "bungie": "Reloading a Bow consumes one stack of Armor Charge, granting increased damage and reload speed for your next 3 shots or until you stow your Bow.",
-   "compendium": "Reloading a bow consumes an Armor Charge to grant 3 stacks of Godslayer Broadheads.\nCannot consume Armor Charge or grant stacks while buff is active.\nWhile Godslayer Broadhead is active:\nGrants increased damage and +? Reload Speed.\nFiring consumes a stack. Stowing removes all stacks.\nPrimary = 35% increased damage to Combatants.\nHeavy = 25% increased damage to Combatants.\nStacks with everything."
+   "compendium": "Reloading a bow consumes an Armor Charge to grant 3 stacks of Godslayer Broadheads.\nCannot consume Armor Charge or grant stacks while buff is active.\nWhile Godslayer Broadhead is active:\nGrants increased stacking damage.\n+50 Reload Speed, and 0.95x Reload Duration Multiplier.\nFiring consumes a stack. Stowing removes all stacks.\nPrimary = 35% increased damage to Combatants.\nHeavy = 25% increased damage to Combatants.\nStacks with everything."
   }
  },
  {
@@ -132,7 +132,7 @@
   ],
   "src": {
    "bungie": "Rapidly defeating combatants with a Sword refunds some ammo.",
-   "compendium": "Upon scoring 3 Combatant Kills within 5 seconds of each with a Sword:\nGenerates +3 Ammo.\nPraxic Blade and Ergo Sum receive +2 Ammo instead."
+   "compendium": "Upon scoring 3 Combatant Kills within 5 seconds of each with a Sword:\nGenerates +3 Ammo.\nPraxic Blade and Ergo Sum receive +2 Ammo instead.\nIncurs a 1 second cooldown upon triggering."
   }
  },
  {
@@ -147,7 +147,7 @@
   ],
   "src": {
    "bungie": "Rapid final blows with Rocket Launchers and Grenade Launchers grant Armor Charge.",
-   "compendium": "Upon scoring 2 Kills within ? seconds of each with Grenade Launchers or Rocket Launchers:\nGrants a stack of Armor Charge."
+   "compendium": "Upon scoring 2 Kills within 0.2 seconds of each with Grenade Launchers or a single Rocket Launcher Kill:\nGrants a stack of Armor Charge."
   }
  },
  {
@@ -162,7 +162,7 @@
   ],
   "src": {
    "bungie": "Final blows on jolted combatants blind nearby combatants.",
-   "compendium": "On Jolted Enemy Kill:\nInflicts Blind to enemies within 8 meters for 10 seconds."
+   "compendium": "On Jolted Enemy Kill:\nInflicts Blind to enemies within 8 meters for 10 seconds.\nIncurs a 2 second cooldown between activations."
   }
  },
  {
@@ -177,7 +177,7 @@
   ],
   "src": {
    "bungie": "Frozen combatants become surrounded by chilling fog, which slows combatants that aren't already.",
-   "compendium": "Frozen Enemies inflict x? Slow to enemies within 4? meters that aren't affected by Stasis Debuffs."
+   "compendium": "Frozen Enemies inflict x40 Slow to enemies within 4.5 meters that aren't affected by Stasis Debuffs."
   }
  },
  {
@@ -192,7 +192,7 @@
   ],
   "src": {
    "bungie": "Defeating a powerful combatant with a Void weapon has a chance to generate Heavy ammo progress for you and your teammates.",
-   "compendium": "Every 3? Elite+ Void Weapon Kills:\n50?% Heavy Ammo Progress to the user and allies within ? meters."
+   "compendium": "Every 3 Elite+ Void Weapon Kills:\n35% Heavy Ammo Progress to the user and allies within 15 meters.\nIncurs a 1 second cooldown per trigger."
   }
  },
  {
@@ -207,7 +207,7 @@
   ],
   "src": {
    "bungie": "[Stasis]Stasis or [Strand] Strand debuffed non-boss combatants take increased [Solar]Solar damage from all sources.",
-   "compendium": "Upon inflicting a Darkness Debuff on a Non-Boss Combatants:\n75% Increased Solar Damage dealt.\nIndicated by getting Yellow Numbers on Solar Damage.\nStacks with other Weaken sources.\nIncurs a 2? second cooldown between additional Darkness Debuffs inflicting the Cauterized Darkness debuff."
+   "compendium": "Upon inflicting a Darkness Debuff on a Non-Boss Combatants:\nCombatant takes 75% Increased Solar Damage for 20 seconds.\nIndicated by getting Yellow Numbers on Solar Damage.\nStacks with other Weaken sources.\nIncurs a 2 second cooldown before another combatant can be inflicted by Cauterized Darkness."
   }
  },
  {
@@ -222,7 +222,7 @@
   ],
   "src": {
    "bungie": "Briefly pause after executing a light attack, then follow it up with a light or heavy attack to empower your Sword for a short time, granting it bonus damage and charge rate.",
-   "compendium": "Upon swinging, then waiting for 0.5 seconds before swinging again while grounded:\nGrants Argent Blade for 5 seconds.\nBuff cannot be refreshed.\nArgent Blade:\n15% Increased Sword Damage\n+100 Charge Rate"
+   "compendium": "Upon swinging, then waiting for 0.6 seconds before swinging again within 1.5 seconds while grounded:\nGrants Argent Blade for 5 seconds.\nBuff cannot be refreshed.\nArgent Blade:\n15% Increased Sword Damage\n+100 Charge Rate"
   }
  },
  {
@@ -300,7 +300,7 @@
   ],
   "src": {
    "bungie": "Stasis final blows against slowed or frozen targets release a burst that slows combatants and grants Frost Armor to allies caught in the blast.",
-   "compendium": "Upon scoring a Stasis Kill against a Stasis-Debuffed Enemy:\nTriggers a Slowing Burst over 6 meters.\nSlowing Burst\nInflicts x20 Slow for 2?+? seconds to enemies.\nGrants x? Frost Armor to the user and allies.\nHas no effect."
+   "compendium": "Upon scoring a Stasis Kill against a Stasis-Debuffed Enemy:\nTriggers a Slowing Burst over 6 meters.\nSlowing Burst\nInflicts x10 Slow for 2+? seconds to enemies.\nGrants x? Frost Armor to the user and allies. Does not trigger."
   }
  },
  {
@@ -330,7 +330,7 @@
   ],
   "src": {
    "bungie": "The first time you break a target's shield or break the shield of a Guardian using their Super, you create an Orb of Power.\n\nCollecting an Elemental pickup, collecting an Orb of Power, or destroying a Tangle grants you a small amount of health.",
-   "compendium": "Upon first breaking a Combatant Shield, or a Supering Guardian's Shield:\nCreates an Orb of Power that grants 7.15% Super Energy.\nPerforming a Finisher on a Combatant that didn't trigger the effect will also spawn an Orb of Power.\nUpon picking up an Orb of Power, an Elemental Pickup, or destroying a Tangle:\nRestores 40 HP."
+   "compendium": "Upon first breaking a Combatant Shield, or a Supering Guardian's Shield:\nCreates an Orb of Power that grants 7.15% Super Energy.\nPerforming a Finisher on a Combatant that didn't trigger the effect will also spawn an Orb of Power.\nUpon picking up an Orb of Power, an Elemental Pickup, or destroying a Tangle:\nRestores 40 HP.\nIncurs a 0.3 seconds cooldown between heals."
   }
  },
  {
@@ -360,7 +360,7 @@
   ],
   "src": {
    "bungie": "Stunning a Champion grants maximum stacks of Bolt Charge. Damaging targets with Bolt Charge bolts jolts them and heals you.",
-   "compendium": "Upon stunning a Champion:\nGrants x10 Bolt Charge.\nBolt Discharge's Bolt Splash damage portion now inflicts Jolt.\nUpon triggering a Bolt Discharge:\nRestores ~55 HP.\nBegins Critical Health regeneration\nDoes not begin recharging Shields."
+   "compendium": "Upon stunning a Champion:\nGrants x10 Bolt Charge.\nBolt Discharge's Bolt Splash damage portion now inflicts Jolt.\nUpon triggering a Bolt Discharge:\nRestores 50 HP.\nBegins Critical Health regeneration\nDoes not begin recharging Shields."
   }
  },
  {
@@ -377,7 +377,7 @@
   ],
   "src": {
    "bungie": "Defeating [Arc]Arc debuffed targets grants Bolt Charge.\n\nRapidly defeating Arc debuffed targets spawns an Orb of Power and heals a small portion of health.",
-   "compendium": "On Arc-Debuffed Enemy Kill:\nGrants x1 Bolt Charge.\nUpon scoring 3 Arc-Debuffed Enemy Kills within 6 seconds of each:\nSpawns an Orb of Power that grants 7.15% Super Energy.\nRestores 40 HP."
+   "compendium": "On Arc-Debuffed Enemy Kill:\nGrants x1 Bolt Charge.\nUpon scoring 3 Arc-Debuffed Enemy Kills within 6 seconds of each:\nSpawns an Orb of Power that grants 7.15% Super Energy.\nRestores 35 HP."
   }
  },
  {
@@ -407,7 +407,7 @@
   ],
   "src": {
    "bungie": "Granting allies an elemental buff gives class ability energy.",
-   "compendium": "Upon bestowing an Elemental Buff to allies:\n~15?% Class Ability Energy.\nIncurs a ? second cooldown PER ALLY after activation."
+   "compendium": "Upon bestowing an Elemental Buff to allies:\n13% Class Ability Energy.\nIncurs a 3.5 second cooldown PER ALLY after activation."
   }
  },
  {
@@ -422,7 +422,7 @@
   ],
   "src": {
    "bungie": "Defeating targets has the chance to create an Elemental pickup matching your equipped Super element.",
-   "compendium": "Upon scoring a random, Pickup-based amount of kills:\nSpawns a Super-Matching Elemental Pickup.\nKills needed to trigger vary per Elemental Pickup.\nFiresprites, Void Breaches: 4–7 kills.\nIonic Trace, Stasis Shards, Tangles: 9–11 kills.\nTriggers the global cooldown for Firesprites, Void Breaches, and Tangles.\nKills scored during the cooldown do not count for the next pickup.\nMatching the Damage Type to the Super Element has no bonus effects."
+   "compendium": "Each kill scored has an 85% chance to count towards a counter.\nSpawns a Super-Matching Pickup upon reaching 4 points:\nKills needed to trigger | Points per Kill:\nFiresprites, Void Breaches = 4–5 kills | +1\nIonic Trace, Stasis Shards = 8–10 kills | +0.5\n Tangles = 10–12 kills | +0.4\nGuardians give 2x points.\nTriggers the global cooldown for Firesprites, Breaches, and Tangles.\nKills scored during the cooldown do not count for the next pickup.\nMatching the Damage Type to the Super Element has no bonus effects."
   }
  },
  {
@@ -452,7 +452,7 @@
   ],
   "src": {
    "bungie": "[Arc]Arc weapon final blows have a chance to spawn an Arc Elemental Orb. Arc Orbs can be thrown or shot to create an Arc explosion that jolts targets it damages.",
-   "compendium": "Upon scoring 6 [2?] Arc Weapon Kills:\nSpawns an Arc Elemental Orb.\nArc Elemental Orb:\nArc Orbs remain on the ground for up to 20 seconds before expiring.\nArc Orbs that are picked up can be held for up to 20 seconds.\nArc Orbs deal up to 405 [101] damage, down to 90% damage, and inflict Jolt over 8 meters."
+   "compendium": "Upon reaching 12 Counter Points through Arc Weapon Kills:\nCombatant = +2 | Guardian = +4 \nArc Weapon Kills have a 20% chance of granting a bonus +1\nSpawns an Arc Elemental Orb.\nArc Elemental Orb:\nArc Orbs remain on the ground for up to 20 seconds before expiring.\nArc Orbs that are picked up can be held for up to 20 seconds.\nArc Orbs deal up to 405 [101] damage, down to 90% damage, and inflict Jolt over 8 meters."
   }
  },
  {
@@ -467,7 +467,7 @@
   ],
   "src": {
    "bungie": "Picking up an Elemental pickup or Tangle grants increased damage to weapons of the same element.",
-   "compendium": "Upon picking up a Elemental Pickup:\n22% [?%] increased Pickup-Matching Weapon Damage for 7 seconds.\nDisplays as Weapon Surge despite stacking multiplicatively with it."
+   "compendium": "Upon picking up a Elemental Pickup:\n22% [6%] increased Pickup-Matching Weapon Damage for 7 seconds.\nDisplays as Weapon Surge despite stacking multiplicatively with it."
   }
  },
  {
@@ -484,7 +484,7 @@
   ],
   "src": {
    "bungie": "Rapid final blows with a Kinetic weapon or a weapon matching your equipped Super create an Elemental pickup that matches your equipped Super.",
-   "compendium": "Upon scoring 3 kills within 3 seconds of each using a Kinetic Weapon or a Super-Element Matching Weapon:\nCreates an Elemental Pickup that matches the equipped Super Ability's element.\nUpon collecting an Elemental Pickup:\nGrants 5% [1%] Element-Matching Super Ability.\nIncurs a 2 second cooldown between additional Ability gains."
+   "compendium": "Upon scoring 3 kills within 3 seconds of each using a Kinetic Weapon or a Super-Element Matching Weapon:\nCreates an Elemental Pickup that matches the equipped Super Ability's element.\nIncurs a 0.5 second cooldown upon spawning a Pickup.\nUpon collecting an Elemental Pickup:\nGrants 5% [1%] Element-Matching Super Ability.\nIncurs a 2 second cooldown between additional Ability gains."
   }
  },
  {
@@ -499,7 +499,7 @@
   ],
   "src": {
    "bungie": "Defeating exhausted or severed targets with weapons that match your Super element grants Super energy.\n\nExhausted targets deal reduced outgoing damage.",
-   "compendium": "On Exhausted or Severed Enemy Kill with Super-Matching Weapons:\nGrants 2?% Additional Super Ability Energy."
+   "compendium": "On Exhausted or Severed Enemy Kill with Super-Matching Weapons:\nGrants Additional Super Ability Energy.\nRnF = 3.56% | Elite = 4.4% | Miniboss+ = 7% | Guardian = 7%?\nDoes not trigger with Sword Kills."
   }
  },
  {
@@ -529,7 +529,7 @@
   ],
   "src": {
    "bungie": "Gain a small amount of resistance to all damage dealt to you by combatants.",
-   "compendium": "5%? Damage Resist against Combatants."
+   "compendium": "10% Damage Resist against Combatants."
   }
  },
  {
@@ -638,7 +638,7 @@
   ],
   "src": {
    "bungie": "Picking up Special ammo has the chance to grant Heavy ammo.",
-   "compendium": "Upon picking up 5–6 Special Ammo Bricks:\nGenerates 8% Heavy Ammo, rounded up.\nPickup Counter is reset on death.\nNot affected by Scavenger Mods.\nDoes not function in the Crucible."
+   "compendium": "Upon picking up a 7th Special Ammo Bricks:\nGenerates 8% Heavy Ammo, rounded up.\nPickup Counter is reset on death.\nNot affected by Scavenger Mods.\nDoes not function in the Crucible."
   }
  },
  {
@@ -655,7 +655,7 @@
   ],
   "src": {
    "bungie": "Shattering frozen targets and Stasis crystals deals increased damage.\n\nShattering Stasis crystals releases shards of ice that damage and slow targets.",
-   "compendium": "Upon shattering a Stasis Crystal:\nReleases 5 Homing Ice Shards in a * pattern, each dealing 46 damage and inflicting x? [x10] Slow for ? seconds.\nShards are spread uniformally, with one shard going towards the closest enemy and the others spreading.\nEnemy Shatters deal 12.5% [?%] increased damage.\nCrystal Shatters deal 25% [?%] increased damage."
+   "compendium": "Upon shattering a Stasis Crystal:\nReleases 5 Homing Ice Shards in a * pattern, each dealing 46 damage and inflicting x15 [x10] Slow for 2 seconds.\nShards are spread uniformally, with one shard going towards the closest enemy and the others spreading.\nEnemy Shatters deal 12.5% [5%] increased damage.\nCrystal Shatters deal 25% [10%] increased damage."
   }
  },
  {
@@ -700,7 +700,7 @@
   ],
   "src": {
    "bungie": "Dealing sustained damage to targets with a Heavy Machine Gun or Rocket Launcher grants damage resistance and increases grenade and melee regeneration for a short duration. While active, defeating powerful combatants disorients nearby rank-and-file combatants.",
-   "compendium": "Upon scoring 8 Machine Gun damage instances, or 2 Rocket Launcher damage instances within 7 seconds of each:\n25% [5%] Damage Resist (Resist x2) for 15.5 seconds\n85% Additional Base Grenade and Melee Ability Regeneration Rate for 10 seconds.\nWhile Heavy Ordnance is active:\nElite+ Combatants Kills disorient Rank-and-File Combatants within 10 meters."
+   "compendium": "Upon scoring 8 Machine Gun damage instances, or 2 Rocket Launcher damage instances within 7 seconds of each:\n25% [5%] Damage Resist (Resist x2) for 10.5 seconds\n100% Additional Base Grenade and Melee Ability Regeneration Rate for 10 seconds.\nWhile Heavy Ordnance is active:\nElite+ Combatants Kills disorient Rank-and-File Combatants within 10 meters for 6 seconds."
   }
  },
  {
@@ -715,7 +715,7 @@
   ],
   "src": {
    "bungie": "While surrounded, Machine Guns and Glaives gain increased reload speed and stability; final blows heal you.",
-   "compendium": "While within 15 meters of 3 enemies, while a Glaive or Machine Gun is readied:\n+? Stability and +30 Reload Speed for Glaives and Machine Guns.\nGlaive Projectile/Melee and Machine Gun Kills restore 55 HP.\nStat Bonus persist for 5 seconds once criteria isn''t met. \nHealing on Kill does not persist."
+   "compendium": "While within 15 meters of 3 enemies, while a Glaive or Machine Gun is readied:\n+35 Stability and +35 Reload Speed for Glaives and Machine Guns.\nGlaive Projectile/Melee and Machine Gun Kills restore 50 HP.\nIncurs a 2 second cooldown between healing triggers.\nStat Bonus persist for 5 seconds once criteria isn''t met. \nHealing on Kill does not persist."
   }
  },
  {
@@ -747,7 +747,7 @@
   ],
   "src": {
    "bungie": "Increases the amount of damage dealt by unraveling a target.",
-   "compendium": "Unraveling Threads deal 15% increased damage."
+   "compendium": "Unraveling Threads deal 15% [10%] increased damage."
   }
  },
  {
@@ -762,7 +762,7 @@
   ],
   "src": {
    "bungie": "Solar Sniper Rifle precision hits scorch targets.",
-   "compendium": "Upon scoring a Solar Sniper Rifle Precision Hit:\nInflicts x30+15 Scorch.\nUnaffected by Weapon Frame or Ammo Type."
+   "compendium": "Upon scoring a Solar Sniper Rifle Precision Hit:\nInflicts x30+15 Scorch.\nIncurs a 0.25 second cooldown after triggering.\nUnaffected by Weapon Frame or Ammo Type."
   }
  },
  {
@@ -792,7 +792,7 @@
   ],
   "src": {
    "bungie": "Rapid weapon final blows grant you a bonus to mobility.",
-   "compendium": "Upon scoring 3 Weapon Kills within 3 seconds of each:\n+50? Mobility for 7 seconds.\nBuff can be refreshed by retriggering it."
+   "compendium": "Weapon Kills within 3 seconds of each progress a Counter.\nUpon reaching 100% Counter Progress:\nRnF, Elite = 34% | Miniboss+ = 50% | Guardians = 50%\n+40 Mobility for 7 seconds.\nBuff can be refreshed by retriggering it."
   }
  },
  {
@@ -807,7 +807,7 @@
   ],
   "src": {
    "bungie": "Radiant causes Solar weapons to apply scorch to unscorched combatants.",
-   "compendium": "While Radiant:\nSolar Weapon Damage inflicts x30+15 Scorch to Combatants without Scorch stacks.\nSolar Effects initially triggered by Kindling Trigger do not benefit from Weapon nor Ability Damage increases.\nDoes not work while within a Well of Radiance."
+   "compendium": "While Radiant:\nSolar Weapon Damage inflicts x30+15 Scorch to Combatants without Scorch stacks.\nSolar Effects initially triggered by Kindling Trigger do not benefit from Weapon nor Ability Damage increases.\nDoes not work while within a Well of Radiance. \nIncurs a 0.3 second cooldown upon triggering."
   }
  },
  {
@@ -837,7 +837,7 @@
   ],
   "src": {
    "bungie": "Kinetic weapon damage against a powerful combatant has a chance to create a Kinetic Rupture. Targeting this Rupture causes a damaging explosion that staggers combatants. Strong against [Stagger] Unstoppable Champions.",
-   "compendium": "Upon scoring enough Kinetic Weapon Damage Instances against Elite+ Combatants:\nSpawns a Kinetic Rupture for ? seconds which counts as a Weakspot.\nKinetic Ruptures can be damaged, activating after 0.3? seconds of being dealt damage, stunning Unstoppable Champions and dealing damage based on the amount of damage it received.\nKinetic Rupture Damage doesn't count as dealing damage to Combatants, uses PVP values for Damage Buffs, doesn't count as hitting nor missing either.\nEg: Radiant is 10%, Surges are 3% | 4.5% | 5.5%, Collective Action is 11%.\nIt's complicated, not worth on 99% of situations.\nTends to decrease damage by 25% to 50% on almost every situation.\nOne of the few meaningful exceptions is Izanagi x4\nIzanagi x4 is +120% damage down baseline to +63% based on the buffs used."
+   "compendium": "Upon scoring enough Kinetic Weapon Damage Instances against Elite+ Combatants:\nSpawns a Kinetic Rupture for ? seconds which counts as a Weakspot.\nIncurs a 4 second cooldown before additional Ruptures can spawn.\nKinetic Ruptures can be damaged, activating after 0.3? seconds of being dealt damage, stunning Unstoppable Champions and dealing damage based on the amount of damage it received.\nKinetic Rupture Damage doesn't count as dealing damage to Combatants, uses PVP values for Damage Buffs, doesn't count as hitting nor missing either.\nEg: Radiant is 10%, Surges are 3% | 4.5% | 5.5%, Collective Action is 11%.\nIt's complicated, not worth on 99% of situations.\nTends to decrease damage by 25% to 50% on almost every situation.\nOne of the few meaningful exceptions is Izanagi x4\nIzanagi x4 is +120% damage down baseline to +63% based on the buffs used."
   }
  },
  {
@@ -852,7 +852,7 @@
   ],
   "src": {
    "bungie": "Sustained Kinetic weapon damage and rapid final blows have a chance to generate a unique ammo brick. Collecting this brick will grant ammo to equipped Kinetic damage weapons and grant Special and Heavy ammo progress.",
-   "compendium": "Dealing Kinetic Weapon Damage and scoring Kinetic Weapon Kills progress a counter, spawning an unique Kinetic Ammo Brick upon reaching 100%.\nCounter lasts 15s and is refreshed upon dealing Kinetic Weapon Damage.\nEach damage point grants 0.0265% progress, requiring 3770 damage to spawn a brick.\nA499 generates 75% less progress (15K damage for a brick).\nRnF Kill = 8% | Elite = 15% | Miniboss = 25%\nDamage requirement IGNORES Power-Delta, but considers ACTUAL DAMAGE DEALT.\nThis means it requires the same \"base damage\" regardless of reduced damage from PL deltas.\nUpon collecting a Kinetic Ammo Brick:\n+5% Special and +5% Heavy Ammo Progress.\nRefills equipped Kinetic Damage Weapons and generates Special/Heavy Ammo for them.\nGenerates (1/3rd of Magazine) + 1 Ammo, with certain exceptions.\nCounts for Ammo Pickup effects. Kinetic Ammo Generation is unaffected by Scavenger Bricks.\nBastion = +1 Ammo | Cull's Shadow = +2 Ammo | Praxic = +2 Ammo | Microcosm = +12 Ammo."
+   "compendium": "Dealing Kinetic Weapon Damage and scoring Kinetic Weapon Kills progress a 125 point counter, spawning an unique Kinetic Ammo Brick upon reaching 100%.\nCounter that lasts 15s and is refreshed upon dealing Kinetic Weapon Damage.\nEach damage point grants 0.03% progress, requiring 3770 damage to spawn a brick.\nA499 generates 75% less progress (15K damage for a brick).\nRnF Kill = 8% | Elite = 16% | Miniboss = 32% | Champion+ = 100%\nDamage requirement IGNORES Power-Delta, but considers ACTUAL DAMAGE DEALT.\nThis means it requires the same \"base damage\" regardless of reduced damage from PL deltas.\nUpon collecting a Kinetic Ammo Brick:\n+5% Special and +5% Heavy Ammo Progress. Cannot directly spawn a brick.\nRefills equipped Kinetic Damage Weapons and generates Special/Heavy Ammo for them.\nGenerates (1/3rd of Magazine) + 1 Ammo, with certain exceptions.\nCounts for Ammo Pickup effects. Kinetic Ammo Generation is unaffected by Scavenger Bricks.\nBastion = +1 Ammo | Cull's Shadow = +2 Ammo | Praxic = +2 Ammo | Microcosm = +12 Ammo."
   }
  },
  {
@@ -867,7 +867,7 @@
   ],
   "src": {
    "bungie": "After throwing an Arc grenade, gain increased grenade recharge for a short time. Arc final blows extend the duration of this benefit.",
-   "compendium": "On Arc Grenade Ability Usage:\n130% Additional Grenade Base Recharge Rate for 5 seconds.\nArc Kills increase the buff duration by +3? seconds, up to 20 seconds."
+   "compendium": "On Arc Grenade Ability Usage:\n130% Additional Grenade Base Recharge Rate for 5 seconds.\nArc Kills increase the buff duration by +3 seconds, up to 20 seconds."
   }
  },
  {
@@ -882,7 +882,7 @@
   ],
   "src": {
    "bungie": "Casting a Super while you are critically wounded or have a elemental buff matching your Super element grants a period of increased Super damage.",
-   "compendium": "On Super Cast, while at Critical Health or affected by an Element-Matching Buff:\n15% Increased Super Ability Damage.\nOne-Off Supers are only buffed for 8 seconds.\nRoaming Supers are buffed until it runs out.\nArc = ↑Amplified ↑Bolt Charge\nSolar = ↑Cure ↑Radiant ↑Restoration\nVoid = ↑Devour ↑Invisibility ↑Void Overshield\nStasis = ↑Frost Armor\nStrand can only function when cast at Critical Health.\n(This is due to Woven Mail being removed on Super Cast)"
+   "compendium": "On Super Cast, while at Critical Health or affected by an Element-Matching Buff:\n15% Increased Super Ability Damage.\nOne-Off Supers are only buffed for 7 seconds.\nRoaming Supers are buffed until it runs out.\nArc = ↑Amplified ↑Bolt Charge\nSolar = ↑Cure ↑Radiant ↑Restoration\nVoid = ↑Devour ↑Invisibility ↑Void Overshield\nStasis = ↑Frost Armor\nStrand can only function when cast at Critical Health.\n(This is due to Woven Mail being removed on Super Cast)"
   }
  },
  {
@@ -897,7 +897,7 @@
   ],
   "src": {
    "bungie": "Rapidly applying Volatile causes your next instance of [Void]Void weapon damage to create a weakening burst. Applying Weaken provides a small Void Overshield.",
-   "compendium": "Upon inflicting Volatile 4 times within 5 seconds of each: \nThe next Void Damage Instance within 10 seconds releases a weakening burst, affecting enemies within 7 metres.\nUpon inflicting Weaken on a Non-Weakened Enemy:\n+25 Void Overshield HP for 10+5 seconds.\nOnly triggers once per source of weaken. \nEg: Smoke Bomb won't repeatedly trigger it.\nDoes not grant Void Overshield with Fafnir or Tractor Cannon."
+   "compendium": "Upon inflicting Volatile 4 times within 5 seconds of each: \nThe next Void Damage Instance within 10 seconds releases a weakening burst, affecting enemies within 8 metres.\nIncurs a 3 second cooldown before counter increases again.\nUpon inflicting Weaken on a Non-Weakened Enemy:\n+25 Void Overshield HP for 10+5 seconds.\nOnly triggers once per source of weaken. \nEg: Smoke Bomb won't repeatedly trigger it.\nDoes not grant Void Overshield with Fafnir or Tractor Cannon."
   }
  },
  {
@@ -912,7 +912,7 @@
   ],
   "src": {
    "bungie": "Rapid Glaive melee final blows grant Special ammo Glaives additional ammo. Blocking damage with Glaives increases their melee damage to targets.",
-   "compendium": "Upon scoring 2 Glaive Melee Kills within 3 seconds of each:\n+2 Reserve Ammo to Special Ammo Glaives.\nUpon blocking damage with a Glaive Shield:\n85% [?%] increased Glaive Melee Damage for 6 seconds.\nAlso triggers if an Ally shoots the shield."
+   "compendium": "Upon scoring 2 Glaive Melee Kills within 3 seconds of each:\n+2 Reserve Ammo to Special Ammo Glaives.\nIncurs a 2 second cooldown between activations.\nUpon blocking damage with a Glaive Shield:\n85% [?%] increased Glaive Melee Damage for 6.5 seconds.\nAlso triggers if an Ally shoots the shield."
   }
  },
  {
@@ -957,7 +957,7 @@
   ],
   "src": {
    "bungie": "Dealing damage with Threadlings increases Threadling damage. At maximum stacks, Threadlings stun [Stagger] Unstoppable Champions.",
-   "compendium": "Dealing Threadling Damage grants a stack of Pack Tactic for 10 seconds, up to a maximum of 2 stacks.\nDealing additional Threadling damage refreshes the buff duration.\nPack Tactics x1 | 15% increased Threadling Damage.\nPack Tactics x2 | 30% Increased Threadling Damage.\nThreadling Damage stuns Unstoppable Champions.\nEach Threadling hit while at x2 stacks will increase Threadling Damage by 1.03x until buff expires."
+   "compendium": "Threadling Damage grants a stack of Pack Tactic for 10 seconds.\nAdditional Threadling damage refreshes the buff duration.\nPack Tactics x1 | 15% increased Threadling Damage.\nPack Tactics x2 | 30% Increased Threadling Damage.\nThreadling Damage stuns Unstoppable Champions.\nEach Threadling hit while at x2 stacks will increase Threadling Damage by 1.03x until buff expires."
   }
  },
  {
@@ -987,7 +987,7 @@
   ],
   "src": {
    "bungie": "Receive less damage from combatants that are close to you while you are wielding a Glaive.",
-   "compendium": "While a Glaive is readied:\n50% Damage Resist against Combatants within ? meters."
+   "compendium": "While a Glaive is readied and loaded:\n50% Damage Resist against Combatants within 20 meters."
   }
  },
  {
@@ -1003,7 +1003,7 @@
   ],
   "src": {
    "bungie": "Rapid final blows with non-Exotic Rocket Launchers refund ammo and increase reload speed for a short duration.",
-   "compendium": "Non-Exotic Rocket Launcher Kills within 2-3? seconds of each progress a counter.\nRank-and-File = 25% | Elite = 34% | Miniboss = 100%\nUpon reaching 100% Counter Progress:\nRocket Launchers are granted +1 Ammo.\nPrecision/High-Impact Rockets (or Bipod RLs) receive +2 Ammo.\n+? Reload Speed and 0.?x Reload Duration Multiplier for 10 seconds.\nNot affected by Scavenger Mods."
+   "compendium": "Non-Exotic Rocket Launcher Kills within 5 seconds of each progress a counter.\nRank-and-File = 25% | Elite = 34% | Miniboss = 100%\nUpon reaching 100% Counter Progress:\nRocket Launchers are granted +1 Ammo.\nPrecision/High-Impact Rockets (or Bipod RLs) receive +2 Ammo.\n+65 Reload Speed for 10 seconds.\nNot affected by Scavenger Mods."
   }
  },
  {
@@ -1018,7 +1018,7 @@
   ],
   "src": {
    "bungie": "Defeating an exhausted or severed target with [Arc]Arc damage releases a blinding burst.\n\nExhausted targets deal reduced outgoing damage.",
-   "compendium": "Upon killing an Exhausted or Severed Enemy with Arc Damage:\nTriggers a blinding burst, blinding enemies within 5? meters.\nIncurs a 6? second cooldown between activations."
+   "compendium": "Upon killing an Exhausted or Severed Enemy with Arc Damage:\nTriggers a blinding burst, blinding enemies within 8 meters.\nIncurs a 5 second cooldown between activations."
   }
  },
  {
@@ -1033,7 +1033,7 @@
   ],
   "src": {
    "bungie": "Defeating a frozen target spawns Stasis crystals.",
-   "compendium": "Upon killing a Frozen Enemy:\nSpawns 1 Stasis Crystals.\nBosses spawn 2 Stasis Crystals.\nCrystals are spawned close to where the enemy dies."
+   "compendium": "Upon killing a Frozen Enemy:\nSpawns 1 Stasis Crystals.\nBosses spawn 2 Stasis Crystals.\nCrystals are spawned close to where the enemy dies.\nIncurs a 0.3 second cooldown between triggers."
   }
  },
  {
@@ -1082,7 +1082,7 @@
   ],
   "src": {
    "bungie": "Breaking a combatant's shield grants increased weapon stability, handling, and reload speed. Swords gain increased guard resistance.",
-   "compendium": "Upon breaking a Combatant's Shield:\n+20 Stability, +20? Handling, and +20 Reload Speed for 10 seconds.\nSwords receive +20 Guard Resistance."
+   "compendium": "Upon breaking a Combatant's Shield:\n+20 Stability, +20 Handling, and +20 Reload Speed for 10 seconds.\nSwords receive +20 Guard Resistance."
   }
  },
  {
@@ -1097,7 +1097,7 @@
   ],
   "src": {
    "bungie": "When you cast your Super, each member of your fireteam with a Super type different than yours gains a bonus to weapon damage.",
-   "compendium": "On Super Cast:\nAllies within 15 meters with a Super Element different from the caster's receive 20% [10%] increased damage for 10 [5] seconds.\nDamage buff is not refreshable.\nDoesn't stack with Radiant or other similar empowering buffs."
+   "compendium": "On Super Cast:\nAllies within 30 meters with a Super Element different from the caster's receive 20% [10%] increased damage for 10 [5] seconds.\nDamage buff is not refreshable.\nDoesn't stack with Radiant or other similar empowering buffs."
   }
  },
  {
@@ -1112,7 +1112,7 @@
   ],
   "src": {
    "bungie": "Picking up a Void Breach gives you an overshield or refreshes your existing overshield.",
-   "compendium": "On Void Breach Pickup:\n+45 Void Overshield for 10+5 seconds."
+   "compendium": "On Void Breach Pickup:\n+45 Void Overshield for 10+5 [5+?] seconds."
   }
  },
  {
@@ -1142,7 +1142,7 @@
   ],
   "src": {
    "bungie": "Dealing sustained weapon damage while Radiant or defeating a scorched combatant with a weapon causes the target to release Solar projectiles that deal damage and scorch on impact.",
-   "compendium": "Upon dealing Weapon Damage equal to 10% of an Enemy's Combined Health+Shields while Radiant, or upon killing a Scorched Combatant with a Weapon:\nTarget releases 1 Solar Shrapnel that deals 54 [?] Impact Damage and up to 289 [20] Explosive Damage, inflicting x20+0 Scorch over ? meters.\nIncurs a 1 second cooldown between Shrapnel spawns.\nShrapnel is slightly homing, and often misses the enemy it spawns on."
+   "compendium": "Upon dealing Weapon Damage equal to 10% of an Enemy's Combined Health+Shields while Radiant, or upon killing a Scorched Combatant with a Weapon:\nTarget releases 1 Solar Shrapnel that deals 54 [?] Impact Damage and up to 289 [20] Explosive Damage, inflicting x20+0 Scorch over ? meters.\nIncurs a 0.8 second cooldown between Shrapnel spawns.\nShrapnel is slightly homing, and often misses the enemy it spawns on."
   }
  },
  {
@@ -1172,7 +1172,7 @@
   ],
   "src": {
    "bungie": "While radiant, Solar precision final blows cause combatants to ignite.",
-   "compendium": "While Radiant:\nSolar Precision Kills on Combatants cause an Ignition."
+   "compendium": "While Radiant:\nSolar Precision Kills on Combatants trigger an Ignition."
   }
  },
  {
@@ -1187,7 +1187,7 @@
   ],
   "src": {
    "bungie": "Picking up an Elemental pickup matching your subclass element or picking up a Tangle while you have a [Strand]Strand Super equipped grants energy to your least charged ability.",
-   "compendium": "Upon picking up a Super-Matching Elemental Pickup:\n25% Ability Energy to the least-charged Ability.\nAlso triggers with Tangles on Strand.\nIncurs a 0.3 second cooldown between triggers. \nDoes not trigger on Abilities that have at least 1 Charge ready.\nDoes not work while Acrobat Dodge is equipped on Prismatic."
+   "compendium": "Upon picking up a Super-Matching Elemental Pickup:\n20% Ability Energy to the least-charged Ability.\nAlso triggers with Tangles on Strand.\nIncurs a 0.3 second cooldown between triggers. \nDoes not trigger on Abilities that have at least 1 Charge ready.\nDoes not work while Acrobat Dodge is equipped on Prismatic."
   }
  },
  {
@@ -1202,7 +1202,7 @@
   ],
   "src": {
    "bungie": "Precision hits with Bows and Sniper Rifles grant a stacking bonus to their reload speed.",
-   "compendium": "Upon scoring a Precision Hit with a Bow or Sniper Rifle:\nGrants a stack of Reload at Range for ? seconds, up to 5 stacks.\nReload at Range:\nx1 | +10 Reload Speed and 0.98x Reload Duration Multiplier.\nx2 | +20 Reload Speed and 0.96x Reload Duration Multiplier.\nx3 | +30 Reload Speed and 0.94x Reload Duration Multiplier.\nx4 | +40 Reload Speed and 0.92x Reload Duration Multiplier.\nx5 | +50 Reload Speed and 0.90x Reload Duration Multiplier."
+   "compendium": "Upon scoring a Precision Hit with a Bow or Sniper Rifle:\nGrants a stack of Reload at Range for 5 seconds, up to 5 stacks.\nReload at Range:\nx1 | +10 Reload Speed and 0.98x Reload Duration Multiplier.\nx2 | +20 Reload Speed and 0.96x Reload Duration Multiplier.\nx3 | +30 Reload Speed and 0.94x Reload Duration Multiplier.\nx4 | +40 Reload Speed and 0.92x Reload Duration Multiplier.\nx5 | +50 Reload Speed and 0.90x Reload Duration Multiplier."
   }
  },
  {
@@ -1262,7 +1262,7 @@
   ],
   "src": {
    "bungie": "If you have fewer than 2 stacks of Armor Charge, rapid precision shots with Bows, Snipers, and Scout Rifles generate an Armor Charge.",
-   "compendium": "While at <2 Armor Charges:\nUpon scoring multiple Precision Hits within 3 seconds of each with Bows, Sniper Rifles, or Scout Rifles:\nGrants an Armor Charge.\nPrecision Hit Requirement:\nScouts = 5 | Bows = 3 | Snipers = 2"
+   "compendium": "Upon scoring multiple Precision Hits within 3 [4 Bow] seconds of each with Sniper Rifles, or Scout Rifles while at <2 Armor Charges:\nGrants an Armor Charge.\nPrecision Hit Requirement:\nScouts = 5 | Bows = 3 | Snipers = 2"
   }
  },
  {
@@ -1277,7 +1277,7 @@
   ],
   "src": {
    "bungie": "Picking up a [Stasis] Stasis Shard grants you class ability energy. \n\nPicking up a [Void] Void Breach grants you melee energy.",
-   "compendium": "Stasis Shards additionally grant 10% Class Energy.\nVoid Breaches additionally grant 10?% Melee Energy."
+   "compendium": "Stasis Shards additionally grant 10% Class Energy.\nVoid Breaches additionally grant 10% Melee Energy."
   }
  },
  {
@@ -1309,7 +1309,7 @@
   ],
   "src": {
    "bungie": "While you have Woven Mail, Frost Armor, or a Void overshield, your melee recharges faster and deals increased damage.\n\nWhile you are Amplified or Radiant, your grenade recharges faster and deals increased damage.",
-   "compendium": "While Frost Armor, Void Overshield, or Woven Mail are active:\n?% [?%] Additional Base Melee Recharge Rate\n 50% [5%] Increased Powered Melee Damage.\nAlso increases Super Melee Damage and Ignition Damage.\nWhile Amplified or Radiant are active:\n?% [?%] Additional Base Grenade Recharge Rate\n25% [5%] Increased Grenade Damage.\nGrapple Melee instead receives 12% Increased Damage for each half of the perk.\nShieldcrush will not buff Grapple Melee while Combination Blow is active."
+   "compendium": "While Frost Armor, Void Overshield, or Woven Mail are active:\n25% [?%] Additional Base Melee Recharge Rate\n 50% [5%] Increased Powered Melee Damage.\nAlso increases Super Melee Damage and Ignition Damage.\nWhile Amplified or Radiant are active:\n25% [?%] Additional Base Grenade Recharge Rate\n25% [5%] Increased Grenade Damage.\nGrapple Melee instead receives 12% Increased Damage for each half of the perk.\nShieldcrush will not buff Grapple Melee while Combination Blow is active."
   }
  },
  {
@@ -1341,7 +1341,7 @@
   ],
   "src": {
    "bungie": "Dealing sustained precision damage against combatants while near two or more allies grants you damage resistance.",
-   "compendium": "Upon dealing sustained Precision Damage while within 15 meters of 2 allies:\n25% Damage Resist (Resist x2) for 10? seconds"
+   "compendium": "Upon scoring multiple Precision Hits within 3 seconds of each, while within 15 meters of 2 allies:\n25% Damage Resist (Resist x2) for 3 seconds.\nRetriggering extends the duration to 5 seconds.\nPrecision Hits trigger:\n(25% of Magazine Size) + 1, rounded down."
   }
  },
  {
@@ -1356,7 +1356,7 @@
   ],
   "src": {
    "bungie": "While you have a Void elemental buff, melee and Sword hits weaken targets, while melee and Sword final blows create a weakening burst.",
-   "compendium": "While a Void Buff (Devour, Invisibility, or Overshield) is active:\nMelee and Sword Hits inflict Weaken for 6 seconds.\nChecks on-hit, instead of snapshotting on-usage.\nOn Melee or Sword Kill while a Void Buff is active:\nTriggers a Weakening Burst, inflicting Weaken to enemies within 4 meters for 6 seconds."
+   "compendium": "While a Void Buff (Devour, Invisibility, or Overshield) is active:\nMelee and Sword Hits inflict Weaken for 6 seconds.\nChecks on-hit, instead of snapshotting on-usage.\nOn Melee or Sword Kill while a Void Buff is active:\nTriggers a Weakening Burst, inflicting Weaken to enemies within 4 meters for 6 seconds.\nIncurs a 0.1s cooldown between triggers."
   }
  },
  {
@@ -1373,7 +1373,7 @@
   ],
   "src": {
    "bungie": "Sniper Rifle hits grant stacking Sniper Rifle damage, stability, and reload bonuses for a short time. Heavy ammo Sniper Rifle hits count as more than one hit.",
-   "compendium": "On Sniper Rifle Direct Hit:\nGrant a stack of Sniper's Meditation for 7 seconds.\nHeavy Sniper Rifle hits grant 2 stacks.\nSniper's Meditation Buff persists through stow.\nSniper's Meditation \nIncreased Damage, Stability, and Reload Speed.\n2.8% | 5.7% | 9% | 12% | 15% Increased Damage\n+? | +? | +? | +? | +? Stability\n+15 | +30 | +35 | +40 | +45 Reload Speed"
+   "compendium": "On Sniper Rifle Direct Hit:\nGrant a stack of Sniper's Meditation for 7 seconds.\nHeavy Sniper Rifle hits grant 2 stacks.\nSniper's Meditation Buff persists through stow.\nSniper's Meditation \nIncreased Damage, Stability, and Reload Speed.\n2.8% | 5.7% | 9% | 12% | 15% Increased Damage\n+15 | +30 | +35 | +40 | +45 Stability\n+15 | +30 | +35 | +40 | +45 Reload Speed"
   }
  },
  {
@@ -1388,7 +1388,7 @@
   ],
   "src": {
    "bungie": "Your ignitions do increased damage in an increased radius.",
-   "compendium": "Ignitions deal an additional damage instance.\nFulmination deal 171 [30] Solar Damage in a 12? meter radius. \nFulminations count as an Ignition and don't [do] have damage falloff.\nFulmination Damage can be scaled by Ignition buffs (Dawn Chorus)\nWhile Ember of Char is equipped:\nFulminations inflict an additional x40+20 Scorch.\nAllows chain-ignitions when paired with Ember of Ashes."
+   "compendium": "Ignitions deal an additional damage instance.\nFulmination deal 171 [30] Solar Damage in a 12 meter radius. \nFulminations count as an Ignition and don't [do] have damage falloff.\nFulmination Damage can be scaled by Ignition buffs (Dawn Chorus)\nWhile Ember of Char is equipped:\nFulminations inflict an additional x40+20 Scorch.\nAllows chain-ignitions when paired with Ember of Ashes."
   }
  },
  {
@@ -1418,7 +1418,7 @@
   ],
   "src": {
    "bungie": "Performing a finisher while you are amplified grants Amplified to nearby allies. \n\nPerforming a finisher while you have Woven Mail grants Woven Mail to nearby allies. \n\nPerforming a finisher while you have Devour grants Devour to nearby allies.",
-   "compendium": "On Finisher:\nAllies within ? metres are bestowed an Elemental Buff:\nWhile Amplified is active: Amplified for 15 seconds.\nWhile Devour is active: Devour for 5 seconds.\nWhile Woven Mail is active: Woven Mail for 10 seconds.\nCan only bestow 1 buff to Allies, prioritized from top to bottom."
+   "compendium": "On Finisher:\nAllies within 15 metres are bestowed an Elemental Buff:\nWhile Amplified is active: Amplified for 15 seconds.\nWhile Devour is active: Devour for 5 seconds.\nWhile Woven Mail is active: Woven Mail for 10 seconds.\nCan only bestow 1 buff to Allies, prioritized from top to bottom."
   }
  },
  {
@@ -1433,7 +1433,7 @@
   ],
   "src": {
    "bungie": "Arc Flux, Magnetic, and Fusion Grenades deal more damage when attached to combatants; on final blows, they release several micro-missiles that seek nearby combatants.",
-   "compendium": "Flux, Fusion, and Magnetic deal increased damage on direct hits.\nFlux = 60% | Fusion = 30% | Magnetic = 22.5% total increase\nOnly the first Magnetic explosion gets increased by 45%.\nDoes not increase the Solar Effect Damage of Fusion Grenades.\nUpon scoring a kill with the aforementioned grenades:\nSpawns 4 homing Kinetic Micro-Missiles over the Enemy Death Location.\nMicro-missiles track the closest enemy within 30 meters.\nMicro-Missiles deal 216 [?] Kinetic Damage on impact.\nThey're identical in behavior to Ancillary Ordinance's missiles."
+   "compendium": "Flux, Fusion, and Magnetic deal increased damage on direct hits.\nFlux = 60% | Fusion = 30% | Magnetic = 22.5% total increase\nOnly the first Magnetic explosion gets increased by 45%.\nDoes not increase the Solar Effect Damage of Fusion Grenades.\nUpon scoring a kill with the aforementioned grenades:\nSpawns 4 homing Kinetic Micro-Missiles on the Enemy.\nMicro-missiles track the closest enemy within 30 meters, dealing 216 [?] Kinetic Damage over 2 meters on impact.\nThey're identical in behavior to Ancillary Ordinance's missiles.\nIncurs a 3 second cooldown between spawns."
   }
  },
  {
@@ -1448,7 +1448,7 @@
   ],
   "src": {
    "bungie": "Your Strand weapons gain Unraveling Rounds whenever you gain Woven Mail while your Strand or Prismatic subclass is equipped.",
-   "compendium": "Upon receiving Woven Mail, while on a Strand or Prismatic Subclass:\n Grants Unraveling Rounds for 8 seconds."
+   "compendium": "Upon receiving Woven Mail, while on a Strand or Prismatic Subclass:\n Grants Unraveling Rounds for 10 seconds."
   }
  },
  {
@@ -1465,7 +1465,7 @@
   ],
   "src": {
    "bungie": "Picking up a Void Breach causes your next source of Void damage to create a large weakening pulse.",
-   "compendium": "On Void Breach Pickup: \nThe next Void Damage Instance within 10 seconds releases a weakening burst, inflicting Weaken to enemies within 5? metres."
+   "compendium": "On Void Breach Pickup: \nThe next Void Damage Instance within 10 seconds releases a weakening burst, inflicting Weaken to enemies within 8 metres."
   }
  },
  {
@@ -1497,7 +1497,7 @@
   ],
   "src": {
    "bungie": "Continuously damaging combatants or healing allies with an Auto Rifle grants you damage resistance.",
-   "compendium": "Upon scoring 10 Auto Rifle Hits within 1.5 seconds of each against a single Combatant:\nResist x2 (25% DR) for 6 seconds.\n Buff is refreshable and persists through stow.\nSupport Autos can also trigger the buff by healing injured allies."
+   "compendium": "Upon scoring 10 Auto Rifle Hits within 1.5 seconds of each against a single Combatant:\nResist x2 (25% DR) for 6 seconds.\n Buff is refreshable and persists through stow.\nIncurs a 2 second cooldown upon triggering.\nSupport Auto Rifles can also trigger the effect by scoring 10 healing shots on injured allies within 7 seconds."
   }
  },
  {
@@ -1512,7 +1512,7 @@
   ],
   "src": {
    "bungie": "Performing three Sword light attacks followed by a heavy attack summons penumbral blades that surround you to damage and disorient combatants. Sword final blows extend the duration of these penumbral blades.",
-   "compendium": "Upon doing 3 Light Attacks followed by a Heavy Attack while grounded:\nGrants Sword Storm Combo for 5 seconds.\nScoring additional Sword Kills refresh the buff.\nSword Storm Combo:\nAutomatically deals 103 [?] Sword Kinetic Damage and disorients on hit for 3 seconds every 0.53 seconds over 6 meters around the user.\nDeals up to 15% more damage at <4 meters."
+   "compendium": "Upon performing 3 Light Attacks within 1s of each, followed by a Heavy Attack within 1.3s of the last attack, while grounded:\nGrants Sword Storm Combo for 5 seconds.\nScoring additional Sword Kills refresh the buff.\nSword Storm Combo:\nAutomatically deals 103 [?] Sword Kinetic Damage and disorients on hit for 4 seconds every 0.53 seconds over 6 meters around the user.\nDeals up to 15% more damage at <4 meters."
   }
  },
  {
@@ -1559,7 +1559,7 @@
   ],
   "src": {
    "bungie": "Arc-powered melee hits jolt combatants and deal further damage for a short duration.",
-   "compendium": "Upon dealing Arc Melee Damage:\nInflicts Jolt and deals 23 Arc DoT every 0.25 seconds.\nDeals a total of ~800 Arc Damage over 8.75 seconds.\nNot including Jolt damage! With Jolt, it is 1245 damage."
+   "compendium": "Upon dealing Arc Melee Damage:\nInflicts Jolt and deals 23 Arc DoT every 0.269 seconds.\nDeals a total of ~800 Arc Damage over 10 seconds.\nNot including Jolt damage! With Jolt, it is 1245 damage."
   }
  },
  {
@@ -1574,7 +1574,7 @@
   ],
   "src": {
    "bungie": "Picking up an ammo brick gives your Kinetic weapons increased damage for a short duration.",
-   "compendium": "On Ammo Brick Pickup:\nGrants Kinetic Weapon Surge for 11 seconds.\nSpecial Brick = x2 Kinetic Weapon Surge.\nHeavy Brick = x3 Kinetic Weapon Surge.\nDoes not overwrite stronger Weapon Surges."
+   "compendium": "On Ammo Brick Pickup:\nGrants Kinetic Weapon Surge for 10 seconds.\nSpecial Brick = x2 Kinetic Weapon Surge.\nHeavy Brick = x3 Kinetic Weapon Surge.\nDoes not overwrite stronger Weapon Surges."
   }
  },
  {
@@ -1589,7 +1589,7 @@
   ],
   "src": {
    "bungie": "Rapid final blows while surrounded grant you Armor Charge. While you are surrounded, your weapons have increased handling; Swords gain increased charge rate.",
-   "compendium": "While within 15 meters of 3 enemies:\n+35? Handling and +? Charge Rate.\nScoring 3 Kills grants a stack of Armor Charge.\n Condition lingers for 1.5 seconds once criteria isn't met."
+   "compendium": "While within 15 meters of 3 enemies:\n+30 Handling and 0.9x Handling Duration Multiplier \nSwords receive +30 Charge Rate.\nScoring 3 Kills within 4s of each grants a stack of Armor Charge.\n Condition lingers for 1.5 seconds once criteria isn't met."
   }
  },
  {
@@ -1606,7 +1606,7 @@
   ],
   "src": {
    "bungie": "Destroying a Tangle with [Strand]Strand damage increases the radius of the explosion and its damage.",
-   "compendium": "Upon destroying a Tangle with Strand Damage:\nExplosion has an additional damage instance that deals 288 [?] damage, down to 75% damage over a 17 meter radius.\nAdditional damage counts as Tangle Damage for all interactions."
+   "compendium": "Upon destroying a Tangle with Strand Damage:\nExplosion has an additional damage instance that deals 288 [?] damage, down to 75% damage over a 16 meter radius.\nAdditional damage counts as Tangle Damage for all interactions."
   }
  },
  {
@@ -1637,7 +1637,7 @@
   ],
   "src": {
    "bungie": "Dealing sustained damage to severed targets unravels them. Defeating a severed target creates a hotspot of Strand energy, granting Woven Mail to nearby allies for a short duration.",
-   "compendium": "Upon scoring 6 weapon damage instances against Severed Enemies:\nInflicts Unravel.\nOn Severed Enemy Kill:\nReleases 3 healing pulses on Enemy Death Location, restoring 15 HP and granting Woven Mail for 10 seconds to the user and allies within 10? metres every 2 seconds."
+   "compendium": "Upon scoring 6 weapon damage instances within 7 seconds of each against Severed Enemies:\nInflicts Unravel.\nOn Severed Enemy Kill:\nReleases 3 healing pulses on Enemy Death Location,\nPulses restore 15 HP and grant Woven Mail for 10 seconds to the user and allies within 10 metres every 2 seconds."
   }
  },
  {
@@ -1652,7 +1652,7 @@
   ],
   "src": {
    "bungie": "While radiant, deal increased weapon damage to combatants affected by Strand and Stasis debuffs.",
-   "compendium": "While Radiant:\n5% Increased Weapon Damage against Non-Boss Combatants that are affected by Strand or Stasis debuffs.\nStrand Debuffs: Unraveled, Severed, Suspended\nStasis Debuffs: Slowed, or Frozen."
+   "compendium": "While Radiant:\n5% Increased Weapon Damage against Non-Boss Combatants that are affected by Strand or Stasis debuffs.\n20% Increased Weapon Damage against Stasis Crystals and Tangles.\nStrand Debuffs: Unraveled, Severed, Suspended\nStasis Debuffs: Slowed, or Frozen."
   }
  },
  {
@@ -1682,7 +1682,7 @@
   ],
   "src": {
    "bungie": "Rapid precision hits or rapid final blows on targets affected by Jolt or Blind will generate Ionic Traces.\n\nPicking up an Ionic Trace grants an Armor Charge.",
-   "compendium": "Upon scoring 2 Precision Hits within 1 second of each against Arc-Debuffed Enemies, OR upon scoring 3 Arc-Debuffed Enemy Kills within 3 seconds of each:\nSpawns an Ionic Trace.\nIncurs a 4 second cooldown between Ionic Trace spawns.\nOn Ionic Trace Pickup:\nGrants a stack of Armor Charge."
+   "compendium": "Upon scoring 2 Precision Hits within 1 second of each against Arc-Debuffed Enemies, OR upon scoring 3 Arc-Debuffed Enemy Kills within 3 seconds of each:\nSpawns an Ionic Trace.\nIncurs a 5 second cooldown between Ionic Trace spawns.\nOn Ionic Trace Pickup:\nGrants a stack of Armor Charge."
   }
  },
  {
@@ -1697,7 +1697,7 @@
   ],
   "src": {
    "bungie": "Gain increased grenade and melee damage while transcendent.\n\nWeapon final blows while transcendent refund Light and Dark energy after Transcendence ends.",
-   "compendium": "While Transcendent:\n10% Increased Grenade and Melee Damage.\nAfter Transcendence ends:\nEach Weapon Kill scored grants 4.2% Light and Darkness Energy.\nGrants up to 50% Light/Dark Energy after 12 kills."
+   "compendium": "While Transcendent:\n10% Increased Grenade and Melee Damage.\nAfter Transcendence ends:\nEach Weapon Kill scored grants 4.17% Light and Darkness Energy.\nGrants up to 50% Light/Dark Energy after 12 kills."
   }
  },
  {
@@ -1758,7 +1758,7 @@
   ],
   "src": {
    "bungie": "Defeating weakened targets with a [Void] Void weapon applies Volatile to nearby targets.\nPowerful targets increase the radius of the explosion.",
-   "compendium": "On Weakened Enemy Kill with a Void Weapon:\nInflicts Volatile to enemies within ? meters.\nElite+? Combatants and Guardians? increase the radius to ? meters."
+   "compendium": "On Weakened Enemy Kill with a Void Weapon:\nInflicts Volatile to enemies within 6 meters.\nElite+ Combatants and Guardians increase the radius to 15 meters.\nIncurs a 3 second cooldown upon triggering."
   }
  },
  {
@@ -1773,7 +1773,7 @@
   ],
   "src": {
    "bungie": "While you have a Void or Prismatic subclass equipped, defeating weakened targets provides a small Void Overshield.",
-   "compendium": "While a Void or Prismatic Subclass is equipped:\nKilling Weakened Enemies grants 15 Overshield HP."
+   "compendium": "While a Void or Prismatic Subclass is equipped:\nUpon killing a Weakened Enemy:\n15 Overshield HP for 10+5 [5+2.5] seconds."
   }
  },
  {
@@ -1788,7 +1788,7 @@
   ],
   "src": {
    "bungie": "Defeating a weakened target spawns a tracking projectile that weakens other targets.",
-   "compendium": "Upon killing a Weakened Enemy:\nSpawns a tracking projectile that seeks enemies within 15 meters.\nProjectile deals 87 [?] Void Damage and inflicts Weaken over ? meters."
+   "compendium": "Upon killing a Weakened Enemy:\nSpawns a seeker projectile that seeks enemies within 15 meters.\nSeeker deals 87 [?] Damage and inflicts Weaken over 1.5 meters."
   }
  },
  {
@@ -1803,7 +1803,7 @@
   ],
   "src": {
    "bungie": "While Devour is active, [Void] Void weapon final blows have a chance to generate a Void Breach.\n\nPicking up a Void Breach increases weapon reload and handling; Shotguns and Grenade Launchers are also reloaded from reserves.",
-   "compendium": "While Devour is active:\nVoid Weapon Kills progress a counter that spawns a Void Breach upon reaching 100%.\nRnF = 16.7% | Elite = 34% | Miniboss+ = 50% | Guardians = ?%\nOn Void Breach Pickup:\n+? Handling and +? Reload Speed for ? seconds.\nRefills Shotguns and Grenade Launchers."
+   "compendium": "While Devour is active:\nVoid Weapon Kills progress a counter that spawns a Void Breach upon reaching 100%.\nRnF = 16.7% | Elite = 34% | Miniboss+ = 50% | Guardians = ?%\nOn Void Breach Pickup:\n+20 Handling and +20 Reload Speed for 10 seconds.\nRefills Shotguns and Grenade Launchers."
   }
  },
  {
@@ -1878,7 +1878,7 @@
   ],
   "src": {
    "bungie": "Rapid [Stasis] Stasis weapon hits grant you a stack of Frost Armor; hits against slowed or frozen targets also create a Stasis Shard.",
-   "compendium": "Upon scoring multiple non-simultaneous Stasis Weapon Damage instances within 3 seconds of each:\nGrants a stack of Frost Armor.\nIncurs a 0.45s cooldown between triggers. Additional hits during this time do not count.\nCounter resets on stow.\nInstances to trigger Frost Armor:\nBows: 3 | Breech GL, Swords: 2\n(35% of Magazine, rounded down) +2\nDoesn't require a Stasis Weapon to be readied, instead using the current weapon's magazine for calculations.\nUpon scoring multiple Stasis Weapon Damage instances within 3 seconds of each on Slowed Enemies:\nBows: 3 | Breech GLs, Swords: 2\n(25% of Magazine, rounded down) +2\nSpawns a Stasis Shard on top of the enemy."
+   "compendium": "Upon scoring multiple non-simultaneous Stasis Weapon Damage instances within 3 seconds of each:\nGrants a stack of Frost Armor.\nIncurs a 0.5s cooldown between triggers. Additional hits during this time do not count.\nCounter resets on stow.\nInstances to trigger Frost Armor:\nBows: 3 | Breech GL, Swords: 2\n(35% of Magazine, rounded down) +2\nDoesn't require a Stasis Weapon to be readied, instead using the current weapon's magazine for calculations.\nUpon scoring multiple Stasis Weapon Damage instances within 3 seconds of each on Slowed Enemies:\nBows: 3 | Breech GLs, Swords: 2\n(25% of Magazine, rounded down) +2\nSpawns a Stasis Shard on top of the enemy."
   }
  },
  {
@@ -1893,7 +1893,7 @@
   ],
   "src": {
    "bungie": "While your Super is nearly fully-charged, ability final blows spawn Orbs of Power.",
-   "compendium": "While Super Energy is above 60% but not fully charged:\nAbility Kills spawn 3 Orbs of Power.\nOrbs of Power grant 7.15% Super Energy each.\nIncurs a 30 second cooldown between spawning orbs.\nWorks with Roaming Supers as long as Super Energy is above 60%."
+   "compendium": "While Super Energy is between 60%–99%:\nAbility Kills spawn 3 Orbs of Power.\nOrbs of Power grant 5.25% Super Energy each.\nIncurs a 30 second cooldown between spawning orbs.\nWorks while in a Roaming Super as long as Super Energy is above 60%."
   }
  }
 ]

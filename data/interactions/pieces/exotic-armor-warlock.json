@@ -3203,7 +3203,7 @@
      }
     ],
     "perk": "Tome of Dawn",
-    "q": "Grants 15% Damage Resist and 25% Flinch Resist while active.",
+    "q": "15% Damage Resist, 25% Flinch Resist, and combatants are less accurate while active.",
     "s": "compendium",
     "amt": 15,
     "vs": [

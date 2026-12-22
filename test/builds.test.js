@@ -787,6 +787,12 @@ t('finish this build: fills every slot, keeps what was chosen and stays inside t
     for (const s of C.A_SLOTS) { const p = FB.get(o.a[s].id); assert.ok(o.mods[s].reduce((n, m) => n + (m && m !== C.MOD_NONE ? C.modCost(m, s, FD) : 0), 0) <= p.energy, `${s} mods fit its energy`); assert.ok(o.mods[s].some(Boolean)); }
   }
 });
+t('finish this build: an exotic that fades in hard content is only picked where the content is easy', () => {
+  const F = PHX.ph.exotics.fill; assert.deepStrictEqual(Object.keys(F).sort(), ['fades', 'swap']); for (const k in F) for (const r of ['', 'mech', 'boss', 'clear', 'surv']) assert.ok(F[k][r] >= 0, k + ' ' + r);
+  assert.ok(F.fades[''] > 0 && F.fades.clear === 0 && F.swap.boss === 0);
+  const g = C.fillBuild(C.normBuild({ cls: 'titan', el: 'arc', role: 'surv' }, FD), FV.map(i => i.name === 'Cuirass of the Falling Star' ? { ...i, name: 'Severance Enclosure' } : i), FD, PHX).b;
+  assert.ok(!Object.values(g.a).some(x => x?.name === 'Severance Enclosure'));
+});
 t('finish this build: a Super brings the exotic built for it, and gaps are reported', () => {
   const S = D.sub.titan.arc.s; const b = C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', sub: { super: S.super.find(a => a.n === 'Thundercrash').h } }, FD);
   assert.strictEqual(C.fillBuild(b, FV, FD, PHX).b.a.chest.name, 'Cuirass of the Falling Star');

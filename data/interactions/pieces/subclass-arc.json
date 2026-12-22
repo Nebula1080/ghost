@@ -261,12 +261,12 @@
    {
     "do": "grants",
     "t": "damageresistance",
-    "amt": 90,
+    "amt": 80,
     "vs": [
      "combatants"
     ],
     "on": "while your Super is active",
-    "q": "Damage Resistance: 90% [55%]",
+    "q": "Damage Resistance: 80% [55%]",
     "s": "compendium"
    },
    {
@@ -277,7 +277,7 @@
      "players"
     ],
     "on": "while your Super is active",
-    "q": "Damage Resistance: 90% [55%]",
+    "q": "Damage Resistance: 80% [55%]",
     "s": "compendium"
    }
   ]
@@ -1544,12 +1544,12 @@
    {
     "do": "grants",
     "t": "damageresistance",
-    "amt": 90,
+    "amt": 80,
     "vs": [
      "combatants"
     ],
     "on": "while your Super is active",
-    "q": "Damage Resistance: 90% [58%]",
+    "q": "Damage Resistance: 80% [58%]",
     "s": "compendium"
    },
    {
@@ -1560,7 +1560,7 @@
      "players"
     ],
     "on": "while your Super is active",
-    "q": "Damage Resistance: 90% [58%]",
+    "q": "Damage Resistance: 80% [58%]",
     "s": "compendium"
    }
   ]

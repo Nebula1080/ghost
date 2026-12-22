@@ -215,19 +215,19 @@
     "t": "machinegun",
     "q": "Dealing sustained damage to targets with a Heavy Machine Gun or Rocket Launcher grants damage resistance and increases grenade and melee regeneration for a short duration.",
     "s": "bungie",
-    "pay": "15.5s of 25% damage resistance, faster grenade and melee regen; elite kills disorient nearby enemies"
+    "pay": "10.5s of 25% damage resistance, faster grenade and melee regen; elite kills disorient nearby enemies"
    },
    {
     "do": "uses",
     "t": "rocketlauncher",
     "q": "Dealing sustained damage to targets with a Heavy Machine Gun or Rocket Launcher grants damage resistance and increases grenade and melee regeneration for a short duration.",
     "s": "bungie",
-    "pay": "15.5s of 25% damage resistance, faster grenade and melee regen; elite kills disorient nearby enemies"
+    "pay": "10.5s of 25% damage resistance, faster grenade and melee regen; elite kills disorient nearby enemies"
    },
    {
     "do": "grants",
     "t": "damageresistance",
-    "q": "25% [5%] Damage Resist (Resist x2) for 15.5 seconds",
+    "q": "25% [5%] Damage Resist (Resist x2) for 10.5 seconds",
     "s": "compendium",
     "amt": 25,
     "vs": [
@@ -238,7 +238,7 @@
    {
     "do": "grants",
     "t": "damageresistance",
-    "q": "25% [5%] Damage Resist (Resist x2) for 15.5 seconds",
+    "q": "25% [5%] Damage Resist (Resist x2) for 10.5 seconds",
     "s": "compendium",
     "amt": 5,
     "vs": [
@@ -249,7 +249,7 @@
    {
     "do": "grants",
     "t": "grenadeenergy",
-    "q": "85% Additional Base Grenade and Melee Ability Regeneration Rate for 10 seconds.",
+    "q": "100% Additional Base Grenade and Melee Ability Regeneration Rate for 10 seconds.",
     "s": "compendium",
     "on": "8 Machine Gun or 2 Rocket Launcher hits in quick succession",
     "note": "faster regeneration rate for 10 s, not a lump of energy"
@@ -257,7 +257,7 @@
    {
     "do": "grants",
     "t": "meleeenergy",
-    "q": "85% Additional Base Grenade and Melee Ability Regeneration Rate for 10 seconds.",
+    "q": "100% Additional Base Grenade and Melee Ability Regeneration Rate for 10 seconds.",
     "s": "compendium",
     "on": "8 Machine Gun or 2 Rocket Launcher hits in quick succession",
     "note": "faster regeneration rate for 10 s, not a lump of energy"
@@ -281,21 +281,21 @@
     "t": "glaive",
     "q": "While within 15 meters of 3 enemies, while a Glaive or Machine Gun is readied:",
     "s": "compendium",
-    "pay": "reload and stability while surrounded; kills heal 55 HP",
-    "pq": "Glaive Projectile/Melee and Machine Gun Kills restore 55 HP."
+    "pay": "reload and stability while surrounded; kills heal 50 HP",
+    "pq": "Glaive Projectile/Melee and Machine Gun Kills restore 50 HP."
    },
    {
     "do": "uses",
     "t": "machinegun",
     "q": "While within 15 meters of 3 enemies, while a Glaive or Machine Gun is readied:",
     "s": "compendium",
-    "pay": "reload and stability while surrounded; kills heal 55 HP",
-    "pq": "Glaive Projectile/Melee and Machine Gun Kills restore 55 HP."
+    "pay": "reload and stability while surrounded; kills heal 50 HP",
+    "pq": "Glaive Projectile/Melee and Machine Gun Kills restore 50 HP."
    },
    {
     "do": "grants",
     "t": "healing",
-    "q": "Glaive Projectile/Melee and Machine Gun Kills restore 55 HP.",
+    "q": "Glaive Projectile/Melee and Machine Gun Kills restore 50 HP.",
     "s": "compendium",
     "on": "Glaive or Machine Gun kills while within 15 m of 3 enemies"
    }
@@ -336,7 +336,7 @@
    {
     "do": "modifies",
     "t": "unravel",
-    "q": "Unraveling Threads deal 15% increased damage.",
+    "q": "Unraveling Threads deal 15% [10%] increased damage.",
     "s": "compendium",
     "pay": "+15% unraveling thread damage"
    }
@@ -536,7 +536,7 @@
     "q": "15% Increased Super Ability Damage.",
     "s": "compendium",
     "on": "casting a Super at critical health or with an element-matching buff",
-    "note": "one-off Supers buffed for 8 s; roaming Supers for their whole duration"
+    "note": "one-off Supers buffed for 7 s; roaming Supers for their whole duration"
    }
   ]
  },
@@ -563,7 +563,7 @@
      }
     ],
     "on": "the next Void weapon hit after rapidly applying volatile",
-    "note": "burst hits enemies within 7 m"
+    "note": "burst hits enemies within 8 m"
    },
    {
     "do": "uses",
@@ -704,7 +704,7 @@
    {
     "do": "grants",
     "t": "damageresistance",
-    "q": "50% Damage Resist against Combatants within ? meters.",
+    "q": "50% Damage Resist against Combatants within 20 meters.",
     "s": "compendium",
     "amt": 50,
     "vs": [
@@ -724,14 +724,14 @@
     "t": "exhaust",
     "q": "Defeating an exhausted or severed target with [Arc]Arc damage releases a blinding burst.",
     "s": "bungie",
-    "pay": "Arc-damage kills release a blinding burst (6 s cooldown)"
+    "pay": "Arc-damage kills release a blinding burst (5 s cooldown)"
    },
    {
     "do": "uses",
     "t": "sever",
     "q": "Defeating an exhausted or severed target with [Arc]Arc damage releases a blinding burst.",
     "s": "bungie",
-    "pay": "Arc-damage kills release a blinding burst (6 s cooldown)"
+    "pay": "Arc-damage kills release a blinding burst (5 s cooldown)"
    },
    {
     "do": "applies",
@@ -778,7 +778,7 @@
    {
     "do": "grants",
     "t": "weapondamage",
-    "q": "Allies within 15 meters with a Super Element different from the caster's receive 20% [10%] increased damage for 10 [5] seconds.",
+    "q": "Allies within 30 meters with a Super Element different from the caster's receive 20% [10%] increased damage for 10 [5] seconds.",
     "s": "compendium",
     "who": "allies",
     "on": "casting your Super",
@@ -916,7 +916,7 @@
     "t": "elementalpickup",
     "q": "Picking up an Elemental pickup matching your subclass element or picking up a Tangle while you have a [Strand]Strand Super equipped grants energy to your least charged ability.",
     "s": "bungie",
-    "pay": "25% energy to your least-charged ability",
+    "pay": "20% energy to your least-charged ability",
     "note": "pickup must match your subclass element"
    },
    {
@@ -924,7 +924,7 @@
     "t": "tangle",
     "q": "Picking up an Elemental pickup matching your subclass element or picking up a Tangle while you have a [Strand]Strand Super equipped grants energy to your least charged ability.",
     "s": "bungie",
-    "pay": "25% energy to your least-charged ability",
+    "pay": "20% energy to your least-charged ability",
     "if": [
      {
       "slot": "super",
@@ -939,7 +939,7 @@
    {
     "do": "grants",
     "t": "grenadeenergy",
-    "q": "25% Ability Energy to the least-charged Ability.",
+    "q": "20% Ability Energy to the least-charged Ability.",
     "s": "compendium",
     "on": "picking up a matching Elemental pickup (or a Tangle with a Strand Super)",
     "note": "only the least-charged ability; not abilities with a charge ready; not with Acrobat's Dodge on Prismatic"
@@ -947,7 +947,7 @@
    {
     "do": "grants",
     "t": "meleeenergy",
-    "q": "25% Ability Energy to the least-charged Ability.",
+    "q": "20% Ability Energy to the least-charged Ability.",
     "s": "compendium",
     "on": "picking up a matching Elemental pickup (or a Tangle with a Strand Super)",
     "note": "only the least-charged ability; not abilities with a charge ready; not with Acrobat's Dodge on Prismatic"
@@ -955,7 +955,7 @@
    {
     "do": "grants",
     "t": "classenergy",
-    "q": "25% Ability Energy to the least-charged Ability.",
+    "q": "20% Ability Energy to the least-charged Ability.",
     "s": "compendium",
     "on": "picking up a matching Elemental pickup (or a Tangle with a Strand Super)",
     "note": "only the least-charged ability; not abilities with a charge ready; not with Acrobat's Dodge on Prismatic"

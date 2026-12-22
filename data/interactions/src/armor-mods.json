@@ -11,7 +11,7 @@
   "src": {
    "bungie": "Reduces all ability cooldowns each time you pick up an Orb of Power.",
    "clarity": "On Orb of Power Pickups:\nGrants 5%|7.5%|10% Grenade, Melee, and Class Ability Energy with 1|2|3 Mods equipped.\nAbility energy gained may be significantly decreased based on your selected ability's Chunk Energy Scalar. Learn more about this mechanic in our explainer blog post on the Clarity website.",
-   "compendium": "On Orb of Power Pickup:\n5% | 7.5% | 10% Grenade Ability Energy\n5% | 7.5% | 10% Melee Ability Energy\n5% | 7.5% | 10% Class Ability Energy"
+   "compendium": "On Orb of Power Pickup:\n5% | 7.5% | 10% Grenade, Melee, and Class Energy.\nDoes not grant additional Super Energy."
   }
  },
  {
@@ -41,7 +41,7 @@
   "src": {
    "bungie": "Faster ready and stow speed for Arc weapons.",
    "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Arc Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
-   "compendium": "To Arc Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
+   "compendium": "To Arc Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier."
   }
  },
  {
@@ -71,7 +71,7 @@
   "src": {
    "bungie": "Increases reload speed of Arc weapons.",
    "clarity": "Grants the following to Arc Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
-   "compendium": "To Arc Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
+   "compendium": "To Arc Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +17 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -86,7 +86,7 @@
   "src": {
    "bungie": "Reduces incoming Arc damage from combatants.",
    "clarity": "Reduces Incoming Arc Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
-   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Arc damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Arc damage.\nSniper reduces damage from >=30 metres.\nMelee reduces damage from <=5 metres.\nConcussive Dampener reduces Splash-tagged Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -116,7 +116,7 @@
   "src": {
    "bungie": "Rapid Arc weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with an Arc Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Arc Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Arc Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -131,7 +131,7 @@
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Arc weapons.",
    "clarity": "Grants the following to Arc Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
-   "compendium": "To Arc Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
+   "compendium": "To Arc Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.84x | 0.8x Accuracy Cone Size and Growth\n 0.85x | 0.76x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -160,7 +160,7 @@
   ],
   "src": {
    "bungie": "Rapid Arc or Stasis weapon final blows create an Orb of Power.",
-   "compendium": "Upon scoring 2 Arc or Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Arc or Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -175,7 +175,7 @@
   "src": {
    "bungie": "Rapid Arc or Strand weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with an Arc or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Arc or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Arc or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -190,7 +190,7 @@
   "src": {
    "bungie": "Gain bonus Super energy on grenade kills.",
    "clarity": "Increases Super Energy Gains from Grenade Kills based on Enemy Rank with 1|2|3 Mods equipped:\n• Tier 1 (T1) Minors: 1%|?|?\n• T2 Minors, T1 Elites: ?|?|?\n• T3 Minors, T2 Elites: ?|?|?\n• T4 Minors, T3-T4 Elites, and higher: 5%|?|?\n• Players: ?|?|?\nBonus Super Energy gains from Grapple Melee Kills are reduced by 50%. Kill can only trigger either Ashes to Assets or Hands On but not both.",
-   "compendium": "On Grenade Kill:\nGrants additional Super Energy. \nTier 1: 1%? | ?% | ?%\nTier 2: ?% | ?% | ?%\nTier 3: ?% | ?% | ?%\nTier 4: 5?% | ?% | ?%\nGuardians: ?% | ?% | ?%\nCannot simultaneously benefit with Hands-On.\nGrapple Melee Kills reduce the Super Energy by 50%."
+   "compendium": "On Grenade Kill:\nGrants additional Super Energy. \nBaseline: T1 = 0.2% | T2 = 0.2% | T3 = 0.6% | T4 = 1%\nTier 1: 1% | 1.4% | 1.6%\nTier 2: 1% | 1.4% | 1.6%\nTier 3: 3% | 4.2% | 4.8%\nTier 4: 5% | 7% | 8%\nGuardians: 1.5% | 2.1% | 2.4%\nCannot simultaneously benefit with Hands-On.\nGrapple Melee Kills reduce the Super Energy by 50%."
   }
  },
  {
@@ -220,7 +220,7 @@
   "src": {
    "bungie": "Your health begins to regenerate immediately after picking up an Orb of Power.",
    "clarity": "Orb of Power Pickups immediately start Health Regeneration.\nEquipping multiple copies provides no benefit.",
-   "compendium": "On Orb of Power Pickup:\nBegins Health Regeneration.\nMod does not stack, despite the in-game tooltip."
+   "compendium": "On Orb of Power Pickup:\nBegins Health Regeneration.\n- | +15 | +20 Health Stat for 6 seconds."
   }
  },
  {
@@ -235,7 +235,7 @@
   "src": {
    "bungie": "Grants class ability energy when you cause damage with a grenade.",
    "clarity": "Grants Class Ability Energy upon dealing Grenade Ability Damage. 7 second cooldown after activation.\nClass Ability Energy Gains with 1|2|3 Mods:\n12% [6%] | 17% [8.5%] | 20% [10%]\nAbility energy gained may be significantly decreased based on your selected ability's Chunk Energy Scalar. Learn more about this mechanic in our explainer blog post on the Clarity website.",
-   "compendium": "Upon dealing Grenade Damage:\nGrants Class Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 7 second cooldown after activation."
+   "compendium": "Upon dealing Grenade Damage:\nGrants Class Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 6 second cooldown after activation."
   }
  },
  {
@@ -265,7 +265,7 @@
   "src": {
    "bungie": "Finisher final blows generate an overshield.\n\nConsumes 3 or more stacks of Armor Charge, granting a longer duration to the overshield for each charge consumed. Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
    "clarity": "Finishers consume 3 or more Stacks of Armor Charge and grant a 45 HP Void Overshield.\nOvershield lasts 8|10|12|14 seconds with 3|4|5|6 Stacks of Armor Charge consumed.",
-   "compendium": "On Finisher:\nConsumes x3 or more Armor Charges\nGrants Void Overshield for a varying duration.\nOvershield Duration at x3, x4, x5, and x6 Charges:\n8 | 10 | 12 | 14 seconds."
+   "compendium": "On Finisher:\nConsumes x3 or more Armor Charges\n+45 HP Void Overshield for (2 x Charges) + 2 seconds.\nOvershield Duration at x3, x4, x5, and x6 Charges:\n8 | 10 | 12 | 14 seconds."
   }
  },
  {
@@ -340,7 +340,7 @@
   "src": {
    "bungie": "Reduces all ability cooldowns when using your class ability near targets.",
    "clarity": "Class Ability usage while within 15 meters of an enemy grants Grenade, Melee, Class Ability, and Super Energy.\nEnergy Gains with 1|2|3 Mods Equipped:\n• Ability Energy: 4% [2%] | 6% [3%] | 7% [3.5%]\n• Super Energy: 2% [1%] | 3% [1.5%] | 4% [2%]\nAbility energy gained may be significantly decreased based on your selected ability's Chunk Energy Scalar. Learn more about this mechanic in our explainer blog post on the Clarity website. (Super Energy gains are unaffected)",
-   "compendium": "On Class Ability Usage while within 15 metres of an enemy:\nGrants Grenade, Melee, Class, and Super Energy.\n4% | 6% | 7% Grenade, Melee and Class Energy\n2% | 3% | 4% Super Energy\n2% | 3% | 3.5% Grenade, Melee and Class Energy\n1% | 1.5% | 2% Super Energy"
+   "compendium": "On Class Ability Usage while within 15 metres of an enemy:\nGrants Grenade, Melee, Class, and Super Energy.\n4% | 6% | 7% Grenade, Melee and Class Energy\n2% | 3% | 4% Super Energy\n2% | 3% | 3.5% Grenade, Melee and Class Energy\n1% | 1.5% | 2% Super Energy\n Energy Multipliers based on Class:\nHunters: x1 | Titans: x1.2 | Warlocks: x2"
   }
  },
  {
@@ -370,7 +370,7 @@
   "src": {
    "bungie": "Collecting an Elemental pickup or destroying a Tangle has an escalating chance to give you Armor Charge.\n\nElemental pickups include [Solar]Firesprites, [Void]Void Breaches, [Arc]Ionic Traces, [Stasis]Stasis Shards, and [Strand]Strand Tangles.",
    "clarity": "Collecting Elemental Pickups or destroying Tangles grants 1 Stack of Armor Charge upon reaching 100% Activation Progress.\nActivation Progress with 1|2|3 Mods equipped:\n• Firesprites, Void Breaches, Tangles: 50%|50%|100%\n• Ionic Traces: 34%|50%|50%\n• Stasis Shards: 25%|34%|50%",
-   "compendium": "Picking up Elemental Pickups, or destroying Tangles progresses a counter.\nGrants x1 Armor Charge upon reaching 100% Counter Progress.\nElemental Pickup Counter Progress:\nVoid Breaches, Firesprites, and Tangles: 50% | 50% | 100%\nIonic Traces: 34% | 50% | 50% | Shards: 25% | 34% | 50%"
+   "compendium": "Elemental Pickup Interactions progress a counter.\nGrants x1 Armor Charge upon reaching 100% Progress.\nCounter Threshold: 20 | 14 | 10 Points\nFiresprites, Void Breaches: +10 per pickup.\nTangles: +10 upon destroying.\nIonic Traces: +7 per pickup.\nSmall/Large Shards: +5 per pickup.\nCounter resets to 0 upon triggering."
   }
  },
  {
@@ -385,7 +385,7 @@
   "src": {
    "bungie": "When your shields become broken, you gain temporary damage reduction.\n\nConsumes 3 or more stacks of Armor Charge, granting a longer duration to the damage reduction for each charge consumed.",
    "clarity": "Grants 10% Damage Resist upon reaching Critical Health while at 3 or more Stacks Armor Charge and consumes all Armor Charges.\nBuff lasts 6|9|12|15 seconds with 3|4|5|6 Stack of Armor Charge consumed.",
-   "compendium": "Upon reaching Critical Health while at x3 or more Armor Charges:\nGrants 10% Damage Resist. \nDuration is based on the amount of Armor Charges consumed.\nBuff Duration at x3, x4, and x5 Charges.\n6 | 9 | 12 | 15 seconds."
+   "compendium": "Upon reaching Critical Health while at x3 or more Armor Charges while no Resist Bufs are active:\n10% [2.5%] Damage Resist (Resist x1).\nDuration is based on the amount of Armor Charges consumed.\nBuff Duration at x3, x4, and x5 Charges.\n6 | 9 | 12 | 15 seconds."
   }
  },
  {
@@ -475,7 +475,7 @@
   "src": {
    "bungie": "Grants class ability energy when you cause damage with a powered melee attack.",
    "clarity": "Grants Class Ability Energy upon dealing Elemental Melee Damage. 7 second cooldown between activations.\nClass Ability Energy Gains with 1|2|3 Mods:\n12% [6%] | 17% [8.5%] | 20% [10%]\nAbility energy gained may be significantly decreased based on your selected ability's Chunk Energy Scalar. Learn more about this mechanic in our explainer blog post on the Clarity website.\nClarity tooltip editor's note: We're replacing the previous Powered Melee term with Elemental Melee. The former is now exclusively used for perks that require the consumption of a Melee Ability Charge. This note is temporary and will be removed in the future.",
-   "compendium": "Upon dealing Powered Melee Damage:\nGrants Class Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 7 second cooldown after activation."
+   "compendium": "Upon dealing Powered Melee Damage:\nGrants Class Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 6 second cooldown after activation."
   }
  },
  {
@@ -536,7 +536,7 @@
   "src": {
    "bungie": "Gain bonus Super energy on melee kills.",
    "clarity": "Melee Kills grant additional Super energy based on Enemy Rank with 1|2|3 mods:\n• Tier 1 (T1) Minors: ?% | ?% | ?%\n• T2 Minors, T1 Elites: 1.33?% | ?% | ?%\n• T3 Minors, T2 Elites: ?% | ?% | ?%\n• T4 Minors, T3-T4 Elites, and higher: 5?% | ?% | ?%\n• Players: ?% | ?% | ?%\nKill can only trigger either Hands On or Ashes to Assets but not both.",
-   "compendium": "On Powered Melee Kill:\nGrants additional Super Energy. \nTier 1: %? | ?% | ?%\nTier 2: 1.33?% | ?% | ?%\nTier 3: ?% | ?% | ?%\nTier 4: 5?% | ?% | ?%\nGuardians: ?% | ?% | ?%\nCannot simultaneously benefit with Ashes to Assets."
+   "compendium": "On Powered Melee Kill:\nGrants additional Super Energy. \nBaseline: T1 = 0.2% | T2 = 0.2% | T3 = 0.6% | T4 = 1%\nTier 1: 1% | 1.4% | 1.6%\nTier 2: 1% | 1.4% | 1.6%\nTier 3: 3% | 4.2% | 4.8%\nTier 4: 5% | 7% | 8%\nGuardians: 1.5% | 2.1% | 2.4%\nCannot simultaneously benefit with Ashes to Assets."
   }
  },
  {
@@ -565,7 +565,7 @@
   "src": {
    "bungie": "Faster ready and stow speed for weapons matching your subclass element.",
    "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Weapons matching your Super Element with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
-   "compendium": "To Harmonic (your subclass element) Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
+   "compendium": "To Harmonic (your subclass element) Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier."
   }
  },
  {
@@ -595,7 +595,7 @@
   "src": {
    "bungie": "Increases reload speed of weapons matching your subclass element.",
    "clarity": "Grants the following to Weapons matching your Super Element ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
-   "compendium": "To Harmonic (your subclass element) Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
+   "compendium": "To Harmonic (your subclass element) Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +17 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -610,7 +610,7 @@
   "src": {
    "bungie": "Reduces incoming damage matching your subclass element from combatants.",
    "clarity": "Reduces Incoming PVE Combatant Damage matching your Subclass Element by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
-   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Harmonic (your subclass element) damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Harmonic (your subclass element) damage.\nSniper reduces damage from >=30 metres.\nMelee reduces damage from <=5 metres.\nConcussive Dampener reduces Splash-tagged Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -640,7 +640,7 @@
   "src": {
    "bungie": "Rapid final blows with weapons matching your subclass element create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Weapon matching your Super Element.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Harmonic (your subclass element) Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Harmonic (your subclass element) Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -655,7 +655,7 @@
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for weapons matching your subclass element.",
    "clarity": "Grants the following to Weapons matching your Super Element 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
-   "compendium": "To Harmonic (your subclass element) Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
+   "compendium": "To Harmonic (your subclass element) Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.84x | 0.8x Accuracy Cone Size and Growth\n 0.85x | 0.76x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -731,7 +731,7 @@
   "src": {
    "bungie": "When you fill your Heavy ammo meter, it also creates smaller bricks of Heavy ammo for your allies.",
    "clarity": "Heavy Ammo bricks spawned from your ammo meter now appear for allies as well. These bricks contain 37%|67%|100% of the ammo a regular brick would have at 1|2|3 copies of the mod.",
-   "compendium": "Upon spawning a Mod-Matching Ammo Brick:\nAllies receive a copy of the Ammo Brick.\nAmmo Scout Brick Pickup Amounts:\n37% | 67% | 100% of a regular Ammo Brick's.\nEnhanced Brick Chance is determined by the ally's Weapons Stat."
+   "compendium": "Upon spawning a Mod-Matching Ammo Brick:\nAllies receive a copy of the Ammo Brick.\nIncurs a 3 second cooldown before triggering again.\nAmmo Scout Brick Pickup Amounts:\n5% | 10% | 15% Ammo Reserves.\nEnhanced Brick Chance is determined by the ally's Weapons Stat."
   }
  },
  {
@@ -761,7 +761,7 @@
   "src": {
    "bungie": "Causing damage with a powered melee attack reduces your grenade cooldown.",
    "clarity": "Grants Grenade Ability Energy upon dealing Elemental Melee Damage. 7 second cooldown between activations.\nGrenade Ability Energy Gains with 1|2|3 Mods:\n12% [6%] | 17% [8.5%] | 20% [10%]\nAbility energy gained may be significantly decreased based on your selected ability's Chunk Energy Scalar. Learn more about this mechanic in our explainer blog post on the Clarity website.\nClarity tooltip editor's note: We're replacing the previous Powered Melee term with Elemental Melee. The former is now exclusively used for perks that require the consumption of a Melee Ability Charge. This note is temporary and will be removed in the future.",
-   "compendium": "Upon dealing Powered Melee Damage:\nGrants Grenade Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 7 second cooldown after activation."
+   "compendium": "Upon dealing Powered Melee Damage:\nGrants Grenade Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 6 second cooldown after activation."
   }
  },
  {
@@ -849,7 +849,7 @@
   ],
   "src": {
    "bungie": "Rapid Kinetic or Arc weapon final blows create an Orb of Power.",
-   "compendium": "Upon scoring 2 Kinetic or Arc Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Kinetic or Arc Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -864,7 +864,7 @@
   "src": {
    "bungie": "Faster ready and stow speed for Kinetic weapons.",
    "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Kinetic Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
-   "compendium": "To Kinetic Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
+   "compendium": "To Kinetic Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier."
   }
  },
  {
@@ -878,7 +878,7 @@
   ],
   "src": {
    "bungie": "Rapid Kinetic or Void weapon final blows create an Orb of Power.",
-   "compendium": "Upon scoring 2 Kinetic or Void Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Kinetic or Void Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -908,7 +908,7 @@
   "src": {
    "bungie": "Increases reload speed of Kinetic weapons.",
    "clarity": "Grants the following to Kinetic Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
-   "compendium": "To Kinetic Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
+   "compendium": "To Kinetic Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +17 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -938,7 +938,7 @@
   "src": {
    "bungie": "Rapid Kinetic weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Kinetic Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Kinetic Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Kinetic Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -953,7 +953,7 @@
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Kinetic weapons.",
    "clarity": "Grants the following to Kinetic Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
-   "compendium": "To Kinetic Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
+   "compendium": "To Kinetic Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.84x | 0.8x Accuracy Cone Size and Growth\n 0.85x | 0.76x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -967,7 +967,7 @@
   ],
   "src": {
    "bungie": "Rapid Kinetic or Solar weapon final blows create an Orb of Power.",
-   "compendium": "Upon scoring 2 Kinetic or Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Kinetic or Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -997,7 +997,7 @@
   "src": {
    "bungie": "Increases the energy recharge rate of your equipped Swords. Your equipped Glaives gain more energy from dealing damage with their ranged attacks.",
    "clarity": "Swords are granted 30|50|60 Charge Rate with 1|2|3 Mods equipped.\nGlaive Projectile Hits grant 20%|30%|35% Increased Weapon Energy. (Stacks additively with Immovable Object)",
-   "compendium": "Swords are granted +30 | +50 | +60 Charge Rate.\nGlaive Projectile Hits grant 20% | 30% | 35% Increased Weapon Energy. \nStacks additively with Immovable Object."
+   "compendium": "Swords are granted +30 | +53 | +60 Charge Rate.\nGlaive Projectile Hits grant 20% | 30% | 35% Increased Weapon Energy. \nStacks additively with Immovable Object."
   }
  },
  {
@@ -1167,7 +1167,7 @@
   "src": {
    "bungie": "Causing damage with a grenade reduces your melee cooldown.",
    "clarity": "Grants Melee Ability Energy upon dealing Grenade Ability damage. 7 second cooldown between activations.\nMelee Ability Energy Gains with 1|2|3 Mods:\n12% [6%] | 17% [8.5%] | 20% [10%]\nAttaching to targets with a Grapple triggers the mod but Grapple Melees do not.\nAbility energy gained may be significantly decreased based on your selected ability's Chunk Energy Scalar. Learn more about this mechanic in our explainer blog post on the Clarity website.",
-   "compendium": "Upon dealing Grenade Damage:\nGrants Melee Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 7 second cooldown after activation.\nDoes not work with Grapple."
+   "compendium": "Upon dealing Grenade Damage:\nGrants Melee Ability Energy.\nAbility Energy Gain:\n12% | 17% | 20%\n6% | 8.5% | 10%\nIncurs a 6 second cooldown after activation.\nDoes not work with Grapple."
   }
  },
  {
@@ -1242,7 +1242,7 @@
   "src": {
    "bungie": "Automatically collects nearby Orbs of Power when you activate your class ability.",
    "clarity": "Class Ability usage collects certain pickups within 12.5|18.5 meters with 1|2+ Mods equipped.\nApplicable pickups:\n• Orbs of Power\n• Motes of Light in Gambit\n• Crests in Supremacy\n• Data Motes in Episode: Echoes activities",
-   "compendium": "On Class Ability Usage:\nCollects Orbs of Power within 12.5 | 18.5 metres.\nWill also pick up Motes and Crests."
+   "compendium": "On Class Ability Usage:\nCollects Orbs of Power, Motes and Crests\nPickup Radius:\n10 | 16 | 20 meters"
   }
  },
  {
@@ -1317,7 +1317,7 @@
   "src": {
    "bungie": "Replenishes health each time you pick up an Orb of Power.",
    "clarity": "Orb of Power Pickups immediately restore 15|21|21 HP with 1|2|3 Mods equipped.",
-   "compendium": "On Orb of Power Pickup:\nRestores 16 | 21 | 21 Health."
+   "compendium": "On Orb of Power Pickup:\nRestores 16 | 21 | 21 Health.\n- | +15 | +20 Health Stat for 6 seconds."
   }
  },
  {
@@ -1405,7 +1405,7 @@
   "src": {
    "bungie": "Faster ready and stow speed for Solar weapons.",
    "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Solar Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
-   "compendium": "To Solar Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
+   "compendium": "To Solar Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier."
   }
  },
  {
@@ -1435,7 +1435,7 @@
   "src": {
    "bungie": "Increases reload speed of Solar weapons.",
    "clarity": "Grants the following to Solar Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
-   "compendium": "To Solar Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
+   "compendium": "To Solar Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +17 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -1450,7 +1450,7 @@
   "src": {
    "bungie": "Reduces incoming Solar damage from combatants.",
    "clarity": "Reduces Incoming Solar Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
-   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Solar damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Solar damage.\nSniper reduces damage from >=30 metres.\nMelee reduces damage from <=5 metres.\nConcussive Dampener reduces Splash-tagged Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -1480,7 +1480,7 @@
   "src": {
    "bungie": "Rapid Solar weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1495,7 +1495,7 @@
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Solar weapons.",
    "clarity": "Grants the following to Solar Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
-   "compendium": "To Solar Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
+   "compendium": "To Solar Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.84x | 0.8x Accuracy Cone Size and Growth\n 0.85x | 0.76x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -1525,7 +1525,7 @@
   "src": {
    "bungie": "Rapid Solar or Strand weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Solar or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Solar or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1555,7 +1555,7 @@
   "src": {
    "bungie": "When you fill your Special ammo meter, it also creates smaller bricks of Special ammo for your allies.",
    "clarity": "Special Ammo bricks spawned from your ammo meter now appear for allies as well. These bricks contain 37%|67%|100% of the ammo a regular brick would have at 1|2|3 copies of the mod.",
-   "compendium": "Upon spawning a Mod-Matching Ammo Brick:\nAllies receive a copy of the Ammo Brick.\nAmmo Scout Brick Pickup Amounts:\n37% | 67% | 100% of a regular Ammo Brick's.\nEnhanced Brick Chance is determined by the ally's Weapons Stat."
+   "compendium": "Upon spawning a Mod-Matching Ammo Brick:\nAllies receive a copy of the Ammo Brick.\nIncurs a 3 second cooldown before triggering again.\nAmmo Scout Brick Pickup Amounts:\n5% | 10% | 15% Ammo Reserves.\nEnhanced Brick Chance is determined by the ally's Weapons Stat."
   }
  },
  {
@@ -1614,7 +1614,7 @@
   "src": {
    "bungie": "Faster ready and stow speed for Stasis weapons.",
    "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Stasis Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
-   "compendium": "To Stasis Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
+   "compendium": "To Stasis Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier."
   }
  },
  {
@@ -1644,7 +1644,7 @@
   "src": {
    "bungie": "Increases reload speed of Stasis weapons.",
    "clarity": "Grants the following to Stasis Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
-   "compendium": "To Stasis Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
+   "compendium": "To Stasis Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +17 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -1659,7 +1659,7 @@
   "src": {
    "bungie": "Reduces incoming Stasis damage from combatants.",
    "clarity": "Reduces Incoming Stasis Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
-   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Stasis damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Stasis damage.\nSniper reduces damage from >=30 metres.\nMelee reduces damage from <=5 metres.\nConcussive Dampener reduces Splash-tagged Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -1689,7 +1689,7 @@
   "src": {
    "bungie": "Rapid Stasis weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Stasis Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1704,7 +1704,7 @@
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Stasis weapons.",
    "clarity": "Grants the following to Stasis Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
-   "compendium": "To Stasis Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
+   "compendium": "To Stasis Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.84x | 0.8x Accuracy Cone Size and Growth\n 0.85x | 0.76x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -1748,7 +1748,7 @@
   "src": {
    "bungie": "Faster ready and stow speed for Strand weapons.",
    "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Strand Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
-   "compendium": "To Strand Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
+   "compendium": "To Strand Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier."
   }
  },
  {
@@ -1778,7 +1778,7 @@
   "src": {
    "bungie": "Increases reload speed of Strand weapons.",
    "clarity": "Grants the following to Strand Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
-   "compendium": "To Strand Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
+   "compendium": "To Strand Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +17 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -1793,7 +1793,7 @@
   "src": {
    "bungie": "Reduces incoming Strand damage from combatants.",
    "clarity": "Reduces Incoming Strand Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
-   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Strand damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Strand damage.\nSniper reduces damage from >=30 metres.\nMelee reduces damage from <=5 metres.\nConcussive Dampener reduces Splash-tagged Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -1823,7 +1823,7 @@
   "src": {
    "bungie": "Rapid Strand weapon final blows create Orbs of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with with a Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1838,7 +1838,7 @@
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Strand weapons.",
    "clarity": "Grants the following to Strand Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
-   "compendium": "To Strand Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
+   "compendium": "To Strand Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.84x | 0.8x Accuracy Cone Size and Growth\n 0.85x | 0.76x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -1899,7 +1899,7 @@
   "src": {
    "bungie": "Rapid Stasis or Solar weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Solar or Stasis Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Stasis or Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Stasis or Solar Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -1929,7 +1929,7 @@
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming an Arc weapon.",
    "clarity": "While Aiming Down Sights with Arc Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
-   "compendium": "To Arc Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
+   "compendium": "To Arc Weapons, while ADS:\n25% | 40% | 50% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1944,7 +1944,7 @@
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a weapon matching your subclass element.",
    "clarity": "While Aiming Down Sights with Weapons matching your Subclass Element:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
-   "compendium": "To Harmonic (your subclass element) Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
+   "compendium": "To Harmonic (your subclass element) Weapons, while ADS:\n25% | 40% | 50% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1959,7 +1959,7 @@
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Kinetic weapon.",
    "clarity": "While Aiming Down Sights with Kinetic Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
-   "compendium": "To Kinetic Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
+   "compendium": "To Kinetic Weapons, while ADS:\n25% | 40% | 50% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1974,7 +1974,7 @@
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Solar weapon.",
    "clarity": "While Aiming Down Sights with Solar Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
-   "compendium": "To Solar Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
+   "compendium": "To Solar Weapons, while ADS:\n25% | 40% | 50% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -1989,7 +1989,7 @@
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Stasis weapon.",
    "clarity": "While Aiming Down Sights with Stasis Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
-   "compendium": "To Stasis Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
+   "compendium": "To Stasis Weapons, while ADS:\n25% | 40% | 50% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -2004,7 +2004,7 @@
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Strand weapon.",
    "clarity": "While Aiming Down Sights with Strand Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
-   "compendium": "To Strand Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
+   "compendium": "To Strand Weapons, while ADS:\n25% | 40% | 50% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -2019,7 +2019,7 @@
   "src": {
    "bungie": "Reduces flinching from incoming fire while aiming a Void weapon.",
    "clarity": "While Aiming Down Sights with Void Weapons:\nGrants 25%|30%|35% Flinch Resistance with 1|2|3 Mods equipped.\nStacks multiplicatively with other Flinch Resistance sources.",
-   "compendium": "To Void Weapons, while ADS:\n25% | 30% | 35% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
+   "compendium": "To Void Weapons, while ADS:\n25% | 40% | 50% Flinch Resistance.\nFlinch Resistances are multiplicative with each other."
   }
  },
  {
@@ -2078,7 +2078,7 @@
   "src": {
    "bungie": "Faster ready and stow speed for Void weapons.",
    "clarity": "Grants a 0.8x|0.75x|0.7x Ready/Stow Animation Duration Multiplier to Void Weapons with 1|2|3 Mods equipped.\nStow Animation Duration cannot be decreased below what it would be at 100 Handling.",
-   "compendium": "To Void Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier.\nCannot exceed 100 Handling Stow Animation Duration."
+   "compendium": "To Void Weapon:\n0.8x | 0.75x | 0.7x Ready/Stow Duration Multiplier."
   }
  },
  {
@@ -2108,7 +2108,7 @@
   "src": {
    "bungie": "Increases reload speed of Void weapons.",
    "clarity": "Grants the following to Void Weapons ~0.5 seconds after readying them:\n• 10|15|18 Reload Speed with 1|2|3 Mods equipped\n• 0.85x Reload Duration Multiplier",
-   "compendium": "To Void Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +18 Reload Speed\n0.85x Reload Duration Multiplier"
+   "compendium": "To Void Weapon, after ~0.5 second of readying the weapon:\n+10 | +15 | +17 Reload Speed\n0.85x Reload Duration Multiplier"
   }
  },
  {
@@ -2123,7 +2123,7 @@
   "src": {
    "bungie": "Reduces incoming Void damage from combatants.",
    "clarity": "Reduces Incoming Void Damage from PVE Combatants by 15%|25%|30% with 1|2|3 Mods equipped.\nThe effects of different Resistance Mods stack multiplicatively with each other.",
-   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Void damage.\nSniper reduces damage from >30 metres.\nMelee reduces damage from <5 metres.\nConcussive Dampener reduces AoE/Blast/Explosive Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
+   "compendium": "15% | 25% | 30% Damage Resist against Combatants.\nElemental Mods reduce Void damage.\nSniper reduces damage from >=30 metres.\nMelee reduces damage from <=5 metres.\nConcussive Dampener reduces Splash-tagged Damage.\nDifferent Resist Mods, as well as other sources of Resist all stack multiplicatively with each other."
   }
  },
  {
@@ -2153,7 +2153,7 @@
   "src": {
    "bungie": "Rapid Void weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with with a Void Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Void Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Void Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -2168,7 +2168,7 @@
   "src": {
    "bungie": "Improved target acquisition, accuracy, and aim-down-sights speed for Void weapons.",
    "clarity": "Grants the following to Void Weapons 1 second after readying them:\n• 5|8|10 Aim Assist with 1|2|3 Mods equipped\n• 0.9x|0.85x|0.8x Accuracy Cone Size\n• 0.85x|0.75x|0.7x ADS Animation Duration Multiplier",
-   "compendium": "To Void Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.85x | 0.8x Accuracy Cone Size\n 0.85x | 0.75x | 0.7x ADS Duration Multiplier"
+   "compendium": "To Void Weapons, after 1 second of readying the weapon:\n+5 | +8 | +10 Aim Assist\n0.9x | 0.84x | 0.8x Accuracy Cone Size and Growth\n 0.85x | 0.76x | 0.7x ADS Duration Multiplier"
   }
  },
  {
@@ -2197,7 +2197,7 @@
   ],
   "src": {
    "bungie": "Rapid Void or Stasis weapon final blows create an Orb of Power.",
-   "compendium": "Upon scoring 2 Void or Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Void or Stasis Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {
@@ -2212,7 +2212,7 @@
   "src": {
    "bungie": "Rapid Void or Strand weapon final blows create an Orb of Power.",
    "clarity": "Spawns an Orb of Power upon scoring 2 Kills within ? seconds of each with a Void or Strand Weapon.\nKills within 1 second of an activation do not count.\nSpawned Orbs of Power grant 2.5%|3.25%|4.4% Super Energy with 1|2|3 Mods equipped.",
-   "compendium": "Upon scoring 2 Void or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 1 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
+   "compendium": "Upon scoring 2 Void or Strand Weapon Kills within 3 seconds of each:\nSpawns an Orb of Power.\nIncurs a 2 second cooldown upon spawning an Orbs of Power before additional kills count.\nOrb of Power:\n2.5% | 3.75% | 4.4% Super Energy."
   }
  },
  {

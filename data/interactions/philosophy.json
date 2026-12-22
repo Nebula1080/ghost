@@ -161,6 +161,7 @@
   },
   "exotics": {
     "kinds": { "holds": "Holds up in hard content", "fades": "Fades in hard content", "swap": "Swap exotic", "cost": "Comes at a cost" },
+    "fill": { "fades": {"":14,"mech":14,"boss":14,"clear":0,"surv":14}, "swap": {"":10,"mech":10,"boss":0,"clear":10,"surv":10} },
     "pieces": {
       "luckypants": {"fades": "Lucky Pants hand cannon swaps now do about 6,000 damage per second, less than good steady setups."},
       "peacekeepers": {"fades": "SMG swaps with Peacekeepers now do about 2,000 damage per second against bosses."},

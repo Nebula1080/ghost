@@ -272,5 +272,35 @@ t('data/aegis.json: validates without losses and covers every tab Ghost reads', 
   assert.ok(fs.statSync(f).size < 1.5 * 1048576);
 });
 
+t('a weapon missing traits is marked down for them; exotics are not', () => {
+  const RT = C.prepGhostRatings(JSON.parse(fs.readFileSync(path.join(__dirname, '../data/ratings.json'), 'utf8')));
+  const mk = (rarity, perks) => { const it = { id: '1', hash: '1', kind: 'weapon', name: 'X', rarity, type: 'Auto Rifle', frame: 'Rapid-Fire Frame', stats: {}, base: {}, perks: perks.map(n => ({ n, s: true })) }; C.rateGhost(it, JSON.parse(fs.readFileSync(path.join(__dirname, '../data/defs.json'), 'utf8')), RT, null); return it; };
+  const bare = mk('Common', ['Rapid-Fire Frame', 'Arrowhead Brake']); assert.strictEqual(bare.why.perks.e.miss, 2); assert.ok(bare.rating < 45, 'rated ' + bare.rating);
+  assert.strictEqual(mk('Exotic', ['Rapid-Fire Frame', 'Arrowhead Brake']).why.perks.e.miss, 0);
+  assert.strictEqual(mk('Legendary', ['Rapid-Fire Frame', 'Arrowhead Brake', 'Accurized Rounds', 'Outlaw', 'Rampage']).why.perks.e.miss, 0);
+});
+t('rank and is:outclassed compare a weapon with the rest of the vault', () => {
+  const w = (id, name, rating, rarity = 'Legendary') => ({ id, name, kind: 'weapon', rarity, rating, type: '', category: '', perks: [], stats: {}, notes: '' });
+  const V = [w('1', 'A', 90), w('2', 'A', 60), w('3', 'B', 70), w('4', 'C', 50), w('5', 'D', 99, 'Exotic'), w('6', 'E', null)], x = C.buildCtx(V, null, null);
+  const q = s => [...C.runQuery(C.parseQuery(s), V, x).keys()].join('');
+  assert.strictEqual(q('rank>=75'), '1'); assert.strictEqual(q('rank<25 is:legendary'), '4'); assert.strictEqual(q('is:outclassed'), '2');
+  assert.strictEqual(q('is:outclassed or rank<25'), '245'); assert.strictEqual(q('rating<1'), '');
+});
+t('search: brackets group, nest and negate; loose brackets are harmless', () => {
+  const w = (id, element, type) => ({ id, name: 'N' + id, kind: 'weapon', rarity: 'Legendary', element, type, category: '', perks: [], stats: {}, notes: '', source: '', set: '', frame: '' });
+  const V = [w('1', 'Solar', 'Hand Cannon'), w('2', 'Arc', 'Hand Cannon'), w('3', 'Void', 'Hand Cannon'), w('4', 'Solar', 'Sword')], x = C.buildCtx(V, null, null);
+  const q = s => [...C.runQuery(C.parseQuery(s), V, x).keys()].join('');
+  assert.strictEqual(q('(is:solar or is:arc) is:handcannon'), '12'); assert.strictEqual(q('is:handcannon -(is:solar or is:arc)'), '3'); assert.strictEqual(q('not:(is:solar or is:arc)'), '3');
+  assert.strictEqual(q('((is:solar or (is:arc)) is:handcannon)'), '12'); assert.strictEqual(q('is:sword (is:solar'), '4'); assert.strictEqual(q('() is:sword ()'), '4'); assert.strictEqual(q('('.repeat(5000) + 'is:sword' + ')'.repeat(5000)), '4');
+  assert.deepStrictEqual(C.parseQuery('name:Jury(Adept)').groups[0][0].val, 'Jury(Adept)'); assert.strictEqual(C.parseQuery('(is:arc sort:power)').sort, 'power');
+  for (const s of ['group:x', '-group:x', '(group:x)', '(:x', 'groups:x', '__proto__:x', 'constructor:x']) { q(s); C.queryIssues(C.parseQuery(s), V); } assert.strictEqual(q('group:x'), '');
+});
+t('search: a term that can never match is named, with the closest real one', () => {
+  const V = [{ id: '1', name: 'Nyx: Dawn', kind: 'weapon', type: 'Sword', category: '', perks: [], stats: { Range: 5 } }];
+  const q = s => C.queryIssues(C.parseQuery(s), V).map(x => x.term + '>' + x.hint).join();
+  assert.strictEqual(q('is:solr'), 'is:solr>is:solar'); assert.strictEqual(q('elment:arc'), 'elment:arc>element:arc'); assert.strictEqual(q('stat:rnage>50'), 'stat:rnage>50>stat:range>50'); assert.strictEqual(q('-(is:blahblah)'), 'is:blahblah>');
+  for (const s of ['is:', 'is:glaive', 'is:smg', 'perk:zzz', 'nyx:dawn', 'stat:range>=5', 'power:>=550', 'rank<25', 'tag:none', 'is:outclassed', 'exactset:x', 'just words']) assert.strictEqual(q(s), '', s);
+});
+
 console.log(`${n - failed}/${n} ratings tests passed`);
 if (failed) process.exit(1);

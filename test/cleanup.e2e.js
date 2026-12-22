@@ -33,6 +33,12 @@ const w2 = path.join(tmp, 'destiny-weapon.csv'); fs.writeFileSync(w2, [...w, fw.
     const pv = await pg.evaluate(() => [...document.querySelectorAll('#sugg:not([hidden]) .sgi code')].map(x => x.textContent));
     pv.length && pv.every(x => x.startsWith('perk:')) ? ok('after a key it suggests values from the vault: ' + pv.join(', ')) : fail('perk values ' + JSON.stringify(pv));
     await pg.keyboard.press('Escape');
+    // a term Ghost doesn't have is named, and its fix is one tap; brackets group
+    await count('(is:kineticc or is:crafted)'); const iss = await pg.evaluate(() => document.querySelector('.qissue')?.textContent || '');
+    /is:kineticc/.test(iss) && /Use is:kinetic/.test(iss) ? ok('an unknown filter is named with a fix') : fail('unknown filter: ' + iss);
+    await pg.click('.qissue [data-fix]'); await pg.waitForTimeout(500);
+    (await pg.inputValue('#panes .pane .qin')) === '(is:kinetic or is:crafted)' && !(await pg.$('.qissue')) ? ok('the fix replaces just that term') : fail('after the fix: ' + await pg.inputValue('#panes .pane .qin'));
+    await count('<img src=x onerror=1>:"><b>x'); (await pg.$('.qissue b, .qissue img')) ? fail('search text became markup') : ok('search text in the message is escaped');
     // new items: the first load is the baseline, the second load's extra copy is new
     (await count('is:new')) === 0 ? ok('first vault load marks nothing new') : fail('new items on the first load');
     await pg.click('#bLoad'); await pg.setInputFiles('#file', [w2, fx[1]]); await pg.waitForTimeout(1200);

@@ -2418,8 +2418,8 @@
      "combatants"
     ],
     "on": "standing in the Well",
-    "note": "10% against bosses.",
-    "q": "20% Damage Resist against Combatants (10% vs Boss Combatants)",
+    "note": "10% against minibosses and bosses.",
+    "q": "20% DR against Rank-and-File, Elite, and Champion Combatants (10% vs Miniboss and Boss)",
     "s": "compendium"
    },
    {

@@ -868,7 +868,7 @@ async function loadProfile() {
   resetProfileState(); loadCompareState(); loadCleanState(); loadBuildState(); loadUserRatings();
   if (!S.db) {
     const v = LS.get(PK('vault')); if (v) setVault(v.weapon || [], v.armor || []);
-    S.edits = LS.get(PK('edits')) || {}; S.panes = LS.get(PK('panes')) || defaultPanes();
+    S.edits = LS.get(PK('edits')) || {}; S.panes = freshPanes(LS.get(PK('panes')) || defaultPanes());
     applyRatings(); renderAll(); return;
   }
   try {
@@ -877,6 +877,7 @@ async function loadProfile() {
     ]);
     S.meta = meta;
     S.panes = panes?.list?.length ? panes.list : defaultPanes();
+    S.panes = freshPanes(S.panes);
     S.edits = Object.fromEntries(edits.map(([id, d]) => [id, d]));
     if (meta) {
       const chunks = await Promise.all((meta.chunks || []).map(c => dbGet(PP('vault/' + c))));
@@ -1273,17 +1274,23 @@ function addShareButton(after, payload) {
 }
 
 // ---------- panes ----------
+// Both compare a weapon with the rest of this vault (rank, is:outclassed): fixed rating limits found nothing in a vault
+// of good rolls, and half of it at the other end.
+const Q_JUNK = 'is:weapon is:legendary (is:outclassed or rank<25) -tag:favorite -tag:keep -is:locked', Q_TOP = 'is:weapon rank>=90';
+const OLD_PANE_Q = { 'is:weapon is:legendary rating<45 -tag:favorite -tag:keep -is:locked': Q_JUNK, 'is:weapon rating>=85': Q_TOP };
+const freshPanes = list => list.map(p => OLD_PANE_Q[p.q] && /^(Junk candidates|Top rolls)$/.test(p.title) ? { ...p, q: OLD_PANE_Q[p.q] } : p); // starter panes nobody changed follow the new searches
 function defaultPanes() {
   return [
-    { id: uid(), title: 'Junk candidates', q: 'is:weapon is:legendary rating<45 -tag:favorite -tag:keep -is:locked', sort: 'rating', dir: 'asc', group: '' },
-    { id: uid(), title: 'Top rolls', q: 'is:weapon rating>=85', sort: 'rating', dir: 'desc', group: 'type' },
+    { id: uid(), title: 'Junk candidates', q: Q_JUNK, sort: 'rating', dir: 'asc', group: '' },
+    { id: uid(), title: 'Top rolls', q: Q_TOP, sort: 'rating', dir: 'desc', group: 'type' },
     { id: uid(), title: 'Duplicates', q: 'is:dupe', sort: 'rating', dir: 'desc', group: 'name' },
   ];
 }
 const PRESETS = [
   ['Untagged weapons', 'is:weapon tag:none'],
   ['Duplicates', 'is:dupe'],
-  ['Low-rated legendaries', 'is:weapon is:legendary rating<45'],
+  ['Lowest-rated legendaries', 'is:weapon is:legendary rank<25'],
+  ['Outclassed copies', 'is:outclassed'],
   ['God rolls', 'rating>=85'],
   ['Tier 5 gear', 'tier>=5'],
   ['Has notes', 'is:hasnotes'],
@@ -1421,8 +1428,8 @@ $('#panes').addEventListener('scroll', () => { clearTimeout(markPaneChip.t); mar
 // ---------- search suggestions (2026-11-28, user request): two or three completions for the word being typed ----------
 // Keys (perk:, type:…), is: flags and values from the open vault (perk, item, type, frame, set, source names). Tab or a
 // tap completes; ↑ ↓ pick, Enter takes a picked one, Esc closes. Everything shown goes through esc().
-const SUG_IS = ['weapon', 'armor', 'exotic', 'legendary', 'crafted', 'new', 'locked', 'unlocked', 'dupe', 'masterwork', 'catalyst', 'nocatalyst', 'holofoil', 'breaker', 'shieldpiercing', 'disruption', 'stagger', 'setbonus', 'tagged', 'hasnotes', 'pending', 'rated', 'unrated', 'solar', 'arc', 'void', 'stasis', 'strand', 'kinetic', 'primary', 'special', 'heavy', 'vault', 'equipped', 'titan', 'hunter', 'warlock'];
-const SUG_KEYS = [['is:', 'flag'], ['perk:', 'perk'], ['type:', 'item type'], ['frame:', 'frame / archetype'], ['element:', 'element'], ['tag:', 'DIM tag'], ['notes:', 'notes'], ['name:', 'item name'], ['source:', 'source'], ['set:', 'armor set'], ['breaker:', 'champion breaker'], ['ammo:', 'ammo'], ['desc:', 'perk text'], ['stat:', 'stat'], ['rating>=', 'Ghost rating'], ['pve>=', 'PvE rating'], ['pvp>=', 'PvP rating'], ['power>=', 'power'], ['tier>=', 'gear tier'], ['season>=', 'season'], ['total>=', 'armor total'], ['sort:', 'sort order']];
+const SUG_IS = ['weapon', 'armor', 'exotic', 'legendary', 'crafted', 'new', 'locked', 'unlocked', 'dupe', 'masterwork', 'catalyst', 'nocatalyst', 'holofoil', 'breaker', 'shieldpiercing', 'disruption', 'stagger', 'setbonus', 'tagged', 'hasnotes', 'pending', 'rated', 'unrated', 'outclassed', 'solar', 'arc', 'void', 'stasis', 'strand', 'kinetic', 'primary', 'special', 'heavy', 'vault', 'equipped', 'titan', 'hunter', 'warlock'];
+const SUG_KEYS = [['is:', 'flag'], ['perk:', 'perk'], ['type:', 'item type'], ['frame:', 'frame / archetype'], ['element:', 'element'], ['tag:', 'DIM tag'], ['notes:', 'notes'], ['name:', 'item name'], ['source:', 'source'], ['set:', 'armor set'], ['breaker:', 'champion breaker'], ['ammo:', 'ammo'], ['desc:', 'perk text'], ['stat:', 'stat'], ['rating>=', 'Ghost rating'], ['pve>=', 'PvE rating'], ['pvp>=', 'PvP rating'], ['rank>=', 'place in your vault, 0–100'], ['power>=', 'power'], ['tier>=', 'gear tier'], ['season>=', 'season'], ['total>=', 'armor total'], ['sort:', 'sort order']];
 let SUGV = null;
 function sugValues() {
   if (SUGV && SUGV.n === S.items.length && SUGV.at === S.newAt) return SUGV;
@@ -1461,7 +1468,8 @@ function sugToken(inp) {
   const pos = inp.selectionStart ?? inp.value.length, before = inp.value.slice(0, pos);
   const openQ = (before.match(/"/g) || []).length % 2 === 1;
   const start = openQ ? before.lastIndexOf(' ', before.lastIndexOf('"')) + 1 : before.lastIndexOf(' ') + 1;
-  return { start, end: pos, tok: before.slice(start) };
+  const br = /^(-?\()+/.exec(before.slice(start))?.[0].length || 0; // the word starts after an opening bracket
+  return { start: start + br, end: pos, tok: before.slice(start + br) };
 }
 function sugShow(inp) {
   const box = sugBox(); const { tok } = sugToken(inp);
@@ -1473,8 +1481,8 @@ function sugShow(inp) {
 }
 function sugPick(i) {
   const inp = SUG.inp, s = SUG.list[i]; if (!inp || !s) return;
-  const { start, end } = sugToken(inp); const rest = inp.value.slice(end).replace(/^[^\s]*/, '').replace(/^ /, '');
-  const ins = /[:<>=]$/.test(s[0]) ? s[0] : s[0] + ' ';
+  const { start, end } = sugToken(inp); const rest = inp.value.slice(end).replace(/^[^\s)]*/, '').replace(/^ /, '');
+  const ins = /[:<>=]$/.test(s[0]) || rest.startsWith(')') ? s[0] : s[0] + ' ';
   inp.value = inp.value.slice(0, start) + ins + rest; const p = start + ins.length; inp.setSelectionRange(p, p);
   inp.dispatchEvent(new Event('input', { bubbles: true })); sugShow(inp);
 }
@@ -1530,6 +1538,12 @@ function refreshBodies() {
   renderHeader();
   document.querySelectorAll('#paneChips .pchip small').forEach((s, i) => { const p = S.panes[i]; if (p) s.textContent = S.computed[p.id]?.total ?? ''; });
 }
+// where the rating stands in this vault: a number alone says little when most rolls are good
+function rankLine(it) { const R = Core.ratingRanks(S.items), r = R.rank(it); if (r == null || S.items.filter(x => x.kind === 'weapon' && x.rarity === it.rarity).length < 10) return ''; return `<div class="stat-pill">Rated higher than ${Math.floor(r)}% of your ${esc(it.rarity.toLowerCase())} weapons${R.outclassed(it) ? ' · you own a better-rated copy' : ''}</div>`; }
+const queryIssueHtml = parsed => { const l = Core.queryIssues(parsed, S.items); return l.length ? `<div class="qissue" role="status">${l.map(x => `<p>Ghost doesn’t know <code>${esc(x.term)}</code>.${x.hint ? ` <button type="button" class="linkbtn" data-term="${esc(x.term)}" data-fix="${esc(x.hint)}">Use ${esc(x.hint)}</button>` : ''}</p>`).join('')}</div>` : ''; };
+// swaps one term for another in a search, whatever its case or quotes
+function replaceTerm(q, term, fix) { const key = t => t.toLowerCase().replace(/["\s]/g, ''); return q.replace(/(?:"[^"]*"|[^\s"()])+/g, t => { const neg = /^-/.test(t) ? '-' : ''; return key(t.slice(neg.length)) === key(term) ? neg + sugFix(fix) : t; }); }
+const sugFix = f => { const m = /^([a-z]+:)(.*\s.*)$/i.exec(f); return m && !m[2].includes('"') ? `${m[1]}"${m[2]}"` : f; };
 function refreshBody(el, p) {
   const c = S.computed[p.id] || computePane(p);
   const qin = el.querySelector('.qin');
@@ -1542,6 +1556,9 @@ function refreshBody(el, p) {
     const html = fn(p[k], resItems); if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
   }
   const body = el.querySelector('.pane-body');
+  // a term that can't match anything says so, with the closest real one a tap away
+  const iss = S.items.length ? queryIssueHtml(c.parsed) : '';
+  if (iss !== (el.querySelector('.qissue')?.outerHTML || '')) { el.querySelector('.qissue')?.remove(); if (iss) { body.insertAdjacentHTML('beforebegin', iss); el.querySelectorAll('.qissue [data-fix]').forEach(b => b.onclick = () => { qin.value = replaceTerm(qin.value, b.dataset.term, b.dataset.fix); qin.dispatchEvent(new Event('input', { bubbles: true })); }); } }
   if (!c.total) { body.innerHTML = `<div class="empty"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><b>Nothing matches this search</b><span>${S.items.length ? 'Remove a term from the search above, or pick a ready-made sort from the + Add a sort column.' : 'Load your DIM spreadsheets first.'}</span></div>`; return; }
   const limit = S.limits[p.id] || PAGE(); let shown = 0; const out = [];
   const paneIdx = S.panes.indexOf(p);
@@ -1764,7 +1781,7 @@ function openItem(id, paneId, focusPerk) {
       <div class="facts">${it.element ? `<span>${elIcon(it.element)}${esc(it.element)}</span>` : ''}${it.ammo ? `<span>${ammoIcon(it.ammo)}${esc(it.ammo)}</span>` : ''}${Core.anyBreaker(it) ? `<span>${breakerIcon(it.breaker)}${esc(it.breaker)}</span>` : ''}${it.power != null ? `<span>Power ${esc(it.power)}</span>` : ''}${it.set ? `<span>◈ ${esc(it.set)}</span>` : ''}</div>
       <div class="stat-pill" style="margin-top:8px"><a href="https://www.light.gg/db/items/${esc(it.hash)}/" target="_blank" rel="noopener noreferrer">Open on light.gg</a></div>
       ${equipRowHtml(it)}
-      ${it.kind === 'weapon' ? `<div class="rhead"><span class="stat-pill">${it.rating == null ? 'Not rated yet: no perk ratings, wish-list rolls or Aegis tier for this weapon.' : `Rating ${it.rating} · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${esc(it.why.aegis.tier)} · ${AEGIS_CREDIT}` : ''}`}</span></div>` : ''}
+      ${it.kind === 'weapon' ? `<div class="rhead"><span class="stat-pill">${it.rating == null ? 'Not rated yet: no perk ratings, wish-list rolls or Aegis tier for this weapon.' : `Rating ${it.rating} · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${esc(it.why.aegis.tier)} · ${AEGIS_CREDIT}` : ''}`}</span>${rankLine(it)}</div>` : ''}
     </div>
     <div class="d-body">
       <div class="sec tagsec"><div class="h">Tag</div><div class="tagrow">${TAGS.map(([v, l, i]) => `<button class="tagbtn${(it.tag || '') === v ? ' on' : ''}" data-tag="${v}">${i} ${l}</button>`).join('')}</div></div>
@@ -2334,6 +2351,8 @@ function openHelp() {
     ['<code>tag:keep</code> <code>tag:none</code> <code>is:tagged</code>', 'DIM tags (favorite, keep, infuse, archive, junk)'],
     ['<code>notes:pvp</code> <code>is:hasnotes</code> <code>notes:none</code>', 'Notes'],
     ['<code>rating>=80</code> <code>pve>=70</code> <code>pvp>=60</code> <code>is:unrated</code>', 'Ghost rating (0–100): PvE score, PvP score, and their average'],
+    ['<code>rank>=90</code> <code>rank&lt;25</code>', 'Where the rating stands among your own weapons of the same rarity: 90 = better than 90% of them'],
+    ['<code>is:outclassed</code>', 'You own a better-rated copy of the same weapon'],
     ['<code>is:dupe</code> <code>count>=3</code>', 'Duplicates by name'],
     ['<code>ammo:heavy</code> <code>is:special</code> <code>sort:ammo</code>', 'Ammo type (sorts Primary → Special → Heavy)'],
     ['<code>is:breaker</code> <code>breaker:stagger</code> <code>is:shieldpiercing</code> <code>is:disruption</code> <code>breaker:none</code>', 'Intrinsic champion breaker. Every weapon has one (Update 9.7.0), read from Bungie’s game data for each weapon, exotics included. Aliases: antibarrier, overload, unstoppable'],
@@ -2345,11 +2364,12 @@ function openHelp() {
     ['<code>mw:handling</code> <code>mwtier&gt;=5</code>', 'Masterwork stat and masterwork tier'],
     ['<code>-tag:junk</code> <code>not:is:locked</code>', 'Put <code>-</code> in front of a term to exclude it'],
     ['<code>is:smg or is:sidearm</code>', '<code>or</code> separates alternatives; terms side by side are all required'],
+    ['<code>(is:solar or is:arc) is:handcannon</code> <code>-(tag:keep or is:locked)</code>', 'Brackets group terms, and <code>-</code> in front excludes the whole group'],
     ['<code>sort:stat:range</code>', 'Sort from the search box (overrides the dropdown)'],
   ];
   modal(`<h2>Search help</h2><div class="help"><p class="stat-pill">The syntax is close to DIM’s. Every part of an item that made it match is highlighted in that pane’s color, and the colored dots on a card show which other panes it appears in.</p>
   <table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
-  <p class="stat-pill" style="margin-top:12px"><b>How the rating works:</b> every weapon gets a PvE and a PvP score from 0 to 100, and its rating is the average of the two. Each score mixes three parts (weights adjustable under Perk ratings): your <b>perk and combo ratings</b> (50%: the best roll the weapon can have from every perk it rolled, equipped or not, with traits counting double and the best rated combo among those perks; the item panel shows that best roll and what to select), the <b>DIM community wish list</b> (25%: how well the roll matches the best listed roll for that mode) and <b>Aegis’s Endgame Analysis</b> (25%, PvE only: his tier for the weapon). A part that has no data is left out and the others count more. The item panel shows each part.</p>
+  <p class="stat-pill" style="margin-top:12px"><b>How the rating works:</b> every weapon gets a PvE and a PvP score from 0 to 100, and its rating is the average of the two. Each score mixes three parts (weights adjustable under Perk ratings): your <b>perk and combo ratings</b> (50%: the best roll the weapon can have from every perk it rolled, equipped or not, with traits counting double and the best rated combo among those perks; the item panel shows that best roll and what to select), the <b>DIM community wish list</b> (25%: how well the roll matches the best listed roll for that mode) and <b>Aegis’s Endgame Analysis</b> (25%, PvE only: his tier for the weapon). A part that has no data is left out and the others count more. A weapon with fewer perks than a full roll, like most common and rare ones, has each missing trait counted at the lowest tier. The item panel shows each part.</p>
   <p class="stat-pill"><b>Perk details:</b> descriptions come from the <a href="https://www.d2clarity.com/" target="_blank" rel="noopener noreferrer" >Clarity</a> community database and Pip1n’s <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4" target="_blank" rel="noopener noreferrer" >Destiny Data Compendium</a>${D ? ` (snapshot ${esc(D.built)})` : ''}. Icons and intrinsic breakers come from Bungie’s game data.</p></div>
   <div style="text-align:right"><button class="btn" data-close>Close</button></div>`);
 }
@@ -4227,7 +4247,7 @@ function ratingWhyHtml(it) {
     const roll = p.cols.filter(c => c.pick).map(c => esc(c.pick)).join(' · ');
     return `<div class="rwm"><div class="rwmh">${MODE_L[m]} ${num(p.score)} <small>best roll${p.switched.length ? ` · equipped roll ${p.equipped ?? '–'}` : ' = equipped'}</small></div>
       ${roll ? `<div class="rwbest"><span class="rwl">Best roll</span><span>${roll}${cb ? `<br><b>Combo: ${esc(cb.a)} + ${esc(cb.b)}</b> ${tierBadge(cb.tier)}${cb.equipped ? ' <small>(equipped)</small>' : ` <small>(select ${[cb.a, cb.b].filter(n => p.switched.includes(n)).map(esc).join(' and ') || 'both'})</small>`}` : ''}</span></div>` : ''}
-      ${p.cols.map(colRow).join('')}${cb ? `<div class="rwr"><span class="rwl">Combo</span><span class="rwp">${esc(cb.a)} + ${esc(cb.b)} ${tierBadge(cb.tier)}</span>${num(cb.score)}</div>` : ''}</div>`; };
+      ${p.cols.map(colRow).join('')}${p.miss ? `<div class="rwr"><span class="rwl">${p.miss > 1 ? 'Traits' : 'Trait'}</span><span class="rwp"><i>${p.miss > 1 ? 'no traits on this weapon' : 'only one trait on this weapon'}</i></span>${num(10)}</div>` : ''}${cb ? `<div class="rwr"><span class="rwl">Combo</span><span class="rwp">${esc(cb.a)} + ${esc(cb.b)} ${tierBadge(cb.tier)}</span>${num(cb.score)}</div>` : ''}</div>`; };
   const wl = w.wish;
   const wishBlock = m => { const r = wl?.[m]; if (!r) return `<div class="rwm"><div class="rwmh">${MODE_L[m]} ${num(null)}</div><small class="rsrc">No ${MODE_L[m]} rolls listed for this weapon.</small></div>`;
     if (r.trash) return `<div class="rwm"><div class="rwmh">${MODE_L[m]} ${num(0)}</div><small class="rsrc">The equipped perks match a trash roll on the list.</small></div>`;
@@ -4433,7 +4453,7 @@ function renderCleanSetup(v) {
         <label class="check${st.protectCrafted ? ' on' : ''}"><input type="checkbox" data-opt="protectCrafted" ${st.protectCrafted ? 'checked' : ''}> Always keep crafted weapons</label>
         <label class="check${st.onlyNew ? ' on' : ''}"><input type="checkbox" data-opt="onlyNew" ${st.onlyNew ? 'checked' : ''} ${S.newCount ? '' : 'disabled'}> Only groups with new items <span class="cknote">${S.newCount ? `${S.newCount} new${S.newAt ? ' since ' + esc(new Date(S.newAt).toLocaleDateString()) : ''}` : 'none yet: new drops show up after your next vault load'}</span></label>
         <label class="check${st.onlyNeeded ? ' on' : ''}"><input type="checkbox" data-opt="onlyNeeded" ${st.onlyNeeded ? 'checked' : ''}> Skip groups where nothing would be trashed</label></div></section>
-      <section class="vsec"><div class="vlabel">Only items matching</div><div class="vbody"><input class="qin" id="clFilter" spellcheck="false" placeholder="optional search, e.g. -is:crafted season:<20" value="${esc(st.filter)}"></div></section>
+      <section class="vsec"><div class="vlabel">Only items matching</div><div class="vbody"><input class="qin" id="clFilter" spellcheck="false" placeholder="optional search, e.g. -is:crafted season:<20" value="${esc(st.filter)}">${st.filter.trim() ? queryIssueHtml(Core.parseQuery(st.filter)) : ''}</div></section>
       <div class="setup-foot"><span class="stat-pill">${G.total} ${kind === 'weapon' ? 'weapons' : 'armor pieces'} → <b>${G.groups.length}</b> groups to review (${G.all.length} groups in all)${Object.keys(CL.dec).length ? ` · ${Object.keys(CL.dec).length} choices saved` : ''}</span>
         <span class="grow"></span>${Object.keys(CL.dec).length ? '<button class="btn" id="clClear">Clear my choices</button>' : ''}<button class="btn primary" id="clStart" ${G.groups.length ? '' : 'disabled'}>Start reviewing →</button></div>
     </div>`;
@@ -4443,6 +4463,7 @@ function renderCleanSetup(v) {
   v.querySelectorAll('[data-opt]').forEach(c => c.onchange = () => { st[c.dataset.opt] = c.checked; saveClean(); renderClean(); });
   $('#clKeep').onchange = e => { st.keep = Math.max(0, Math.min(20, +e.target.value || 0)); saveClean(); renderClean(); };
   attachSuggest($('#clFilter'));
+  v.querySelectorAll('.qissue [data-fix]').forEach(b => b.onclick = () => { st.filter = replaceTerm(st.filter, b.dataset.term, b.dataset.fix); saveClean(); renderClean(); });
   let ft; $('#clFilter').oninput = e => { clearTimeout(ft); ft = setTimeout(() => { st.filter = e.target.value; saveClean(); const pos = e.target.selectionStart; renderClean(); const n = $('#clFilter'); n.focus(); n.setSelectionRange(pos, pos); }, 350); };
   $('#clStart').onclick = () => { CL.step = 'groups'; CL.gi = 0; saveClean(); renderClean(); };
   const cc = $('#clClear'); if (cc) cc.onclick = () => { CL.dec = {}; saveClean(); renderClean(); toast('Cleared your favorite / keep / infuse / trash choices.'); };
