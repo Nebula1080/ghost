@@ -1644,8 +1644,8 @@ function statLines(k, v, b, pieces) {
   const a = SLOT && subPick(b, SLOT, b.sub?.[SLOT]); const cd = a && Core.abilityCooldown(SLOT, a, v, b, D);
   const cdLine = cd ? `${a.n}: ${SLOT === 'super' ? '' : 'recharges in '}${cd.cd} s${SLOT === 'super' ? ' cooldown (the Super stat doesn’t change it)' : ` at ${k} ${v} (base ${cd.base} s${cd.applied.length ? `, ${cd.applied.join(', ')}` : ''})`}${cd.src === 'compendium' ? ' · Compendium base' : ''}` : '';
   const E = v > 100; const L = [];
-  if (k === 'Weapons') { L.push(`Reload ${r1(f.ReloadSpeed)}% and handling ${r1(f.Handling)}% faster; +${r1(f.NonBossDamageIncrease)}% weapon damage vs minor, elite and miniboss combatants`);
-    if (E) L.push(`↑ +${r1(f.SpecialDamageIncrease)}% Special and +${r1(f.PowerDamageIncrease)}% Power weapon damage vs bosses, +${r1(f.PVPDamageIncrease)}% vs players, ${r1(f.LargeAmmoBrickChance)}% chance of Large Ammo Bricks`); }
+  if (k === 'Weapons') { L.push(`Reload ${r1(f.ReloadSpeed)}% and handling ${r1(f.Handling)}% faster; +${r1(f.NonBossDamageIncrease)}% weapon damage vs minor and elite combatants`);
+    if (E) L.push(`↑ +${r1(f.SpecialDamageIncrease)}% Primary and Special and +${r1(f.PowerDamageIncrease)}% Power weapon damage vs minibosses, champions and bosses, +${r1(f.PVPDamageIncrease)}% vs players, ${r1(f.LargeAmmoBrickChance)}% chance for ammo bricks to hold more ammo`); }
   if (k === 'Health') { L.push(`Orbs of Power restore ${r1(f.OrbOfPowerHealthRestore)} HP; ${r1(f.FlinchResistance)}% flinch resistance while aiming`);
     if (E) L.push(`↑ +${r1(f.PVEBonusShieldHP)} shield HP in PvE; shields start recharging after ${r1(f.ShieldRechargeDelay)} s (base ${f.BaseShieldRechargeDelay} s) at ${r1(f.ShieldRechargeSpeed)}%/s (base ${f.BaseShieldRechargeSpeed}%/s)`); }
   if (k === 'Grenade' || k === 'Melee' || k === 'Class') {

@@ -71,15 +71,24 @@ function field(def) {
   return vals.every(v => v === vals[0]) ? vals[0] : [from, vals];
 }
 
+// Clarity gives PvE and PvP values ({pve, pvp?}); Ghost shows cooldowns for PvE. Anything else means the layout changed.
+const pve = (v, what) => { if (v == null) return null; const x = typeof v === 'number' ? v : v.pve; if (x == null) return null; if (typeof x !== 'number' || !Number.isFinite(x)) throw new Error('unexpected layout: ' + what); return x; };
+const must = (l, n, what) => { if (!Array.isArray(l) || l.length < n) throw new Error(`unexpected layout: ${what} has ${l?.length ?? 'no'} entries`); return l; };
 const loc = await read('locale/en.json');
 const out = { src: { repo: REPO, commit: meta.commit, date: meta.date, note: 'Clarity Character Stats v2 (Edge of Fate). Clarity marks these stat values as placeholders until tested.' }, stats: {}, charge: loc.ChargeBasedScaling };
 for (const f of FILES.slice(0, 6)) {
   const d = await read(f);
   const name = d.Name; const L = loc[name] || {};
   const s = { hash: d.Hash, f: Object.fromEntries(Object.entries(d.Fields).map(([k, v]) => [k, field(v)])), t: { o: L.Overview || '', b: L.BaseStatTooltip || '', e: L.EnhancedStatTooltip || '' } };
-  if (d.Abilities) s.ab = Object.fromEntries(d.Abilities.map(a => [a.Hash, [a.Name, a.BaseCooldown, a.ChunkEnergyScalar ?? null, a.ChargeBasedScaling ?? null]]));
-  if (d.SuperAbilities) s.sup = Object.fromEntries(d.SuperAbilities.map(a => [a.Hash, [a.Name, a.BaseCooldown, a.ActiveRegenScalar ?? null, a.BaseDuration ?? null]]));
-  if (d.Overrides?.length) s.ov = d.Overrides.map(o => [o.Hash, o.Name, o.Requirements, o.CooldownOverride ?? null, o.Scalar ?? null, o.ChunkEnergyOverride ?? null]);
+  const cd = a => { const v = pve(a.BaseCooldown, a.Name); if (!(v > 0)) throw new Error('no base cooldown: ' + a.Name); return v; };
+  if (name === 'Super') s.sup = Object.fromEntries(must(d.Abilities, 30, 'Super abilities').map(a => [a.Hash, [a.Name, cd(a), pve(a.ActiveRegenScalar, a.Name), pve(a.BaseDuration, a.Name)]]));
+  else if (['Class', 'Grenade', 'Melee'].includes(name)) s.ab = Object.fromEntries(must(d.Abilities, 30, name + ' abilities').map(a => [a.Hash, [a.Name, cd(a), pve(a.ChunkEnergyScalar, a.Name), a.ChargeBasedScaling ?? null]]));
+  // overrides: [[hashes that switch it on], name, [[ability, subclass, super (0 = any), new cooldown, scalar], …]]; rules that
+  // only change PvP or energy are left out
+  if (d.Overrides?.length) s.ov = d.Overrides.map(o => [[o.Hash, ...(o.AlsoMatches || [])], o.Name, must(o.Rules, 1, o.Name).map(r => {
+    const odd = Object.keys(r.Match || {}).find(k => !['Ability', 'Subclass', 'Super'].includes(k)); if (odd) throw new Error(`unexpected layout: ${o.Name} matches on ${odd}`);
+    return [r.Match?.Ability || 0, r.Match?.Subclass || 0, r.Match?.Super || 0, pve(r.CooldownOverride, o.Name), pve(r.Scalar, o.Name)];
+  }).filter(r => r[3] != null || r[4] != null)]).filter(o => o[2].length);
   if (L.SuperAbilities) s.supTip = Object.fromEntries(Object.entries(L.SuperAbilities).map(([h, v]) => [h, v.EnhancedDurationTooltip || '']));
   out.stats[name] = s;
 }
