@@ -95,6 +95,9 @@ s = s.replace('/*__SOCK__*/null', page_json(json.loads(sk.read_text(encoding='ut
 assert '/*__WIX__*/null' in s
 wx = root / 'data/weapon-index.json'
 s = s.replace('/*__WIX__*/null', page_json(json.loads(wx.read_text(encoding='utf-8'))) if wx.exists() else 'null')
+# premade builds players can start from (tools/build-premade.mjs)
+assert '/*__PREM__*/null' in s
+s = s.replace('/*__PREM__*/null', page_json(json.loads((root / 'data/premade.json').read_text(encoding='utf-8'))))
 if TARGET == 'hosted':
     bj = (root / 'src/bungie.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = Bungie;", '')
     assert '</script' not in bj.lower() and '<!--' not in bj and '-->' not in bj

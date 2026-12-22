@@ -807,4 +807,43 @@ t('build tips: loops, synergies and lessons from the build itself', () => {
   const n = C.tipNotes('My own words', T); assert.ok(n.startsWith('My own words\n\nGameplay loop\n- ') && n.length <= 1024); assert.strictEqual(C.tipNotes('x'.repeat(1024), T), 'x'.repeat(1024)); assert.strictEqual(C.tipNotes('', []), '');
 });
 t('stat plan: every purpose has targets for all six stats', () => { for (const r of ['', ...PHX.ph.purposes.map(p => p.id)]) for (const k of C.STAT_ORDER) { const x = PHX.ph.statPlan[r][k]; assert.ok(x[0] > 0 && x[0] <= 200 && x[1] > 0 && x[1] <= 1, r + k); } });
+// premade builds (data/premade.json): own data, checked like any other table, and filled from what the vault has
+const PRE = JSON.parse(fs.readFileSync(__dirname + '/../data/premade.json', 'utf8')), API_I = JSON.parse(fs.readFileSync(__dirname + '/../data/api-defs.json', 'utf8')).i;
+const DPRE = { ...D, sock: JSON.parse(fs.readFileSync(__dirname + '/../data/sockets.json', 'utf8')), artp: JSON.parse(fs.readFileSync(__dirname + '/../data/interactions/artifacts.json', 'utf8')) };
+const BUCKET = { 1498876634: 'Kinetic', 2465295065: 'Energy', 953998645: 'Power' };
+const preItem = ([h, n], p, id) => { const d = API_I[h], w = d[1] === 'w'; return { id: String(id), hash: String(h), name: n, kind: w ? 'weapon' : 'armor', type: d[2], category: w ? BUCKET[d[5]] : d[2], rarity: d[3], equippable: w ? 'Any' : p.cls, tier: 3, rating: 50, perks: [], base: {}, stats: {} }; };
+const preVault = p => [...Object.values(p.a), ...Object.values(p.w)].map((x, i) => preItem(x, p, 100 + i));
+t('premade builds: complete, known and credited', () => {
+  assert.strictEqual(new Set(PRE.b.map(p => p.id)).size, PRE.b.length); assert.strictEqual(new Set(PRE.b.map(p => p.n)).size, PRE.b.length, 'names are unique');
+  for (const a of Object.values(PRE.by)) assert.ok(a.n && /^https:\/\/www\.youtube\.com\/@[\w.-]+$/.test(a.u));
+  for (const c of ['titan', 'hunter', 'warlock']) for (const e of Object.keys(D.sub[c])) assert.ok(PRE.b.some(p => p.cls === c && p.el === e), `a premade for ${c} ${e}`);
+  for (const p of PRE.b) {
+    assert.ok(/^[\w-]{5,40}$/.test(p.id) && /^[\w-]{11}$/.test(p.v) && PRE.by[p.by], p.id); assert.ok(p.n.length <= 40 && p.t.length >= 30 && p.t.length <= 170, p.id + ' text');
+    assert.ok(['', 'mech', 'boss', 'clear', 'surv'].includes(p.role) && ['', '3', '1'].includes(p.size), p.id);
+    for (const [g, k] of [['w', 'w'], ['a', 'a']]) for (const x of Object.values(p[g])) assert.ok(API_I[x[0]]?.[1] === k && API_I[x[0]][0] === x[1], `${p.id} ${x[1]}`);
+  }
+});
+t('premade builds: a full vault fills everything, an empty one the subclass, mods and artifact', () => {
+  let placed = 0, asked = 0;
+  for (const p of PRE.b) {
+    const f = C.premadeFill(p, DPRE, preVault(p)); assert.strictEqual(f.missing.length, 0, p.id);
+    for (const g of ['w', 'a']) for (const [s, x] of Object.entries(p[g])) assert.strictEqual(f.b[g][s]?.hash, String(x[0]), `${p.id} ${x[1]}`);
+    const e = C.premadeFill(p, DPRE, []); assert.deepStrictEqual([e.b.w, e.b.a], [{}, {}]); assert.strictEqual(e.missing.length, Object.keys(p.w).length + Object.keys(p.a).length);
+    for (const b of [f.b, e.b]) {
+      const nb = C.normBuild(structuredClone({ cls: p.cls, el: p.el, ...b }), DPRE);
+      for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) assert.strictEqual(nb.sub[k], p.sub[k], `${p.id} ${k}`);
+      assert.deepStrictEqual([...nb.sub.aspects].sort(), [...p.sub.aspects].sort(), p.id); assert.deepStrictEqual([...nb.sub.fragments].sort(), [...p.sub.fragments].sort(), p.id + ' fragments');
+      assert.deepStrictEqual([nb.artA, [...nb.art].sort()], [p.artA, [...p.art].sort()], p.id + ' artifact');
+    }
+    asked += p.mods.length; placed += Object.values(f.b.mods).flat().filter(Boolean).length; assert.ok(Object.values(e.b.mods).flat().some(Boolean) || !p.mods.length, p.id + ' mods without armor');
+  }
+  assert.ok(placed / asked > 0.75, `mods placed ${placed} of ${asked}`);
+});
+t('premade builds: another version of an item counts, another class or slot does not', () => {
+  const p = PRE.b.find(x => x.w.energy?.[1] === 'Lotus-Eater (Adept)'), x = preItem(p.w.energy, p, 1), pick = l => C.premadePieces(p, C.premadeIndex(l)).find(y => y.g === 'w' && y.s === 'energy').it?.id;
+  const old = { ...x, id: '2', hash: '5', name: 'Lotus-Eater', tier: 5 };
+  assert.strictEqual(pick([old]), '2'); assert.strictEqual(pick([old, x]), '1', 'the same version first'); assert.strictEqual(pick([x, { ...x, id: '3', tier: 5 }]), '3', 'then the highest tier');
+  assert.strictEqual(pick([{ ...x, category: 'Power' }]), undefined);
+  const h = p.a.head && preItem(p.a.head, p, 9); if (h) assert.ok(!C.premadePieces(p, C.premadeIndex([{ ...h, equippable: p.cls === 'titan' ? 'Hunter' : 'Titan' }])).find(y => y.s === 'head').it);
+});
 console.log(n, 'build tests passed');

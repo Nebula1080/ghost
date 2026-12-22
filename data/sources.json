@@ -519,6 +519,30 @@
       ],
       "out": [],
       "refresh": "None."
+    },
+    "creator-builds": {
+      "n": "Premade builds from video creators",
+      "by": "Mactics and Llama",
+      "kind": "curated",
+      "status": "used",
+      "url": "https://www.youtube.com/@MacticsG1",
+      "home": "https://www.youtube.com/@LlamaD2",
+      "license": "The builds are their creators'; Ghost lists the choices, writes its own descriptions and links each build's video",
+      "credit": "Premade builds are based on builds by Mactics and Llama, each linked to the creator's video.",
+      "supplies": [
+        "The premade builds a new build can start from: subclass, weapons, armor, mods and artifact perks"
+      ],
+      "tools": [
+        "tools/build-premade.mjs"
+      ],
+      "out": [
+        "data/premade.json"
+      ],
+      "refresh": "node tools/build-premade.mjs <folder with the shared loadouts>.",
+      "snap": {
+        "builds": 74,
+        "fetched": "2026-12-22"
+      }
     }
   }
 }
