@@ -2507,7 +2507,9 @@ const Core = (() => {
   // purpose's stat plan (ph.statPlan) and set bonuses; artifact perks and mods come last, inside the game's limits.
   const FILL = { beam: 6, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 5 }, link: 0.6, mod: 0.5 };
   const isExo = it => /exotic/i.test(it?.rarity || '');
-  const exoticCost = (n, ix, role) => { const F = ix?.ph?.exotics?.fill; return F ? exoticLabels(n, ix).reduce((t, x) => t + (F[x.k]?.[role] || 0), 0) : 0; };
+  // `fits` on an exotic (ph.exotics.pieces) names the Supers that make up for it at a purpose, e.g. Winter's Guile with Song
+  // of Flame for Boss damage; while the Super is still open it isn't held against the exotic. sup = normalized Super name.
+  const exoticCost = (n, ix, role, sup) => { const F = ix?.ph?.exotics?.fill, fits = ix?.ph?.exotics?.pieces?.[norm(n)]?.fits?.[role]; if (fits && (!sup || fits.includes(sup))) return 0; return F ? exoticLabels(n, ix).reduce((t, x) => t + (F[x.k]?.[role] || 0), 0) : 0; };
   const fillClone = b => ({ ...b, sub: { ...b.sub, aspects: [...(b.sub?.aspects || [])], fragments: [...(b.sub?.fragments || [])] }, w: { ...b.w }, a: { ...b.a }, mods: Object.fromEntries(A_SLOTS.map(s => [s, [...(b.mods?.[s] || [])]])), art: [...(b.art || [])] });
   // one number for a whole build: piece strength and purpose, jobs covered, boss damage, links, minus clashes
   function fillGrade(b, defs, byId, ix) {
@@ -2522,7 +2524,8 @@ const Core = (() => {
       if (p.g === 'weapon' && p.it?.rating != null) v += p.it.rating / 25;       // the better roll, up to 4 points
     });
     // exotics Ghost itself warns about (fades in hard content, only worn for a moment) need a real reason to be picked
-    for (const p of P) if (p.it && isExo(p.it)) v -= exoticCost(p.n, ix, role);
+    const sup = norm(P.find(p => p.slot === 'super')?.n || '');
+    for (const p of P) if (p.it && isExo(p.it)) v -= exoticCost(p.n, ix, role, sup);
     for (const k of ev.keys) v += (k.el ? 2 : 1) * FILL.link * Math.min(3, k.u.length);
     const jb = buildJobs(P, ev, ix, defs, role);
     for (const j of jb?.jobs || []) v += j.need ? j.state === 'have' ? FILL.jobNeed : j.state === 'light' ? FILL.jobLight : 0 : j.state === 'have' ? FILL.jobExtra : 0;
@@ -2566,7 +2569,7 @@ const Core = (() => {
     const pieceVal = it => { const o = opt.get(it.id); return o ? o.st.reduce((n, v, i) => n + v * tgt[i][1], 0) : -1; };
     const locA = A_SLOTS.map(s => byId.get(base.a[s]?.id)).filter(Boolean), exoLocked = locA.some(isExo);
     const xPool = exoLocked ? [] : (() => { const best = new Map(); for (const it of mine) if (isExo(it) && !base.a[armorSlot(it)]) { const o = best.get(it.hash); if (!o || pieceVal(it) > pieceVal(o)) best.set(it.hash, it); }
-      return [...best.values()].map(it => ({ it, v: worth({ g: 'armor', slot: armorSlot(it), n: it.name, it }) - exoticCost(it.name, ix, role) })).sort((x, y) => y.v - x.v).slice(0, 16).map(x => x.it); })();
+      return [...best.values()].map(it => ({ it, v: worth({ g: 'armor', slot: armorSlot(it), n: it.name, it }) - exoticCost(it.name, ix, role, norm(findSub(sc, 'super', base.sub.super)?.n || '')) })).sort((x, y) => y.v - x.v).slice(0, 16).map(x => x.it); })();
     // ---- moves: every way to fill one slot of a draft
     const setSub = (k, h) => b => { const c = fillClone(b); c.sub[k] = h; return c; };
     const setW = (s, it) => b => { if (isExo(it) && W_SLOTS.some(o => o !== s && isExo(byId.get(b.w[o]?.id)))) return null; const c = fillClone(b); c.w[s] = ref(it); return c; };

@@ -793,6 +793,12 @@ t('finish this build: an exotic that fades in hard content is only picked where 
   const g = C.fillBuild(C.normBuild({ cls: 'titan', el: 'arc', role: 'surv' }, FD), FV.map(i => i.name === 'Cuirass of the Falling Star' ? { ...i, name: 'Severance Enclosure' } : i), FD, PHX).b;
   assert.ok(!Object.values(g.a).some(x => x?.name === 'Severance Enclosure'));
 });
+t('finish this build: Winter’s Guile is picked for Boss damage with Song of Flame, not with other Supers', () => {
+  const V = FV.map(i => i.kind !== 'armor' ? i : { ...i, equippable: 'Warlock', ...(i.name === 'Helm of Saint-14' ? { name: 'Winter\'s Guile', type: 'Gauntlets', category: 'Gauntlets' } : i.name === 'Cuirass of the Falling Star' ? { name: 'Sanguine Alchemy' } : {}) });
+  const exo = (sup, role) => { const b = C.normBuild({ cls: 'warlock', el: 'solar', role }, FD); if (sup) b.sub.super = C.subList(FD.sub.warlock.solar, 'super').find(x => x.n === sup).h; return Object.values(C.fillBuild(b, V, FD, PHX).b.a).map(x => x.name).find(n => /Guile|Sanguine/.test(n)); };
+  assert.strictEqual(exo('Song of Flame', 'boss'), "Winter's Guile"); assert.strictEqual(exo('', 'boss'), "Winter's Guile"); assert.strictEqual(exo('Daybreak', 'boss'), 'Sanguine Alchemy');
+  for (const [k, p] of Object.entries(PHX.ph.exotics.pieces)) for (const [r, l] of Object.entries(p.fits || {})) { assert.ok(r in PHX.ph.exotics.fill.fades, k); for (const s of l) assert.ok(Object.values(FD.sub).some(c => Object.values(c).some(sc => (sc.s?.super || []).some(x => C.norm(x.n) === s))), k + ' names a real Super: ' + s); }
+});
 t('finish this build: a Super brings the exotic built for it, and gaps are reported', () => {
   const S = D.sub.titan.arc.s; const b = C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', sub: { super: S.super.find(a => a.n === 'Thundercrash').h } }, FD);
   assert.strictEqual(C.fillBuild(b, FV, FD, PHX).b.a.chest.name, 'Cuirass of the Falling Star');
