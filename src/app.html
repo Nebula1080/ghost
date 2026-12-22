@@ -953,16 +953,18 @@ function setVault(weapons, armor, fromDb) {
   markNew(all);
   refreshEffective();
 }
-// ---------- new items (2026-11-28): the items Ghost saw for the first time in the latest vault load that brought any.
-// The first load of a profile is the baseline (nothing new). Per profile in localStorage PK('seen'): {ids, newIds, at}.
+// ---------- new items: an item Ghost hasn't seen before is New until its panel is opened; once a later load brings others,
+// the ones tagged since are no longer New either. The first load of a profile is the baseline (nothing new). Per profile in
+// localStorage PK('seen'): {ids, newIds, at: the latest load with new items, t: {id: when it was first seen}}.
 function markNew(all) {
   const s = LS.get(PK('seen')); const ok = x => typeof x === 'string' && /^\d{1,20}$/.test(x);
   const ids = new Set(Array.isArray(s?.ids) ? s.ids.filter(ok) : []);
   let newIds = new Set(Array.isArray(s?.newIds) ? s.newIds.filter(x => ok(x) && ids.has(x)) : []), at = Number.isFinite(s?.at) ? s.at : 0;
+  const t = {}; for (const id of newIds) { const x = s?.t?.[id]; t[id] = Number.isFinite(x) ? x : at; }
   const fresh = all.filter(it => !ids.has(it.id)).map(it => it.id);
-  if (fresh.length) { if (ids.size) { newIds = new Set(fresh); at = Date.now(); } fresh.forEach(id => ids.add(id)); LS.set(PK('seen'), { ids: [...ids].slice(-25000), newIds: [...newIds], at }); }
+  if (fresh.length) { if (ids.size) { at = Date.now(); newIds = new Set([...all.filter(it => newIds.has(it.id) && !effTag(it)).map(it => it.id), ...fresh]); fresh.forEach(id => { t[id] = at; }); } fresh.forEach(id => ids.add(id)); LS.set(PK('seen'), { ids: [...ids].slice(-25000), newIds: [...newIds], at, t: Object.fromEntries([...newIds].map(id => [id, t[id]])) }); }
   S.newAt = at; S.newCount = 0;
-  all.forEach(it => { it.isNew = newIds.has(it.id); if (it.isNew) S.newCount++; });
+  all.forEach(it => { it.isNew = newIds.has(it.id); it.newAt = it.isNew ? t[it.id] : 0; if (it.isNew) S.newCount++; });
 }
 // ---------- changes not yet in DIM (2026-11-28, user request): click the count to list each change, revert it, or
 // mark it as already in DIM (when it was also changed in DIM itself). Marking adopts the value as DIM's until the next
@@ -1012,8 +1014,8 @@ document.addEventListener('click', e => { if (e.target.closest('[data-pending]')
 function unNew(it) {
   if (!it?.isNew) return;
   it.isNew = false; S.newCount = Math.max(0, (S.newCount || 0) - 1);
-  const s = LS.get(PK('seen')); if (s && Array.isArray(s.newIds)) { s.newIds = s.newIds.filter(x => x !== it.id); LS.set(PK('seen'), s); }
-  document.querySelectorAll(`[data-id="${CSS.escape(it.id)}"] .newb`).forEach(x => x.remove());
+  const s = LS.get(PK('seen')); if (s && Array.isArray(s.newIds)) { s.newIds = s.newIds.filter(x => x !== it.id); if (s.t) delete s.t[it.id]; LS.set(PK('seen'), s); }
+  document.querySelectorAll(`[data-id="${CSS.escape(it.id)}"] .newb`).forEach(x => x.remove()); renderNext();
 }
 function refreshEffective() { S.items.forEach(it => { it.tag = effTag(it); it.notes = effNotes(it); }); }
 // Ghost's own ratings (DIM wish list + Aegis's Endgame Analysis + perk ratings); see the Ratings section below
@@ -4612,23 +4614,23 @@ function renderHeader() {
   const vs = $('#vsum'); if (vs) { const dupes = S.items.length ? Core.runQuery(Core.parseQuery('is:dupe'), S.items, Core.buildCtx(S.items, new Set(pendingIds()), D)).size : 0; vs.innerHTML = S.items.length ? `${S.weapons.length} weapons, ${S.armor.length} armor.${dupes ? ` <b>${dupes} duplicates</b> worth a look.` : ''}` : 'Load your DIM spreadsheets to begin.'; }
   drawRateMode(); renderNext();
 }
-// "What should I do next?" in the Vault header: new drops to judge, groups Clean up would thin out, tags and notes DIM
-// doesn't have yet, and an old vault to refresh. Counted a moment after a change, never while the page is busy drawing.
+// "What should I do next?" in the Vault header: new drops neither opened nor tagged (saying how many have
+// waited a week; how old the vault is doesn't matter, user rule 2026-12-22), groups Clean up would thin out, and tags and
+// notes DIM doesn't have yet. Counted a moment after a change, never while the page is busy drawing.
 let nextT;
 function renderNext() {
   clearTimeout(nextT); nextT = setTimeout(() => {
     const el = $('#vnext'); if (!el) return; if (!S.items.length) { el.innerHTML = ''; return; }
     const n = pendingIds().length, groups = ['weapon', 'armor'].map(k => [k, cleanGroups(k).groups.length]).filter(x => x[1]);
-    const up = activeProfile()?.updated, days = up ? Math.floor((Date.now() - new Date(up)) / 864e5) : 0, pl = (x, one, many) => `<b>${x}</b> ${x === 1 ? one : many}`;
-    const L = [S.newCount && ['new', pl(S.newCount, 'new drop to judge', 'new drops to judge')], ...groups.map(([k, x]) => ['clean:' + k, `${pl(x, 'group', 'groups')} of ${k === 'weapon' ? 'weapons' : 'armor'} to thin out`]),
-      n && ['send', pl(n, 'change to send to DIM', 'changes to send to DIM')], days >= 7 && ['load', `Vault is <b>${days}</b> days old: refresh it`]].filter(Boolean);
+    const fresh = S.items.filter(it => it.isNew && !it.tag), late = fresh.filter(it => it.newAt && Date.now() - it.newAt >= 7 * 864e5).length, pl = (x, one, many) => `<b>${x}</b> ${x === 1 ? one : many}`;
+    const L = [fresh.length && ['new', pl(fresh.length, 'new drop to judge', 'new drops to judge') + (!late ? '' : late === fresh.length ? ', waiting over a week' : `, <b>${late}</b> waiting over a week`)], ...groups.map(([k, x]) => ['clean:' + k, `${pl(x, 'group', 'groups')} of ${k === 'weapon' ? 'weapons' : 'armor'} to thin out`]),
+      n && ['send', pl(n, 'change to send to DIM', 'changes to send to DIM')]].filter(Boolean);
     el.innerHTML = `<span class="vml">Next</span>${L.length ? L.map(([k, t]) => `<button type="button" class="nxt" data-next="${k}"${k === 'send' ? ' data-pending' : ''}><span>${t}</span></button>`).join('') : '<span class="nxt0">Nothing waiting: no new drops, groups to thin out or unsent tags.</span>'}`;
   }, 250);
 }
 document.addEventListener('click', e => {
   const k = e.target.closest('[data-next]')?.dataset.next; if (!k || k === 'send') return;
-  if (k === 'load') { if (bungieOn() && BG.signedIn()) loadFromBungie(); else openLoad(); return; }
-  if (k === 'new') { let i = S.panes.findIndex(p => p.q.trim() === 'is:new'); if (i < 0) { S.panes.push({ id: uid(), title: 'New drops', q: 'is:new', sort: 'rating', dir: 'desc', group: '' }); savePanes(); renderPanes(); i = S.panes.length - 1; }
+  if (k === 'new') { let i = S.panes.findIndex(p => p.q.trim() === 'is:new tag:none'); if (i < 0) { S.panes.push({ id: uid(), title: 'New drops', q: 'is:new tag:none', sort: 'rating', dir: 'desc', group: '' }); savePanes(); renderPanes(); i = S.panes.length - 1; }
     requestAnimationFrame(() => document.querySelectorAll('.pane')[i]?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: motionOK() ? 'smooth' : 'auto' })); return; }
   CL.setup.kind = k.slice(6); CL.step = 'groups'; CL.gi = 0; saveClean(); setView('clean');
 });

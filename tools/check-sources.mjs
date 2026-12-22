@@ -1,7 +1,7 @@
 // Has any source Ghost is built from changed since the last refresh? Compares each one with tools/lineage/baseline.json.
 //   node tools/check-sources.mjs                 look online and list what changed (exit 0 either way)
 //   node tools/check-sources.mjs --save          record what this build used, from the downloads in data/raw/ (run after a refresh)
-//   node tools/check-sources.mjs --report f.md   also write the report for the weekly GitHub issue (.github/workflows/data-check.yml);
+//   node tools/check-sources.mjs --report f.md   also write the report for the monthly GitHub issue (.github/workflows/data-check.yml);
 //                                                the file is only written when something changed or couldn't be read
 // Sheets are compared by their cell text, tab by tab, so a colour change doesn't count. Nothing from a source is printed:
 // the report holds only Ghost's own names for sources and tabs, versions made of safe characters, and counts.
