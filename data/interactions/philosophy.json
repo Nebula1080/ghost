@@ -175,7 +175,7 @@
       "nezarecssin": {"fades": "Each kill only boosts your energy for a few seconds."},
       "sunbracers": {"fades": "Does nothing until you land a melee kill."},
       "stormdancersbrace": {"fades": "Fewer kills mean less Super energy back, and it does little between Supers."},
-      "wintersguile": {"fades": "Needs melee kills to build its bonus, and gives no protection while you get them. It’s still top boss damage with Song of Flame."},
+      "wintersguile": {"fades": "Needs melee kills to build its bonus, and gives no protection while you get them. It’s still top boss damage with Song of Flame.", "fits": {"boss": ["songofflame"]}},
       "chromaticfire": {"fades": "Its explosion is too weak for tougher enemies."},
       "mantleofbattleharmony": {"fades": "Earns Super energy from weapon kills, and its explosions add only 2–3% boss damage. Sanguine Alchemy does more."},
       "lunafactionboots": {"swap": "Put it on for your rift or Well during damage, then switch back."},
