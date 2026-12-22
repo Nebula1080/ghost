@@ -1551,7 +1551,7 @@ const Core = (() => {
     const needOf = pc => (pc.g === 'armor' || pc.g === 'weapon') ? ph.pieceNeeds?.[norm(pc.n)] : null;
     const idle = pieces.map((pc, i) => { const own = ev.fx.filter(f => f.i === i && !f.implicit); return !meetsNeed(needOf(pc), pieces) || (own.length > 0 && !own.some(f => f.ok)); });
     const lost = [];
-    const jobs = ph.checklist.map(j => {
+    const score = j => {
       const by = []; let mods = 0, minor = 0;
       pieces.forEach((pc, i) => {
         const k = norm(pc.n); let w = 0, gives = []; if (j.not?.includes(k)) return;
@@ -1568,17 +1568,28 @@ const Core = (() => {
         if ((w < 2 || j.ally) && pc.g !== 'mod' && !(j.notSuper && pc.slot === 'super') && pc.slot !== 'transcendence') {
           const own = ev.fx.filter(f => f.i === i && f.ok && !f.implicit && !f.pick && PROVIDE.has(f.e.do) && !(f.e.vs?.length && f.e.vs.every(v => v === 'players' || v === 'blocked')));
           const ts = own.filter(f => f.e.who !== 'allies').map(f => f.e.t), al = own.filter(f => f.e.who === 'allies' || f.e.who === 'team' || f.e.t === 'healallies').map(f => f.e.t);
-          const strong = [...ts.filter(t => (j.t || []).includes(t)), ...al.filter(t => (j.ally || []).includes(t))], minorAlly = al.filter(t => (j.allyWeak || []).includes(t));
+          // damage resistance big enough to do the job (strongAmt percent), not a few percent from a mod or a stack
+          const bigDr = j.strongAmt ? own.filter(f => f.e.t === 'damageresistance' && f.e.who !== 'allies' && f.e.amt >= j.strongAmt).map(f => f.e.t) : [];
+          const strong = [...bigDr, ...ts.filter(t => (j.t || []).includes(t)), ...al.filter(t => (j.ally || []).includes(t))], minorAlly = al.filter(t => (j.allyWeak || []).includes(t));
           if (j.ally) gives = [...new Set([...strong, ...minorAlly, ...ts.filter(t => j.weak.includes(t))])].map(t => tLabel(ix, t));
           if (strong.length) w = Math.max(w, waits.has(i) || j.light?.includes(k) ? 1 : 2); else if (!w && minorAlly.length) { w = 1; minor++; } else if (!w && ts.some(t => (j.weak || []).includes(t))) { w = 1; minor++; }
         }
         if (w) by.push(gives.length ? { i, w, gives } : { i, w });
       });
       const n = by.reduce((a, x) => a + x.w, 0) - Math.max(0, minor - 1);   // small effects help, but never add up to the job
-      return { id: j.id, l: j.l, d: j.d, fix: j.fix, need: j.need.includes(role), state: n >= 2 ? 'have' : n ? 'light' : 'none', by: by.sort((a, b) => b.w - a.w) };
+      return { state: n >= 2 ? 'have' : n ? 'light' : 'none', by: by.sort((a, b) => b.w - a.w) };
+    };
+    const jobs = ph.checklist.map(j => {
+      const r = { id: j.id, l: j.l, d: j.d, fix: j.fix, need: j.need.includes(role) };
+      if (!j.parts) return { ...r, ...score(j) };
+      // a job made of parts (healing, protection, enemy control): each part is judged alone, and the purpose says how many it wants (want)
+      const parts = j.parts.map(p => ({ id: p.id, l: p.l, fix: p.fix, ...score({ notSuper: j.notSuper, light: j.light, not: j.not, ...p }) })), want = j.want[role] ?? 1;
+      const got = parts.filter(p => p.state === 'have').length, top = new Map(); for (const p of parts) for (const x of p.by) if (!(top.get(x.i) >= x.w)) top.set(x.i, x.w);
+      const miss = parts.filter(p => p.state !== 'have').map(p => p.fix);
+      return { ...r, want, parts, state: got >= want ? 'have' : top.size ? 'light' : 'none', fix: `This purpose wants ${want === 1 ? 'one' : want === 2 ? 'two' : 'all three'} of the three. Add ${miss.slice(0, -1).join(', ')}${miss.length > 1 ? ', or ' : ''}${miss[miss.length - 1] || ''}.`, by: [...top].map(([i, w]) => ({ i, w })).sort((a, b) => b.w - a.w) };
     });
     const notes = [...lost]; const open = jobs.filter(j => j.need && j.state !== 'have');
-    const swap = open.find(j => ph.checklist.find(c => c.id === j.id).wep);
+    const swap = open.find(j => [c => c.wep, c => c.parts?.some(p => p.wep)].some(f => f(ph.checklist.find(c => c.id === j.id))));
     const same = (jobs.find(j => j.id === 'hits')?.by || []).filter(x => pieces[x.i].g === 'weapon').map(x => pieces[x.i].n);
     if (same.length > 2 || (same.length === 2 && swap)) notes.push(`${same.slice(0, -1).join(', ')} and ${same[same.length - 1]} do similar work${swap ? `. One of those slots could cover ${swap.l.toLowerCase()} instead` : ''}.`);
     // an exotic that can't do its job, once the slots it depends on are filled
@@ -1957,8 +1968,9 @@ const Core = (() => {
     }).filter(Boolean).sort((x, y) => y.v - x.v).slice(0, 4).map(x => x.t);
     add('Synergies', syn);
     const jb = buildJobs(pieces, ev, ix, defs, role), by = id => name((jb?.jobs.find(j => j.id === id)?.by || []).filter(x => x.w >= 2).map(x => x.i)).slice(0, 3);
-    const alive = by('alive'), panic = by('panic'), ammo = by('ammo');
-    add('Staying alive', [alive.length ? `Your healing and protection: ${and(alive)}.` : '', panic.length ? `When things go wrong, use ${panic.length > 1 ? `${panic.slice(0, -1).join(', ')} or ${panic[panic.length - 1]}` : panic[0]}.` : '', ammo.length ? `Ammo comes from ${and(ammo)}.` : '']);
+    const part = (...ids) => name([...new Set((jb?.jobs.find(j => j.id === 'alive')?.parts || []).filter(p => ids.includes(p.id)).flatMap(p => p.by.filter(x => x.w >= 2).map(x => x.i)))]).slice(0, 3);
+    const alive = part('heal', 'guard'), control = part('control'), panic = by('panic'), ammo = by('ammo');
+    add('Staying alive', [alive.length ? `Your healing and protection: ${and(alive)}.` : '', control.length ? `Keep enemies off you with ${and(control)}.` : '', panic.length ? `When things go wrong, use ${panic.length > 1 ? `${panic.slice(0, -1).join(', ')} or ${panic[panic.length - 1]}` : panic[0]}.` : '', ammo.length ? `Ammo comes from ${and(ammo)}.` : '']);
     const fg = buildFights(pieces, ix, defs, size);
     if (fg) add('Boss damage', [...fg.groups.tip, fg.backup.length ? `When heavy ammo runs out: ${and(name(fg.backup))}.` : '', (role === '' || role === 'boss') && pieces.some(p => p.slot === 'super') ? ph.fights.finalStand : '']);
     if (fg) { const helps = by('team'); add('Team', [helps.length ? `You help teammates with ${and(helps)}.` : '', ...fg.groups.team]); }

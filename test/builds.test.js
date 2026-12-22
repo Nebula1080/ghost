@@ -646,6 +646,25 @@ t('job corrections: Super mods, small ammo help, any Solar knife, overlaps and d
   const stasis = [wep('S', 'Auto Rifle', 'Stasis', 'primary')]; assert.strictEqual(C.fitScore(art('Creeping Chill'), stasis, PHX, DP, '').score, 0); assert.strictEqual(C.fitScore(art('Torch'), stasis, PHX, DP, 'boss').score, 0);
 });
 
+t('Staying alive: healing, protection and enemy control are judged apart, and the purpose says how many it wants', () => {
+  const sub = (slot, n) => ({ g: 'subclass', slot, n }), mod = n => ({ g: 'mod', slot: 'chest', n });
+  const alive = (P, role = 'surv') => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, role).jobs.find(j => j.id === 'alive'), st = (P, id) => alive(P).parts.find(p => p.id === id).state;
+  assert.deepStrictEqual(alive([]).parts.map(p => p.state), ['none', 'none', 'none']); assert.strictEqual(alive([]).state, 'none');
+  const heal = sub('grenade', 'Healing Grenade'), wall = sub('classAbility', 'Rally Barricade'), stop = sub('grenade', 'Shackle Grenade');
+  assert.strictEqual(st([heal], 'heal'), 'have'); assert.strictEqual(st([heal], 'control'), 'none'); assert.strictEqual(st([wall], 'guard'), 'have'); assert.strictEqual(st([stop], 'control'), 'have');
+  // one part is enough for boss damage; survival and mechanics want two
+  assert.strictEqual(alive([heal]).state, 'light'); assert.strictEqual(alive([heal], 'mech').state, 'light'); assert.strictEqual(alive([heal], 'boss').state, 'have'); assert.strictEqual(alive([heal, wall]).state, 'have');
+  // the advice names only what's missing
+  assert.ok(/wants two of the three\. Add a shield or damage resistance, or a way to stop/.test(alive([heal]).fix) && !/heals you/.test(alive([heal]).fix));
+  // small resistances from mods never cover protection, however many; big ones do
+  assert.strictEqual(st([mod('Concussive Dampener'), mod('Void Resistance'), mod('Arc Resistance'), sub('fragments', 'Facet of Protection')], 'guard'), 'light');
+  // a piece can count for two parts, but shows once for the whole job
+  const rift = [sub('classAbility', 'Healing Rift')]; assert.strictEqual(st(rift, 'heal'), 'have'); assert.strictEqual(st(rift, 'guard'), 'have'); assert.strictEqual(alive(rift).by.length, 1);
+  // the notes tell healing and protection apart from control
+  const tips = C.buildTips([heal, wall, sub('melee', 'Frenzied Blade')], C.ixEval([heal, wall, sub('melee', 'Frenzied Blade')], PHX, DP, ''), PHX, DP, 'surv').find(x => x.h === 'Staying alive').l.join(' ');
+  assert.ok(/healing and protection: Healing Grenade and Rally Barricade/.test(tips) && /Keep enemies off you with Frenzied Blade/.test(tips), tips);
+});
+
 t('boss fights and artifacts follow the damage meta: floor, boosts, warnings, openers, Super generation', () => {
   const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
   const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } }), art = n => ({ g: 'artifact', slot: 'artifact', n });

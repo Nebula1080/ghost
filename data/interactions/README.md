@@ -30,6 +30,8 @@ outrank a piece that does the job.
   `block`: an exotic that takes the job away from the pieces listed (Hoarfrost-Z and barricades), which `buildJobs` also says in a note;
   `ally` / `allyWeak` are the same for effects that reach allies (the team job);
   `mods` (families, at most `modMax`) count half, and all `weak` terms together count as one half. `fix` is the advice when it's missing.
+  `parts`: a job judged in parts (Staying alive: healing, protection, enemy control), each with its own lists and `fix`; `want` says how many
+  parts each purpose needs. `strongAmt`: a damage resistance of at least this percent does the part alone.
   `combos`: pieces that do the job alone only together with the others listed after them.
 - `fights`: which boss fights a build suits (`Core.buildFights`). Each `setups` row scores 0-3 up close (`c`) and at range
   (`f`) for a short, medium and long damage phase (`len`); `crit`: 0 none needed, 1 crits help, 2 needs an easy crit spot;
