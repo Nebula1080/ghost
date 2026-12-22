@@ -140,7 +140,7 @@ CSS block "phones & touch" at the end of `<style>`; `isMobile()` = `matchMedia('
 - Item panel = bottom sheet (64dvh, drag handle/header up for full height, down to shrink/close; `sheetDrag`), tag buttons pinned in the footer. Modals become bottom sheets. Long-press any `[data-pk]` (touch) opens its description.
 - Clean up: single-column cards; swipe right = keep, left = trash (`swipeTile`), then it scrolls to the next card.
 - Compare: columns snap sideways, 1-up/2-up toggle (`CMP.k`), "Only differences" on by default on phones.
-- Subclasses: element tabs scroll sideways; details open as a sheet.
+- Subclasses (2026-12-22, user feedback): no section may be wider than the screen (`#subv` never pans sideways) and the last row clears the tab bar; all six section tabs fit (short names Perks / Armor, no counts); inactive subclasses are icons; switching sections keeps the art header scrolled away (`svPin`). Keywords has one pinned bar (`.sx-kwbar`: keyword button that opens the list, plus Makes / Pays off / Changes); picking a keyword closes the list and shows its results at once (`SV.kwOpen`). Details open as a sheet. Covered by `test/subclasses.e2e.js` at 320 / 375 / 430 px.
 - 44px tap targets, 16px inputs (no iOS zoom), safe-area insets, `prefers-reduced-motion` respected.
 - Performance: cards render 40 at a time on phones (150 on desktop) and load more automatically as you scroll (IntersectionObserver on "Show more"); the icon sheet loads after first render.
 - Share sheet (`addShareButton`) for the export CSV and DIM searches where `navigator.share` exists. Load dialog has a "Choose files" button and DIM-mobile instructions.
