@@ -293,6 +293,7 @@ t('search: brackets group, nest and negate; loose brackets are harmless', () => 
   assert.strictEqual(q('(is:solar or is:arc) is:handcannon'), '12'); assert.strictEqual(q('is:handcannon -(is:solar or is:arc)'), '3'); assert.strictEqual(q('not:(is:solar or is:arc)'), '3');
   assert.strictEqual(q('((is:solar or (is:arc)) is:handcannon)'), '12'); assert.strictEqual(q('is:sword (is:solar'), '4'); assert.strictEqual(q('() is:sword ()'), '4'); assert.strictEqual(q('('.repeat(5000) + 'is:sword' + ')'.repeat(5000)), '4');
   assert.deepStrictEqual(C.parseQuery('name:Jury(Adept)').groups[0][0].val, 'Jury(Adept)'); assert.strictEqual(C.parseQuery('(is:arc sort:power)').sort, 'power');
+  for (const s of ['group:x', '-group:x', '(group:x)', '(:x', 'groups:x', '__proto__:x', 'constructor:x']) { q(s); C.queryIssues(C.parseQuery(s), V); } assert.strictEqual(q('group:x'), '');
 });
 t('search: a term that can never match is named, with the closest real one', () => {
   const V = [{ id: '1', name: 'Nyx: Dawn', kind: 'weapon', type: 'Sword', category: '', perks: [], stats: { Range: 5 } }];

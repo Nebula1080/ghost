@@ -924,13 +924,13 @@ const Core = (() => {
   }
   const MAX_NEST = 20; // brackets nested deeper than this are read as if they weren't there
   // { groups: [[term…]…], sort }: groups are alternatives, the terms in one are all required; a bracketed part is a term
-  // { key: 'group', neg, groups }.
+  // { key: '(', neg, groups }; no typed word can produce that key, so `group:x` stays an ordinary (unknown) term.
   function parseQuery(q) {
     const root = { groups: [[]] }, stack = [root]; let sort = null, skip = 0;
     const close = () => { const g = stack.pop(); g.groups = g.groups.filter(x => x.length); if (g.groups.length) { const up = stack[stack.length - 1]; up.groups[up.groups.length - 1].push(g); } };
     for (const t of tokenize(q || '')) {
       const cur = stack[stack.length - 1];
-      if (t === '(' || t === '-(') { if (stack.length > MAX_NEST) skip++; else stack.push({ neg: t === '-(', key: 'group', groups: [[]] }); continue; }
+      if (t === '(' || t === '-(') { if (stack.length > MAX_NEST) skip++; else stack.push({ neg: t === '-(', key: '(', groups: [[]] }); continue; }
       if (t === ')') { if (skip) skip--; else if (stack.length > 1) close(); continue; }
       if (/^or$/i.test(t) || t === '|') { cur.groups.push([]); continue; }
       if (/^and$/i.test(t)) continue;
@@ -964,7 +964,7 @@ const Core = (() => {
   function queryIssues(parsed, items) {
     const out = [], add = (term, hint) => { if (out.length < 3 && !out.some(x => x.term === term)) out.push({ term, hint }); };
     const walk = gs => { for (const g of gs) for (const t of g) {
-      if (t.key === 'group') { walk(t.groups); continue; }
+      if (t.key === '(') { walk(t.groups); continue; }
       if (t.key === 'text') continue;
       const v = norm(t.val), k = t.key;
       if (!TERM_KEYS.includes(k)) {
@@ -997,7 +997,7 @@ const Core = (() => {
   function evalTerm(t, it, ctx) {
     const v = String(t.val ?? '').toLowerCase();
     switch (t.key) {
-      case 'group': { const h = evalGroups(t.groups, it, ctx); return h ? [...h] : null; }
+      case '(': { const h = evalGroups(t.groups, it, ctx); return h ? [...h] : null; }
       case 'is': {
         if (v === 'weapon') return it.kind === 'weapon' ? ['kind'] : null;
         if (v === 'armor' || v === 'armour') return it.kind === 'armor' ? ['kind'] : null;
