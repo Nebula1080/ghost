@@ -1,0 +1,43 @@
+# Weekly: has a source Ghost is built from changed since the last refresh? If so, open (or update) one issue that says which.
+# Reads public pages only. No secrets; the token may only read the code and write issues.
+name: data check
+on:
+  schedule:
+    - cron: '17 18 * * 3' # Wednesdays, after Tuesday's game update has settled
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: data-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node tools/check-sources.mjs --report "$RUNNER_TEMP/report.md"
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title='Game data: sources have changed'
+          n=$(gh issue list --state open --search "\"$title\" in:title author:app/github-actions" --json number --jq '.[0].number // empty')
+          f="$RUNNER_TEMP/report.md"
+          if [ -f "$f" ] && [ "$(cat "$f.changed")" != "0" ]; then
+            if [ -n "$n" ]; then gh issue edit "$n" --body-file "$f"; else gh issue create --title "$title" --body-file "$f"; fi
+          elif [ -f "$f" ]; then
+            echo "::warning::Some sources could not be read; nothing else changed."
+          elif [ -n "$n" ]; then
+            gh issue close "$n" --comment "Ghost's data matches its sources again."
+          fi

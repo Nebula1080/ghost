@@ -302,5 +302,11 @@ t('search: a term that can never match is named, with the closest real one', () 
   for (const s of ['is:', 'is:glaive', 'is:smg', 'perk:zzz', 'nyx:dawn', 'stat:range>=5', 'power:>=550', 'rank<25', 'tag:none', 'is:outclassed', 'exactset:x', 'just words']) assert.strictEqual(q(s), '', s);
 });
 
+t('the main score follows what you rate for: PvE, PvP or both', () => {
+  const it = { pve: 90, pvp: 41 }; assert.deepStrictEqual(C.RATE_MODES.map(m => C.mainRating(it, m)), [90, 41, 66]);
+  assert.strictEqual(C.mainRating({ pve: null, pvp: 41 }, 'pve') ?? null, null, 'no PvE score: unrated for PvE'); assert.strictEqual(C.mainRating({ pve: null, pvp: 41 }, 'both'), 41);
+  assert.strictEqual(C.buildRating({ pve: 90, pvp: 10, rating: 10 }), 90, 'builds always use PvE');
+});
+
 console.log(`${n - failed}/${n} ratings tests passed`);
 if (failed) process.exit(1);

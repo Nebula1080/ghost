@@ -572,7 +572,7 @@ nav.views svg{display:none}
   </header>
   <div id="main">
   <div id="banner"></div>
-  <section class="scene" id="vscene"><div><h1 class="title lw">Vault</h1><p class="sum" id="vsum"></p></div><span class="credit">Art: Bungie, Inc.</span></section>
+  <section class="scene" id="vscene"><div class="vs-in"><h1 class="title lw">Vault</h1><div class="vmode" data-rmodes></div><p class="sum" id="vsum"></p><div class="vnext" id="vnext"></div></div><span class="credit">Art: Bungie, Inc.</span></section>
   <div id="paneChips"></div>
   <div id="panes"></div>
   </div>
@@ -885,7 +885,7 @@ function resetProfileState() {
   editQueue.clear();
 }
 async function loadProfile() {
-  resetProfileState(); loadCompareState(); loadCleanState(); loadBuildState(); loadUserRatings();
+  resetProfileState(); loadCompareState(); loadCleanState(); loadBuildState(); loadUserRatings(); loadRateMode();
   if (!S.db) {
     const v = LS.get(PK('vault')); if (v) setVault(v.weapon || [], v.armor || []);
     S.edits = LS.get(PK('edits')) || {}; S.panes = freshPanes(LS.get(PK('panes')) || defaultPanes());
@@ -1017,7 +1017,21 @@ function unNew(it) {
 }
 function refreshEffective() { S.items.forEach(it => { it.tag = effTag(it); it.notes = effNotes(it); }); }
 // Ghost's own ratings (DIM wish list + Aegis's Endgame Analysis + perk ratings); see the Ratings section below
-function applyRatings() { S.items.forEach(it => Core.rateGhost(it, D, RT, UR, RCMAP)); }
+function applyRatings() { S.items.forEach(it => Core.rateGhost(it, D, RT, UR, RCMAP, RMODE)); }
+// what the main score is for: PvE, PvP or both. Everything that sorts, ranks or compares by rating follows it.
+const RMODE_L = { pve: 'PvE', pvp: 'PvP', both: 'Both' };
+let RMODE = 'both';
+const rmodeName = () => RMODE === 'both' ? 'Rating' : RMODE_L[RMODE] + ' rating';
+const rmodeSeg = () => `<span class="vml">Rate weapons for</span><div class="seg" role="group" aria-label="Rate weapons for">${Core.RATE_MODES.map(k => `<button type="button" data-rmode="${k}" class="${k === RMODE ? 'on' : ''}" aria-pressed="${k === RMODE}">${RMODE_L[k]}</button>`).join('')}</div>`;
+function loadRateMode() { const m = LS.get(PK('rateMode')); RMODE = Core.RATE_MODES.includes(m) ? m : 'both'; drawRateMode(); }
+function drawRateMode() { document.querySelectorAll('[data-rmodes]').forEach(el => { el.innerHTML = rmodeSeg(); el.hidden = !S.weapons?.length; }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rmode]'); if (!b || b.dataset.rmode === RMODE) return;
+  RMODE = b.dataset.rmode; LS.set(PK('rateMode'), RMODE); applyRatings(); drawRateMode();
+  if (VIEW === 'clean') renderClean(); else refreshBodies();
+  document.querySelector(`${VIEW === 'clean' ? '#clean' : '#vscene'} [data-rmode="${RMODE}"]`)?.focus({ preventScroll: true });
+  toast(RMODE === 'both' ? 'Rating weapons for PvE and PvP together.' : `Rating weapons for ${RMODE_L[RMODE]} only.`);
+});
 
 async function saveVault() {
   const strip = it => { const o = { ...it }; delete o.isNew; delete o.breaker; delete o.rating; delete o.pve; delete o.pvp; delete o.perkRel; delete o.why; delete o.tag; delete o.notes; return o; };
@@ -1734,7 +1748,7 @@ function cardHtml(it, hits, paneIdx, sortKey) {
   if (sortKey === 'total' && 'Total' in it.stats) statKeys.add('Total');
   const statHtml = [...statKeys].filter(k => k in it.stats).map(k => `<span class="f${H('stat:' + k)}">${esc(k)} <b>${it.stats[k]}</b>${it.base[k] != null && it.base[k] !== it.stats[k] ? ` <small style="color:var(--faint)">(base ${it.base[k]})</small>` : ''}</span>`).join('');
   const showRating = it.kind === 'weapon' && (hits.has('rating') || ['rating', 'pve', 'pvp'].includes(sortKey));
-  const rating = showRating ? `<span class="rate f${H('rating')}"${rbdAttr(it)} title="${it.rating == null ? 'Not rated: no perk ratings, wish-list rolls or Aegis tier for this weapon' : `Rating ${it.rating}/100 · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${it.why.aegis.tier} in Aegis’s Endgame Analysis` : ''}`} · click for the breakdown">${it.rating ?? '–'}<span class="rbar" style="--v:${it.rating ?? 0}%;--mc:${rateColor(it.rating)}"><i></i></span></span>` : '';
+  const rating = showRating ? `<span class="rate f${H('rating')}"${rbdAttr(it)} title="${it.rating == null ? 'Not rated: no perk ratings, wish-list rolls or Aegis tier for this weapon' : `${rmodeName()} ${it.rating}/100 · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${it.why.aegis.tier} in Aegis’s Endgame Analysis` : ''}`} · click for the breakdown">${RMODE === 'both' ? '' : `<small class="rmk">${RMODE_L[RMODE]}</small>`}${it.rating ?? '–'}<span class="rbar" style="--v:${it.rating ?? 0}%;--mc:${rateColor(it.rating)}"><i></i></span></span>` : '';
   // identity strip: intrinsic + every equipped perk as icons; search hits light up in the pane colour
   const strip = [...sk.intrinsic, ...sk.exotic].map(p => ({ ...p, s: 1, sq: 1 })).concat(sk.cols.flatMap(c => c.perks.filter(p => p.s)));
   const stripHtml = strip.length ? `<div class="pstrip">${strip.map(p => `<span class="${hits.has('perk:' + p.n) ? 'on' : ''}" data-pk="${esc(p.n)}" title="${esc(p.n)}">${plugIcon(p.n, p.sq ? 'sq' : '', pIdx(p.n, it.kind))}</span>`).join('')}</div>` : '';
@@ -1805,7 +1819,7 @@ function openItem(id, paneId, focusPerk) {
       <div class="facts">${it.element ? `<span>${elIcon(it.element)}${esc(it.element)}</span>` : ''}${it.ammo ? `<span>${ammoIcon(it.ammo)}${esc(it.ammo)}</span>` : ''}${Core.anyBreaker(it) ? `<span>${breakerIcon(it.breaker)}${esc(it.breaker)}</span>` : ''}${it.power != null ? `<span>Power ${esc(it.power)}</span>` : ''}${it.set ? `<span>◈ ${esc(it.set)}</span>` : ''}</div>
       <div class="stat-pill" style="margin-top:8px"><a href="https://www.light.gg/db/items/${esc(it.hash)}/" target="_blank" rel="noopener noreferrer">Open on light.gg</a></div>
       ${equipRowHtml(it)}
-      ${it.kind === 'weapon' ? `<div class="rhead"><span class="stat-pill">${it.rating == null ? 'Not rated yet: no perk ratings, wish-list rolls or Aegis tier for this weapon.' : `Rating ${it.rating} · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${esc(it.why.aegis.tier)} · ${AEGIS_CREDIT}` : ''}`}</span>${rankLine(it)}</div>` : ''}
+      ${it.kind === 'weapon' ? `<div class="rhead"><span class="stat-pill">${it.rating == null ? 'Not rated yet: no perk ratings, wish-list rolls or Aegis tier for this weapon.' : `${rmodeName()} ${it.rating} · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${esc(it.why.aegis.tier)} · ${AEGIS_CREDIT}` : ''}`}</span>${rankLine(it)}</div>` : ''}
     </div>
     <div class="d-body">
       <div class="sec tagsec"><div class="h">Tag</div><div class="tagrow">${TAGS.map(([v, l, i]) => `<button class="tagbtn${(it.tag || '') === v ? ' on' : ''}" data-tag="${v}">${i} ${l}</button>`).join('')}</div></div>
@@ -1992,7 +2006,7 @@ function renderCompare() {
     info('Ammo', it => it.ammo ? `${ammoIcon(it.ammo)}${esc(it.ammo)}` : '', it => it.ammo);
     info('Breaker', it => breakerChips(it), it => Core.anyBreaker(it));
     // rating stays in text colour here (green in Compare means "best stat"); a letter-grade stamp sits beside it
-    info('Rating', it => it.rating != null ? `<span class="cmp-rate rbd-link"${rbdAttr(it)}>${[['PvE', it.pve], ['PvP', it.pvp]].map(([l, v]) => `<span class="cr"><small>${l}</small><b>${v ?? '–'}</b></span>`).join('')}<span class="cr tot"><small>Total</small><b>${it.rating}</b>${tierBadge(Core.ratingGrade(it.rating), `Grade ${Core.ratingGrade(it.rating)}: rating ${it.rating}/100`)}</span></span>` : '', it => it.rating);
+    info('Rating', it => it.rating != null ? `<span class="cmp-rate rbd-link"${rbdAttr(it)}>${[['PvE', it.pve], ['PvP', it.pvp]].map(([l, v]) => `<span class="cr"><small>${l}</small><b>${v ?? '–'}</b></span>`).join('')}<span class="cr tot"><small>${RMODE === 'both' ? 'Total' : 'Rating'}</small><b>${it.rating}</b>${tierBadge(Core.ratingGrade(it.rating), `Grade ${Core.ratingGrade(it.rating)}: rating ${it.rating}/100`)}</span></span>` : '', it => it.rating);
   } else {
     info('Class', it => esc(it.equippable));
     info('Armor set', it => it.set ? '◈ ' + esc(it.set) : '', it => it.set);
@@ -2957,7 +2971,7 @@ function renderBuilds() {
   };
   // armor set bonuses: only the ones the chosen armor actually completes (2 or 4 pieces of one set)
   const setPcs = pieces.filter(p => p.slot === 'set');
-  const setHtml = setPcs.length ? `<section class="bsec"><h2 class="bh">Set bonuses <small>active</small></h2><div class="bsets">${setPcs.map(p => { const sp = setPerk(p.n);
+  const setHtml = setPcs.length ? `<section class="bsec" id="bSets"><h2 class="bh">Set bonuses <small>active</small></h2><div class="bsets">${setPcs.map(p => { const sp = setPerk(p.n);
     return `<button class="bsetb" data-setb="${esc(p.n)}">${plugIcon(p.n, 'sq', sp?.i)}<span class="bit"><b>${esc(p.n)}</b><small>${esc(p.label)}</small><small class="bsetd">${esc(sp?.d || '')}</small></span></button>`; }).join('')}</div></section>` : '';
   // seasonal artifact: chosen perks (tap for details), Choose perks opens the tier grid
   const artA = Core.artOf(b, D); const artSel = (b.art || []).map(h => artA?.p.find(p => p[0] === h)).filter(Boolean);
@@ -3068,7 +3082,7 @@ function renderBuilds() {
       <section class="bsec syn" id="bSyn"><h2 class="bh">Interactions <small>${nLinks}</small></h2>${synHtml}</section>
       <section class="bsec" id="bDR"><h2 class="bh">Damage resistance</h2>${drHtml}<p class="snote">From Clarity / Data Compendium numbers on each reviewed piece. Different sources stack multiplicatively (two 15% sources = 27.75%); a source counts once. The “Resist x1–x4” buff is the exception: however many pieces grant it, only the highest counts.</p></section>
     </aside>`;
-  bindBuildList(v); bindBuild(v, b, pieces, syn); bindJump(v);
+  bindBuildList(v); bindBuild(v, b, pieces, syn); foldBuild(v, b); bindJump(v);
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
   const fb = v.querySelector('#bFill'); if (fb) fb.onclick = () => openFill(b);
   const pb = v.querySelector('#bPrem'); if (pb) pb.onclick = () => openPremades(b);
@@ -3079,6 +3093,31 @@ function renderBuilds() {
 // The search runs in small steps so the page stays responsive, and stops when the sheet closes. Nothing in the build
 // changes until "Use these picks"; the bar then offers Undo until the build is edited again.
 let FILLED = null, FILLRUN = null, PREUNDO = null;
+// phones: every section folds from its heading. Finished ones start folded with a line saying what is in them; that is
+// decided when a build is opened (or Ghost fills it), so a section never folds away under the player's hands.
+// One that Ghost folded opens again when it stops being finished (Undo, another class).
+const FOLD = { id: null, shut: new Set(), auto: new Set() };
+function foldBuild(v, b) {
+  if (!isMobile()) return;
+  const open = Core.fillOpen(b, D), has = r => open.some(k => r.test(k)), nm = l => l.filter(Boolean).join(' · ');
+  const exo = Core.A_SLOTS.map(s => b.a[s]).find(x => x && /exotic/i.test(S.byId.get(x.id)?.rarity || '')), nA = Core.A_SLOTS.filter(s => b.a[s]).length;
+  const INFO = {
+    bSub: [!has(/^sub:/), nm([subPick(b, 'super', b.sub.super)?.n, ...b.sub.aspects.map(h => subPick(b, 'aspects', h)?.n), b.sub.fragments.length ? `${b.sub.fragments.length} fragments` : ''])],
+    bWep: [!has(/^w:/), nm(Core.W_SLOTS.map(s => b.w[s]?.name))],
+    bArm: [!has(/^(a:|mods$)/), nm([exo?.name, `${nA} of ${Core.A_SLOTS.length} pieces`])],
+    bSets: [!has(/^(a:|mods$)/), [...new Set([...v.querySelectorAll('#bSets .bsets b')].map(x => x.textContent))].join(' · ')],
+    bArtSec: [!has(/^art$/), nm([Core.artOf(b, D)?.n, `${(b.art || []).length} perks`])],
+    bNoteSec: [false, 'Ghost’s tips and your own notes'], bStats: [false, `${Core.buildStats(b, D, S.byId).total} total`], bRole: [false, purposeOf(b.role)?.l || 'General'] };
+  if (FOLD.id !== b.id) { FOLD.id = b.id; FOLD.auto = new Set(Object.keys(INFO).filter(k => INFO[k][0])); FOLD.shut = new Set(FOLD.auto); }
+  for (const k of FOLD.auto) if (!INFO[k][0]) { FOLD.auto.delete(k); FOLD.shut.delete(k); }
+  for (const [k, [, sum]] of Object.entries(INFO)) {
+    const sec = v.querySelector('#' + k), h = sec?.querySelector('.bh'); if (!h) continue;
+    h.innerHTML = `<button type="button" class="bfold">${h.innerHTML}${ICO.chev}</button>`; const x = h.firstChild;
+    const p = document.createElement('p'); p.className = 'bsum'; p.textContent = sum; (h.closest('.bh-row') || h).after(p); p.onclick = () => x.click();
+    const set = () => { const shut = FOLD.shut.has(k); sec.classList.toggle('folded', shut); x.setAttribute('aria-expanded', String(!shut)); };
+    x.onclick = () => { FOLD.shut.has(k) ? FOLD.shut.delete(k) : FOLD.shut.add(k); set(); }; set();
+  }
+}
 // phones: the pinned row that jumps between a build's sections and marks the one on screen
 function bindJump(v) {
   const nav = v.querySelector('.bjump'); if (!nav) return;
@@ -3090,7 +3129,7 @@ function bindJump(v) {
     for (const b of bs) { if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
     if (on) { const l = on.offsetLeft - 16, r = on.offsetLeft + on.offsetWidth + 16 - nav.clientWidth; if (nav.scrollLeft > l) nav.scrollLeft = l; else if (nav.scrollLeft < r) nav.scrollLeft = r; }
   };
-  for (const b of bs) b.onclick = () => to(b).scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' });
+  for (const b of bs) b.onclick = () => { if (to(b).classList.contains('folded')) to(b).querySelector('.bfold')?.click(); to(b).scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }); };
   let raf = 0; v.onscroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark(); }); }; mark();
 }
 // premade builds: chosen for the class and subclass picked in the build; Ghost adds what the vault has, the rest stays open
@@ -3120,7 +3159,8 @@ function openPremades(b, cls = b.cls, el = b.el, focus = '') {
   const pick = `<div class="bclass"><div class="seg" role="group" aria-label="Class">${B_CLASSES.filter(([c]) => D.sub[c]).map(([c, l]) => `<button data-pcls="${c}" class="${c === cls ? 'on' : ''}" aria-pressed="${c === cls}">${l}</button>`).join('')}</div>
     <div class="tabs bels" role="group" aria-label="Subclass">${SV_ELS.filter(([e]) => D.sub[cls]?.[e]).map(([e]) => { const s = D.sub[cls][e]; return `<button class="tab${e === el ? ' on' : ''}" data-pel="${e}" aria-pressed="${e === el}" style="--ec:${EL_COL[e]}">${plugIcon(s.n, 'sq', s.i)}<span>${esc(s.n)}</span></button>`; }).join('')}</div></div>`;
   const icon = x => { const it = x.it || { hash: String(x.h), name: x.n, kind: x.g === 'w' ? 'weapon' : 'armor', rarity: x.x ? 'Exotic' : 'Legendary', perks: [] }; return iIcon(it, 32); };
-  const piece = x => `<li class="${x.it || !S.items.length ? '' : 'no'}">${icon(x)}<span>${esc(x.n)}${x.it || !S.items.length ? '' : '<small>Not in your vault</small>'}</span></li>`;
+  const near = x => { const c = Core.premadeNear(x, S.items, PREM.wi); return c ? `<small class="pnear">Closest you own: ${esc(c.it.name)}</small>` : ''; };
+  const piece = x => `<li class="${x.it || !S.items.length ? '' : 'no'}">${icon(x)}<span>${esc(x.n)}${x.it || !S.items.length ? '' : `<small>Not in your vault</small>${near(x)}`}</span></li>`;
   const card = ({ p, pc }) => {
     const main = pc.filter(x => x.g === 'w' || x.x), rest = pc.filter(x => x.g === 'a' && !x.x), miss = rest.filter(x => !x.it);
     const armor = !rest.length || !S.items.length ? '' : miss.length ? n(rest) ? `You have ${n(rest)} of the ${rest.length} other armor pieces` : 'You have none of the other armor' : 'You have all the other armor';
@@ -3136,9 +3176,9 @@ function usePremade(b, p) {
   Object.assign(b, r.b, { cls: p.cls, el: p.el, role: Core.roleOf(p.role, IX), size: p.size, pre: p.id });
   if (/^Build \d+$/.test(b.name) || PREM.b.some(x => x.n === b.name)) b.name = p.n;
   Core.normBuild(b, D); FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) };
-  saveBuilds(); closeModal(); renderBuilds();
+  FOLD.id = null; saveBuilds(); closeModal(); renderBuilds();
   const m = S.items.length ? r.missing.length : 0;
-  toast(`“${p.n}” added${m ? `; ${m} piece${m === 1 ? ' isn’t' : 's aren’t'} in your vault` : ''}.`, m ? 5000 : 2600);
+  toast(`“${p.n}” added${m ? `; ${m} piece${m === 1 ? ' isn’t' : 's aren’t'} in your vault. “Find stand-ins” fills the gaps` : ''}.`, m ? 5000 : 2600);
 }
 const FILL_KEYS = ['sub', 'w', 'a', 'mods', 'artA', 'art'];
 const fillPart = b => Object.fromEntries(FILL_KEYS.map(k => [k, structuredClone(b[k])]));
@@ -3151,13 +3191,17 @@ function fillBar(b) {
   if (fillSame(b)) return `<div class="bfill done"><span><b>Ghost finished this build</b><small>Change anything you like, or put it back the way it was.</small></span><button class="btn" id="bFillUndo">Undo</button></div>`;
   const open = Core.fillOpen(b, D); if (!open.length) return '';
   const has = [...open.filter(k => k.startsWith('w:')).map(k => W_LABEL[k.slice(2)].toLowerCase() + ' weapon'), ...(open.some(k => k.startsWith('sub:')) ? ['subclass'] : []), ...(open.some(k => k.startsWith('a:')) ? ['armor'] : []), ...(open.includes('mods') ? ['mods'] : []), ...(open.includes('art') ? ['artifact'] : [])];
+  const pre = PREM.b.find(p => p.id === b.pre && p.cls === b.cls && p.el === b.el);
+  if (pre && open.some(k => /^[wa]:/.test(k))) return `<div class="bfill"><span><b>Fill the gaps with what you own</b><small>Keeps the pieces you have. Missing weapons get your closest match in type, frame, element and ammo; missing armor follows the build’s purpose. Still open: ${esc(has.join(', '))}.</small></span><button class="btn primary" id="bFill">Find stand-ins</button></div>`;
   return `<div class="bfill"><span><b>Let Ghost fill the rest</b><small>Keeps what you chose and fills the rest from your vault for ${esc(purposeOf(b.role)?.l || 'General')}. Still open: ${esc(has.join(', '))}.</small></span><button class="btn primary" id="bFill">Finish this build</button></div>`;
 }
+const premadeSame = (o, it) => String(it.hash) === String(o[0]) || Core.norm(it.name) === Core.norm(o[1]);
 function openFill(b) {
   const head = sheetHead(b, 'Build maker', 'Finish this build', `${esc(scAll(b)?.n || '')} ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} for <b>${esc(purposeOf(b.role)?.l || 'General')}</b> · ${esc((IX.ph.fights?.sizes || []).find(z => z.id === (b.size || ''))?.l || 'Raid · 6')}`);
   modal(`<div class="fillsheet">${head}<div class="fillrun" role="status"><p>Trying combinations from your vault…</p><div class="optbar"><i id="fProg"></i></div></div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
   $('#modalBox').classList.add('fill-box');
-  const run = FILLRUN = {}, g = Core.fillSearch(b, S.items, D, IX);
+  const pre = PREM.b.find(p => p.id === b.pre && p.cls === b.cls && p.el === b.el), like = pre && PREM.wi ? Object.fromEntries(Object.entries(pre.w).filter(([s]) => !b.w[s]).filter(([, x]) => PREM.wi[x[0]]).map(([s, x]) => [s, [...PREM.wi[x[0]], x[2]]])) : null;
+  const run = FILLRUN = {}, g = Core.fillSearch(b, S.items, D, IX, like);
   const step = () => {
     if (FILLRUN !== run || !$('#modal').classList.contains('open') || !$('#fProg')) return;
     const until = performance.now() + 14; let r;
@@ -3170,18 +3214,21 @@ function openFill(b) {
 }
 // the draft, one row per pick with why it was chosen; untick what you don't want
 function reviewFill(b, res, head) {
+  const pre = PREM.b.find(p => p.id === b.pre && p.cls === b.cls && p.el === b.el);
   const d = res.b, g = Core.fillGrade(d, D, S.byId, IX), P = g.pieces, off = new Set(); const rows = { Subclass: [], Weapons: [], Armor: [], 'Mods and artifact': [] };
   const jobsOf = i => g.jobs.jobs.filter(j => j.need && j.by.some(x => x.i === i && x.w >= 2)).map(j => j.l.toLowerCase());
   // what a pick does here: the jobs it covers, then the pieces it works with
   const why = i => { const js = i < 0 ? [] : jobsOf(i); const ls = new Map(); for (const l of g.ev.links) if (l.from === i || l.to === i) { const o = P[l.from === i ? l.to : l.from]; if (o && o.g !== 'mod' && o.g !== 'artifact') ls.set(o.n, (ls.get(o.n) || 0) + 1); }
     const w = [...ls].sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]); return [js.length ? `Covers ${js.join(', ')}` : '', w.length ? `Works with ${w.join(' and ')}` : ''].filter(Boolean).join(' · '); };
+  // in a premade: which of the original's pieces a pick stands in for, and what they share
+  const inFor = (k, s, it) => { const o = pre?.[k]?.[s]; if (!o || premadeSame(o, it)) return ''; const l = k === 'w' ? Core.weaponLike(PREM.wi?.[o[0]], it).same.map(x => x === 'ammo' ? 'ammo type' : x) : []; return `Stands in for ${o[1]}${l.length ? `: same ${l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]}` : ''}`; };
   const at = (g2, slot, n) => P.findIndex(p => p.g === g2 && p.slot === slot && (n == null || p.n === n));
   const add = (sec, k, icon, n, label, note) => rows[sec].push(`<label class="fpk"><input type="checkbox" data-fk="${esc(k)}" checked>${icon}<span class="bit"><b>${esc(n)}</b><small>${esc(label)}</small>${note ? `<small class="fwhy">${esc(note)}</small>` : ''}</span></label>`);
   const sub = (k, h, key) => { const a = subPick(d, k, h); if (a) add('Subclass', key, plugIcon(a.n, 'sq', a.i), a.n, SUB_L[k], why(at('subclass', k, a.n))); };
   for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) if (!b.sub[k] && d.sub[k]) sub(k, d.sub[k], 'sub:' + k);
   for (const k of ['aspects', 'fragments']) for (const h of d.sub[k]) if (!b.sub[k].includes(h)) sub(k, h, `${k}:${h}`);
-  for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s]) { const it = S.byId.get(d.w[s].id); add('Weapons', 'w:' + s, iIcon(it, 40), it.name, [W_LABEL[s], it.type, it.element, it.rating != null ? 'rating ' + it.rating : ''].filter(Boolean).join(' · '), why(at('weapon', s))); }
-  for (const s of Core.A_SLOTS) if (!b.a[s] && d.a[s]) { const it = S.byId.get(d.a[s].id); add('Armor', 'a:' + s, iIcon(it, 40), it.name, [A_LABEL[s], it.frame, it.set ? '◈ ' + it.set : ''].filter(Boolean).join(' · '), /exotic/i.test(it.rarity) ? why(at('armor', s)) : ''); }
+  for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s]) { const it = S.byId.get(d.w[s].id); add('Weapons', 'w:' + s, iIcon(it, 40), it.name, [W_LABEL[s], it.type, it.element, Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''].filter(Boolean).join(' · '), [inFor('w', s, it), why(at('weapon', s))].filter(Boolean).join(' · ')); }
+  for (const s of Core.A_SLOTS) if (!b.a[s] && d.a[s]) { const it = S.byId.get(d.a[s].id); add('Armor', 'a:' + s, iIcon(it, 40), it.name, [A_LABEL[s], it.frame, it.set ? '◈ ' + it.set : ''].filter(Boolean).join(' · '), [inFor('a', s, it), /exotic/i.test(it.rarity) ? why(at('armor', s)) : ''].filter(Boolean).join(' · ')); }
   for (const s of Core.A_SLOTS) { const l = (d.mods[s] || []).filter((n, i) => n && n !== b.mods?.[s]?.[i]), on = l.filter(n => n !== Core.MOD_NONE); if (on.length) add('Mods and artifact', 'm:' + s, plugIcon(on[0], 'sq', pIdx(on[0], 'armor')), `${A_LABEL[s]}: ${modCount(on.length)}`, on.join(', '), ''); }
   const art = Core.artOf(d, D), ap = d.art.filter(h => !b.art.includes(h)).map(h => art?.p.find(p => p[0] === h)?.[1]).filter(Boolean);
   if (ap.length) add('Mods and artifact', 'art', plugIcon(art.n, 'sq', art.i), art.n, ap.join(', '), '');
@@ -3206,7 +3253,7 @@ function reviewFill(b, res, head) {
     for (const s of Core.A_SLOTS) { const had = !!b.a[s]; if (!had && d.a[s] && yes('a:' + s)) b.a[s] = d.a[s]; if ((had || yes('a:' + s)) && yes('m:' + s)) b.mods[s] = d.mods[s]; }
     if (ap.length && yes('art')) { b.artA = d.artA; b.art = d.art; }
     Core.normBuild(b, D); FILLED = { id: b.id, before, after: JSON.stringify(fillPart(b)) };
-    saveBuilds(); closeModal(); renderBuilds(); toast('Build finished. Undo is under Purpose.');
+    FOLD.id = null; saveBuilds(); closeModal(); renderBuilds(); toast('Build finished. Undo is under Purpose.');
   };
 }
 // ---------- armor optimizer (Core.armorSearch; approach from D2ArmorPicker by Mijago, used with permission) ----------
@@ -3926,12 +3973,12 @@ function pickItem(b, g, slot, pieces) {
   const pool = g === 'w' ? S.weapons.filter(it => Core.weaponSlot(it) === slot) : S.armor.filter(it => Core.armorSlot(it) === slot && (!it.equippable || it.equippable === 'Any' || it.equippable === cls));
   const cur = (g === 'w' ? b.w : b.a)[slot]?.id;
   const rows = pool.map(it => { const r = Core.synScore(it, pieces, D, slot, IX, b.role);
-    const sub = (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', it.rating != null ? 'rating ' + it.rating : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '') + (g === 'w' ? aeWeaponChip(it) : aeArmorChip(it) + (Core.isExoticArmor(it) && xLabels(it.name).length ? ' ' + xLabelHtml(it.name) : ''));
+    const sub = (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '') + (g === 'w' ? aeWeaponChip(it) : aeArmorChip(it) + (Core.isExoticArmor(it) && xLabels(it.name).length ? ' ' + xLabelHtml(it.name) : ''));
     const sk = Core.sockets(it, D);
     const pk = it.kind === 'weapon' ? [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.cols.flatMap(c => c.perks.filter(p => p.s).map(p => [p, c.ty]))] : [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.exotic.map(p => [p, 'x'])];
     const perks = pk.map(([p, ty]) => `<span class="ppk${ty === 't' || ty === 'o' || ty === 'x' ? ' key' : ''}" title="${esc(p.n)}">${plugIcon(p.n, ty === 'i' || ty === 'x' ? 'sq sm' : 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('');
     return { k: it.id, n: it.name, icon: iIcon(it, 40), sub, perks, s: [it.name, it.type, it.frame, it.element, it.set, ...it.perks.filter(p => p.s).map(p => p.n)].join(' '), score: r.score, fit: r.fit, why: r.why, on: it.id === cur, it, side: g === 'a' && !Core.isExoticArmor(it) ? topStats(it, slot) : '' }; })
-    .sort((x, y) => (y.score - x.score) || ((x.it.tag === 'junk') - (y.it.tag === 'junk')) || ((y.it.rating ?? y.it.stats.Total ?? -1) - (x.it.rating ?? x.it.stats.Total ?? -1)) || ((y.it.power ?? 0) - (x.it.power ?? 0))).slice(0, 400);
+    .sort((x, y) => (y.score - x.score) || ((x.it.tag === 'junk') - (y.it.tag === 'junk')) || ((Core.buildRating(y.it) ?? y.it.stats.Total ?? -1) - (Core.buildRating(x.it) ?? x.it.stats.Total ?? -1)) || ((y.it.power ?? 0) - (x.it.power ?? 0))).slice(0, 400);
   let qctx = null;
   const types = [...new Set((g === 'w' ? S.weapons : S.armor).map(it => it.type).filter(Boolean))].sort((x, y) => y.length - x.length);
   const asType = t => { let s = t; for (const ty of types) { const re = new RegExp(`(^|\\s)${ty.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')}s?(?=\\s|$)`, 'i'); s = s.replace(re, `$1exacttype:"${ty}"`); } return s; };
@@ -4298,7 +4345,7 @@ function ratingWhyHtml(it) {
     return `<div class="rwm"><div class="rwmh">${MODE_L[m]} ${num(r.score)} <small>best matching roll</small></div><div class="rwsets">${r.sets.map(s => `<span class="rws${s.got ? (s.s ? ' on' : ' opt') : ''}" title="${esc(s.perks.join(', '))}">${esc(s.got || s.perks.slice(0, 2).join(' / ') + (s.perks.length > 2 ? ' …' : ''))}</span>`).join('')}</div>${r.note ? `<q class="rwn">${esc(r.note)}</q>` : ''}</div>`; };
   const ae = w.aegis;
   return `<div class="sec rsec"><div class="h">Rating</div>
-    <div class="rtot">${[['PvE', it.pve], ['PvP', it.pvp], ['Rating', it.rating]].map(([l, v]) => `<div class="rbox"><span class="rl">${l}</span>${num(v)}</div>`).join('')}</div>
+    <div class="rtot">${[['pve', it.pve], ['pvp', it.pvp], ['both', Core.mainRating(it, 'both')]].map(([k, v]) => [RMODE_L[k], v, k === RMODE]).map(([l, v, on]) => `<div class="rbox${on ? ' on' : ''}"${on ? ' title="The score Ghost sorts and ranks by"' : ''}><span class="rl">${l}</span>${num(v)}</div>`).join('')}</div>
     <details class="rwhy" open><summary>Perk &amp; combo ratings · best roll <small>${shares('perks')}</small></summary><div class="rwcols">${perkBlock('e')}${perkBlock('p')}</div></details>
     <details class="rwhy"${wl ? ' open' : ''}><summary>DIM wish list <small>${wl ? shares('wish') : 'not available: no rolls listed for this weapon'}</small></summary>${wl ? `<div class="rwcols">${wishBlock('e')}${wishBlock('p')}</div>` : ''}<small class="rsrc">Community wish list voltron.txt (48klocs/dim-wish-list-sources).</small></details>
     <details class="rwhy"${ae ? ' open' : ''}><summary>${AEGIS_CREDIT} <small>${ae ? shares('aegis', ['e']) : 'no weapon tier for the rating: this weapon isn’t rated there'}</small></summary>${ae ? `<div class="rwae">${tierBadge(ae.tier)} <b>Tier ${esc(ae.tier)} · ${AEGIS_CREDIT}</b>${ae.tab ? ` <small>(${esc(ae.tab)})</small>` : ''}</div>${ae.note ? `<q class="rwn">${esc(ae.note)}</q>` : ''}${ae.alts.length ? `<small class="rsrc">Other versions: ${ae.alts.map(a => `${esc(a[1])} · Tier ${esc(a[0])}`).join('; ')}</small>` : ''}<small class="rsrc">Rates the weapon for PvE endgame, not this roll.</small>` : ''}${aegisWeaponHtml(it)}</details>
@@ -4329,7 +4376,7 @@ const CLEAN_KEYS = {
   weapon: [['type', 'Weapon type'], ['frame', 'Archetype / frame'], ['element', 'Element'], ['ammo', 'Ammo'], ['slot', 'Slot'], ['rarity', 'Rarity'], ['breaker', 'Breaker'], ['name', 'Same weapon (name)']],
   armor: [['class', 'Class'], ['type', 'Armor slot'], ['frame', 'Archetype'], ['set', 'Armor set'], ['tertiary', 'Tertiary stat'], ['rarity', 'Rarity'], ['name', 'Same armor (name)']],
 };
-const CLEAN_RANK = { weapon: [['rating', 'Rating (PvE + PvP)'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season'], ['kills', 'Kills']], armor: [['total', 'Stat total'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season']] };
+const CLEAN_RANK = { weapon: [['rating', 'Rating'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season'], ['kills', 'Kills']], armor: [['total', 'Stat total'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season']] };
 const CL = {
   setup: { kind: 'weapon', keys: { weapon: ['type', 'frame', 'element'], armor: ['class', 'type', 'frame'] }, rank: { weapon: 'rating', armor: 'total' }, keep: 1, filter: '', exoticsByName: true, protectTags: true, protectLocked: true, protectCrafted: false, onlyNew: false, onlyNeeded: true },
   dec: {},        // itemId -> 'favorite' | 'keep' | 'infuse' | 'trash' (explicit choices; otherwise the suggestion applies)
@@ -4373,8 +4420,8 @@ function cleanRankVal(it, r) { const v = r === 'total' ? Core.findStat(it.stats,
 const CL_DECS = ['favorite', 'keep', 'infuse', 'trash'];
 const cleanDecs = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, d]) => /^\d{1,20}$/.test(id) && CL_DECS.includes(d)));
 const isProtected = it => (CL.setup.protectTags && (it.tag === 'favorite' || it.tag === 'keep')) || (CL.setup.protectLocked && it.locked) || (CL.setup.protectCrafted && it.crafted);
-function cleanGroups() {
-  const st = CL.setup, kind = st.kind;
+function cleanGroups(kind = CL.setup.kind) {
+  const st = CL.setup;
   let items = S.items.filter(i => i.kind === kind);
   if (st.filter.trim()) { const res = Core.runQuery(Core.parseQuery(st.filter), items, Core.buildCtx(S.items, new Set(pendingIds()), D)); items = items.filter(i => res.has(i.id)); }
   const keys = st.keys[kind]?.length ? st.keys[kind] : ['type'];
@@ -4501,7 +4548,7 @@ function renderCleanSetup(v) {
       <section class="vsec"><div class="vlabel">Group by</div><div class="vbody"><div class="checks">${CLEAN_KEYS[kind].map(([k, l]) => `<label class="check${sel.includes(k) ? ' on' : ''}"><input type="checkbox" data-key="${k}" ${sel.includes(k) ? 'checked' : ''}> ${l}${sel.includes(k) ? ` <small>${sel.indexOf(k) + 1}</small>` : ''}</label>`).join('')}</div>
         <p class="stat-pill">Groups use the keys in the order you tick them. Weapon type + archetype + element is the classic split.</p></div></section>
       <section class="vsec"><div class="vlabel">Rank by</div><div class="vbody"><div class="seg">${CLEAN_RANK[kind].map(([k, l]) => `<button data-rank="${k}" class="${(st.rank[kind] || CLEAN_RANK[kind][0][0]) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="row2"><label>Keep the best <input type="number" min="0" max="20" id="clKeep" value="${st.keep}"> per group</label></div></div></section>
+        ${kind === 'weapon' && (st.rank.weapon || 'rating') === 'rating' ? `<div class="vmode">${rmodeSeg()}</div>` : ''}<div class="row2"><label>Keep the best <input type="number" min="0" max="20" id="clKeep" value="${st.keep}"> per group</label></div></div></section>
       <section class="vsec"><div class="vlabel">Rules</div><div class="vbody checks col">
         <label class="check${st.exoticsByName ? ' on' : ''}"><input type="checkbox" data-opt="exoticsByName" ${st.exoticsByName ? 'checked' : ''}> Exotics: compare copies of the same exotic only</label>
         <label class="check${st.protectTags ? ' on' : ''}"><input type="checkbox" data-opt="protectTags" ${st.protectTags ? 'checked' : ''}> Always keep items tagged favorite or keep</label>
@@ -4562,8 +4609,29 @@ function renderHeader() {
   $('#pending').textContent = n ? `${n} change${n > 1 ? 's' : ''} not yet in DIM` : ''; $('#pending').hidden = !n;
   $('#bExport').style.display = n ? '' : 'none';
   const md = $('#mDot'); if (md) md.style.display = n ? 'block' : 'none';
-  const vs = $('#vsum'); if (vs) { const dupes = S.items.length ? Core.runQuery(Core.parseQuery('is:dupe'), S.items, Core.buildCtx(S.items, new Set(pendingIds()), D)).size : 0; vs.innerHTML = S.items.length ? `${S.weapons.length} weapons, ${S.armor.length} armor.${dupes ? ` <b>${dupes} duplicates</b> worth a look` : ''}${n ? `${dupes ? ' and' : ''} <button type="button" class="pendlink" data-pending><b>${n} change${n > 1 ? 's' : ''}</b></button> waiting for DIM` : ''}${dupes || n ? '.' : ''}` : 'Load your DIM spreadsheets to begin.'; }
+  const vs = $('#vsum'); if (vs) { const dupes = S.items.length ? Core.runQuery(Core.parseQuery('is:dupe'), S.items, Core.buildCtx(S.items, new Set(pendingIds()), D)).size : 0; vs.innerHTML = S.items.length ? `${S.weapons.length} weapons, ${S.armor.length} armor.${dupes ? ` <b>${dupes} duplicates</b> worth a look.` : ''}` : 'Load your DIM spreadsheets to begin.'; }
+  drawRateMode(); renderNext();
 }
+// "What should I do next?" in the Vault header: new drops to judge, groups Clean up would thin out, tags and notes DIM
+// doesn't have yet, and an old vault to refresh. Counted a moment after a change, never while the page is busy drawing.
+let nextT;
+function renderNext() {
+  clearTimeout(nextT); nextT = setTimeout(() => {
+    const el = $('#vnext'); if (!el) return; if (!S.items.length) { el.innerHTML = ''; return; }
+    const n = pendingIds().length, groups = ['weapon', 'armor'].map(k => [k, cleanGroups(k).groups.length]).filter(x => x[1]);
+    const up = activeProfile()?.updated, days = up ? Math.floor((Date.now() - new Date(up)) / 864e5) : 0, pl = (x, one, many) => `<b>${x}</b> ${x === 1 ? one : many}`;
+    const L = [S.newCount && ['new', pl(S.newCount, 'new drop to judge', 'new drops to judge')], ...groups.map(([k, x]) => ['clean:' + k, `${pl(x, 'group', 'groups')} of ${k === 'weapon' ? 'weapons' : 'armor'} to thin out`]),
+      n && ['send', pl(n, 'change to send to DIM', 'changes to send to DIM')], days >= 7 && ['load', `Vault is <b>${days}</b> days old: refresh it`]].filter(Boolean);
+    el.innerHTML = `<span class="vml">Next</span>${L.length ? L.map(([k, t]) => `<button type="button" class="nxt" data-next="${k}"${k === 'send' ? ' data-pending' : ''}><span>${t}</span></button>`).join('') : '<span class="nxt0">Nothing waiting: no new drops, groups to thin out or unsent tags.</span>'}`;
+  }, 250);
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-next]')?.dataset.next; if (!k || k === 'send') return;
+  if (k === 'load') { if (bungieOn() && BG.signedIn()) loadFromBungie(); else openLoad(); return; }
+  if (k === 'new') { let i = S.panes.findIndex(p => p.q.trim() === 'is:new'); if (i < 0) { S.panes.push({ id: uid(), title: 'New drops', q: 'is:new', sort: 'rating', dir: 'desc', group: '' }); savePanes(); renderPanes(); i = S.panes.length - 1; }
+    requestAnimationFrame(() => document.querySelectorAll('.pane')[i]?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: motionOK() ? 'smooth' : 'auto' })); return; }
+  CL.setup.kind = k.slice(6); CL.step = 'groups'; CL.gi = 0; saveClean(); setView('clean');
+});
 function renderAll() { renderPanes(); renderHeader(); updCmpN(); }
 
 $('#bLoad').onclick = openLoad;

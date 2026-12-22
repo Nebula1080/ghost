@@ -623,6 +623,23 @@ a{color:var(--light)}
 .cl-why b{flex:1 0 100%;color:var(--text)}.cl-why span{flex:1 1 320px;color:var(--dim);font-size:13.5px;line-height:1.5}
 #compare .band-actions{margin-top:16px}
 .bjump{display:none}
+/* vault header: what the ratings are for, and what to do next */
+.vs-in{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:end;gap:0 32px}
+.vs-in>.sum,.vs-in>.vnext{grid-column:1/-1}
+.vmode{display:flex;align-items:center;gap:10px;margin-bottom:8px}.vmode[hidden]{display:none}.vmode .seg button{cursor:pointer}
+.vml{flex:none;color:var(--text);font-size:13px}
+.vnext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}.vnext:empty{display:none}
+.nxt{min-height:36px;padding:0 14px;background:color-mix(in srgb,var(--bg2) 88%,transparent);border:1px solid var(--line2);color:var(--text);font:500 13.5px var(--ui);cursor:pointer}.nxt b{color:var(--light)}
+.nxt:hover{border-color:var(--light)}.nxt0{color:var(--dim);font-size:13.5px}
+.clean-body .vmode{margin:12px 0 0}
+.rmk{margin-right:5px;font:600 10.5px var(--ui);color:var(--dim)}
+.rbox.on{border-color:var(--light)}.rbox.on>.rl{color:var(--text)}
+.pnear{color:var(--text)}
+.bsum{display:none}
+@media (max-width:760px){
+  .vs-in{gap:0 12px;grid-template-columns:minmax(0,1fr) auto;align-items:center}.vs-in>.title{grid-column:1/-1}.vs-in>.sum{grid-area:2/1;font-size:15px}.vs-in .vmode{grid-area:2/2;margin-bottom:0}.vs-in .vmode .vml{display:none}.vmode .seg button{min-height:44px;padding:0 12px}
+  .vnext{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}.vnext::-webkit-scrollbar{display:none}.nxt{flex:none;min-height:44px}.nxt0{min-width:0}
+}
 
 /* ---------- Builds (build maker) ---------- */
 #builds .band,#builds .band.slim{--art:url("art/bg-compare.webp");min-height:0;padding-bottom:0}
@@ -779,6 +796,13 @@ a{color:var(--light)}
   .bjump button{flex:none;min-height:44px;padding:0 10px;background:none;border:0;color:var(--dim);font:600 13.5px var(--ui);cursor:pointer}
   .bjump button[aria-current]{color:var(--text);box-shadow:inset 0 -2px 0 var(--light)}
   .bld-main .bsec,#bStats{scroll-margin-top:56px}
+  .bfold{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}
+  .bfold .ti{width:18px;height:18px;margin-left:auto;color:var(--dim);transform:rotate(180deg)}
+  .folded .bfold .ti{transform:none}
+  .bsec.folded>:not(.bh,.bh-row,.bsum,.bprem),.folded .bh-row>:not(.bh){display:none!important}
+  .bsec.folded{padding-bottom:12px;margin-bottom:0;border-bottom:1px solid var(--line)}.bld-side .bsec.folded{border:1px solid var(--line)}
+  .folded .bh,.folded .bh-row{margin:0}.bh-row .bh{flex:1 1 auto}
+  .folded .bsum{display:block;margin:0;color:var(--dim);font-size:13.5px;line-height:1.45;cursor:pointer}
   .bld-side{position:static}
   .broles,.bsizes{display:flex}.broles button,.bsizes button{flex:1 1 30%}
   .bclass .seg{width:100%}.bclass .seg button{flex:1}
