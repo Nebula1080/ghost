@@ -121,8 +121,11 @@ async function run(label, url, hosted) {
     }
     await view('compare');
     const cells = await pg.$$('#compare .cc'); if (!cells.length) throw new Error('compare view is empty');
-    for (const pk of (await pg.$$('#compare [data-pk]')).slice(0, 3)) { await pk.click().catch(() => {}); await pg.waitForTimeout(80); }
-    await pg.keyboard.press('Escape');
+    // close each description before the next one: it covers the other perks, and a covered click waits 30 s
+    for (const pk of (await pg.$$('#compare [data-pk]')).slice(0, 3)) {
+      await pk.click({ timeout: 5000 }).catch(e => { if (process.env.SEC_DEBUG) console.log('     perk click:', e.message.split('\n')[0]); });
+      await pg.waitForTimeout(80); await pg.keyboard.press('Escape'); await pg.waitForTimeout(80);
+    }
   });
   await step('clean up', async () => {
     await view('clean');
