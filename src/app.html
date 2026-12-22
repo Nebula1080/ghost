@@ -578,14 +578,16 @@ nav.views svg{display:none}
   </div>
 </div>
 <div id="scrim"></div>
-<aside id="drawer"></aside>
+<aside id="drawer" role="dialog" aria-label="Item details" tabindex="-1"></aside>
 <div id="subv" class="view"></div>
 <div id="clean" class="view"></div>
 <div id="compare" class="view"></div>
 <div id="builds" class="view"></div>
 <div id="ratings" class="view"></div>
-<div id="modal"><div class="box" id="modalBox"></div></div>
+<div id="modal"><div class="box" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="toast"></div>
+<div id="say" class="sr" role="status" aria-live="polite"></div>
+<div id="boot" role="status"><i aria-hidden="true"></i><span><b>Loading game data</b><small>Buttons work once this is done. On a slow connection the first visit can take a while.</small></span></div>
 <div id="tip" aria-hidden="true"></div>
 <div id="intro" aria-hidden="true"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span>GHOST</span></div>
 <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
@@ -783,7 +785,25 @@ const S = {
 };
 
 // ---------- utilities ----------
-function toast(msg, ms = 2600) { const t = $('#toast'); t.onclick = null; t.textContent = msg; t.style.display = 'block'; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
+// ---------- keyboard and screen readers ----------
+// #say is always in the page, so screen readers read out what is put in it (the toast itself is hidden between messages).
+const say = msg => { const s = $('#say'); s.textContent = ''; clearTimeout(say.h); say.h = setTimeout(() => { s.textContent = msg; }, 60); };
+// kb(el): something clickable that isn't a button can be reached with Tab and opened with Enter or Space
+const KB = 'data-kb role="button" tabindex="0"';
+const kb = el => { if (!/^(BUTTON|A|INPUT)$/.test(el.tagName)) { el.dataset.kb = ''; el.setAttribute('role', 'button'); el.tabIndex = 0; } };
+// opened from the keyboard, a panel or sheet takes the focus and gives it back when it closes; the mouse is left alone
+let KEYNAV = false, MBACK = null;
+document.addEventListener('pointerdown', () => { KEYNAV = false; }, true);
+document.addEventListener('keydown', e => {
+  KEYNAV = true;
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-kb]')) { e.preventDefault(); e.target.click(); return; }
+  if (e.key !== 'Tab' || !$('#modal').classList.contains('open')) return;
+  const box = $('#modalBox'), f = [...box.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
+  const at = document.activeElement, first = f[0], last = f[f.length - 1]; if (!first) return;
+  if (!box.contains(at) || (e.shiftKey ? at === first || at === box : at === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+}, true);
+const focusItem = id => { const el = [...document.querySelectorAll('.card[data-id],.tile[data-id]')].find(x => x.dataset.id === id && x.getClientRects().length); el?.querySelector('[data-kb]')?.focus(); };
+function toast(msg, ms = 2600) { say(msg); const t = $('#toast'); t.onclick = null; t.textContent = msg; t.style.display = 'block'; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
 function banner(msg) {
   const b = $('#banner'); let off = '';
   try { off = localStorage.getItem('vs:bannerOff') || ''; } catch {}
@@ -1639,11 +1659,14 @@ function skTitle(p, it) {
   const rel = it.perkRel?.[p.n]; const info = perkInfoText(p.n, it.kind, Core.intrinsicHash(it, p.n, D));
   return `${p.n} · ${p.s ? 'Equipped' : 'Selectable option'}${rel ? ` · Rating: PvE ${rel.e || '–'} · PvP ${rel.p || '–'}` : ''}${info ? '\n\n' + info.slice(0, 380) : ''}\n\nClick for details`;
 }
+// width of a name's longest word in em (letter widths of the UI font), so the card can size the name to fit its column
+const LETTER_W = Object.fromEntries('a55b58c52d58e54f35g52h56i25j25k56l28m84n56o58p58q58r43s47t37u56v54w76x54y54z47'.match(/[a-z]\d+/g).map(x => [x[0], x.slice(1) / 100]));
+const wordEm = n => Math.max(1, ...n.split(/[\s-]+/).map(w => [...w].reduce((t, c) => t + (LETTER_W[c] || (/[A-Z]/.test(c) ? .7 : .4)), 0))).toFixed(2);
 function skHtml(p, it, hits, opt = {}) {
   const rel = it.perkRel?.[p.n]; const top = rel && rel.rel >= 85;
   const cls = ['sk', opt.stack ? 'stk' : '', p.s ? 'sel' : 'opt', top ? 'top' : '', /^enhanced\s/i.test(p.n) ? 'enh' : '', hits.has('perk:' + p.n) ? 'hit' : ''].join(' ');
   const ph = Core.intrinsicHash(it, p.n, D);
-  return `<span class="${cls}" data-pk="${esc(p.n)}"${ph ? ` data-ph="${ph}"` : ''} title="${esc(skTitle(p, it))}">${plugIcon(p.n, opt.sq ? 'sq' + (opt.small ? ' sm' : '') : (opt.small ? 'sm' : ''), pIdx(p.n, it.kind))}${opt.noName ? '' : `<span class="nm2">${esc(p.n)}</span>`}</span>`;
+  return `<span class="${cls}" data-pk="${esc(p.n)}"${ph ? ` data-ph="${ph}"` : ''} title="${esc(skTitle(p, it))}">${plugIcon(p.n, opt.sq ? 'sq' + (opt.small ? ' sm' : '') : (opt.small ? 'sm' : ''), pIdx(p.n, it.kind))}${opt.noName ? '' : `<span class="nm2"${opt.stack ? ` style="--lw:${wordEm(p.n)}"` : ''}>${esc(p.n)}</span>`}</span>`;
 }
 // game-style perk grid (Clean up tiles): the intrinsic and exotic perks on top, then one labelled column per perk
 // socket (Barrel, Magazine, Trait 1, Trait 2, Origin) with the equipped perk and its name on top and the roll's
@@ -1720,7 +1743,7 @@ function cardHtml(it, hits, paneIdx, sortKey) {
   return `<div class="card" data-id="${esc(it.id)}"${el && el !== 'transparent' ? ` data-el="1"` : ''} style="--rc:${rarityColor(it.rarity)};--el:${el || 'transparent'}">${pend}
     ${itemIcon(it)}
     <div class="cmain">
-      <div class="top"><span class="nm f${H('name')}">${esc(it.name)}</span>${it.isNew ? '<span class="newb" title="New since your previous vault load">New</span>' : ''}${it.tag ? `<span class="tagi f${H('tag')}" title="Tag: ${esc(TAG_LABEL[it.tag] || it.tag)}">${TAG_ICON[it.tag] || ''} ${esc(TAG_LABEL[it.tag] || it.tag)}</span>` : ''}<span class="grow"></span><span class="others">${others}</span>${rating}</div>
+      <div class="top"><span class="nm f${H('name')}" ${KB}>${esc(it.name)}</span>${it.isNew ? '<span class="newb" title="New since your previous vault load">New</span>' : ''}${it.tag ? `<span class="tagi f${H('tag')}" title="Tag: ${esc(TAG_LABEL[it.tag] || it.tag)}">${TAG_ICON[it.tag] || ''} ${esc(TAG_LABEL[it.tag] || it.tag)}</span>` : ''}<span class="grow"></span><span class="others">${others}</span>${rating}</div>
       <div class="sub">${sub.join('')}</div>
       ${it.kind === 'weapon' ? '' : stripHtml + armorModsHtml(it, sk, hits) + perkHtml}
       ${statHtml ? `<div class="stats">${statHtml}</div>` : ''}
@@ -1738,6 +1761,7 @@ function openItem(id, paneId, focusPerk) {
   // Re-rendering the same open item (after a tag change or revert) keeps its place.
   const fresh = drawerItem?.id !== it.id;
   if (fresh) TRI.open = false;
+  $('#drawer').setAttribute('aria-label', it.name + ' details'); if (fresh && KEYNAV) setTimeout(() => $('#drawer').focus({ preventScroll: true }), 0);
   drawerItem = it; unNew(it);
   const pIdx = S.panes.findIndex(p => p.id === paneId);
   const hits = S.results[paneId]?.get(id) || new Set();
@@ -1814,7 +1838,7 @@ function openItem(id, paneId, focusPerk) {
   d.querySelectorAll('#dRevert,[data-revert]').forEach(b => b.onclick = () => { delete S.edits[it.id]; it.tag = effTag(it); it.notes = effNotes(it); saveEdit(it.id); afterEdit(); openItem(id, paneId); });
   $('#dClose').onclick = closeDrawer;
   // socket clicks -> detail panel
-  d.querySelectorAll('[data-pk],[data-setp]').forEach(b => b.onclick = () => showPerk(b));
+  d.querySelectorAll('[data-pk],[data-setp]').forEach(b => { kb(b); b.onclick = () => showPerk(b); });
   d.addEventListener('click', e => { if (e.target.closest('[data-open-ratings]')) openRatings(); });
   bindTriage(it);
   // after a Bungie action: redraw this panel and whatever view is behind it
@@ -1944,7 +1968,8 @@ function renderCompare() {
   const v = $('#compare');
   const items = CMP.ids.map(id => S.byId.get(id)).filter(Boolean);
   if (!items.length) {
-    v.innerHTML = `<div class="band"><div class="eyebrow">Compare</div><h1>Nothing to compare yet</h1><p>Open any item, pick identifiers under <b>Find &amp; compare similar</b> (type, archetype, element, perks…) and press <b>Compare</b>, or use <b>Add this item to compare</b> on up to ${CMP_MAX} items.</p></div>`;
+    v.innerHTML = `<div class="band"><div class="eyebrow">Compare</div><h1>Nothing to compare yet</h1><p>Open any item, pick identifiers under <b>Find &amp; compare similar</b> (type, archetype, element, perks…) and press <b>Compare</b>, or use <b>Add this item to compare</b> on up to ${CMP_MAX} items.</p><div class="band-actions"><button class="btn primary" id="cmpStart">${S.items.length ? 'Pick an item in your vault' : 'Load your vault'}</button></div></div>`;
+    $('#cmpStart').onclick = () => S.items.length ? setView('vault') : openLoad();
     return;
   }
   // optional column sort by a stat row
@@ -2042,6 +2067,7 @@ function renderCompare() {
   v.querySelectorAll('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); CMP.ids = CMP.ids.filter(x => x !== b.dataset.rm); saveCmp(); renderCompare(); });
   v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openItem(b.dataset.open, null));
   v.querySelectorAll('[data-stat]').forEach(b => b.onclick = () => { const k = b.dataset.stat; CMP.sort = CMP.sort?.[0] === k ? (CMP.sort[1] > 0 ? [k, -1] : null) : [k, lowerBetter.has(k) ? -1 : 1]; saveCmp(); renderCompare(); });
+  v.querySelectorAll('[data-pk]').forEach(kb);
   v.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { modal(`<div class="pdet" style="margin:0">${infoHtml(b.dataset.pk, { ph: b.dataset.ph, sq: !b.querySelector('.ic:not(.sq)'), ikind: kind })}</div><div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>`); });
   $('#cmpDiff').onchange = e => { CMP.diff = e.target.checked; saveCmp(); renderCompare(); };
   $('#cmpClear').onclick = () => { CMP.ids = []; CMP.label = ''; CMP.q = ''; CMP.total = 0; saveCmp(); renderCompare(); };
@@ -2245,7 +2271,7 @@ async function xferReceive(code) {
   };
 }
 
-function closeDrawer() { const dr = $('#drawer'); if (dr.classList.contains('open') && !isMobile() && motionOK()) { dr.classList.add('closing'); setTimeout(() => dr.classList.remove('closing'), 230); } dr.classList.remove('open'); $('#scrim').classList.remove('open'); if (drawerItem) { drawerItem = null; if (VIEW === 'clean') renderClean(); else if (VIEW === 'compare') renderCompare(); else if (VIEW !== 'builds') refreshBodies(); } syncCompact(); }
+function closeDrawer() { const dr = $('#drawer'); const back = KEYNAV && drawerItem?.id; if (dr.classList.contains('open') && !isMobile() && motionOK()) { dr.classList.add('closing'); setTimeout(() => dr.classList.remove('closing'), 230); } dr.classList.remove('open'); $('#scrim').classList.remove('open'); if (drawerItem) { drawerItem = null; if (VIEW === 'clean') renderClean(); else if (VIEW === 'compare') renderCompare(); else if (VIEW !== 'builds') refreshBodies(); } if (back) focusItem(back); syncCompact(); }
 $('#scrim').onclick = closeDrawer;
 // in-game style tooltip on item rows (desktop pointer only)
 (() => {
@@ -2295,8 +2321,9 @@ async function copyDimQuery(p) {
 }
 
 // ---------- modal / help ----------
-function modal(html) { $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box'); $('#modalBox').innerHTML = html; $('#modal').classList.add('open'); $('#modalBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
-function closeModal() { $('#modal').classList.remove('open'); }
+function modal(html) { $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box'); if (!$('#modal').classList.contains('open')) MBACK = document.activeElement;
+  $('#modalBox').innerHTML = html; $('#modal').classList.add('open'); $('#modalBox').setAttribute('aria-label', $('#modalBox').querySelector('h2,h3')?.textContent || 'Details'); if (KEYNAV) $('#modalBox').focus({ preventScroll: true }); $('#modalBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
+function closeModal() { const was = $('#modal').classList.contains('open'); $('#modal').classList.remove('open'); if (was && KEYNAV && MBACK) (MBACK.isConnected ? MBACK : MBACK.id ? document.getElementById(MBACK.id) : null)?.focus(); MBACK = null; }
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 // About & privacy (GHOST_PLAN A7): Bungie notice, credits, what is stored where, and "Delete my data"
 function openAbout() {
@@ -3023,24 +3050,25 @@ function renderBuilds() {
   const roleHtml = IX?.ph ? `<section class="bsec" id="bRole"><h2 class="bh">Purpose</h2><div class="seg broles" role="group" aria-label="What this build is for">${[{ id: '', l: 'General' }, ...IX.ph.purposes].map(p => `<button data-role="${esc(p.id)}" class="${p.id === (b.role || '') ? 'on' : ''}" aria-pressed="${p.id === (b.role || '')}">${esc(p.l)}</button>`).join('')}</div><p class="snote">${esc(role ? role.d : 'Suggestions rank strong all-round pieces first. Choose what the build is for to rank them for that job.')}</p>${IX.ph.fights?.sizes ? `<div class="bteam"><span class="blab" id="bTeamL">Team</span><div class="seg bsizes" role="group" aria-labelledby="bTeamL">${IX.ph.fights.sizes.map(z => `<button data-size="${esc(z.id)}" class="${z.id === (b.size || '') ? 'on' : ''}" aria-pressed="${z.id === (b.size || '')}">${esc(z.l)}</button>`).join('')}</div></div>` : ''}${fightHtml}${jobsHtml}</section>` : '';
   v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1><span id="bName" class="bname" tabindex="0" title="Rename">${esc(b.name)}</span></h1><p class="sum"><b style="color:${EL_COL[b.el]}">${esc(subName)}</b> · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · <button class="linkbtn" id="bJump">${nLinks} interaction${nLinks === 1 ? '' : 's'}</button> · ${st.total} stat total</p></div>
       <div class="band-actions"><button class="btn" id="bBack">← Loadouts</button><button class="btn primary" id="bSynBtn" aria-expanded="${SYNOPEN}">Synergies</button>${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
+    <nav class="bjump" aria-label="Build sections">${[[IX?.ph && 'bRole', 'Purpose'], ['bSub', 'Subclass'], ['bWep', 'Weapons'], ['bArm', 'Armor'], ['bArtSec', 'Artifact'], ['bNoteSec', 'Notes'], ['bStats', 'Stats']].filter(x => x[0]).map(([k, l]) => `<button type="button" data-jump="${k}">${l}</button>`).join('')}</nav>
     <div class="bld-body"><div class="bld-main">
       ${preUsed(b) ? '' : premadeBar(b)}
       ${roleHtml}
       ${fillBar(b)}
-      <section class="bsec"><h2 class="bh">Subclass</h2>${subHtml}</section>
-      <section class="bsec"><h2 class="bh">Weapons</h2><div class="bcards">${Core.W_SLOTS.map(s => itemCard('w', s)).join('')}</div></section>
-      <section class="bsec"><div class="bh-row"><h2 class="bh">Armor &amp; mods</h2><button class="btn" id="bOpt" title="Pick stat targets; Ghost finds the armor, stat mods and tuning that reach them.">Find armor for target stats</button></div><div class="bcards">${Core.A_SLOTS.map(s => itemCard('a', s)).join('')}</div></section>
+      <section class="bsec" id="bSub"><h2 class="bh">Subclass</h2>${subHtml}</section>
+      <section class="bsec" id="bWep"><h2 class="bh">Weapons</h2><div class="bcards">${Core.W_SLOTS.map(s => itemCard('w', s)).join('')}</div></section>
+      <section class="bsec" id="bArm"><div class="bh-row"><h2 class="bh">Armor &amp; mods</h2><button class="btn" id="bOpt" title="Pick stat targets; Ghost finds the armor, stat mods and tuning that reach them.">Find armor for target stats</button></div><div class="bcards">${Core.A_SLOTS.map(s => itemCard('a', s)).join('')}</div></section>
       ${setHtml}
-      <section class="bsec"><h2 class="bh">Artifact <small>${Core.artOf(b, D) ? `${(b.art || []).length}/${Core.ART_MAX} perks` : ''}</small></h2>${artHtml}</section>
+      <section class="bsec" id="bArtSec"><h2 class="bh">Artifact <small>${Core.artOf(b, D) ? `${(b.art || []).length}/${Core.ART_MAX} perks` : ''}</small></h2>${artHtml}</section>
       <section class="bsec" id="bNoteSec"><h2 class="bh">Notes</h2>${tipsHtml(Core.buildTips(pieces, syn, IX, D, b.role, b.size || ''))}<textarea class="notes" id="bNotes" maxlength="1024" aria-label="Your own notes" placeholder="Your own notes: how to play it, what to swap…">${esc(b.notes)}</textarea></section>
     </div><aside class="bld-side">
-      <section class="bsec"><h2 class="bh">Stats <small>${st.total} total</small></h2>${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Click or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
+      <section class="bsec" id="bStats"><h2 class="bh">Stats <small>${st.total} total</small></h2>${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Click or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
     </aside></div>
     <aside class="syndr${SYNOPEN ? ' open' : ''}" id="bSynD" aria-label="Synergies" style="--ec:${EL_COL[b.el] || 'var(--accent)'}"><div class="syndr-h"><b>Synergies</b><small>${esc(b.name)}</small><button class="btn" id="bSynX">Close</button></div>
       <section class="bsec syn" id="bSyn"><h2 class="bh">Interactions <small>${nLinks}</small></h2>${synHtml}</section>
       <section class="bsec" id="bDR"><h2 class="bh">Damage resistance</h2>${drHtml}<p class="snote">From Clarity / Data Compendium numbers on each reviewed piece. Different sources stack multiplicatively (two 15% sources = 27.75%); a source counts once. The “Resist x1–x4” buff is the exception: however many pieces grant it, only the highest counts.</p></section>
     </aside>`;
-  bindBuildList(v); bindBuild(v, b, pieces, syn);
+  bindBuildList(v); bindBuild(v, b, pieces, syn); bindJump(v);
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
   const fb = v.querySelector('#bFill'); if (fb) fb.onclick = () => openFill(b);
   const pb = v.querySelector('#bPrem'); if (pb) pb.onclick = () => openPremades(b);
@@ -3051,6 +3079,20 @@ function renderBuilds() {
 // The search runs in small steps so the page stays responsive, and stops when the sheet closes. Nothing in the build
 // changes until "Use these picks"; the bar then offers Undo until the build is edited again.
 let FILLED = null, FILLRUN = null, PREUNDO = null;
+// phones: the pinned row that jumps between a build's sections and marks the one on screen
+function bindJump(v) {
+  const nav = v.querySelector('.bjump'); if (!nav) return;
+  const bs = [...nav.querySelectorAll('[data-jump]')], to = b => v.querySelector('#' + b.dataset.jump);
+  const mark = () => {
+    if (!nav.isConnected || !nav.offsetHeight) return;
+    const line = nav.getBoundingClientRect().bottom + 24, end = v.scrollTop + v.clientHeight >= v.scrollHeight - 2;
+    const on = end ? bs[bs.length - 1] : bs.filter(b => to(b).getBoundingClientRect().top <= line).pop();
+    for (const b of bs) { if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+    if (on) { const l = on.offsetLeft - 16, r = on.offsetLeft + on.offsetWidth + 16 - nav.clientWidth; if (nav.scrollLeft > l) nav.scrollLeft = l; else if (nav.scrollLeft < r) nav.scrollLeft = r; }
+  };
+  for (const b of bs) b.onclick = () => to(b).scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' });
+  let raf = 0; v.onscroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark(); }); }; mark();
+}
 // premade builds: chosen for the class and subclass picked in the build; Ghost adds what the vault has, the rest stays open
 const PRE_KEYS = ['cls', 'el', 'name', 'role', 'size', 'pre', 'sub', 'w', 'a', 'mods', 'artA', 'art'];
 const prePart = b => Object.fromEntries(PRE_KEYS.map(k => [k, structuredClone(b[k])]));
@@ -3063,6 +3105,8 @@ const preUsed = b => !!(Object.values(b.sub).some(x => Array.isArray(x) ? x.leng
 function premadeBar(b) {
   const list = premadesFor(b); if (!list.length) return '';
   const p = list.find(x => x.id === b.pre);
+  // a finished build has no use for a starting point
+  if (!p && S.items.length && (fillSame(b) || !Core.fillOpen(b, D).some(k => k !== 'mods' && k !== 'art'))) return '';
   if (!p) return `<div class="bfill bprem"><span><b>Start from a premade build</b><small>Pick a class and subclass, then a build. Ghost adds ${S.items.length ? 'the pieces you own' : 'the subclass, mods and artifact'} and leaves the rest open for you.</small></span><button class="btn" id="bPrem">Choose a premade</button></div>`;
   const open = Core.premadePieces(p, new Map()).filter(x => !b[x.g]?.[x.s]);
   const undo = PREUNDO?.id === b.id && JSON.stringify(prePart(b)) === PREUNDO.after;
@@ -4425,7 +4469,7 @@ function cleanTile(it, g, i) {
   const stats = kind === 'armor' ? `<div class="stats">${Core.STAT_ORDER.filter(k => k in it.stats).map(k => `<span>${k} <b>${it.stats[k]}</b></span>`).join('')}${'Total' in it.stats ? `<span>Total <b>${it.stats.Total}</b></span>` : ''}</div>` : '';
   const slam = CL.slam === it.id && motionOK(); if (slam) CL.slam = null;
   return `<div class="tile ${d}" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}"><span class="stamp${slam ? ' slam' : ''}">${{ favorite: 'FAVORITE', keep: 'KEEP', infuse: 'INFUSE' }[d] || 'TRASH'}</span>
-    <div class="tile-h">${itemIcon(it, 44)}<span class="tn">${esc(it.name)}${it.isNew ? ' <span class="newb">New</span>' : ''}<br><span class="rank">#${i + 1}</span></span><span class="rv"${r === 'rating' ? rbdAttr(it) : ''}>${rv === -Infinity ? '–' : rv}</span></div>
+    <div class="tile-h">${itemIcon(it, 44)}<span class="tn"><span ${KB}>${esc(it.name)}</span>${it.isNew ? ' <span class="newb">New</span>' : ''}<br><span class="rank">#${i + 1}</span></span><span class="rv"${r === 'rating' ? rbdAttr(it) : ''}>${rv === -Infinity ? '–' : rv}</span></div>
     <div class="tile-b">
       <div class="sub">${it.element ? `<span class="cfield">${elIcon(it.element)}${esc(it.element)}</span>` : ''}${it.tier != null ? `<span>Tier ${it.tier}</span>` : ''}${it.power != null ? `<span>${ICO.power} ${it.power}</span>` : ''}${it.tag ? `<span>${TAG_ICON[it.tag] || ''} ${esc(TAG_LABEL[it.tag] || it.tag)}</span>` : ''}${it.locked ? `<span title="Locked in game">${ICO.lock}</span>` : ''}${Core.anyBreaker(it) ? breakerChips(it) : ''}</div>
       ${sk}${stats}${it.notes ? `<div class="note">${esc(it.notes)}</div>` : ''}
@@ -4433,6 +4477,18 @@ function cleanTile(it, g, i) {
     <div class="tile-f"><button class="dec favorite${d === 'favorite' ? ' on' : ''}" data-dec="favorite" title="Keep and tag favorite in DIM">Favorite</button><button class="dec keep${d === 'keep' ? ' on' : ''}" data-dec="keep">Keep</button><button class="dec infuse${d === 'infuse' ? ' on' : ''}" data-dec="infuse" title="Keep in the vault as infusion fuel">Infuse</button><button class="dec trash${d === 'trash' ? ' on' : ''}" data-dec="trash">Trash</button>
       <span class="sugg">${CL.dec[it.id] ? 'Your choice' : prot ? 'Protected' : 'Suggested'}</span></div>
   </div>`;
+}
+// nothing to review: say which rule or setting is the reason
+function cleanWhy(G) {
+  if (G.groups.length || !S.items.length) return '';
+  const st = CL.setup, num = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const box = (h, t, all) => `<div class="cl-why" role="status"><b>${h}</b><span>${t}</span>${all ? '<button class="btn" id="clAll">Show the groups anyway</button>' : ''}</div>`;
+  if (!G.total) return box('No items to sort', st.filter.trim() ? 'Nothing matches your search under “Only items matching”.' : `Your vault has no ${st.kind === 'weapon' ? 'weapons' : 'armor'}.`);
+  if (st.onlyNew && !G.all.some(g => g.hasNew)) return box('No new items', 'You’ve ticked “Only groups with new items”, and nothing is new since your last vault load.');
+  const big = G.all.filter(g => g.items.filter(i => i.tag !== 'infuse').length > st.keep), its = big.flatMap(g => g.items.filter(i => i.tag !== 'infuse'));
+  if (!big.length) return box('Nothing to trash', `No group has more than ${num(st.keep, 'item', 'items')} to choose from. Keep fewer per group, or group by fewer things.`, st.onlyNeeded);
+  const why = [st.protectTags && [its.filter(i => i.tag === 'favorite' || i.tag === 'keep').length, 'tagged favorite or keep'], st.protectLocked && [its.filter(i => i.locked).length, 'locked'], st.protectCrafted && [its.filter(i => i.crafted).length, 'crafted']].filter(x => x && x[0]);
+  return box('Your rules protect everything', `Of the ${its.length} items you could thin out, ${why.map(([n, l]) => `${n === its.length ? 'all' : n} ${n === 1 ? 'is' : 'are'} ${l}`).join(' and ')}. Untick a rule above to include them.`, st.onlyNeeded);
 }
 function renderCleanSetup(v) {
   const st = CL.setup, kind = st.kind;
@@ -4454,6 +4510,7 @@ function renderCleanSetup(v) {
         <label class="check${st.onlyNew ? ' on' : ''}"><input type="checkbox" data-opt="onlyNew" ${st.onlyNew ? 'checked' : ''} ${S.newCount ? '' : 'disabled'}> Only groups with new items <span class="cknote">${S.newCount ? `${S.newCount} new${S.newAt ? ' since ' + esc(new Date(S.newAt).toLocaleDateString()) : ''}` : 'none yet: new drops show up after your next vault load'}</span></label>
         <label class="check${st.onlyNeeded ? ' on' : ''}"><input type="checkbox" data-opt="onlyNeeded" ${st.onlyNeeded ? 'checked' : ''}> Skip groups where nothing would be trashed</label></div></section>
       <section class="vsec"><div class="vlabel">Only items matching</div><div class="vbody"><input class="qin" id="clFilter" spellcheck="false" placeholder="optional search, e.g. -is:crafted season:<20" value="${esc(st.filter)}">${st.filter.trim() ? queryIssueHtml(Core.parseQuery(st.filter)) : ''}</div></section>
+      ${cleanWhy(G)}
       <div class="setup-foot"><span class="stat-pill">${G.total} ${kind === 'weapon' ? 'weapons' : 'armor pieces'} → <b>${G.groups.length}</b> groups to review (${G.all.length} groups in all)${Object.keys(CL.dec).length ? ` · ${Object.keys(CL.dec).length} choices saved` : ''}</span>
         <span class="grow"></span>${Object.keys(CL.dec).length ? '<button class="btn" id="clClear">Clear my choices</button>' : ''}<button class="btn primary" id="clStart" ${G.groups.length ? '' : 'disabled'}>Start reviewing →</button></div>
     </div>`;
@@ -4465,6 +4522,7 @@ function renderCleanSetup(v) {
   attachSuggest($('#clFilter'));
   v.querySelectorAll('.qissue [data-fix]').forEach(b => b.onclick = () => { st.filter = replaceTerm(st.filter, b.dataset.term, b.dataset.fix); saveClean(); renderClean(); });
   let ft; $('#clFilter').oninput = e => { clearTimeout(ft); ft = setTimeout(() => { st.filter = e.target.value; saveClean(); const pos = e.target.selectionStart; renderClean(); const n = $('#clFilter'); n.focus(); n.setSelectionRange(pos, pos); }, 350); };
+  const ca = $('#clAll'); if (ca) ca.onclick = () => { st.onlyNeeded = false; saveClean(); renderClean(); };
   $('#clStart').onclick = () => { CL.step = 'groups'; CL.gi = 0; saveClean(); renderClean(); };
   const cc = $('#clClear'); if (cc) cc.onclick = () => { CL.dec = {}; saveClean(); renderClean(); toast('Cleared your favorite / keep / infuse / trash choices.'); };
 }
@@ -4561,6 +4619,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 matchMedia('(max-width: 760px)').addEventListener?.('change', () => { if (VIEW === 'vault') renderPanes(); else setView(VIEW); });
 
 renderAll();
+$('#boot')?.remove(); // the page is drawn long before this script has arrived on a slow connection; from here buttons work
 const XFER_IN = /^#xfer=[A-Za-z0-9_-]{2,}$/.test(location.hash) ? location.hash.slice(6) : null;
 if (location.hash.startsWith('#xfer=')) { try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
 loadAll().then(bungieReturn).then(() => XFER_IN && xferReceive(XFER_IN)).finally(renderBungieBtn);

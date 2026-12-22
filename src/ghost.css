@@ -585,7 +585,8 @@ a{color:var(--light)}
 .pg-h{font:600 9.5px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
 .sk.stk{flex-direction:column;align-items:center;gap:4px;padding:0;border-radius:0;text-align:center;min-width:0;max-width:100%}
 .sk.stk .ic{width:38px;height:38px}
-.sk.stk .nm2{font-size:11px;line-height:1.15;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* the name shrinks until its longest word (--lw em wide) fits the column, so a word never breaks */
+.sk.stk .nm2{--nf:11px;font-size:max(7px,min(var(--nf),calc((100cqi/var(--n,5) - 9px)/var(--lw,5))));line-height:1.15;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pg-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
 .pg-opts .sk{padding:0}
 .pg-opts .ic,.pg-mods .ic{width:22px;height:22px}
@@ -601,13 +602,27 @@ a{color:var(--light)}
 @container (max-width:340px){
   .pg-h{font-size:8px;letter-spacing:.03em}
   .sk.stk .ic{width:30px;height:30px}
-  .sk.stk .nm2{font-size:9.5px}
+  .sk.stk .nm2{--nf:9.5px}
   .pg-col{padding:5px 1px 7px;gap:5px}
 }
-@media (max-width:760px){.sk.stk .ic{width:34px;height:34px}.sk.stk .nm2{font-size:10.5px}.pg-col{padding:6px 2px 8px}.pg-h{font-size:9px;letter-spacing:.08em}}
+@media (max-width:760px){.sk.stk .ic{width:34px;height:34px}.sk.stk .nm2{--nf:10.5px}.pg-col{padding:6px 2px 8px}.pg-h{font-size:9px;letter-spacing:.08em}}
 
 /* bundled item icon (artifact build) */
 .itm .ispr{position:absolute;inset:0;background-repeat:no-repeat;display:block}
+
+/* read by screen readers only */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#drawer:focus,#modalBox:focus{outline:0}
+/* shown while the page's script is still on its way (slow connections); a fast load never gets to see it */
+#boot{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:14px;align-items:center;width:min(360px,calc(100vw - 32px));padding:16px 18px;background:var(--bg2);border:1px solid var(--line2);color:var(--text);opacity:0;animation:bootIn .2s .7s forwards}
+#boot span{display:grid;gap:3px}#boot small{color:var(--dim);font-size:13px;line-height:1.45}
+#boot i{flex:none;width:22px;height:22px;border:2px solid var(--line2);border-top-color:var(--light);border-radius:50%;animation:bootTurn 1s linear infinite}
+@keyframes bootIn{to{opacity:1}}@keyframes bootTurn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#boot{opacity:1;animation:none}#boot i{animation:none}}
+.cl-why{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:18px 0;padding:14px 16px;background:var(--bg2);border:1px solid var(--line2)}
+.cl-why b{flex:1 0 100%;color:var(--text)}.cl-why span{flex:1 1 320px;color:var(--dim);font-size:13.5px;line-height:1.5}
+#compare .band-actions{margin-top:16px}
+.bjump{display:none}
 
 /* ---------- Builds (build maker) ---------- */
 #builds .band,#builds .band.slim{--art:url("art/bg-compare.webp");min-height:0;padding-bottom:0}
@@ -759,6 +774,11 @@ a{color:var(--light)}
   .blist{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:12px 16px}
   .blist .tab{flex:none}
   .bld-body{grid-template-columns:minmax(0,1fr);padding:12px 16px 40px;gap:12px}
+  .bjump{position:sticky;top:0;z-index:4;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .bjump::-webkit-scrollbar{display:none}
+  .bjump button{flex:none;min-height:44px;padding:0 10px;background:none;border:0;color:var(--dim);font:600 13.5px var(--ui);cursor:pointer}
+  .bjump button[aria-current]{color:var(--text);box-shadow:inset 0 -2px 0 var(--light)}
+  .bld-main .bsec,#bStats{scroll-margin-top:56px}
   .bld-side{position:static}
   .broles,.bsizes{display:flex}.broles button,.bsizes button{flex:1 1 30%}
   .bclass .seg{width:100%}.bclass .seg button{flex:1}
