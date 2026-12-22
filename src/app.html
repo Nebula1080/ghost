@@ -2360,6 +2360,7 @@ function openHelp() {
 // Exotics, Weapon perks (legendary, origin and exotic perks apart; a perk opens the weapons that can roll it),
 // Armor & mods, Artifact. Pieces of other classes never show (the class is chosen first).
 const SV = { cls: 'warlock', el: 'solar', sel: null, q: '', tab: 'kit', kw: null, role: 'make', kwf: [], own: false, more: {}, wf: { own: false, craft: false, ammo: 0, el: false, old: false } };
+const SV_SHORT = { wp: 'Perks', arm: 'Armor' };   // phone tab names, so all six fit
 const SV_TABS = [['kit', 'Kit'], ['kw', 'Keywords'], ['ex', 'Exotics'], ['wp', 'Weapon perks'], ['arm', 'Armor & mods'], ['art', 'Artifact']];
 try { const v = JSON.parse(localStorage.getItem('vs:subv') || 'null'); if (v) Object.assign(SV, { cls: ["warlock", "titan", "hunter"].includes(v.cls) ? v.cls : SV.cls, el: ["solar", "arc", "void", "stasis", "strand", "prism"].includes(v.el) ? v.el : SV.el, tab: SV_TABS.some(t => t[0] === v.tab) ? v.tab : 'kit' }); } catch {}
 const SV_ELS = [['solar', 'Solar'], ['arc', 'Arc'], ['void', 'Void'], ['stasis', 'Stasis'], ['strand', 'Strand'], ['prism', 'Prismatic']];
@@ -2426,22 +2427,24 @@ function renderSub() {
   const kitN = SV_SECS.reduce((n, [k]) => n + (sc?.s?.[k] || []).length, 0);
   const cnt = { kit: kitN, kw: X ? Object.keys(X.idx.terms).length : 0 };
   if (X) for (const [tab, srcs] of Object.entries(SV_TABSRC)) cnt[tab] = Object.values(X.idx.pieces).filter(p => srcs.some(s => s[0] === p.src)).length;
-  const tabs = (X ? SV_TABS : SV_TABS.slice(0, 1)).map(([k, l]) => `<button class="sx-tab${SV.tab === k ? ' on' : ''}" data-svtab="${k}" role="tab" aria-selected="${SV.tab === k}">${esc(l)}<i>${cnt[k] || ''}</i></button>`).join('');
+  const tabs = (X ? SV_TABS : SV_TABS.slice(0, 1)).map(([k, l]) => `<button class="sx-tab${SV.tab === k ? ' on' : ''}" data-svtab="${k}" role="tab" aria-selected="${SV.tab === k}" aria-label="${esc(l)}">${SV_SHORT[k] ? `<span class="lfull">${esc(l)}</span><span class="lshort">${SV_SHORT[k]}</span>` : esc(l)}<i>${cnt[k] || ''}</i></button>`).join('');
   const ph = { kit: 'Search abilities, aspects and fragments', kw: 'Search keywords and pieces', ex: 'Search exotics', wp: 'Search weapon perks', arm: 'Search mods and set bonuses', art: 'Search artifact perks' }[SV.tab];
   v.innerHTML = `<div class="sv-head" style="--fx:${fc[0]}%;--fy:${fc[1]}%;--art:url('art/sub-${['warlock', 'titan', 'hunter'].includes(SV.cls) ? SV.cls : 'warlock'}-${['solar', 'arc', 'void', 'stasis', 'strand', 'prismatic'].includes(fileEl) ? fileEl : 'solar'}.webp')"><div class="svt"><h1 class="title lw">${esc(sc?.n || 'Subclasses')}</h1><p class="sum">${esc(SV.cls[0].toUpperCase() + SV.cls.slice(1))} · <b>${esc(svElName())}</b></p></div><div class="h">Subclasses</div>
       <div class="tabs">${[['warlock', 'Warlock'], ['titan', 'Titan'], ['hunter', 'Hunter']].filter(([c]) => D.sub[c]).map(([c, l]) => `<button class="tab${c === SV.cls ? ' on' : ''}" data-cls="${c}">${l}</button>`).join('')}</div>
       <input class="qin" id="svq" type="search" aria-label="${esc(ph)}" placeholder="${esc(ph)}…" value="${esc(SV.q)}" style="max-width:280px">
       <span class="grow"></span><span class="stat-pill">Bungie · Clarity · Data Compendium · light.gg links</span><button class="btn" id="svClose">Close</button></div>
-    <div class="sv-els"><div class="tabs">${SV_ELS.filter(([e]) => cdata[e]).map(([e, l]) => `<button class="tab${e === SV.el ? ' on' : ''}" data-el="${e}">${plugIcon(cdata[e].n, 'sq', cdata[e].i)}${esc(cdata[e].n)}</button>`).join('')}</div></div>
+    <div class="sv-els"><div class="tabs">${SV_ELS.filter(([e]) => cdata[e]).map(([e, l]) => `<button class="tab${e === SV.el ? ' on' : ''}" data-el="${e}" aria-label="${esc(cdata[e].n)}" title="${esc(cdata[e].n)}">${plugIcon(cdata[e].n, 'sq', cdata[e].i)}<span class="svn">${esc(cdata[e].n)}</span></button>`).join('')}</div></div>
     <nav class="sx-tabs" role="tablist" aria-label="Subclass index">${tabs}</nav>
     <div class="sv-body" id="svbody"></div>`;
   v.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { SV.cls = b.dataset.cls; SV.sel = null; SV.kw = null; SV.kwf = []; renderSub(); });
   v.querySelectorAll('[data-el]').forEach(b => b.onclick = () => { SV.el = b.dataset.el; SV.sel = null; SV.kw = null; SV.kwf = []; renderSub(); });
-  v.querySelectorAll('[data-svtab]').forEach(b => b.onclick = () => { SV.tab = b.dataset.svtab; SV.q = ''; renderSub(); v.scrollTop = 0; });
+  v.querySelectorAll('[data-svtab]').forEach(b => b.onclick = () => { SV.tab = b.dataset.svtab; SV.q = ''; const top = v.scrollTop; renderSub(); v.scrollTop = isMobile() ? Math.min(top, svPin()) : 0; });
   const qi = $('#svq'); let tq; qi.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { SV.q = qi.value; renderSubBody(); }, 200); };
   $('#svClose').onclick = () => setView('vault');
   renderSubBody();
 }
+// how far down the section tabs reach the top of the view (the art header has scrolled away)
+const svPin = () => [...$('#subv').children].slice(0, 2).reduce((n, e) => n + e.offsetHeight, 0);
 function renderSubBody() {
   const body = $('#svbody'); if (!body) return;
   if (SV.tab === 'kit' || !IX?.m) return renderKit(body);
@@ -2456,13 +2459,16 @@ function renderSubBody() {
 // a keyword chip: mark it and redraw only the results, so the keyword list stays where it was
 function svPickKw(t) {
   const body = $('#svbody'); SV.kw = t;
+  // phone: the list closes and the results start right below the pinned bar
+  if (isMobile()) { const v = $('#subv'); SV.kwOpen = false; if (SV.q) { SV.q = ''; $('#svq').value = ''; } renderSubBody(); v.scrollTop = Math.min(v.scrollTop, svPin()); $('#svKwPick')?.focus({ preventScroll: true }); return; }
   body.querySelectorAll('[data-kw]').forEach(b => { const on = b.dataset.kw === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const tmp = document.createElement('div'); tmp.innerHTML = svKwHtml(svIndex());
   const nm = tmp.querySelector('.sx-main'), om = body.querySelector('.sx-main'); if (!nm || !om) return renderSubBody();
   om.replaceWith(nm); svBindMain(nm);
 }
 function svBindMain(body) {
-  body.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { SV.role = b.dataset.role; renderSubBody(); });
+  const kp = body.querySelector('#svKwPick'); if (kp) kp.onclick = () => { SV.kwOpen = !SV.kwOpen; const v = $('#subv'), top = v.scrollTop; renderSubBody(); v.scrollTop = Math.min(top, svPin()); $('#svKwPick')?.focus({ preventScroll: true }); };
+  body.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { SV.role = b.dataset.role; const v = $('#subv'), top = v.scrollTop; if (isMobile()) SV.kwOpen = false; renderSubBody(); if (isMobile()) v.scrollTop = Math.min(top, svPin()); });
   body.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { SV.more[b.dataset.more] = !SV.more[b.dataset.more]; renderSubBody(); });
   body.querySelectorAll('[data-kwf]').forEach(b => b.onclick = () => { const t = b.dataset.kwf; SV.kwf = SV.kwf.includes(t) ? SV.kwf.filter(x => x !== t) : [...SV.kwf, t]; renderSubBody(); });
   body.querySelectorAll('[data-kwf-clear]').forEach(b => b.onclick = () => { SV.kwf = []; renderSubBody(); });
@@ -2517,12 +2523,14 @@ function svKwHtml(X) {
     const ids = tr[role].filter(id => X.idx.pieces[id] && (!SV.own || svOwnN(X.idx.pieces[id]) !== 0));
     const by = Core.IDX_SRC.map(([s, l]) => [s, l, ids.map(id => X.idx.pieces[id]).filter(p => p.src === s && svMatch(p)).sort((a, b) => a.n.localeCompare(b.n))]).filter(x => x[2].length);
     const n = by.reduce((a, x) => a + x[2].length, 0);
-    return `<section class="sx-col${SV.role === role ? ' on' : ''}"><div class="sx-colh"><h3>${SV_ROLE_H[role][0]}</h3><span>${n}</span></div><p class="sx-sub">${SV_ROLE_H[role][1]}</p>
+    return `<section class="sx-col${SV.role === role ? ' on' : ''}"><div class="sx-colh"><h3>${SV_ROLE_H[role][0]}</h3><span>${n}</span></div><p class="sx-sub">${SV_ROLE_H[role][1]}<span class="lshort"> · ${n}</span></p>
       ${by.map(([s, l, list]) => { const key = role + ':' + s; const open = SV.more[key] || list.length <= 5; return `<div class="sx-grp"><div class="sx-h s-${s}"><span>${esc(l)}</span><span>${list.length}</span></div>${(open ? list : list.slice(0, 4)).map(p => svRow(p, { only: [SV.kw], noTags: true })).join('')}${list.length > 5 ? `<button class="sx-more" data-more="${key}">${open ? 'Show fewer' : `Show all ${list.length}`}</button>` : ''}</div>`; }).join('') || '<div class="sx-none">Nothing here.</div>'}</section>`;
   };
-  return `<div class="sx-kw"><aside class="sx-aside">${chips}<label class="sx-ownl"><input type="checkbox" id="svOwn"${SV.own ? ' checked' : ''}> Only exotics and perks I own</label></aside>
+  const open = SV.kwOpen || !!q;
+  const seg = short => `<div class="sx-seg" role="tablist" aria-label="Role">${['make', 'pay', 'change'].map(r => `<button role="tab" data-role="${r}" class="${SV.role === r ? 'on' : ''}" aria-selected="${SV.role === r}">${short && r === 'pay' ? 'Pays off' : SV_ROLE_H[r][0].replace(' it', '')} <i>${tr[r].length}</i></button>`).join('')}</div>`;
+  return `<div class="sx-kw${open ? ' pick' : ''}"><div class="sx-kwbar"><button id="svKwPick" aria-expanded="${open}" aria-label="Keyword: ${esc(term.l || SV.kw)}. Choose another" style="--kc:${IX_EL(SV.kw) || 'var(--dim)'}"><i></i><b>${esc(term.l || SV.kw)}</b><span class="sx-chev" aria-hidden="true">${ICO.next}</span></button>${seg(true)}</div><aside class="sx-aside">${chips}<label class="sx-ownl"><input type="checkbox" id="svOwn"${SV.own ? ' checked' : ''}> Only exotics and perks I own</label></aside>
     <div class="sx-main"><div class="sx-term" style="--kc:${IX_EL(SV.kw) || 'var(--dim)'}"><h2>${esc(term.l || SV.kw)} <small>${esc(term.kind || '')}</small></h2>${term.def ? `<p>${esc(term.def)}</p>` : ''}</div>
-      <div class="sx-seg" role="tablist" aria-label="Role">${['make', 'pay', 'change'].map(r => `<button role="tab" data-role="${r}" class="${SV.role === r ? 'on' : ''}" aria-selected="${SV.role === r}">${SV_ROLE_H[r][0].replace(' it', '')} <i>${tr[r].length}</i></button>`).join('')}</div>
+      ${seg(false)}
       <div class="sx-cols">${col('make')}${col('pay')}${col('change')}</div></div></div>`;
 }
 function svListHtml(X, tab) {

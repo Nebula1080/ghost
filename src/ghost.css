@@ -1504,3 +1504,32 @@ button.pendlink{background:none;border:0;padding:0;font:inherit;color:inherit;cu
 .prefine button small{color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums}
 .prefine button:hover,.prefine button:focus-visible{border-color:var(--light);background:var(--raise)}
 @media (max-width:760px){.prefine button{min-height:44px;flex:none}.prefine .prg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}.prefine .prg::-webkit-scrollbar{display:none}.prefine .prl{flex:none}}
+/* Subclasses on phones (user feedback 2026-12-22): nothing is wider than the screen, so the page only scrolls up and down;
+   all six sections fit in the pinned tab bar; Keywords has one pinned bar (keyword + role) whose list opens on tap */
+.sx-kwbar{display:none}
+@media (max-width:760px){
+  #subv.open{overflow-x:hidden}
+  #subv .sv-body{align-items:stretch;min-height:calc(100% - 44px)}
+  .sv-body>*,.sv-head,.sv-els{min-width:0;max-width:100%}
+  #subv .sv-main{padding:10px 16px calc(82px + env(safe-area-inset-bottom))}
+  .sv-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.sv-tile{overflow-wrap:anywhere}
+  #subv .sv-head{min-height:0;align-content:flex-start;gap:10px;padding:14px 16px 10px}#subv #svClose{display:none}
+  .sv-head .svt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}#subv .sv-head .title{font-size:27px}.sv-head .sum{margin:0}
+  .sv-head .tabs{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sv-head .tab{justify-content:center;text-align:center}.sv-head .grow{display:none}
+  #subv .sv-els .tabs{display:flex;gap:6px;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .sv-els .tab{flex:1 1 44px;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 4px}.sv-els .tab.on{flex:1 0 auto;padding:0 12px}.sv-els .tab:not(.on) .svn{display:none}
+  .sx-tabs{padding:0 6px;gap:0}.sx-tab{flex:1 1 auto;padding:0 3px;font-size:13px}.sx-tab i{display:none}
+  .sx-kwbar{position:sticky;top:45px;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--bg);border-bottom:1px solid var(--line)}
+  .sx-kwbar>button{display:flex;align-items:center;gap:8px;min-width:0;min-height:46px;padding:0 10px 0 16px;background:none;border:0;color:var(--text);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+  .sx-kwbar>button>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--kc)}.sx-kwbar>button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sx-kwbar .sx-chev{transform:rotate(90deg);transition:transform .2s}.sx-kw.pick .sx-kwbar .sx-chev{transform:rotate(-90deg)}
+  .sx-kwbar .sx-seg{margin:0;border:0;border-left:1px solid var(--line);border-radius:0}.sx-kwbar .sx-seg i{display:none}.sx-kwbar .sx-seg button{flex:none;min-height:46px;padding:0 9px;font-size:12.5px;white-space:nowrap}
+  .sx-main .sx-seg,.sx-term h2,.sx-kw:not(.pick) .sx-aside,.sx-kw.pick .sx-main,.sx-intro{display:none}
+  .sx-aside{border-bottom:0;padding:2px 16px calc(82px + env(safe-area-inset-bottom))}.sx-aside .sx-chips{flex-wrap:wrap;overflow:visible;padding-right:0}.sx-aside .sx-chip{min-height:40px}
+  .sx-dd,.sx-hint,.sx-aside .sx-ownl{margin-right:0;padding-right:0}.sx-aside .sx-ownl{min-height:44px}
+  .sx-main,.sx-lists{padding:10px 16px calc(82px + env(safe-area-inset-bottom))}.sx-term{margin-bottom:4px}.sx-term p{margin:0}
+  .sx-filter:not(.wf){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+  .sx-filter .sx-ownl{order:-1;margin:0 6px 0 0;min-height:36px}.sx-list{margin-top:12px}
+  .sx-row{min-height:46px;margin:0;padding:4px 0}.sx-own{min-width:0}.sx-more{min-height:44px;margin-left:0}.sx-none{padding:8px 0}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.sx-kwbar .sx-chev{transition:none}}

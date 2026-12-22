@@ -101,8 +101,8 @@ async function walk(b, tag, vp, opt) {
   await click('nav.views [data-view=clean]'); await check(pg, tag + ' clean up setup');
   if (await click('#clStart:not([disabled])')) await check(pg, tag + ' clean up groups');
   await click('nav.views [data-view=compare]'); await check(pg, tag + ' compare');
-  await click('nav.views [data-view=subclasses]');
-  for (const t of await pg.$$eval('#subclasses [data-svt], #subclasses .svtabs button', x => x.map((e, i) => i))) { const bt = (await pg.$$('#subclasses [data-svt], #subclasses .svtabs button'))[t]; if (bt && await bt.isVisible()) { await bt.click(); await pg.waitForTimeout(400); await check(pg, tag + ' subclasses tab ' + (t + 1)); } }
+  await click('nav.views [data-view=subv]'); await pg.waitForTimeout(400);
+  for (const t of ['kit', 'kw', 'ex', 'wp', 'arm', 'art']) if (await click(`#subv [data-svtab=${t}]`)) { await pg.waitForTimeout(400); await check(pg, tag + ' subclasses ' + t); }
   await click('nav.views [data-view=builds]'); await check(pg, tag + ' builds list');
   await click('#bNew2'); await click('#builds [data-cls=titan]'); await click('#builds [data-el=solar]'); await check(pg, tag + ' new build');
   await click('#builds [data-sub=super]'); await check(pg, tag + ' super picker'); await pg.locator('#plist .prow').first().click(); await pg.waitForTimeout(300);
