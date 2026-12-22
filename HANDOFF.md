@@ -11,9 +11,6 @@ Updated 2026-12-22. `CLAUDE.md` describes how everything works; this file is onl
 ## How changes ship
 Own worktree and branch → `npm run gates` → pull request → green checks → squash merge → check the live page. Never edit the shared main checkout. The user's DIM exports are private and never committed.
 
-## Known
-- Clarity's Character Stats changed upstream (all six stat files, found 2026-12-22): `data/stats.json` still holds the older numbers until the next refresh.
-
 ## Open ideas (not approved; ask first)
 1. Data Lineage page (phase 2; owner-only, PC-only). Its data is built already.
 2. Subclasses phase 2: chain explorer and pinning cards to Builds.

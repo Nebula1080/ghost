@@ -285,10 +285,20 @@ t('character stats: per-point effects and ability cooldowns (Clarity Character S
   const sc = D.sub.warlock.solar; const g = sc.s.grenade.find(x => x.n === 'Solar Grenade');
   const b = { cls: 'warlock', el: 'solar', sub: { grenade: g.h, aspects: [], fragments: [] }, a: {}, w: {} };
   const c0 = C.abilityCooldown('grenade', g, 0, b, d), c70 = C.abilityCooldown('grenade', g, 70, b, d), c100 = C.abilityCooldown('grenade', g, 100, b, d);
-  assert.strictEqual(c0.base, 219.5); assert.deepStrictEqual(c0.applied, ['Warlock']); assert.strictEqual(c0.cd, 199.5, 'Warlock grenades recharge 10% faster');
+  assert.strictEqual(c0.base, 219.6); assert.deepStrictEqual(c0.applied, ['Warlock']); assert.strictEqual(c0.cd, 199.6, 'Warlock grenades recharge 10% faster');
   assert.ok(c70.cd < c0.cd / 2 && c100.cd < c70.cd && c100.cd > c70.cd * 0.85, 'most of the gain comes by 70');
-  const hb = { ...b, cls: 'hunter' }; assert.strictEqual(C.abilityCooldown('grenade', g, 0, hb, d).cd, 219.5, 'no Warlock bonus for a Hunter');
+  const hb = { ...b, cls: 'hunter' }; assert.strictEqual(C.abilityCooldown('grenade', g, 0, hb, d).cd, 219.6, 'no Warlock bonus for a Hunter');
   const sup = sc.s.super.find(x => x.n === 'Well of Radiance'); assert.strictEqual(C.abilityCooldown('super', sup, 0, b, d).cd, C.abilityCooldown('super', sup, 100, b, d).cd, 'Super cooldown does not scale with the stat');
+  // overrides: an exotic changes only its own abilities, any of its versions counts, and the last new cooldown wins
+  const dodge = D.sub.hunter.solar.s.classAbility.find(x => /Acrobat/.test(x.n)), h = { cls: 'hunter', el: 'solar', sub: { classAbility: dodge.h, aspects: [], fragments: [] }, a: {}, w: {} };
+  assert.strictEqual(C.abilityCooldown('classAbility', dodge, 0, h, d).cd, 56); const cr = C.abilityCooldown('classAbility', dodge, 0, { ...h, sub: { ...h.sub, aspects: [3066103997] } }, d); assert.strictEqual(cr.cd, 42); assert.deepStrictEqual(cr.applied, ['Crackshot - Solar Aspect']);
+  const bar = D.sub.titan.solar.s.classAbility.find(x => /Towering/.test(x.n)), ti = x => ({ cls: 'titan', el: 'solar', sub: { classAbility: bar.h, aspects: [], fragments: [] }, a: x ? { arms: { id: '1', hash: x, name: 'Arbor Warden' } } : {}, w: {} });
+  assert.deepStrictEqual(['', '523456396', '2445247031'].map(x => C.abilityCooldown('classAbility', bar, 0, ti(x), d).cd), [101.3, 70, 70]);
+  // every ability and Super Ghost offers has a cooldown, and every word in a tooltip has a value
+  const S = d.stats.stats, none = []; for (const c in D.sub) for (const e in D.sub[c]) for (const k of ['super', 'classAbility', 'melee', 'grenade']) for (const a of C.subList(D.sub[c][e], k)) if (!(C.abilityCooldown(k, a, 100, { cls: c, el: e, sub: {} }, d)?.cd > 0)) none.push(`${c} ${e} ${a.n}`);
+  assert.deepStrictEqual(none, []);
+  const fmt = new Set(['Time', 'Percent', 'HP', 'PercentPerSecond', 'Enhancement', 'Cooldown', 'AbilityName']);
+  for (const [k, s] of Object.entries(S)) for (const [, w] of (s.t.b + s.t.e).matchAll(/\{\{(\w+)/g)) assert.ok(fmt.has(w) || s.f[w] != null, `${k}: {{${w}}} has a value`);
 });
 t('artifact score: each perk scored against the build, best set fits the 7 slots', () => {
   const ix = { t: { weaken: { l: 'Weaken', kind: 'debuff', el: 'void' }, scorch: { l: 'Scorch', kind: 'debuff', el: 'solar' } },

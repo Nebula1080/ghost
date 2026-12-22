@@ -1911,12 +1911,11 @@ const Core = (() => {
     let base = rec ? rec[1] : fb ? fb[0] : null; if (base == null) return null;
     const act = activeHashes(b, defs); const sc = subOf(b, defs); const applied = [];
     let secs = base; const scal = [];
-    for (const [hash, name, req, co, sca] of st.ov || []) {
-      if (!act.has(hash)) continue;
-      const idx = req.flatMap((r, i) => (r === 0 || r === a.h || (r < 0 && -r === sc?.h)) ? [i] : []); if (!idx.length) continue;
+    for (const [hashes, name, rules] of st.ov || []) {
+      if (!hashes.some(h => act.has(h))) continue;
+      const on = rules.filter(([ab, sb, su]) => (!ab || ab === a.h) && (!sb || sb === sc?.h) && (!su || su === b?.sub?.super)); if (!on.length) continue;
       applied.push(name);
-      if (co != null) secs = co;
-      for (const i of idx) if (sca?.[i] != null) scal.push(sca[i]);
+      for (const r of on) { if (r[3] != null) secs = r[3]; if (r[4] != null) scal.push(r[4]); }
     }
     for (const x of scal) secs *= x;
     const curve = slot === 'super' ? 1 : (statAt(statName, v, defs)?.CooldownScalars ?? 1);

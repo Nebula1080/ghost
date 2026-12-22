@@ -111,9 +111,9 @@
       ],
       "refresh": "node tools/build-stats.mjs --refresh (pins the newest commit).",
       "snap": {
-        "commit": "911f3a74ab41",
-        "date": "2026-11-05",
-        "abilities": 125,
+        "commit": "38e4b040ec33",
+        "date": "2026-12-18",
+        "abilities": 128,
         "supers": 45
       }
     },
