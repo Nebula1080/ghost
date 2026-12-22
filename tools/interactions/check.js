@@ -96,7 +96,7 @@ function check(only) {
       for (const k of j.pieces || []) if ((j.helps || []).includes(k) || (j.light || []).includes(k)) err(w, k + ' is in pieces and also helps or light'); }
     for (const j of ph.checklist) for (const [k, v] of Object.entries(j.block || {})) for (const x of [k, ...v]) if (!known.has(x)) err('philosophy checklist ' + j.id, 'unknown piece in block: ' + x);
     // boss fight strengths: known pieces, three 0-3 values per range, and combos of the checklist
-    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (!q?.ty?.length && !q?.ammo && !q?.el?.length && !q?.perk) err(w, 'a weapon requirement needs ty, ammo, el or perk'); };
+    const req = (w, q) => { if (typeof q === 'string') { if (!known.has(q)) err(w, 'unknown piece ' + q); } else if (q?.mod) { if (!L.src['mod:' + q.mod]) err(w, 'unknown mod ' + q.mod); } else if (!q?.ty?.length && !q?.ammo && !q?.el?.length && !q?.perk) err(w, 'a weapon requirement needs ty, ammo, el or perk'); };
     const row3 = (w, a, hi) => { if (!Array.isArray(a) || a.length !== 3 || !a.every(v => typeof v === 'number' && v >= 0 && v <= hi)) err(w, 'needs three values from 0 to ' + hi); };
     for (const j of ph.checklist) for (const c of j.combos || []) for (const q of c) req('philosophy combo ' + j.id, q);
     const F = ph.fights; if (F.len.length !== 3) err('philosophy fights', 'needs three lengths');
@@ -111,6 +111,7 @@ function check(only) {
     if (!(F.move > 0 && F.move <= 1)) err('philosophy fight move', 'needs a default between 0 and 1');
     for (const q of F.needs || []) { req('philosophy fight needs', q.p); for (const x of q.any || []) if (typeof x === 'string') req('philosophy fight needs', x); else if (!x.perk || !known.has(flat(x.perk).replace(/[^a-z0-9]/g, ''))) err('philosophy fight needs ' + q.p, 'unknown perk'); if (!q.any?.length || !q.n) err('philosophy fight needs ' + q.p, 'needs any and a note'); }
     for (const t of F.team || []) { req('philosophy fight team', t.p); if (!t.n) err('philosophy fight team ' + t.p, 'needs a note'); }
+    for (const [k, v] of Object.entries(ph.artFit || {})) if (v.off) { if (!L.src['art:' + k]) err('philosophy artFit ' + k, 'unknown artifact perk'); for (const [r, x] of Object.entries(v.off)) if (!(r === '*' || ph.purposes.some(q => q.id === r)) || !x) err('philosophy artFit ' + k, 'off needs a purpose or * with a reason'); }
     for (const c of ph.clash || []) { req('philosophy clash', c.a); req('philosophy clash', c.b); if (!c.n) err('philosophy clash ' + c.a, 'needs a note'); }
     for (const [k, q] of Object.entries(ph.pieceNeeds)) { const w = 'philosophy pieceNeeds ' + k; if (!L.src['xa:' + k] && !L.src['xw:' + k]) err(w, 'unknown exotic');
       if (!q.sub?.length === !q.wty?.length) err(w, 'needs sub or wty'); for (const x of q.sub || []) if (![...abil].some(a => a.includes(flat(x).replace(/[^a-z0-9]/gi, '').toLowerCase()))) err(w, 'no subclass piece named ' + x); }

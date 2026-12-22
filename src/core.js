@@ -1476,7 +1476,8 @@ const Core = (() => {
   // exotics built around one ability or weapon type (ph.pieceNeeds): is it here, is there still room for it, and its name
   const meetsNeed = (q, pieces) => !q || pieces.some(p => q.sub ? p.g === 'subclass' && q.sub.some(x => norm(p.n).includes(norm(x))) : p.g === 'weapon' && p.it && q.wty.includes(p.it.type));
   const needFull = (q, pieces) => q.sub ? ['super', 'melee', 'grenade', 'classAbility'].every(s => pieces.some(p => p.slot === s)) : pieces.filter(p => p.g === 'weapon').length > 2;
-  const needText = q => (q.sub || q.wty.map(x => (/^[AEIOU]/.test(x) ? 'an ' : 'a ') + x)).join(' or ');
+  const needText = q => q.n || (q.sub || q.wty.map(x => (/^[AEIOU]/.test(x) ? 'an ' : 'a ') + x)).join(' or ');
+  const offNote = (af, role) => af?.off?.['*'] || af?.off?.[role] || '';
   // how an exotic holds up (ph.exotics): [{ k: 'fades' | 'holds' | 'swap' | 'cost', l: label, d: why }]
   function exoticLabels(n, ix) { const E = ix?.ph?.exotics, r = E?.pieces?.[norm(n)]; if (!r) return []; return Object.keys(E.kinds).filter(k => typeof r[k] === 'string').map(k => ({ k, l: E.kinds[k], d: r[k] })); }
   // { tier, base, role, note, off }: strength (0-10) and purpose bonus of one piece, before links. off = it does nothing here.
@@ -1490,6 +1491,8 @@ const Core = (() => {
       const m = modRule(pc.n, ix); if (!m) return r;
       r.base = (m.v[role] ?? m.v['']) * (m.x[Math.min(copies, m.x.length - 1)] ?? 1);
       if (copies && m.max && copies >= m.max) r.note = m.why;
+      // an artifact perk that already gives what this mod does (ph.clash)
+      const twin = (ph.clash || []).filter(c => c.b.mod === k).map(c => rest.find(p => isPiece(p, c.a))).find(Boolean); if (twin) { r.base *= 0.2; r.note = `${twin.n} already does this`; }
       if ((m.wel || m.ammo) && weps.length) {
         const sup = rest.find(p => p.slot === 'super')?.el || pc.subEl; const els = m.wel ? m.els.map(e => e === 'harmonic' ? sup : e) : null;
         if (!weps.some(it => wepFits(it, { el: els, ammo: m.ammo }))) { r.off = true; r.note = `no ${[els?.join(' or '), m.ammo === 'notprimary' ? 'special or heavy' : m.ammo].filter(Boolean).join(' ')} weapon in this build`; }
@@ -1520,7 +1523,7 @@ const Core = (() => {
       else if (need && !need.solo && !weps.some(it => wepFits(it, need))) { r.off = true; r.note = `needs a ${[need.el?.join(' or '), need.ty?.join(' or ') || 'weapon', need.fr ? '(micro-missile frame)' : ''].filter(Boolean).join(' ')}`; }
       // ph.artFit: worth more in a small team, for a purpose, with a piece or an Overload weapon; or only with one piece
       const af = ph.artFit?.[k]; if (af && !r.off) {
-        const has = q => rest.some(p => isPiece(p, q));
+        const has = q => rest.some(p => isPiece(p, q)), off = offNote(af, role); if (off) { r.off = true; r.note = off; }
         if (af.only && !af.only.some(has)) { r.base *= ph.idle; r.role = Math.min(0, r.role); r.note = af.n; }
         r.role += (af.size?.[size] || 0) + (af.role?.[role] ?? 0) + (af.with?.some(has) ? af.add : 0) + (af.brk && weps.some(it => new RegExp(af.brk === 'overload' ? 'overload|disruption' : af.brk, 'i').test(it.breaker || '')) ? af.add : 0);
       }
@@ -1557,7 +1560,7 @@ const Core = (() => {
         if (pc.g === 'weapon' && pc.it) {
           const x = ae?.xh?.get(String(pc.it.hash || ''));
           if ((j.wep || []).some(y => wepFits(pc.it, y)) || (j.mark && x?.[j.mark] === '✔')) w = 2; else if (j.mark && x?.[j.mark] === '▲') w = 1;
-        } else if (pc.g === 'mod') { if ((j.mods || []).includes(modRule(pc.n, ix)?.id) && mods < (j.modMax ?? 9)) { w = 1; mods++; } }
+        } else if (pc.g === 'mod') { if ((j.mods || []).includes(modRule(pc.n, ix)?.id) && mods < (j.modMax ?? 9)) { w = 1; mods++; } else if ((j.weakMods || []).includes(modRule(pc.n, ix)?.id)) { w = 1; minor++; } }
         else if (j.sup && pc.slot === 'super' && (ph.abilities[k]?.boss || 0) >= j.sup) w = 2;
         if (idle[i] && pc.g !== 'weapon') { if (w) by.push({ i, w }); return; }
         if ((j.pieces || []).includes(k) || (j.combos || []).some(c => c[0] === k && c.slice(1).every(q => pieces.some(p => isPiece(p, q))))) w = 2; else if ((j.helps || []).includes(k)) w = Math.max(w, 1);
@@ -1582,12 +1585,14 @@ const Core = (() => {
     for (const pc of pieces) { const q = needOf(pc); if (q && !meetsNeed(q, pieces) && needFull(q, pieces)) notes.push(`${pc.n} needs ${needText(q)} to do its job.`); }
     // pieces that work against each other (ph.clash)
     for (const c of ph.clash || []) if (pieces.some(p => isPiece(p, c.a)) && pieces.some(p => isPiece(p, c.b))) notes.push(c.n);
+    // artifact perks that do nothing, or nothing for this purpose (ph.artFit off)
+    for (const p of pieces) { const off = p.g === 'artifact' && offNote(ph.artFit?.[norm(p.n)], role); if (off) notes.push(`${p.n} ${off}.`); }
     const oh = orbHealer(pieces, ev);
     if (oh) for (const n of new Set(pieces.filter(p => p.g === 'mod' && modRule(p.n, ix)?.orbheal).map(p => p.n))) notes.push(`${n} adds little here: ${oh.n} already heals you when you pick up Orbs.`);
     return { jobs, notes };
   }
   // a piece named in philosophy.json: its normalized name, or { ty, ammo, el, fr } for any such weapon
-  const isPiece = (p, q) => typeof q === 'string' ? p.g !== 'mod' && norm(p.n) === q : q.perk ? hasPerk(p, q.perk) : p.g === 'weapon' && !!p.it && wepFits(p.it, q);
+  const isPiece = (p, q) => typeof q === 'string' ? p.g !== 'mod' && norm(p.n) === q : q.mod ? p.g === 'mod' && norm(p.n) === q.mod : q.perk ? hasPerk(p, q.perk) : p.g === 'weapon' && !!p.it && wepFits(p.it, q);
   // a weapon whose selected perks include this one (Shoot to Loot, Burning Ambition)
   const hasPerk = (p, n) => p.g === 'weapon' && !!p.it && (p.it.perks || []).some(x => x.s !== false && norm(x.n) === norm(n));
   // ---------- which boss fights a build suits (ph.fights) ----------
