@@ -621,6 +621,31 @@ t('boss fights agree with the raid and dungeon guide picks', () => {
   assert.strictEqual(job([sl]).state, 'have'); assert.strictEqual(job([wep('Hc', 'Hand Cannon', 'Arc', 'primary')]).state, 'none');
 });
 
+t('job corrections: Super mods, small ammo help, any Solar knife, overlaps and dead artifact perks', () => {
+  const art = n => ({ g: 'artifact', slot: 'artifact', n }), mod = (n, slot = 'class') => ({ g: 'mod', slot, n }), sub = (slot, n) => ({ g: 'subclass', slot, n });
+  const jobs = (P, role = 'boss') => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, role), st = (P, id, role) => jobs(P, role).jobs.find(j => j.id === id).state, says = (P, re, role) => jobs(P, role).notes.some(x => re.test(x));
+  // two Dynamo cover Super generation; one helps; mods that wait for kills or only raise the stat never cover it alone
+  assert.strictEqual(st([mod('Dynamo')], 'supergen'), 'light'); assert.strictEqual(st([mod('Dynamo'), mod('Dynamo')], 'supergen'), 'have');
+  assert.strictEqual(st([mod('Super Font', 'legs'), mod('Super Font', 'legs'), mod('Hands-On', 'head'), mod('Ashes to Assets', 'head')], 'supergen'), 'light');
+  assert.strictEqual(st([mod('Dynamo'), mod('Hands-On', 'head')], 'supergen'), 'have');
+  const d = C.modRule('Dynamo', PHX); assert.strictEqual(d.max, 2); assert.strictEqual(d.x[2], 0); assert.strictEqual(C.modRule('Hands-On', PHX).max, undefined);
+  // Gold from Lead is a small help
+  assert.strictEqual(st([art('Gold from Lead')], 'ammo', ''), 'light');
+  // Caliban's Hand takes any Solar knife, not another melee
+  const cal = m => [{ g: 'armor', slot: 'arms', n: "Caliban's Hand", it: { kind: 'armor', name: "Caliban's Hand", rarity: 'Exotic', perks: [], stats: {} } }, sub('super', 'Blade Barrage'), sub('melee', m), sub('grenade', 'Tripmine Grenade'), sub('classAbility', "Gambler's Dodge")];
+  for (const k of ['Knife Trick', 'Proximity Explosive Knife', 'Lightweight Knife', 'Weighted Throwing Knife']) assert.ok(!says(cal(k), /needs a Solar knife/), k);
+  assert.ok(says(cal('Snare Bomb'), /Hand needs a Solar knife to do its job/));
+  // effects that overlap
+  const vwc = art('Void Weapon Channeling'), surge = mod('Void Weapon Surge', 'legs');
+  assert.ok(says([vwc, surge], /don’t add up/)); assert.ok(!says([vwc, mod('Arc Weapon Surge', 'legs')], /don’t add up/)); assert.ok(!says([surge], /don’t add up/));
+  const vw = wep('V', 'Auto Rifle', 'Void', 'primary'); assert.ok(C.fitScore(surge, [vw, vwc], PHX, DP, 'boss').score < C.fitScore(surge, [vw], PHX, DP, 'boss').score);
+  assert.ok(says([{ g: 'armor', slot: 'set', n: 'Shock and Clear' }, sub('fragments', 'Spark of Ions')], /slot is free/));
+  for (const s of ['Needlestorm', 'Silkstrike', 'Bladefury']) assert.ok(says([art('Limit Break'), sub('super', s)], /critical health/), s); assert.ok(!says([art('Limit Break'), sub('super', 'Thundercrash')], /critical health/));
+  // perks that do nothing score nothing and say so
+  assert.ok(says([art('Creeping Chill')], /doesn’t work/, '')); assert.ok(says([art('Torch')], /nothing against bosses/)); assert.ok(!says([art('Torch')], /nothing against bosses/, 'clear'));
+  const stasis = [wep('S', 'Auto Rifle', 'Stasis', 'primary')]; assert.strictEqual(C.fitScore(art('Creeping Chill'), stasis, PHX, DP, '').score, 0); assert.strictEqual(C.fitScore(art('Torch'), stasis, PHX, DP, 'boss').score, 0);
+});
+
 t('boss fights and artifacts follow the damage meta: floor, boosts, warnings, openers, Super generation', () => {
   const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
   const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } }), art = n => ({ g: 'artifact', slot: 'artifact', n });
