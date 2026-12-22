@@ -88,8 +88,9 @@ function check(only) {
     const abil = new Set(Object.keys(L.src).filter(k => k.startsWith('sub:')).map(k => k.slice(4)));
     for (const [k, v] of Object.entries(ph.abilities)) { if (!abil.has(k)) err('philosophy ability ' + k, 'unknown subclass piece'); vals('philosophy ability ' + k, v); }
     const purposes = new Set(['', ...ph.purposes.map(p => p.id)]), known = new Set([...Object.keys(L.src).map(k => k.replace(/^[a-z]+:/, '')), ...Object.keys(readJson(path.join(DIR, '../aegis.json')).xa), ...readJson(path.join(DIR, '../aegis.json')).w.map(r => flat(r.n).replace(/[^a-z0-9]/g, ''))]), fam = new Set(ph.mods.map(m => m.id));
-    for (const j of ph.checklist) { const w = 'philosophy checklist ' + j.id;
-      if (!j.l || !j.d || !j.fix || !Array.isArray(j.need) || !j.need.every(x => purposes.has(x))) err(w, 'needs l, d, fix and known purposes in need');
+    for (const j of ph.checklist) { const w = 'philosophy checklist ' + j.id; if (!j.l || !j.d || !j.fix || !Array.isArray(j.need) || !j.need.every(x => purposes.has(x))) err(w, 'needs l, d, fix and known purposes in need');
+      if (j.parts && (!j.parts.every(p => p.id && p.l && p.fix) || !j.need.every(r => j.want?.[r] >= 1 && j.want[r] <= j.parts.length))) err(w, 'parts need id, l and fix, and want a count per purpose'); }
+    for (const j of ph.checklist.flatMap(j => [j, ...(j.parts || []).map(p => ({ ...p, light: j.light, id: j.id + ' ' + p.id }))])) { const w = 'philosophy checklist ' + j.id;
       for (const t of [...(j.t || []), ...(j.weak || []), ...(j.ally || []), ...(j.allyWeak || [])]) if (!L.terms[t]) err(w, 'unknown term ' + t);
       for (const m of j.mods || []) if (!fam.has(m)) err(w, 'unknown mod family ' + m);
       for (const k of [...(j.pieces || []), ...(j.helps || []), ...(j.light || []), ...(j.not || [])]) if (!known.has(k)) err(w, 'unknown piece ' + k);

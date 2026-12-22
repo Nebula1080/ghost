@@ -735,6 +735,12 @@ a{color:var(--light)}
 .jn{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;border:1px solid var(--line);font-size:12px}
 .jn small{color:var(--dim)}
 .jn .ic{width:24px;height:24px}
+.jparts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.jparts li{display:grid;grid-template-columns:172px minmax(0,1fr);gap:4px 10px;align-items:start}
+.jparts .jby{margin:0}
+.jpl{display:inline-flex;align-items:center;gap:6px;min-height:28px;font-size:12.5px;color:var(--text)}
+.jpl i{font-style:normal;display:inline-flex}.jpl i .ti{width:14px;height:14px}
+@media (max-width:760px){.jparts li{grid-template-columns:minmax(0,1fr)}.jpl{min-height:0}}
 .jfix{display:block;margin-top:6px}
 .jnote{margin:0;padding:10px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mid)}
 .bjobs>.snote{padding:10px 12px;margin:0;border-top:1px solid var(--line)}
