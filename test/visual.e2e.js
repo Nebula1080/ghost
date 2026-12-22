@@ -114,6 +114,7 @@ async function walk(b, tag, vp, opt) {
       smg.length === 1 && /Funnelweb/.test(smg[0]) && !lfr.length ? ok(tag + ' picker reads weapon types') : fail(tag + ' picker types ' + JSON.stringify([smg, lfr]));  await q.fill(''); await pg.waitForTimeout(250); } await pg.locator('#plist .prow').first().click(); await pg.waitForTimeout(400); }
   await click('[data-role=boss]'); await check(pg, tag + ' build with purpose');
   if (await pg.$('#bJobs:not([open])')) await click('#bJobs>summary'); await pg.locator('#bRole').scrollIntoViewIfNeeded().catch(() => {}); await check(pg, tag + ' boss grid and jobs');
+  if (await click('#bFill')) { await pg.waitForSelector('#fUse', { timeout: 30000 }); await check(pg, tag + ' finish build sheet'); await esc(); }
   if (await click('#bArt, #builds button:has-text("artifact")')) { await check(pg, tag + ' artifact sheet'); await esc(); }
   if (await click('#bOpt, #builds button:has-text("Find armor")')) { await check(pg, tag + ' armor finder'); await esc(); }
   if (await click('#bSynBtn')) { await check(pg, tag + ' synergies'); await esc(); }

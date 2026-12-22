@@ -720,4 +720,36 @@ t('exotic armor: tier and marks set its strength, jobs and labels follow the rev
   for (const [n, k] of [['Hoarfrost-Z', 'cost'], ['Mechaneer\'s Tricksleeves', 'cost'], ['Shinobu\'s Vow', 'holds'], ['Caliban\'s Hand', 'fades'], ['Fr0st-EE5', 'swap']]) assert.deepStrictEqual(C.exoticLabels(n, PHX).map(x => x.k), [k], n);
   assert.deepStrictEqual(C.exoticLabels('__proto__', PHX), []); assert.deepStrictEqual(C.exoticLabels('Nothing Manacles', null), []);
 });
+// Finish this build (Core.fillSearch) on a small made-up vault
+const FD = { ...DP, sock: RD('sockets.json'), artp: PHX.art };
+const FV = (() => { let n = 1; const id = () => String(7000 + n++); const el = { kinetic: 'Kinetic', energy: 'Solar', power: 'Void' };
+  const w = (slot, name, type, ammo, x = {}) => ({ id: id(), hash: '9' + n, name, kind: 'weapon', type, element: el[slot], ammo, category: slot === 'kinetic' ? 'KineticSlot' : slot, rarity: 'Legendary', frame: '', perks: [], stats: {}, rating: 60, ...x });
+  const a = (type, st, x = {}) => ({ id: id(), hash: '8' + n, name: 'Plain ' + type, kind: 'armor', type, category: type, equippable: 'Titan', rarity: 'Legendary', tier: 4, energy: 10, perks: [], base: { ...st }, stats: { ...st }, ...x });
+  const T = ['Helmet', 'Gauntlets', 'Chest Armor', 'Leg Armor', 'Titan Mark'];
+  return [w('kinetic', 'K1', 'Hand Cannon', 'primary'), w('kinetic', 'K Junk', 'Trace Rifle', 'special', { tag: 'junk', rating: 100 }), w('energy', 'E1', 'Shotgun', 'special'), w('energy', 'E Exotic', 'Trace Rifle', 'special', { rarity: 'Exotic' }), w('power', 'P1', 'Rocket Launcher', 'heavy'), w('power', 'P Exotic', 'Sword', 'heavy', { rarity: 'Exotic' }),
+    ...T.flatMap(t => [a(t, { Weapons: 30, Health: 25, Class: 20 }), a(t, { Melee: 30, Grenade: 5, Super: 5 }), a(t, { Weapons: 90, Health: 90 }, { equippable: 'Hunter', name: 'Wrong class' })]),
+    a('Helmet', { Health: 30 }, { rarity: 'Exotic', name: 'Helm of Saint-14' }), a('Chest Armor', { Health: 30 }, { rarity: 'Exotic', name: 'Cuirass of the Falling Star' })]; })();
+const FB = new Map(FV.map(i => [i.id, i])), fref = nm => { const i = FV.find(x => x.name === nm); return { id: i.id, hash: i.hash, name: i.name }; };
+t('finish this build: fills every slot, keeps what was chosen and stays inside the limits', () => {
+  for (const role of ['', 'boss', 'mech', 'clear', 'surv']) {
+    const b = vt(role); b.w.energy = fref('E Exotic'); b.mods = { head: [null, 'Heavy Ammo Finder'] }; const before = JSON.stringify(b);
+    const r = C.fillBuild(b, FV, FD, PHX), o = r.b; assert.strictEqual(JSON.stringify(b), before, 'the build itself is not touched');
+    for (const k of ['super', 'classAbility', 'grenade', 'melee']) assert.strictEqual(o.sub[k], b.sub[k]); assert.deepStrictEqual(o.sub.aspects, b.sub.aspects); assert.strictEqual(o.w.energy.name, 'E Exotic');
+    assert.ok(o.mods.head.includes('Heavy Ammo Finder')); assert.deepStrictEqual(r.empty, []); assert.ok(o.sub.movement && o.sub.fragments.length === C.fragSlots(o, FD));
+    const it = [...Object.values(o.w), ...Object.values(o.a)].map(x => FB.get(x.id)); assert.strictEqual(it.length, 8);
+    assert.strictEqual(it.filter(i => i.kind === 'weapon' && i.rarity === 'Exotic').length, 1, 'one exotic weapon'); assert.ok(it.filter(i => i.kind === 'armor' && i.rarity === 'Exotic').length <= 1, 'one exotic armor piece');
+    assert.ok(!it.some(i => i.tag === 'junk' || i.name === 'Wrong class'), 'no junk, no other class');
+    assert.ok(o.art.length <= C.ART_MAX); assert.deepStrictEqual(C.artValid(o.art, C.artOf(o, FD)), o.art);
+    for (const s of C.A_SLOTS) { const p = FB.get(o.a[s].id); assert.ok(o.mods[s].reduce((n, m) => n + (m && m !== C.MOD_NONE ? C.modCost(m, s, FD) : 0), 0) <= p.energy, `${s} mods fit its energy`); assert.ok(o.mods[s].some(Boolean)); }
+  }
+});
+t('finish this build: a Super brings the exotic built for it, and gaps are reported', () => {
+  const S = D.sub.titan.arc.s; const b = C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', sub: { super: S.super.find(a => a.n === 'Thundercrash').h } }, FD);
+  assert.strictEqual(C.fillBuild(b, FV, FD, PHX).b.a.chest.name, 'Cuirass of the Falling Star');
+  const e = C.fillBuild(b, FV.filter(i => i.kind !== 'weapon'), FD, PHX); assert.deepStrictEqual(e.empty, ['w:kinetic', 'w:energy', 'w:power']);
+  const none = C.fillBuild(b, [], FD, PHX); assert.strictEqual(none.empty.length, 8); assert.ok(none.b.sub.aspects.length === 2);
+  const own = C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', a: { head: fref('Helm of Saint-14') } }, FD); const o = C.fillBuild(own, FV, FD, PHX).b;
+  assert.strictEqual(o.a.head.name, 'Helm of Saint-14'); assert.notStrictEqual(o.a.chest.name, 'Cuirass of the Falling Star', 'a chosen exotic is kept and no second one added');
+});
+t('stat plan: every purpose has targets for all six stats', () => { for (const r of ['', ...PHX.ph.purposes.map(p => p.id)]) for (const k of C.STAT_ORDER) { const x = PHX.ph.statPlan[r][k]; assert.ok(x[0] > 0 && x[0] <= 200 && x[1] > 0 && x[1] <= 1, r + k); } });
 console.log(n, 'build tests passed');

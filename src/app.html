@@ -2278,7 +2278,7 @@ async function copyDimQuery(p) {
 }
 
 // ---------- modal / help ----------
-function modal(html) { $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box'); $('#modalBox').innerHTML = html; $('#modal').classList.add('open'); $('#modalBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
+function modal(html) { $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box'); $('#modalBox').innerHTML = html; $('#modal').classList.add('open'); $('#modalBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
 function closeModal() { $('#modal').classList.remove('open'); }
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 // About & privacy (GHOST_PLAN A7): Bungie notice, credits, what is stored where, and "Delete my data"
@@ -2992,6 +2992,7 @@ function renderBuilds() {
       <div class="band-actions"><button class="btn" id="bBack">← Loadouts</button><button class="btn primary" id="bSynBtn" aria-expanded="${SYNOPEN}">Synergies</button>${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
     <div class="bld-body"><div class="bld-main">
       ${roleHtml}
+      ${fillBar(b)}
       <section class="bsec"><h2 class="bh">Subclass</h2>${subHtml}</section>
       <section class="bsec"><h2 class="bh">Weapons</h2><div class="bcards">${Core.W_SLOTS.map(s => itemCard('w', s)).join('')}</div></section>
       <section class="bsec"><div class="bh-row"><h2 class="bh">Armor &amp; mods</h2><button class="btn" id="bOpt" title="Pick stat targets; Ghost finds the armor, stat mods and tuning that reach them.">Find armor for target stats</button></div><div class="bcards">${Core.A_SLOTS.map(s => itemCard('a', s)).join('')}</div></section>
@@ -3007,6 +3008,79 @@ function renderBuilds() {
     </aside>`;
   bindBuildList(v); bindBuild(v, b, pieces, syn);
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
+  const fb = v.querySelector('#bFill'); if (fb) fb.onclick = () => openFill(b);
+  const fu = v.querySelector('#bFillUndo'); if (fu) fu.onclick = () => { Object.assign(b, structuredClone(FILLED.before)); FILLED = null; saveBuilds(); renderBuilds(); toast('Put back the way it was.'); };
+}
+// ---------- Finish this build (Core.fillSearch): keep what is chosen, fill the rest from the vault, review, then use ----------
+// The search runs in small steps so the page stays responsive, and stops when the sheet closes. Nothing in the build
+// changes until "Use these picks"; the bar then offers Undo until the build is edited again.
+let FILLED = null, FILLRUN = null;
+const FILL_KEYS = ['sub', 'w', 'a', 'mods', 'artA', 'art'];
+const fillPart = b => Object.fromEntries(FILL_KEYS.map(k => [k, structuredClone(b[k])]));
+const fillSame = b => FILLED?.id === b.id && JSON.stringify(fillPart(b)) === FILLED.after;
+const modCount = n => `${n} mod${n === 1 ? '' : 's'}`;
+function fillBar(b) {
+  if (!IX?.ph || !S.items.length) return '';
+  if (fillSame(b)) return `<div class="bfill done"><span><b>Ghost finished this build</b><small>Change anything you like, or put it back the way it was.</small></span><button class="btn" id="bFillUndo">Undo</button></div>`;
+  const open = Core.fillOpen(b, D); if (!open.length) return '';
+  const has = [...open.filter(k => k.startsWith('w:')).map(k => W_LABEL[k.slice(2)].toLowerCase() + ' weapon'), ...(open.some(k => k.startsWith('sub:')) ? ['subclass'] : []), ...(open.some(k => k.startsWith('a:')) ? ['armor'] : []), ...(open.includes('mods') ? ['mods'] : []), ...(open.includes('art') ? ['artifact'] : [])];
+  return `<div class="bfill"><span><b>Let Ghost fill the rest</b><small>Keeps what you chose and fills the rest from your vault for ${esc(purposeOf(b.role)?.l || 'General')}. Still open: ${esc(has.join(', '))}.</small></span><button class="btn primary" id="bFill">Finish this build</button></div>`;
+}
+function openFill(b) {
+  const head = sheetHead(b, 'Build maker', 'Finish this build', `${esc(scAll(b)?.n || '')} ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} for <b>${esc(purposeOf(b.role)?.l || 'General')}</b> · ${esc((IX.ph.fights?.sizes || []).find(z => z.id === (b.size || ''))?.l || 'Raid · 6')}`);
+  modal(`<div class="fillsheet">${head}<div class="fillrun" role="status"><p>Trying combinations from your vault…</p><div class="optbar"><i id="fProg"></i></div></div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
+  $('#modalBox').classList.add('fill-box');
+  const run = FILLRUN = {}, g = Core.fillSearch(b, S.items, D, IX);
+  const step = () => {
+    if (FILLRUN !== run || !$('#modal').classList.contains('open') || !$('#fProg')) return;
+    const until = performance.now() + 14; let r;
+    try { do r = g.next(); while (!r.done && performance.now() < until); }
+    catch (e) { console.error(e); FILLRUN = null; $('#modalBox .fillrun').innerHTML = '<p>Ghost couldn’t finish this build. Nothing was changed.</p>'; return; }
+    if (!r.done) { $('#fProg').style.width = `${Math.round(r.value.done / r.value.total * 100)}%`; setTimeout(step, 0); return; }
+    FILLRUN = null; reviewFill(b, r.value, head);
+  };
+  setTimeout(step, 0);
+}
+// the draft, one row per pick with why it was chosen; untick what you don't want
+function reviewFill(b, res, head) {
+  const d = res.b, g = Core.fillGrade(d, D, S.byId, IX), P = g.pieces, off = new Set(); const rows = { Subclass: [], Weapons: [], Armor: [], 'Mods and artifact': [] };
+  const jobsOf = i => g.jobs.jobs.filter(j => j.need && j.by.some(x => x.i === i && x.w >= 2)).map(j => j.l.toLowerCase());
+  // what a pick does here: the jobs it covers, then the pieces it works with
+  const why = i => { const js = i < 0 ? [] : jobsOf(i); const ls = new Map(); for (const l of g.ev.links) if (l.from === i || l.to === i) { const o = P[l.from === i ? l.to : l.from]; if (o && o.g !== 'mod' && o.g !== 'artifact') ls.set(o.n, (ls.get(o.n) || 0) + 1); }
+    const w = [...ls].sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]); return [js.length ? `Covers ${js.join(', ')}` : '', w.length ? `Works with ${w.join(' and ')}` : ''].filter(Boolean).join(' · '); };
+  const at = (g2, slot, n) => P.findIndex(p => p.g === g2 && p.slot === slot && (n == null || p.n === n));
+  const add = (sec, k, icon, n, label, note) => rows[sec].push(`<label class="fpk"><input type="checkbox" data-fk="${esc(k)}" checked>${icon}<span class="bit"><b>${esc(n)}</b><small>${esc(label)}</small>${note ? `<small class="fwhy">${esc(note)}</small>` : ''}</span></label>`);
+  const sub = (k, h, key) => { const a = subPick(d, k, h); if (a) add('Subclass', key, plugIcon(a.n, 'sq', a.i), a.n, SUB_L[k], why(at('subclass', k, a.n))); };
+  for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) if (!b.sub[k] && d.sub[k]) sub(k, d.sub[k], 'sub:' + k);
+  for (const k of ['aspects', 'fragments']) for (const h of d.sub[k]) if (!b.sub[k].includes(h)) sub(k, h, `${k}:${h}`);
+  for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s]) { const it = S.byId.get(d.w[s].id); add('Weapons', 'w:' + s, iIcon(it, 40), it.name, [W_LABEL[s], it.type, it.element, it.rating != null ? 'rating ' + it.rating : ''].filter(Boolean).join(' · '), why(at('weapon', s))); }
+  for (const s of Core.A_SLOTS) if (!b.a[s] && d.a[s]) { const it = S.byId.get(d.a[s].id); add('Armor', 'a:' + s, iIcon(it, 40), it.name, [A_LABEL[s], it.frame, it.set ? '◈ ' + it.set : ''].filter(Boolean).join(' · '), /exotic/i.test(it.rarity) ? why(at('armor', s)) : ''); }
+  for (const s of Core.A_SLOTS) { const l = (d.mods[s] || []).filter((n, i) => n && n !== b.mods?.[s]?.[i]), on = l.filter(n => n !== Core.MOD_NONE); if (on.length) add('Mods and artifact', 'm:' + s, plugIcon(on[0], 'sq', pIdx(on[0], 'armor')), `${A_LABEL[s]}: ${modCount(on.length)}`, on.join(', '), ''); }
+  const art = Core.artOf(d, D), ap = d.art.filter(h => !b.art.includes(h)).map(h => art?.p.find(p => p[0] === h)?.[1]).filter(Boolean);
+  if (ap.length) add('Mods and artifact', 'art', plugIcon(art.n, 'sq', art.i), art.n, ap.join(', '), '');
+  const n = Object.values(rows).flat().length;
+  const open = g.jobs.jobs.filter(j => j.need && j.state !== 'have'); const st = Core.buildStats(d, D, S.byId).stats;
+  const lack = res.empty.map(k => { const [t, s] = k.split(':'); return t === 'w' ? `${W_LABEL[s].toLowerCase()} weapon` : t === 'a' ? A_LABEL[s].toLowerCase() : (SUB_L[s] || s).toLowerCase(); });
+  const warn = [...open.map(j => `${j.l} is ${j.state === 'light' ? 'only partly' : 'not'} covered. ${j.fix || ''}`), ...g.jobs.notes, ...(g.fights?.groups.warn || []), ...(lack.length ? [`Nothing in your vault fits: ${lack.join(', ')}.`] : [])];
+  modal(`<div class="fillsheet">${head}
+    ${n ? `<p class="fline">${esc(Core.fightLine(g.fights, IX.ph.fights))}</p>
+    <p class="snote">Jobs covered: ${g.jobs.jobs.filter(j => j.need && j.state === 'have').length} of ${g.jobs.jobs.filter(j => j.need).length}.${Core.A_SLOTS.some(s => d.a[s]) ? ` Stats: ${Core.STAT_ORDER.map(k => `${esc(k)} ${st[k].total}`).join(' · ')}.` : ''}</p>
+    ${warn.length ? `<div class="fnotes fwarn"><h4>Watch out</h4>${warn.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+    ${Object.entries(rows).filter(([, l]) => l.length).map(([h, l]) => `${sheetSec(h)}<div class="fpks">${l.join('')}</div>`).join('')}
+    <p class="snote">Untick anything you don’t want. Junk and infuse items are left out. Ghost can’t see which abilities, mods or artifact perks you’ve unlocked.</p>` : `<div class="empty"><b>Nothing to add</b><span>Ghost found nothing in your vault for the slots that are still open${lack.length ? `: ${esc(lack.join(', '))}` : ''}.</span></div>`}
+    <div class="gfoot"><button class="btn" data-close>${n ? 'Cancel' : 'Close'}</button>${n ? '<button class="btn primary" id="fUse">Use these picks</button>' : ''}</div></div>`);
+  const box = $('#modalBox'); box.classList.add('fill-box'); box.scrollTop = 0;
+  box.querySelectorAll('[data-fk]').forEach(x => x.onchange = () => { x.checked ? off.delete(x.dataset.fk) : off.add(x.dataset.fk); $('#fUse').disabled = off.size === n; });
+  const use = $('#fUse'); if (use) use.onclick = () => {
+    const before = fillPart(b), yes = k => !off.has(k);
+    for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) if (!b.sub[k] && d.sub[k] && yes('sub:' + k)) b.sub[k] = d.sub[k];
+    for (const k of ['aspects', 'fragments']) b.sub[k] = d.sub[k].filter(h => b.sub[k].includes(h) || yes(`${k}:${h}`));
+    for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s] && yes('w:' + s)) b.w[s] = d.w[s];
+    for (const s of Core.A_SLOTS) { const had = !!b.a[s]; if (!had && d.a[s] && yes('a:' + s)) b.a[s] = d.a[s]; if ((had || yes('a:' + s)) && yes('m:' + s)) b.mods[s] = d.mods[s]; }
+    if (ap.length && yes('art')) { b.artA = d.artA; b.art = d.art; }
+    Core.normBuild(b, D); FILLED = { id: b.id, before, after: JSON.stringify(fillPart(b)) };
+    saveBuilds(); closeModal(); renderBuilds(); toast('Build finished. Undo is under Purpose.');
+  };
 }
 // ---------- armor optimizer (Core.armorSearch; approach from D2ArmorPicker by Mijago, used with permission) ----------
 // Settings per profile in localStorage PK('optimizer'); the search only runs when "Find armor" is pressed, in small

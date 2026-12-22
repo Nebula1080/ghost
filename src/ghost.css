@@ -1017,7 +1017,7 @@ a{color:var(--light)}
 .bstip b{text-align:left;font-size:13px;color:var(--light)}
 
 /* ---------- build maker sheets: Find armor + Artifact (DESIGN.md: square, hairlines, lit not lifted) ---------- */
-#modalBox.opt-box,#modalBox.art-box{max-width:min(1040px,96vw);padding:0 26px 0}
+#modalBox.opt-box,#modalBox.art-box,#modalBox.fill-box{max-width:min(1040px,96vw);padding:0 26px 0}
 .gsh{position:relative;margin:0 -26px 4px;padding:22px 26px 16px;border-bottom:1px solid var(--line2);box-shadow:inset 0 2px 0 var(--ec,var(--light))}
 .gsk{font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 #modal .gsh h2{font:500 clamp(24px,2.6vw,32px)/1.05 var(--ins);letter-spacing:.1em;text-transform:uppercase;margin:6px 0 4px;color:var(--text)}
@@ -1121,7 +1121,7 @@ a{color:var(--light)}
 .artsheet .artp em{position:absolute;right:8px;top:7px;font:600 9.5px var(--ui);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--light)}
 .artsheet .artp:disabled{opacity:.42;cursor:not-allowed}.artsheet .artp:disabled small{color:var(--faint)}
 @media (max-width:760px){
-  #modalBox.opt-box,#modalBox.art-box{max-width:none;padding:0 16px}
+  #modalBox.opt-box,#modalBox.art-box,#modalBox.fill-box{max-width:none;padding:0 16px}
   .gsh{margin:0 -16px 4px;padding:18px 16px 14px}
   .gss{flex-wrap:wrap;row-gap:2px}.gss small{flex-basis:100%;order:4;padding-left:32px}
   .opt .gfoot{position:static}.optrun{bottom:0}.gfoot,.optrun,.artboard{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
@@ -1177,6 +1177,18 @@ a{color:var(--light)}
 .artsheet .artp small.awhy{display:block;-webkit-line-clamp:unset;margin-top:4px;padding-right:34px;color:var(--good);font-size:11px;line-height:1.35}
 .artbest{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:12px 0 0;padding:10px 14px;background:color-mix(in srgb,var(--good) 7%,var(--well));border:1px solid color-mix(in srgb,var(--good) 40%,var(--line2))}
 .artbest>span{display:grid;gap:2px;min-width:0}.artbest b{color:var(--good);font-size:13.5px}.artbest small{color:var(--dim);font-size:12px}
+/* Finish this build: the bar under Purpose and its review sheet */
+.bfill{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 26px;padding:14px 16px;background:var(--well);border:1px solid var(--line2)}
+.bfill>span{display:grid;gap:3px;min-width:0;flex:1 1 280px}.bfill b{font-size:14px;color:var(--text)}.bfill small{color:var(--dim);font-size:12.5px;line-height:1.45}
+.bfill.done{border-color:color-mix(in srgb,var(--good) 40%,var(--line2))}.bfill.done b{color:var(--good)}
+.fillrun{padding:26px 0 8px}.fillrun p{margin:0 0 12px;color:var(--dim)}.fillrun .optbar{height:3px;margin:0;background:var(--line)}.fillrun .optbar i{width:0;background:var(--accent)}
+.fillsheet .fline{margin:16px 0 6px;font-weight:600;color:var(--text)}
+.fpks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fpk{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);background:var(--well);cursor:pointer}
+.fpk:hover{border-color:var(--line2)}.fpk input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}
+.fpk .bit{display:grid;gap:2px;min-width:0}.fpk b{font-size:13.5px;color:var(--text)}.fpk small{font-size:12px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere}.fpk .fwhy{color:var(--light)}
+.fpk:has(input:not(:checked)) .bit,.fpk:has(input:not(:checked)) .iwrap{opacity:.45}
+@media (max-width:760px){.fpks{grid-template-columns:minmax(0,1fr)}.bfill .btn{width:100%;min-height:44px}.fillsheet .gfoot .btn{min-height:44px}}
 .artbest em{font:600 10px var(--ui);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--good)}
 @media (max-width:760px){.artbest .btn{width:100%;min-height:44px}}
 /* mod sockets planned empty, and the picker's Remove / Keep rows */
