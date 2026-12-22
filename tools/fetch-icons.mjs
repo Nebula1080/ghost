@@ -13,7 +13,8 @@ for (const c of Object.values(d.sub)) for (const e of Object.values(c)) { e.i &&
 const af = path.join(root, 'data/interactions/artifacts.json');
 if (fs.existsSync(af)) for (const a of JSON.parse(fs.readFileSync(af, 'utf8'))) for (const t of [a.i, ...(a.p || []).map(p => p[4])]) if (typeof t === 'string' && t.startsWith('/common/destiny2_content/icons/')) s.add(t.slice(31));
 const dir = path.join(root, 'data/raw/icons/b'); fs.mkdirSync(dir, { recursive: true });
-const list = [...s].filter(t => !fs.existsSync(path.join(dir, t.replace(/\//g, '_'))));
+// "strand~<file>" = Ghost's Strand version of a shared icon (tools/strand_icons.py): its source is the plain file
+const list = [...new Set([...s].map(t => t.replace(/^strand~/, '')))].filter(t => !fs.existsSync(path.join(dir, t.replace(/\//g, '_'))));
 console.log(s.size, 'icons,', list.length, 'to download');
 let i = 0, fail = 0;
 async function worker() {
