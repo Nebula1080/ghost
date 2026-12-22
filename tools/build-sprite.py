@@ -6,6 +6,7 @@ Usage: python tools/build-sprite.py [--size 48] [--cols 48] [--quality 90]
 import argparse, json
 from pathlib import Path
 from PIL import Image
+import strand_icons
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--size', type=int, default=48)
@@ -18,9 +19,9 @@ rows = -(-len(lst) // a.cols)
 sheet = Image.new('RGBA', (a.cols * a.size, rows * a.size), (0, 0, 0, 0))
 missing = 0
 for i, t in enumerate(lst):
-    f = root / 'data/raw/icons/b' / t.replace('/', '_')
+    f = root / 'data/raw/icons/b' / strand_icons.base(t).replace('/', '_')
     try:
-        im = Image.open(f).convert('RGBA').resize((a.size, a.size), Image.LANCZOS)
+        im = strand_icons.finish(Image.open(f).convert('RGBA'), t).resize((a.size, a.size), Image.LANCZOS)
         sheet.paste(im, ((i % a.cols) * a.size, (i // a.cols) * a.size))
     except Exception:
         missing += 1

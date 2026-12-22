@@ -7,6 +7,7 @@ Usage: python tools/append-sprite.py   (downloads the missing icons from bungie.
 import io, json, urllib.request
 from pathlib import Path
 from PIL import Image
+import strand_icons
 
 root = Path(__file__).resolve().parent.parent
 SIZE, COLS = 48, 48
@@ -38,8 +39,8 @@ n = len(tails) + len(want); rows = -(-n // COLS)
 sheet = Image.new('RGBA', (COLS * SIZE, rows * SIZE), (0, 0, 0, 0))
 sheet.paste(old.crop((0, 0, old.width, min(old.height, rows * SIZE))), (0, 0))
 for k, t in enumerate(want):
-    req = urllib.request.Request('https://www.bungie.net/common/destiny2_content/icons/' + t, headers={'User-Agent': 'ghost-icons/1.0'})
-    im = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGBA').resize((SIZE, SIZE), Image.LANCZOS)
+    req = urllib.request.Request('https://www.bungie.net/common/destiny2_content/icons/' + strand_icons.base(t), headers={'User-Agent': 'ghost-icons/1.0'})
+    im = strand_icons.finish(Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGBA'), t).resize((SIZE, SIZE), Image.LANCZOS)
     i = len(tails) + k
     sheet.paste(im, ((i % COLS) * SIZE, (i // COLS) * SIZE))
 # lossy like build-sprite.py (lossless is ~6 MB, too heavy for phones); each append re-encodes the sheet once

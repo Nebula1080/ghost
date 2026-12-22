@@ -269,6 +269,13 @@ for (const sc of Object.values(items).filter(x => x.itemType === 16 && x.sockets
   };
 }
 
+// Bungie gives Strand's class abilities and jumps the blue Stasis icons (the manifest has no green ones): name them
+// "strand~<file>" so the sprite tools draw the Strand version (tools/strand_icons.py)
+for (const c of Object.values(sub)) for (const k of ['classAbility', 'movement']) {
+  const blue = new Set((c.stasis?.s[k] || []).map(p => p.i));
+  for (const p of c.strand?.s[k] || []) if (blue.has(p.i)) p.i = 'strand~' + p.i;
+}
+
 // ---------- armor mods per slot (build maker): am[slot] = [[name, energyCost, stats|0, hash], ...] ----------
 // Icons and descriptions come from pi/pa by name (Core.plugOf(name, defs, 'armor')).
 const AM_CAT = { 'enhancements.v2_head': 'head', 'enhancements.v2_arms': 'arms', 'enhancements.v2_chest': 'chest', 'enhancements.v2_legs': 'legs', 'enhancements.v2_class_item': 'class', 'enhancements.v2_general': 'general' };

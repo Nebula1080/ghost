@@ -70,5 +70,15 @@ t('hostile / missing data never throws', () => {
   assert.deepStrictEqual(C.subIndex(bad, null, 'warlock', 'solar').terms, {});
 });
 
+t('every non-Prismatic subclass has icons of its own element, all in the sprite sheet', () => {
+  const fs = require('fs'), path = require('path'), rd = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
+  const sub = rd('data/defs.json').sub, sheet = new Set(rd('data/sprite-index.json')), el = {}, bad = [];
+  for (const [c, x] of Object.entries(sub)) for (const [e, sc] of Object.entries(x)) if (e !== 'prism') for (const [k, l] of Object.entries(sc.s)) for (const p of l) {
+    if (!sheet.has(p.i)) bad.push(`${c} ${e} ${p.n}: not in the sheet`);
+    if ((el[p.i] ??= e) !== e) bad.push(`${c} ${e} ${p.n} (${k}) uses the ${el[p.i]} icon`);
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
 console.log(`\nsubindex: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
