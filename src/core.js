@@ -1929,6 +1929,43 @@ const Core = (() => {
       .filter(({ p }) => { const k = p.map(i => pieces[i]?.n).sort().join('|'); if (seen.has(k)) return false; seen.add(k); return true; })
       .slice(0, max).map(({ p }) => p.map((i, k) => ({ i, n: pieces[i]?.n || '', t: adj.get(i).get(p[(k + 1) % p.length]) || '' })));
   }
+  // ---------- build tips: how to play this build, written from what Ghost found in it ----------
+  // Sources: closed loops (buildLoops), linked buffs / debuffs / creations (ixEval keys), the job checklist, and the
+  // lessons in philosophy.json (exotic labels, boss fight tips). Returns [{ h: heading, l: [sentence] }].
+  function buildTips(pieces, ev, ix, defs, role, size = '') {
+    const ph = ix?.ph; if (!ph || !pieces.length) return []; role = roleOf(role, ix);
+    const out = [], add = (h, l) => { l = [...new Set(l.filter(Boolean))]; if (l.length) out.push({ h, l }); };
+    const and = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
+    // loops you can run all the time come before ones that wait for the Super; the second one must be mostly different
+    const isSup = L => L.some(s => pieces[s.i].slot === 'super'), all = buildLoops(ev.links, pieces, 24), loops = [];
+    for (const L of [...all.filter(L => !isSup(L)), ...all.filter(isSup)]) if (loops.length < 2 && !loops.some(o => o.filter(s => L.some(t => t.i === s.i)).length > L.length / 2)) loops.push(L);
+    add('Gameplay loop', loops.map(L => `${L.map(s => `${s.n} → (${s.t.toLowerCase()})`).join(' ')} → back to ${L[0].n}.`));
+    // linked keywords: how to get them, then what builds on them
+    const big = i => pieces[i].g !== 'mod', name = is => [...new Set(is.map(i => pieces[i].n))];
+    const syn = ev.keys.filter(k => ['buff', 'debuff', 'object'].includes(k.kind) && !['stun', 'healallies', 'orbofpower'].includes(k.t)).map(k => {
+      const use = name(k.u.filter(big)); if (!use.length) return null;
+      // the source you can use most often: with a named trigger, and not the Super
+      const src = k.links.filter(l => big(l.from) && l.pf.ok && pieces[l.from].n !== k.l).map(l => ({ i: l.from, on: l.pf.e.on || '', v: (pieces[l.from].slot === 'super' ? 0 : 2) + (l.pf.e.on ? 1 : 0) })).sort((x, y) => y.v - x.v)[0]; if (!src) return null;
+      const pay = use.filter(n => n !== pieces[src.i].n).slice(0, 3); if (!pay.length) return null;
+      const from = pieces[src.i].n + (src.on ? ` (${src.on})` : ''), s = pay.length > 1 ? '' : 's';
+      return { v: pay.length + (k.el ? 1 : 0), t: k.kind === 'buff' ? `Keep ${k.l} up with ${from}. ${and(pay)} build${s} on it.` : k.kind === 'debuff' ? `Apply ${k.l} with ${from}. ${and(pay)} pay${s} off on it.` : `Make ${k.l} with ${from}. ${and(pay)} use${s} it.` };
+    }).filter(Boolean).sort((x, y) => y.v - x.v).slice(0, 4).map(x => x.t);
+    add('Synergies', syn);
+    const jb = buildJobs(pieces, ev, ix, defs, role), by = id => name((jb?.jobs.find(j => j.id === id)?.by || []).filter(x => x.w >= 2).map(x => x.i)).slice(0, 3);
+    const alive = by('alive'), panic = by('panic'), ammo = by('ammo');
+    add('Staying alive', [alive.length ? `Your healing and protection: ${and(alive)}.` : '', panic.length ? `When things go wrong, use ${panic.length > 1 ? `${panic.slice(0, -1).join(', ')} or ${panic[panic.length - 1]}` : panic[0]}.` : '', ammo.length ? `Ammo comes from ${and(ammo)}.` : '']);
+    const fg = buildFights(pieces, ix, defs, size);
+    if (fg) add('Boss damage', [...fg.groups.tip, fg.backup.length ? `When heavy ammo runs out: ${and(name(fg.backup))}.` : '', (role === '' || role === 'boss') && pieces.some(p => p.slot === 'super') ? ph.fights.finalStand : '']);
+    if (fg) { const helps = by('team'); add('Team', [helps.length ? `You help teammates with ${and(helps)}.` : '', ...fg.groups.team]); }
+    add('Know your exotics', pieces.filter(p => p.it && /exotic/i.test(p.it.rarity || '')).flatMap(p => exoticLabels(p.n, ix).map(x => x.d.includes(p.n) ? x.d : `${p.n}: ${x.d}`)));
+    return out;
+  }
+  // the player's notes first, then as many whole tips as fit (DIM keeps 1024 characters)
+  function tipNotes(notes, tips, max = 1024) {
+    let out = String(notes || '').trim().slice(0, max);
+    for (const g of tips || []) { let open = false; for (const t of g.l) { const add = (open ? '\n' : `${out ? '\n\n' : ''}${g.h}\n`) + '- ' + t; if (out.length + add.length > max) continue; out += add; open = true; } }
+    return out;
+  }
   // ---------- DIM loadout import ----------
   // The reverse of dimLoadout: DIM's API Loadout JSON (from a ?loadout= share URL, or the JSON itself) -> a Ghost
   // build. Subclass + artifact come from their socketOverrides; weapons and armor are matched to the vault by
@@ -2570,6 +2607,6 @@ const Core = (() => {
 
   return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
-    MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, fillGrade, fillSearch, fillBuild, fillOpen };
+    MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

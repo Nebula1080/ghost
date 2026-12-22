@@ -751,5 +751,16 @@ t('finish this build: a Super brings the exotic built for it, and gaps are repor
   const own = C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', a: { head: fref('Helm of Saint-14') } }, FD); const o = C.fillBuild(own, FV, FD, PHX).b;
   assert.strictEqual(o.a.head.name, 'Helm of Saint-14'); assert.notStrictEqual(o.a.chest.name, 'Cuirass of the Falling Star', 'a chosen exotic is kept and no second one added');
 });
+t('build tips: loops, synergies and lessons from the build itself', () => {
+  const s = D.sub.warlock.solar.s, x = (k, nm) => s[k].find(a => a.n === nm).h;
+  const b = C.normBuild({ cls: 'warlock', el: 'solar', role: 'boss', sub: { super: x('super', 'Song of Flame'), classAbility: x('classAbility', 'Healing Rift'), melee: x('melee', 'Incinerator Snap'), grenade: x('grenade', 'Healing Grenade'), aspects: [x('aspects', 'Heat Rises'), x('aspects', 'Touch of Flame')], fragments: [x('fragments', 'Ember of Benevolence'), x('fragments', 'Ember of Torches'), x('fragments', 'Ember of Solace')] } }, D);
+  const P = C.buildPieces(b, DP, new Map()), T = C.buildTips(P, C.ixEval(P, PHX, DP, 'solar'), PHX, DP, 'boss'), g = h => T.find(q => q.h === h)?.l || [];
+  assert.ok(g('Gameplay loop').length && g('Gameplay loop').every(l => { const first = l.split(' →')[0]; return l.endsWith(`back to ${first}.`); }), 'every loop closes');
+  assert.ok(!/Song of Flame/.test(g('Gameplay loop')[0]), 'a loop you can run without the Super comes first');
+  assert.ok(g('Synergies').some(l => /^Keep Radiant up with Ember of Torches/.test(l) && /Ember of Solace/.test(l))); assert.ok(g('Boss damage').some(l => /final stand/.test(l)));
+  for (const { l } of T) for (const t of l) { const m = t.match(/^Keep (.+) up with \1/); assert.ok(!m && !/undefined|null/.test(t), t); }
+  assert.deepStrictEqual(C.buildTips([], C.ixEval([], PHX, DP, 'solar'), PHX, DP, ''), []);
+  const n = C.tipNotes('My own words', T); assert.ok(n.startsWith('My own words\n\nGameplay loop\n- ') && n.length <= 1024); assert.strictEqual(C.tipNotes('x'.repeat(1024), T), 'x'.repeat(1024)); assert.strictEqual(C.tipNotes('', []), '');
+});
 t('stat plan: every purpose has targets for all six stats', () => { for (const r of ['', ...PHX.ph.purposes.map(p => p.id)]) for (const k of C.STAT_ORDER) { const x = PHX.ph.statPlan[r][k]; assert.ok(x[0] > 0 && x[0] <= 200 && x[1] > 0 && x[1] <= 1, r + k); } });
 console.log(n, 'build tests passed');
