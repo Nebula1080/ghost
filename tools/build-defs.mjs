@@ -146,8 +146,8 @@ function plugType(cat, it) {
   if (cat === 'armor_archetypes') return 'r';
   if (cat === 'frames') return 't';
   if (cat === 'origins') return 'o';
-  if (/^(barrels|scopes|tubes|arrows|hafts|blades|bowstrings)$/.test(cat)) return 'b';
-  if (/^(magazines.*|batteries|guards|grips|stocks)$/.test(cat)) return 'm';
+  if (/^(barrels|scopes|tubes|arrows|hafts|blades|bowstrings|rails)$/.test(cat)) return 'b';
+  if (/^(magazines.*|batteries|guards|grips|stocks|bolts)$/.test(cat)) return 'm';
   if (/weapon\.mod_|^v\d+\.weapon\.mod|weapon_tiering\.plugs\.mods|crafting\.plugs\.weapons\.mods/.test(cat)) return 'w';
   if (/masterworks?\.(stat|generic\.weapons)|exotic\.weapon\.masterwork|_masterwork$/.test(cat)) return 'k';
   if (cat === 'catalysts') return 'c';
@@ -185,7 +185,7 @@ for (const m of [pw, pa]) for (const k of Object.keys(m)) if (m[k] === pi[k]) de
 // intrinsic, Refit catalysts) are fixed per copy. xs[weaponHash] = [[label, [optionName…]]]
 const xs = {};
 {
-  const STDCOL = /^(frames|scopes|origins|barrels|magazines.*|tubes|arrows|hafts|blades|bowstrings|batteries|guards|grips|stocks)$/;
+  const STDCOL = /^(frames|scopes|origins|barrels|magazines.*|tubes|arrows|hafts|blades|bowstrings|batteries|guards|grips|stocks|rails|bolts)$/;
   const SKIPX = /tracker|skins|ornament|transfusers|extractors|mementos|shader|holofoil|kill_vfx|confetti|flair|^v\d+\.weapon\.mod_|crafting\.recipes/i;
   for (const [h, d] of Object.entries(items)) {
     if (d.itemType !== 3 || d.inventory?.tierType !== 6 || !d.sockets || d.redacted) continue;

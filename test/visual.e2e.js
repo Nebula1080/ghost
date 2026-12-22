@@ -115,7 +115,7 @@ async function walk(b, tag, vp, opt) {
   await click('[data-role=boss]'); await check(pg, tag + ' build with purpose');
   if (await pg.$('#bJobs:not([open])')) await click('#bJobs>summary'); await pg.locator('#bRole').scrollIntoViewIfNeeded().catch(() => {}); await check(pg, tag + ' boss grid and jobs');
   if (await click('#bFill')) { await pg.waitForSelector('#fUse', { timeout: 30000 }); await check(pg, tag + ' finish build sheet'); await esc(); }
-  if (await click('#bArt, #builds button:has-text("artifact")')) { await check(pg, tag + ' artifact sheet'); await esc(); }
+  if (await click('#bArt')) { await check(pg, tag + ' artifact sheet'); await esc(); }
   if (await click('#bOpt, #builds button:has-text("Find armor")')) { await check(pg, tag + ' armor finder'); await esc(); }
   if (await click('#bSynBtn')) { await check(pg, tag + ' synergies'); await esc(); }
   if (phone) { await click('#bMenu'); await click('#mRatings'); } else await click('#bRatings'); await check(pg, tag + ' perk ratings');
