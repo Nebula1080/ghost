@@ -590,7 +590,7 @@ nav.views svg{display:none}
 <div id="intro" aria-hidden="true"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span>GHOST</span></div>
 <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 
-<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;window.VS_AE = /*__AE__*/null;</script>
+<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_PREM = /*__PREM__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;window.VS_AE = /*__AE__*/null;</script>
 <script>
 /*__CORE__*/
 /*__QR__*/
@@ -2291,6 +2291,7 @@ function openAbout() {
       <li><b>Bungie</b>: game data, item and perk icons, and all backdrop and subclass art (Bungie Press Room and the Destiny 2 manifest).</li>
       <li><b>Aegis’s Endgame Analysis</b> (Destiny 2: Endgame Analysis spreadsheet by Aegis): weapon tiers and PvE perk / origin trait tiers in Ghost’s ratings, used with his permission.</li>
       <li><b>DIM community wish lists</b>: voltron.txt from github.com/48klocs/dim-wish-list-sources (MIT) by 48klocs, with community rolls from u/-seudonym- and u/zman2100 (ShardItKeepIt)${RT.meta.credits ? ` and the curators it credits: ${esc(RT.meta.credits.replace(/^Thanks to /i, '').replace(/ for their contributions\..*$/i, ''))}` : ''}.</li>
+      <li><b>Premade builds</b>: based on builds by ${Object.values(PREM.by).map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.n)}</a>`).join(' and ')}, with a link to the video on each one. Names and descriptions are Ghost’s.</li>
       <li><b>D2ArmorPicker</b> by Mijago (d2armorpicker.com): the approach behind the build maker’s “Find armor for target stats”, used with the author’s permission.</li>
       <li><b>qrcode-generator</b> by Kazuhiko Arase (MIT license): draws the QR code for “Send to another device”. QR Code is a registered trademark of DENSO WAVE INCORPORATED.</li>
       <li><b>light.gg</b>: item page links.</li>
@@ -2364,6 +2365,7 @@ try { const v = JSON.parse(localStorage.getItem('vs:subv') || 'null'); if (v) Ob
 const SV_ELS = [['solar', 'Solar'], ['arc', 'Arc'], ['void', 'Void'], ['stasis', 'Stasis'], ['strand', 'Strand'], ['prism', 'Prismatic']];
 const SV_SECS = [['super', 'Super'], ['classAbility', 'Class ability'], ['movement', 'Movement'], ['melee', 'Melee'], ['grenade', 'Grenade'], ['aspects', 'Aspects'], ['fragments', 'Fragments'], ['transcendence', 'Transcendence']];
 const WIX = window.VS_WIX || null;
+const PREM = window.VS_PREM || { by: {}, b: [] };   // premade builds (data/premade.json)
 const SV_ROLE = { make: 'Makes', pay: 'Pays off', change: 'Changes' };
 const SV_ROLE_H = { make: ['Makes it', 'Creates, applies or grants it'], pay: ['Pays off on it', 'Better with it, or spends it'], change: ['Changes it', 'Stacks, spreads or changes how it works'] };
 const SV_SRC = Object.fromEntries(Core.IDX_SRC);
@@ -2666,7 +2668,7 @@ function validBuild(x) {
   const el = SV_ELS.some(e => e[0] === x.el) ? x.el : 'solar';
   const mem = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k]) => /^[a-z]{4,8}\.[a-z]{3,7}$/.test(k)).slice(0, 18).map(([k, v]) => [k, subOf(v)]));
   const amem = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k]) => B_CLASSES.some(c => c[0] === k)).map(([k, v]) => [k, { a: refs(v?.a, Core.A_SLOTS), mods: mods(v?.mods) }]));
-  return { id: String(x.id), name: str(x.name, 60) || 'Build', cls, el, sub: subOf(x.sub), w: refs(x.w, Core.W_SLOTS), a: refs(x.a, Core.A_SLOTS), mods: mods(x.mods), notes: str(x.notes, 1024), role: Core.roleOf(x.role, IX), size: ['3', '1'].includes(x.size) ? x.size : '', artA: hash(x.artA) || 0, art: (Array.isArray(x.art) ? x.art : []).map(hash).filter(Boolean).slice(0, Core.ART_MAX), loop: (Array.isArray(x.loop) ? x.loop : []).slice(0, 6).map(v => ({ n: str(v?.n, 80), t: str(v?.t, 32) })).filter(v => v.n), subMem: mem(x.subMem), aMem: amem(x.aMem), updated: Number.isFinite(x.updated) ? x.updated : 0 };
+  return { id: String(x.id), name: str(x.name, 60) || 'Build', cls, el, sub: subOf(x.sub), w: refs(x.w, Core.W_SLOTS), a: refs(x.a, Core.A_SLOTS), mods: mods(x.mods), notes: str(x.notes, 1024), role: Core.roleOf(x.role, IX), size: ['3', '1'].includes(x.size) ? x.size : '', pre: PREM.b.some(p => p.id === x.pre) ? x.pre : '', artA: hash(x.artA) || 0, art: (Array.isArray(x.art) ? x.art : []).map(hash).filter(Boolean).slice(0, Core.ART_MAX), loop: (Array.isArray(x.loop) ? x.loop : []).slice(0, 6).map(v => ({ n: str(v?.n, 80), t: str(v?.t, 32) })).filter(v => v.n), subMem: mem(x.subMem), aMem: amem(x.aMem), updated: Number.isFinite(x.updated) ? x.updated : 0 };
 }
 function loadBuildState() {
   const v = LS.get(PK('builds')) || {};
@@ -2860,6 +2862,7 @@ function renderBuilds() {
   const nFrag = Core.fragSlots(b, D);
   const subHtml = `<div class="bclass"><div class="seg">${B_CLASSES.filter(([c]) => D.sub[c]).map(([c, l]) => `<button data-cls="${c}" class="${c === b.cls ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="tabs bels">${SV_ELS.filter(([e]) => D.sub[b.cls]?.[e]).map(([e]) => { const s = D.sub[b.cls][e]; return `<button class="tab${e === b.el ? ' on' : ''}" data-el="${e}" style="--ec:${EL_COL[e]}">${plugIcon(s.n, 'sq', s.i)}<span>${esc(s.n)}</span></button>`; }).join('')}</div></div>
+    ${preUsed(b) ? premadeBar(b) : ''}
     <div class="bgrid">${['super', 'classAbility', 'movement', 'melee', 'grenade'].map(k => slot(k, 0, subPick(b, k, b.sub[k]))).join('')}</div>
     <div class="bsub-h">Aspects <small>2 slots</small></div><div class="bgrid">${[0, 1].map(i => slot('aspects', i, subPick(b, 'aspects', b.sub.aspects[i]))).join('')}</div>
     <div class="bsub-h">Fragments <small>${nFrag ? `${b.sub.fragments.length}/${nFrag} slots, opened by your aspects` : 'choose aspects to open fragment slots'}</small></div><div class="bgrid">${Array.from({ length: nFrag }, (_, i) => slot('fragments', i, subPick(b, 'fragments', b.sub.fragments[i]))).join('')}</div>
@@ -2993,6 +2996,7 @@ function renderBuilds() {
   v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1><span id="bName" class="bname" tabindex="0" title="Rename">${esc(b.name)}</span></h1><p class="sum"><b style="color:${EL_COL[b.el]}">${esc(subName)}</b> · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · <button class="linkbtn" id="bJump">${nLinks} interaction${nLinks === 1 ? '' : 's'}</button> · ${st.total} stat total</p></div>
       <div class="band-actions"><button class="btn" id="bBack">← Loadouts</button><button class="btn primary" id="bSynBtn" aria-expanded="${SYNOPEN}">Synergies</button>${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
     <div class="bld-body"><div class="bld-main">
+      ${preUsed(b) ? '' : premadeBar(b)}
       ${roleHtml}
       ${fillBar(b)}
       <section class="bsec"><h2 class="bh">Subclass</h2>${subHtml}</section>
@@ -3011,12 +3015,59 @@ function renderBuilds() {
   bindBuildList(v); bindBuild(v, b, pieces, syn);
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
   const fb = v.querySelector('#bFill'); if (fb) fb.onclick = () => openFill(b);
+  const pb = v.querySelector('#bPrem'); if (pb) pb.onclick = () => openPremades(b);
+  const pu = v.querySelector('#bPreUndo'); if (pu) pu.onclick = () => { Object.assign(b, structuredClone(PREUNDO.before)); PREUNDO = null; saveBuilds(); renderBuilds(); toast('Put back the way it was.'); };
   const fu = v.querySelector('#bFillUndo'); if (fu) fu.onclick = () => { Object.assign(b, structuredClone(FILLED.before)); FILLED = null; saveBuilds(); renderBuilds(); toast('Put back the way it was.'); };
 }
 // ---------- Finish this build (Core.fillSearch): keep what is chosen, fill the rest from the vault, review, then use ----------
 // The search runs in small steps so the page stays responsive, and stops when the sheet closes. Nothing in the build
 // changes until "Use these picks"; the bar then offers Undo until the build is edited again.
-let FILLED = null, FILLRUN = null;
+let FILLED = null, FILLRUN = null, PREUNDO = null;
+// premade builds: chosen for the class and subclass picked in the build; Ghost adds what the vault has, the rest stays open
+const PRE_KEYS = ['cls', 'el', 'name', 'role', 'size', 'pre', 'sub', 'w', 'a', 'mods', 'artA', 'art'];
+const prePart = b => Object.fromEntries(PRE_KEYS.map(k => [k, structuredClone(b[k])]));
+const premadesFor = b => PREM.b.filter(p => p.cls === b.cls && p.el === b.el);
+const slotName = x => x.g === 'w' ? `${W_LABEL[x.s].toLowerCase()} weapon` : A_LABEL[x.s].toLowerCase();
+const preCredit = p => { const by = PREM.by[p.by]; return `Based on a build by <a href="https://www.youtube.com/watch?v=${encodeURIComponent(p.v)}" target="_blank" rel="noopener noreferrer">${esc(by?.n || 'its creator')}</a>`; };
+const subTitle = b => `${scAll(b)?.n || ''} ${B_CLASSES.find(c => c[0] === b.cls)?.[1] || ''}`.trim();
+const preUsed = b => !!(Object.values(b.sub).some(x => Array.isArray(x) ? x.length : x) || Object.keys(b.w).length || Object.keys(b.a).length || b.art.length);
+// an empty build offers it at the top; later it moves under the class and subclass choice
+function premadeBar(b) {
+  const list = premadesFor(b); if (!list.length) return '';
+  const p = list.find(x => x.id === b.pre);
+  if (!p) return `<div class="bfill bprem"><span><b>Start from a premade build</b><small>Pick a class and subclass, then a build. Ghost adds ${S.items.length ? 'the pieces you own' : 'the subclass, mods and artifact'} and leaves the rest open for you.</small></span><button class="btn" id="bPrem">Choose a premade</button></div>`;
+  const open = Core.premadePieces(p, new Map()).filter(x => !b[x.g]?.[x.s]);
+  const undo = PREUNDO?.id === b.id && JSON.stringify(prePart(b)) === PREUNDO.after;
+  return `<div class="bfill bprem"><span><b>${esc(p.n)}</b><small>${preCredit(p)}.${open.length ? ` Still open, with what the original uses: ${open.map(x => `<b>${esc(x.n)}</b> (${esc(slotName(x))})`).join(', ')}.` : ''}</small></span><span class="bprem-b">${undo ? '<button class="btn" id="bPreUndo">Undo</button>' : ''}<button class="btn" id="bPrem">Change premade</button></span></div>`;
+}
+function openPremades(b, cls = b.cls, el = b.el, focus = '') {
+  if (!D.sub[cls]?.[el]) el = Object.keys(D.sub[cls])[0]; const at = { cls, el };
+  const ix = Core.premadeIndex(S.items), n = x => x.filter(y => y.it).length;
+  const rows = premadesFor(at).map(p => ({ p, pc: Core.premadePieces(p, ix) })).sort((x, y) => n(y.pc) / (y.pc.length || 1) - n(x.pc) / (x.pc.length || 1) || x.p.n.localeCompare(y.p.n));
+  const used = preUsed(b);
+  const pick = `<div class="bclass"><div class="seg" role="group" aria-label="Class">${B_CLASSES.filter(([c]) => D.sub[c]).map(([c, l]) => `<button data-pcls="${c}" class="${c === cls ? 'on' : ''}" aria-pressed="${c === cls}">${l}</button>`).join('')}</div>
+    <div class="tabs bels" role="group" aria-label="Subclass">${SV_ELS.filter(([e]) => D.sub[cls]?.[e]).map(([e]) => { const s = D.sub[cls][e]; return `<button class="tab${e === el ? ' on' : ''}" data-pel="${e}" aria-pressed="${e === el}" style="--ec:${EL_COL[e]}">${plugIcon(s.n, 'sq', s.i)}<span>${esc(s.n)}</span></button>`; }).join('')}</div></div>`;
+  const icon = x => { const it = x.it || { hash: String(x.h), name: x.n, kind: x.g === 'w' ? 'weapon' : 'armor', rarity: x.x ? 'Exotic' : 'Legendary', perks: [] }; return iIcon(it, 32); };
+  const piece = x => `<li class="${x.it || !S.items.length ? '' : 'no'}">${icon(x)}<span>${esc(x.n)}${x.it || !S.items.length ? '' : '<small>Not in your vault</small>'}</span></li>`;
+  const card = ({ p, pc }) => {
+    const main = pc.filter(x => x.g === 'w' || x.x), rest = pc.filter(x => x.g === 'a' && !x.x), miss = rest.filter(x => !x.it);
+    const armor = !rest.length || !S.items.length ? '' : miss.length ? n(rest) ? `You have ${n(rest)} of the ${rest.length} other armor pieces` : 'You have none of the other armor' : 'You have all the other armor';
+    return `<article class="prem"><div class="prem-h"><h3>${esc(p.n)}</h3><small>${esc([purposeOf(p.role)?.l || 'General', { 3: 'Dungeon team', 1: 'Solo' }[p.size]].filter(Boolean).join(' · '))}</small></div><p>${esc(p.t)}</p><ul>${main.map(piece).join('')}</ul><div class="prem-f"><small>${armor ? armor + '. ' : ''}${preCredit(p)}.</small><button class="btn primary" data-prem="${esc(p.id)}" aria-label="Use ${esc(p.n)}">Use this build</button></div></article>`; };
+  modal(`<div class="fillsheet">${sheetHead(at, 'Premade builds', subTitle(at), `${S.items.length ? 'The ones you own the most of come first.' : 'Load your vault and Ghost adds the weapons and armor too.'}${used ? ' Using one replaces the subclass, gear, mods and artifact chosen in this build; you can undo it.' : ''}`)}${pick}<div class="prems">${rows.map(card).join('')}</div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
+  $('#modalBox').classList.add('fill-box');
+  $('#modalBox').querySelectorAll('[data-pcls],[data-pel]').forEach(x => x.onclick = () => x.dataset.pcls ? openPremades(b, x.dataset.pcls, el, `[data-pcls=${x.dataset.pcls}]`) : openPremades(b, cls, x.dataset.pel, `[data-pel=${x.dataset.pel}]`));
+  if (focus) { const f = $('#modalBox').querySelector(focus); f?.focus({ preventScroll: true }); f?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  $('#modalBox').querySelectorAll('[data-prem]').forEach(x => x.onclick = () => usePremade(b, PREM.b.find(p => p.id === x.dataset.prem)));
+}
+function usePremade(b, p) {
+  if (!p) return; const before = prePart(b), r = Core.premadeFill(p, D, S.items);
+  Object.assign(b, r.b, { cls: p.cls, el: p.el, role: Core.roleOf(p.role, IX), size: p.size, pre: p.id });
+  if (/^Build \d+$/.test(b.name) || PREM.b.some(x => x.n === b.name)) b.name = p.n;
+  Core.normBuild(b, D); FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) };
+  saveBuilds(); closeModal(); renderBuilds();
+  const m = S.items.length ? r.missing.length : 0;
+  toast(`“${p.n}” added${m ? `; ${m} piece${m === 1 ? ' isn’t' : 's aren’t'} in your vault` : ''}.`, m ? 5000 : 2600);
+}
 const FILL_KEYS = ['sub', 'w', 'a', 'mods', 'artA', 'art'];
 const fillPart = b => Object.fromEntries(FILL_KEYS.map(k => [k, structuredClone(b[k])]));
 const fillSame = b => FILLED?.id === b.id && JSON.stringify(fillPart(b)) === FILLED.after;

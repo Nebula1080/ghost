@@ -2047,6 +2047,39 @@ const Core = (() => {
     }
     return { b, missing, unplaced, cls };
   }
+  // ---------- premade builds (data/premade.json, tools/build-premade.mjs) ----------
+  // what a premade asks for and which of it the vault has: the same version first, then another version of the same
+  // item (a reissue, or the Adept copy); of several copies the highest tier, then the best rated
+  const premadeName = n => norm(String(n || '').replace(/\s*\((adept|timelost|harrowed|baroque)\)\s*$/i, ''));
+  function premadeIndex(items) {
+    const m = new Map();
+    for (const it of items || []) { if (it.kind !== 'weapon' && it.kind !== 'armor') continue; const k = it.kind + '|' + premadeName(it.name); if (!m.has(k)) m.set(k, []); m.get(k).push(it); }
+    return m;
+  }
+  function premadePieces(p, index) {
+    const out = [];
+    for (const [g, slots, kind] of [['a', A_SLOTS, 'armor'], ['w', W_SLOTS, 'weapon']]) for (const s of slots) {
+      const x = p[g]?.[s]; if (!x) continue;
+      const val = it => (String(it.hash) === String(x[0]) ? 1e6 : 0) + (Number(it.tier) || 0) * 1e3 + (Number(it.rating) || 0);
+      const it = (index.get(kind + '|' + premadeName(x[1])) || [])
+        .filter(i => (g === 'w' ? weaponSlot(i) : armorSlot(i)) === s && (g === 'w' || !i.equippable || norm(i.equippable) === p.cls || /any/i.test(i.equippable)))
+        .sort((a, b) => val(b) - val(a))[0] || null;
+      out.push({ g, s, h: x[0], n: x[1], x: !!x[2], it });
+    }
+    return out;
+  }
+  // the parts of a build a premade fills: subclass, artifact, the weapons and armor the vault has, and the mods that
+  // fit them. Everything else stays open for the player. {b: {sub, w, a, mods, artA, art}, missing, unplaced}
+  function premadeFill(p, defs, items) {
+    const pieces = premadePieces(p, premadeIndex(items)), own = pieces.filter(x => x.it).map(x => x.it);
+    const ov = l => Object.fromEntries(l.filter(Boolean).map((h, i) => [i, h]));
+    const lo = { classType: DIM_CLASS[p.cls], equipped: [
+      { hash: defs?.sub?.[p.cls]?.[p.el]?.h, socketOverrides: ov([...SUB_SINGLE.map(k => p.sub[k]), ...(p.sub.aspects || []), ...(p.sub.fragments || [])]) },
+      ...(p.artA ? [{ hash: p.artA, socketOverrides: ov(p.art || []) }] : []),
+      ...own.map(it => ({ id: String(it.id), hash: it.hash }))], parameters: { mods: p.mods || [] } };
+    const r = fromDimLoadout(lo, defs, own);
+    return { b: { sub: r.b.sub, w: r.b.w, a: r.b.a, mods: r.b.mods, artA: r.b.artA || 0, art: r.b.art || [] }, missing: pieces.filter(x => !x.it), unplaced: r.unplaced };
+  }
   // ---------- DIM loadout share link ----------
   // DIM opens https://app.destinyitemmanager.com/loadouts?loadout=<JSON of its API Loadout> (DIM source:
   // loadout-share/loadout-import.ts decodeUrlLoadout; type: dim-api api/shapes/loadouts.ts). The subclass is an
@@ -2623,7 +2656,7 @@ const Core = (() => {
   }
 
   return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

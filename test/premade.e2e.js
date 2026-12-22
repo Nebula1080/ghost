@@ -1,0 +1,49 @@
+// Premade builds (part of `npm run e2e`): the row under the class and subclass choice opens a sheet with that class and
+// subclass's premades; choosing one fills what the vault has, leaves the rest open, credits the creator, and can be undone.
+const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path');
+const root = path.join(__dirname, '..'), rd = f => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8'));
+const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
+const PRE = rd('premade.json'), API = rd('api-defs.json').i, CLS = ['Titan', 'Hunter', 'Warlock'];
+const fails = []; const check = (c, m) => { if (!c) fails.push(m); console.log(c ? '  ok  ' : '  FAIL', m); };
+// a small vault made from one premade: everything it uses except one weapon and one armor piece
+const P = PRE.b.find(p => p.cls === 'hunter' && p.el === 'solar' && Object.keys(p.w).length === 3 && Object.keys(p.a).length === 5);
+const LIST = PRE.b.filter(p => p.cls === P.cls && p.el === P.el), noW = P.w.kinetic, noA = Object.entries(P.a).find(([, x]) => !x[2]);
+const B = { 1498876634: 'KineticSlot', 2465295065: 'Energy', 953998645: 'Power' }; let id = 6917529990000000001n;
+const line = ([h, n]) => { const d = API[h]; return [`"${n}"`, h, `"${id++}"`, d[3], 5, d[2], d[1] === 'w' ? 'Any' : CLS[d[6]], d[1] === 'w' ? B[d[5]] : d[2], 550, 'Vault'].join(','); };
+const HEAD = 'Name,Hash,Id,Rarity,Tier,Type,Equippable,Category,Power,Owner', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ghost-pre-'));
+fs.writeFileSync(path.join(dir, 'w.csv'), [HEAD + ',Element,Ammo,Impact', ...Object.values(P.w).filter(x => x !== noW).map(x => line(x) + ',Solar,Special,50')].join('\n'));
+fs.writeFileSync(path.join(dir, 'a.csv'), [HEAD + ',Weapons,Health,Class,Grenade,Super,Melee,Total', ...Object.values(P.a).filter(x => x !== noA[1]).map(x => line(x) + ',30,25,20,5,5,5,90')].join('\n'));
+async function flow(b, tag, opt) {
+  const pg = await b.newPage(opt); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto('file://' + path.join(root, 'dist/index.html').split(path.sep).join('/')); await pg.evaluate(() => document.getElementById('intro')?.remove());
+  await pg.setInputFiles('#file', ['w.csv', 'a.csv'].map(f => path.join(dir, f))); await pg.waitForTimeout(800); await pg.evaluate(() => document.querySelector('#modal').classList.remove('open'));
+  await pg.click('nav.views [data-view=builds]'); await pg.click('#bNew2');
+  const state = async () => { await pg.waitForTimeout(450); return pg.evaluate(() => { const v = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('builds')))); const { updated, ...x } = v.list.find(x => x.id === v.cur); return x; }); };
+  const s0 = await state(); check(await pg.evaluate(() => document.querySelector('.bld-main').firstElementChild.matches('.bprem')), tag + ': a new build offers premades first');
+  if (process.env.VSHOT) { await pg.locator('.bprem').scrollIntoViewIfNeeded(); await pg.screenshot({ path: path.join(process.env.VSHOT, `premade-row-${tag}.png`) }); }
+  await pg.click('#bPrem'); await pg.click(`[data-pcls=${P.cls}]`); await pg.click(`[data-pel=${P.el}]`); const ids = await pg.$$eval('[data-prem]', x => x.map(e => e.dataset.prem));
+  check([...ids].sort().join() === LIST.map(p => p.id).sort().join(), tag + ': the sheet lists exactly those'); check(ids[0] === P.id, tag + ': the one you own the most of comes first');
+  const card = pg.locator('.prem').first(), txt = await card.innerText();
+  check(txt.includes(P.n) && txt.includes(PRE.by[P.by].n) && txt.includes('Not in your vault'), tag + ': card names the build, its creator and what is missing');
+  check(await pg.$$eval('.prem a', x => x.every(a => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(a.href) && a.rel.includes('noopener'))), tag + ': every card links the video');
+  const geo = await pg.evaluate(() => { const m = document.querySelector('#modalBox'); return { over: m.scrollWidth - m.clientWidth, btn: Math.min(...[...m.querySelectorAll('[data-prem]')].map(e => e.getBoundingClientRect().height)) }; });
+  check(geo.over <= 1 && (tag !== 'phone' || geo.btn >= 44), tag + ': no sideways overflow, buttons big enough ' + JSON.stringify(geo));
+  if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `premade-sheet-${tag}.png`) });
+  check(JSON.stringify(await state()) === JSON.stringify(s0), tag + ': looking changes nothing');
+  await pg.click(`[data-prem="${P.id}"]`); const s1 = await state();
+  check(s1.cls === P.cls && s1.el === P.el && s1.name === P.n && s1.role === P.role && s1.pre === P.id && s1.sub.super === P.sub.super && s1.art.length === P.art.length, tag + ': subclass, artifact, purpose and name are filled');
+  check(Object.keys(s1.w).length === 2 && Object.keys(s1.a).length === 4 && !s1.w.kinetic && !s1.a[noA[0]], tag + ': owned gear is in, the missing two slots stay open');
+  const row = await pg.innerText('.bprem'); check(row.includes(noW[1]) && row.includes(noA[1][1]) && row.includes(PRE.by[P.by].n), tag + ': the row names the open pieces and the creator');
+  check(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tag + ': the page has no sideways overflow');
+  if (process.env.VSHOT) { await pg.locator('.bprem').scrollIntoViewIfNeeded(); await pg.waitForTimeout(3000); await pg.screenshot({ path: path.join(process.env.VSHOT, `premade-used-${tag}.png`) }); }
+  await pg.click('#bPreUndo'); check(JSON.stringify(await state()) === JSON.stringify(s0), tag + ': Undo puts the build back');
+  await pg.click(`#builds [data-cls=titan]`); await pg.click(`#builds [data-el=arc]`); await pg.click('#bPrem');
+  check((await pg.innerText('.gsh h2')).toLowerCase().includes('titan') && await pg.$$eval('[data-prem]', x => x.length) === PRE.b.filter(p => p.cls === 'titan' && p.el === 'arc').length, tag + ': the menu starts at the build\'s class and subclass');
+  check(!errs.length, tag + ': no page errors ' + errs.slice(0, 2).join(' | ')); await pg.close();
+}
+(async () => {
+  const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}) });
+  try { await Promise.all([flow(b, 'desktop', { viewport: { width: 1440, height: 900 } }), flow(b, 'phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })]); }
+  finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+  console.log(fails.length ? `\npremade e2e: ${fails.length} failure(s)` : '\npremade e2e: all checks passed'); process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

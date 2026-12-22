@@ -1201,6 +1201,18 @@ a{color:var(--light)}
 .fpk:hover{border-color:var(--line2)}.fpk input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}
 .fpk .bit{display:grid;gap:2px;min-width:0}.fpk b{font-size:13.5px;color:var(--text)}.fpk small{font-size:12px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere}.fpk .fwhy{color:var(--light)}
 .fpk:has(input:not(:checked)) .bit,.fpk:has(input:not(:checked)) .iwrap{opacity:.45}
+/* premade builds: the row under the class and subclass choice, and the sheet of builds */
+.bprem{margin:14px 0 20px}.bprem a,.prem a{color:var(--text);text-decoration:underline;text-underline-offset:2px}.bfill.bprem small b{font-size:inherit;font-weight:600}
+.bfill .bprem-b{display:flex;flex:0 0 auto;gap:8px}
+.fillsheet>.bclass{margin-top:18px}.prems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;margin-top:18px}
+.prem{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;background:var(--well);border:1px solid var(--line2)}
+.prem-h{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between}.prem h3{margin:0;font-size:16px;color:var(--text)}.prem small{color:var(--dim);font-size:12.5px;line-height:1.45}
+.prem p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.5}
+.prem ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;padding:0;list-style:none}
+.prem li{display:flex;gap:10px;align-items:center;min-width:0;font-size:13px;color:var(--text)}.prem li>span:last-child{display:grid;min-width:0;overflow-wrap:anywhere}
+.prem li.no .iwrap{opacity:.4;filter:grayscale(1)}.prem li.no>span:last-child{color:var(--dim)}
+.prem-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-top:auto}.prem-f small{flex:1 1 180px}
+@media (max-width:760px){.prem-f .btn,.bprem-b,.bprem-b .btn{width:100%}.prem-f .btn{min-height:44px}}
 @media (max-width:760px){.fpks{grid-template-columns:minmax(0,1fr)}.bfill .btn{width:100%;min-height:44px}.fillsheet .gfoot .btn{min-height:44px}}
 .artbest em{font:600 10px var(--ui);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--good)}
 @media (max-width:760px){.artbest .btn{width:100%;min-height:44px}}
