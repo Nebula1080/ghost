@@ -860,8 +860,11 @@ const Core = (() => {
     for (const [k, v] of Object.entries(parts)) if (v != null && W[k] > 0) { s += v * W[k]; w += W[k]; }
     return w ? Math.round(s / w) : null;
   }
+  // The main score follows what the player rates for: PvE, PvP or both (the average, or the one that exists).
+  const RATE_MODES = ['pve', 'pvp', 'both'];
+  const mainRating = (it, mode) => mode === 'pve' ? it.pve : mode === 'pvp' ? it.pvp : it.pve != null && it.pvp != null ? Math.round((it.pve + it.pvp) / 2) : it.pve ?? it.pvp;
   // Sets it.rating / it.pve / it.pvp (0–100), it.why (each part, for the item panel) and it.perkRel (perk tiers).
-  function rateGhost(it, defs, R, U, cmap) {
+  function rateGhost(it, defs, R, U, cmap, mode = 'both') {
     it.rating = null; it.pve = null; it.pvp = null; it.perkRel = {}; it.why = null;
     if (it.kind !== 'weapon' || !R) return;
     const W = U?.w || DEFAULT_WEIGHTS; cmap = cmap || combos(R, U);
@@ -873,10 +876,10 @@ const Core = (() => {
     const ae = R.ae.w.get(String(it.hash)) || null;
     it.pve = mixParts({ perks: pe.score, wish: wl?.e?.score ?? null, aegis: ae ? TIER_SCORE[ae.tier] : null }, W);
     it.pvp = mixParts({ perks: pp.score, wish: wl?.p?.score ?? null }, W);
-    it.rating = it.pve != null && it.pvp != null ? Math.round((it.pve + it.pvp) / 2) : it.pve ?? it.pvp;
+    it.rating = mainRating(it, mode);
     for (const c of cols) for (const p of c.perks) {
       const e = perkTier(p.n, 'e', R, U), v = perkTier(p.n, 'p', R, U);
-      if (e || v) it.perkRel[p.n] = { e, p: v, rel: Math.max(e ? TIER_SCORE[e] : 0, v ? TIER_SCORE[v] : 0) };
+      if (e || v) it.perkRel[p.n] = { e, p: v, rel: Math.max(e && mode !== 'pvp' ? TIER_SCORE[e] : 0, v && mode !== 'pve' ? TIER_SCORE[v] : 0) };
     }
     it.why = { perks: { e: pe, p: pp }, wish: wl, aegis: ae, w: W };
   }
@@ -2125,6 +2128,23 @@ const Core = (() => {
   // ---------- premade builds (data/premade.json, tools/build-premade.mjs) ----------
   // what a premade asks for and which of it the vault has: the same version first, then another version of the same
   // item (a reissue, or the Adept copy); of several copies the highest tier, then the best rated
+  // builds are made for PvE, whatever the vault is rated for
+  const buildRating = it => it?.pve ?? it?.rating ?? null;
+  // how close a weapon comes to one a premade asks for. o = [type, element, frame, ammo] (premade.json `wi`).
+  // {v: 0–27, same: ['type', 'element', …]}
+  function weaponLike(o, it) {
+    if (!o) return { v: 0, same: [] };
+    const eq = (a, b) => !!a && norm(a) === norm(b), ty = eq(o[0], it.type), same = [];
+    if (ty) same.push('type'); if (ty && eq(o[2], it.frame)) same.push('frame'); if (eq(o[1], it.element)) same.push('element'); if (eq(o[3], it.ammo)) same.push('ammo');
+    const V = { type: 12, frame: 6, element: 5, ammo: 4 }; return { v: same.reduce((n, k) => n + V[k], 0), same };
+  }
+  // the closest owned weapon for a premade's slot, or null when nothing comes near (another ammo type or another role)
+  function premadeNear(x, items, wi) {
+    const o = wi?.[x.h]; if (!o || x.g !== 'w') return null; let best = null;
+    for (const it of items) { if (it.kind !== 'weapon' || it.tag === 'junk' || it.tag === 'infuse' || weaponSlot(it) !== x.s || (!x.x && /exotic/i.test(it.rarity))) continue;
+      const l = weaponLike(o, it); if (l.v < 9) continue; const v = l.v + (buildRating(it) || 0) / 100; if (!best || v > best.v) best = { it, v, same: l.same }; }
+    return best;
+  }
   const premadeName = n => norm(String(n || '').replace(/\s*\((adept|timelost|harrowed|baroque)\)\s*$/i, ''));
   function premadeIndex(items) {
     const m = new Map();
@@ -2135,7 +2155,7 @@ const Core = (() => {
     const out = [];
     for (const [g, slots, kind] of [['a', A_SLOTS, 'armor'], ['w', W_SLOTS, 'weapon']]) for (const s of slots) {
       const x = p[g]?.[s]; if (!x) continue;
-      const val = it => (String(it.hash) === String(x[0]) ? 1e6 : 0) + (Number(it.tier) || 0) * 1e3 + (Number(it.rating) || 0);
+      const val = it => (String(it.hash) === String(x[0]) ? 1e6 : 0) + (Number(it.tier) || 0) * 1e3 + (Number(buildRating(it)) || 0);
       const it = (index.get(kind + '|' + premadeName(x[1])) || [])
         .filter(i => (g === 'w' ? weaponSlot(i) : armorSlot(i)) === s && (g === 'w' || !i.equippable || norm(i.equippable) === p.cls || /any/i.test(i.equippable)))
         .sort((a, b) => val(b) - val(a))[0] || null;
@@ -2512,7 +2532,7 @@ const Core = (() => {
   const exoticCost = (n, ix, role, sup) => { const F = ix?.ph?.exotics?.fill, fits = ix?.ph?.exotics?.pieces?.[norm(n)]?.fits?.[role]; if (fits && (!sup || fits.includes(sup))) return 0; return F ? exoticLabels(n, ix).reduce((t, x) => t + (F[x.k]?.[role] || 0), 0) : 0; };
   const fillClone = b => ({ ...b, sub: { ...b.sub, aspects: [...(b.sub?.aspects || [])], fragments: [...(b.sub?.fragments || [])] }, w: { ...b.w }, a: { ...b.a }, mods: Object.fromEntries(A_SLOTS.map(s => [s, [...(b.mods?.[s] || [])]])), art: [...(b.art || [])] });
   // one number for a whole build: piece strength and purpose, jobs covered, boss damage, links, minus clashes
-  function fillGrade(b, defs, byId, ix) {
+  function fillGrade(b, defs, byId, ix, like) {
     const P = buildPieces(b, defs, byId, true), ph = ix?.ph, role = roleOf(b.role, ix), size = b.size || ''; if (!ph) return { v: 0 };
     const ev = ixEval(P, ix, defs, b.el); let v = 0;
     const byI = new Map(); for (const f of ev.fx) if (f.key) { if (!byI.has(f.i)) byI.set(f.i, []); byI.get(f.i).push(f); }
@@ -2521,7 +2541,7 @@ const Core = (() => {
       const w = pieceWorth(p, P.filter(q => q !== p), ix, defs, role, 0, size); idleRule(w, p, i, byI.get(i) || [], ev, P.length - 1, ix, b.el);
       if (w.off) return;
       v += Math.max(0, w.base + w.role) * (p.g === 'mod' ? FILL.mod : 1);
-      if (p.g === 'weapon' && p.it?.rating != null) v += p.it.rating / 25;       // the better roll, up to 4 points
+      if (p.g === 'weapon' && p.it) v += (buildRating(p.it) || 0) / 25 + (like?.[p.slot] ? weaponLike(like[p.slot], p.it).v * 2 : 0); // the better roll, up to 4 points
     });
     // exotics Ghost itself warns about (fades in hard content, only worn for a moment) need a real reason to be picked
     const sup = norm(P.find(p => p.slot === 'super')?.n || '');
@@ -2548,7 +2568,9 @@ const Core = (() => {
     return out;
   }
   // generator: yields { done, total } while it works, returns { b: the finished draft, empty: [slots nothing fits], stats }
-  function* fillSearch(b0, items, defs, ix) {
+  // like: {weapon slot: [type, element, frame, ammo, exotic]} = what a premade had there; when something close is owned
+  // (premadeNear's rule), only close weapons are tried
+  function* fillSearch(b0, items, defs, ix, like) {
     const ph = ix?.ph, role = roleOf(b0.role, ix), byId = new Map(items.map(it => [it.id, it])); const base = normBuild(fillClone(b0), defs); const sc = subOf(base, defs);
     const ref = it => ({ id: it.id, hash: it.hash, name: it.name });
     const usable = items.filter(it => it.tag !== 'junk' && it.tag !== 'infuse');
@@ -2556,12 +2578,13 @@ const Core = (() => {
     // the further a stat is below its target the more a point is worth; points past it count a little, never past 200
     const statVal = st => { let n = 0; for (let i = 0; i < 6; i++) { const [t, w] = tgt[i], x = Math.max(0, Math.min(OPT_CAP, st[i])); const m = 1 - Math.min(x, t) / t; n += w * t * (1 - m * m) + 0.12 * Math.max(0, x - t); } return n; };
     let steps = 0; const total = 9; const tick = () => ({ done: ++steps, total });
-    const grade = b => fillGrade(b, defs, byId, ix).v;
+    const grade = b => fillGrade(b, defs, byId, ix, like).v;
     // ---- candidates
     const worth = (p, r = role) => { const w = pieceWorth(p, [], ix, defs, r); return w.base + w.role; };
     const wPool = Object.fromEntries(W_SLOTS.map(s => {
-      const best = new Map(); for (const it of usable) if (it.kind === 'weapon' && weaponSlot(it) === s) { const o = best.get(it.hash); if (!o || (it.rating ?? -1) > (o.rating ?? -1)) best.set(it.hash, it); }
-      const l = [...best.values()].map(it => ({ it, v: worth({ g: 'weapon', slot: s, n: it.name, it }) + (it.rating ?? 0) / 25 })).sort((x, y) => y.v - x.v);
+      const best = new Map(); for (const it of usable) if (it.kind === 'weapon' && weaponSlot(it) === s) { const o = best.get(it.hash); if (!o || (buildRating(it) ?? -1) > (buildRating(o) ?? -1)) best.set(it.hash, it); }
+      const l = [...best.values()].map(it => ({ it, v: worth({ g: 'weapon', slot: s, n: it.name, it }) + (buildRating(it) ?? 0) / 25 + (like?.[s] ? weaponLike(like[s], it).v * 2 : 0) })).sort((x, y) => y.v - x.v)
+        .filter((x, i, l) => { const near = it => weaponLike(like[s], it).v >= 9 && (like[s][4] || !isExo(it)); return !like?.[s] || near(x.it) || !l.some(y => near(y.it)); });
       const ty = new Set(); return [s, l.filter((x, i) => { const k = x.it.type + isExo(x.it), first = !ty.has(k); ty.add(k); return i < 16 || first; }).map(x => x.it)];
     }));
     const mine = usable.filter(it => it.kind === 'armor' && (norm(it.equippable || '') === base.cls || !it.equippable || /^any$/i.test(it.equippable)));
@@ -2667,7 +2690,7 @@ const Core = (() => {
     normBuild(b, defs); yield tick();
     return { b, empty: fillOpen(b, defs).filter(k => k !== 'mods' && k !== 'art'), plan: Object.fromEntries(ARMOR3.map((k, i) => [k, tgt[i][0]])) };
   }
-  function fillBuild(b, items, defs, ix) { const g = fillSearch(b, items, defs, ix); let r; do r = g.next(); while (!r.done); return r.value; }
+  function fillBuild(b, items, defs, ix, like) { const g = fillSearch(b, items, defs, ix, like); let r; do r = g.next(); while (!r.done); return r.value; }
 
   // ---------- Subclasses index: everything that touches a subclass's keywords ----------
   // ix = window.VS_IX ({t: glossary terms, p: id -> effects, m: id -> [name, kind, classes, subclass elements]}),
@@ -2736,7 +2759,7 @@ const Core = (() => {
     return { kind: e[0], now: e[1].map(row).filter(Boolean), old: e[2].map(row).filter(Boolean) };
   }
 
-  return { prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen };
 })();

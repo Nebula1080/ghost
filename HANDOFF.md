@@ -6,19 +6,18 @@ Updated 2026-12-22. `CLAUDE.md` describes how everything works; this file is onl
 - **Live:** https://nebula1080.github.io/ghost/ (GitHub Pages, from `main` of github.com/Nebula1080/ghost). A merged pull request deploys by itself in about 10 minutes.
 - **The claude.ai artifact** (slug `f7efae1b-2831-4dd2-83dd-80c970fc780d`) is an older copy. Changes ship to the live site; republish the artifact only when the user asks.
 - **Working:** vault panes and search, Ghost's own ratings, item panel, Compare, Clean up, Builds (picker ranking, job checklist, boss damage check, Finish this build, armor optimizer, premade builds, Send to DIM), Subclasses index, Perk ratings, Bungie sign-in with equip and transfer, profiles, Send to another device.
-- **Game data:** last refreshed 2026-12-22. Refreshing is manual (`npm run defs`, `ratings`, `aegis`, `weapons`, `lineage`; then `npm test` names every curated quote that no longer matches its source).
+- **Game data:** last refreshed 2026-12-22. A weekly check opens a GitHub issue when a source changes; refreshing is manual (`npm run defs`, `ratings`, `aegis`, `weapons`, `lineage`, `sources:save`; then `npm test` names every curated quote that no longer matches its source).
 
 ## How changes ship
 Own worktree and branch → `npm run gates` → pull request → green checks → squash merge → check the live page. Never edit the shared main checkout. The user's DIM exports are private and never committed.
 
+## Known
+- Clarity's Character Stats changed upstream (all six stat files, found 2026-12-22): `data/stats.json` still holds the older numbers until the next refresh.
+
 ## Open ideas (not approved; ask first)
-1. A PvE / PvP / Both switch for ratings and suggestions.
-2. Stand-ins for premade pieces the player doesn't own.
-3. An automatic check for new game data and changed sources.
-4. "What should I do next?" on the Vault page.
-5. Data Lineage page (phase 2; owner-only, PC-only). Its data is built already.
-6. Subclasses phase 2: chain explorer and pinning cards to Builds.
-7. `GILT_EXOTICS`: which exotics get the gilt arch, chosen with the user.
+1. Data Lineage page (phase 2; owner-only, PC-only). Its data is built already.
+2. Subclasses phase 2: chain explorer and pinning cards to Builds.
+3. `GILT_EXOTICS`: which exotics get the gilt arch, chosen with the user.
 
 ## Not tested
 - A physical iPhone, and a real Bungie sign-in in automated tests (they use a fake bungie.net).

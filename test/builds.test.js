@@ -858,4 +858,14 @@ t('premade builds: another version of an item counts, another class or slot does
   assert.strictEqual(pick([{ ...x, category: 'Power' }]), undefined);
   const h = p.a.head && preItem(p.a.head, p, 9); if (h) assert.ok(!C.premadePieces(p, C.premadeIndex([{ ...h, equippable: p.cls === 'titan' ? 'Hunter' : 'Titan' }])).find(y => y.s === 'head').it);
 });
+t('premade builds: the closest owned weapon stands in for a missing one', () => {
+  for (const p of PRE.b) for (const [h] of Object.values(p.w)) assert.ok(PRE.wi[h]?.length === 4 && PRE.wi[h].every(x => typeof x === 'string' && x), 'weapon info ' + h);
+  const wi = { 9: ['Pulse Rifle', 'Arc', 'Micro-Missile Frame', 'Special'] }, x = { g: 'w', s: 'energy', h: 9, x: 0 };
+  const w = (id, o) => ({ id, kind: 'weapon', name: id, category: 'Energy', type: 'Pulse Rifle', element: 'Arc', frame: 'Micro-Missile Frame', ammo: 'Special', rarity: 'Legendary', pve: 50, ...o });
+  const pick = l => C.premadeNear(x, l, wi)?.it.id;
+  assert.strictEqual(pick([w('a', { frame: 'Rapid-Fire Frame' }), w('b')]), 'b', 'same frame first'); assert.strictEqual(pick([w('a'), w('b', { pve: 90 })]), 'b', 'then the better PvE roll');
+  assert.strictEqual(pick([w('a', { type: 'Shotgun', element: 'Void' })]), undefined, 'the same ammo alone is not close');
+  assert.strictEqual(pick([w('a', { category: 'Power' }), w('b', { tag: 'junk' }), w('c', { rarity: 'Exotic' })]), undefined, 'other slot, junk and an extra exotic are out');
+  assert.deepStrictEqual(C.weaponLike(wi[9], w('a', { element: 'Void' })).same, ['type', 'frame', 'ammo']);
+});
 console.log(n, 'build tests passed');

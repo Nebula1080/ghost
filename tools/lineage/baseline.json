@@ -1,0 +1,251 @@
+{
+ "date": "2026-12-22",
+ "gids": {
+  "Autos": "1890042119",
+  "Bows": "324500912",
+  "HCs": "1315046624",
+  "Pulses": "1712537582",
+  "Scouts": "946843299",
+  "Sidearms": "1594008157",
+  "SMGs": "1405969509",
+  "BGLs": "657764751",
+  "Fusions": "1318165198",
+  "Glaives": "1239299765",
+  "Shotguns": "1595979957",
+  "Snipers": "1090554564",
+  "Rocket Sidearms": "550485113",
+  "Traces": "288998351",
+  "HGLs": "439751986",
+  "LFRs": "29008106",
+  "LMGs": "1919916707",
+  "Rockets": "981030684",
+  "Swords": "473850359",
+  "Other": "266663572",
+  "Archetypes": "1301036036",
+  "Exotic Weapons": "1789798057",
+  "Exotic Armor": "1087089423",
+  "Perks": "1589555995",
+  "Origin Traits": "655418239",
+  "Set Bonuses": "1665223292",
+  "Artifact Mods": "67326797",
+  "Fragments": "1402770816",
+  "Aspects": "1426359048"
+ },
+ "src": {
+  "bungie-manifest": {
+   "": {
+    "h": "245114.26.10.13.2000-1-bnet.66137"
+   }
+  },
+  "clarity": {
+   "": {
+    "h": "0cab5b8deac10947"
+   }
+  },
+  "clarity-stats": {
+   "weapons": {
+    "h": "bf1604d20658f160"
+   },
+   "health": {
+    "h": "5ae08b61c2673303"
+   },
+   "class": {
+    "h": "ec6321d5790fddfd"
+   },
+   "grenade": {
+    "h": "7513790a173cbdf2"
+   },
+   "super": {
+    "h": "00306d9ed537211d"
+   },
+   "melee": {
+    "h": "3d1ab3994bee04b5"
+   }
+  },
+  "dim-wishlist": {
+   "": {
+    "h": "ee1ae32b7655b58f"
+   }
+  },
+  "compendium": {
+   "weapon-perks": {
+    "h": "0f4693ee9edc28f3",
+    "rows": 419
+   },
+   "exotic-weapons": {
+    "h": "4978b5f41bffb697",
+    "rows": 153
+   },
+   "exotic-class": {
+    "h": "913af41c76b3ed40",
+    "rows": 25
+   },
+   "exotic-armors": {
+    "h": "252b06a48adcb65f",
+    "rows": 95
+   },
+   "armor-perks": {
+    "h": "c26609476e61e7b5",
+    "rows": 114
+   },
+   "armor-mods": {
+    "h": "3b89dca92573acb4",
+    "rows": 35
+   },
+   "artifact-perks": {
+    "h": "ea7b4915c769edce",
+    "rows": 115
+   },
+   "arc": {
+    "h": "e6d474e5bb9f95fa",
+    "rows": 78
+   },
+   "solar": {
+    "h": "82ad376c3aa4fdcc",
+    "rows": 85
+   },
+   "void": {
+    "h": "86ae43418e411b40",
+    "rows": 78
+   },
+   "stasis": {
+    "h": "3337493d4cf88f74",
+    "rows": 65
+   },
+   "strand": {
+    "h": "9ad05f8d02bb5dc3",
+    "rows": 65
+   },
+   "prismatic": {
+    "h": "b5ba7dca3ca3cb84",
+    "rows": 63
+   },
+   "class-abilities": {
+    "h": "4f70dfa6a0dc153b",
+    "rows": 16
+   },
+   "game-mechanics": {
+    "h": "61295ca6bbbd1b24",
+    "rows": 196
+   }
+  },
+  "aegis-endgame": {
+   "Autos": {
+    "h": "a1fa921d729515c6",
+    "rows": 64
+   },
+   "Bows": {
+    "h": "3dbad73a1d092bff",
+    "rows": 30
+   },
+   "HCs": {
+    "h": "fee93c3bc96f7b97",
+    "rows": 70
+   },
+   "Pulses": {
+    "h": "0c11c4380ebb8c1d",
+    "rows": 61
+   },
+   "Scouts": {
+    "h": "fa962c98e9b4d799",
+    "rows": 50
+   },
+   "Sidearms": {
+    "h": "25d2fe8a7bf5b107",
+    "rows": 40
+   },
+   "SMGs": {
+    "h": "7b492345a01ee516",
+    "rows": 55
+   },
+   "BGLs": {
+    "h": "1892b28ec6aae62e",
+    "rows": 36
+   },
+   "Fusions": {
+    "h": "18e3ebcacfc3df0c",
+    "rows": 45
+   },
+   "Glaives": {
+    "h": "68f622e7b0ba2eeb",
+    "rows": 16
+   },
+   "Shotguns": {
+    "h": "9d0dcf5dcc04ceb9",
+    "rows": 62
+   },
+   "Snipers": {
+    "h": "5a6afe81d895563f",
+    "rows": 59
+   },
+   "Rocket Sidearms": {
+    "h": "db534de883ccb5ee",
+    "rows": 10
+   },
+   "Traces": {
+    "h": "816122f79d0078ba",
+    "rows": 14
+   },
+   "HGLs": {
+    "h": "f9a64a4038ffd290",
+    "rows": 28
+   },
+   "LFRs": {
+    "h": "c255921c4bc5b60e",
+    "rows": 21
+   },
+   "LMGs": {
+    "h": "19fc0e5ded17af02",
+    "rows": 38
+   },
+   "Rockets": {
+    "h": "3573998bb7289a90",
+    "rows": 36
+   },
+   "Swords": {
+    "h": "e59d1ca74c726801",
+    "rows": 43
+   },
+   "Other": {
+    "h": "7e41ed140dc18d55",
+    "rows": 10
+   },
+   "Archetypes": {
+    "h": "f88b189b031bc791",
+    "rows": 96
+   },
+   "Exotic Weapons": {
+    "h": "7fd561338d9aa0cf",
+    "rows": 143
+   },
+   "Exotic Armor": {
+    "h": "9f53a225718f8026",
+    "rows": 143
+   },
+   "Perks": {
+    "h": "b0e249ee88b9f9a7",
+    "rows": 230
+   },
+   "Origin Traits": {
+    "h": "d906eef3090ca7dc",
+    "rows": 84
+   },
+   "Set Bonuses": {
+    "h": "165e19d8c7934d07",
+    "rows": 114
+   },
+   "Artifact Mods": {
+    "h": "9eb672a9a618bf69",
+    "rows": 149
+   },
+   "Fragments": {
+    "h": "37ea8de0638732bd",
+    "rows": 101
+   },
+   "Aspects": {
+    "h": "59bc8f1374e9190c",
+    "rows": 62
+   }
+  }
+ }
+}

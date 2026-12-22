@@ -51,3 +51,4 @@ for (const id of Object.keys(NAMES)) if (!b.some(x => x.id === id)) warn.push(`$
 fs.writeFileSync(path.join(ROOT, 'data/premade.json'), '{"by":' + JSON.stringify(by) + ',"b":[\n' + b.map(x => JSON.stringify(x)).join(',\n') + '\n]}\n');
 stamp('creator-builds', { builds: b.length, fetched: new Date().toISOString().slice(0, 10) });
 console.log(`${b.length} builds`, by); for (const w of warn) console.log('  ' + w);
+await import('./premade/weapons.mjs');
