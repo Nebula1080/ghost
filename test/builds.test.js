@@ -845,6 +845,16 @@ t('premade builds: complete, known and credited', () => {
     for (const [g, k] of [['w', 'w'], ['a', 'a']]) for (const x of Object.values(p[g])) assert.ok(API_I[x[0]]?.[1] === k && API_I[x[0]][0] === x[1], `${p.id} ${x[1]}`);
   }
 });
+t('premade builds: every one has an artifact its slots can hold, a reason for it, and swaps that fit', () => {
+  for (const p of PRE.b) {
+    const a = DPRE.artp.find(x => x.h === p.artA); assert.ok(a, p.id + ' artifact'); assert.ok(p.art.length >= 1 && p.art.length <= 7, p.id);
+    assert.deepStrictEqual(C.artValid(p.art, a), p.art, p.id + ' perks fit'); assert.ok(p.aw.length >= 40 && p.aw.length <= 170 && /\.$/.test(p.aw), p.id + ' reason');
+    for (const [x, y, when] of p.as || []) { const l = p.art.map(h => h === x ? y : h); assert.ok(p.art.includes(x) && !p.art.includes(y) && when, p.id); assert.deepStrictEqual(C.artValid(l, a), l, p.id + ' swap fits'); }
+  }
+  assert.ok(PRE.b.filter(p => p.art.length === 7).length >= 72, 'nearly all fill the 7 slots');
+  const dawn = PRE.b.find(p => p.n === 'Dawn Chorus Beam'), a = DPRE.artp.find(x => x.h === dawn.artA); assert.strictEqual(a.n, 'Tablet of Ruin');
+  assert.deepStrictEqual(dawn.art.map(h => a.p.find(x => x[0] === h)[1]).sort(), ['Elemental Siphon', 'Gold from Lead', 'Horde Shuttle', 'Particle Reconstruction', 'To Shreds', 'Unraveling Orbs', 'Vile Weave']);
+});
 t('premade builds: a full vault fills everything, an empty one the subclass, mods and artifact', () => {
   let placed = 0, asked = 0;
   for (const p of PRE.b) {

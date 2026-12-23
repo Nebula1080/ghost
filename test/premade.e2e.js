@@ -36,18 +36,28 @@ async function flow(b, tag, opt) {
   const row = await pg.innerText('.bprem'); check(row.includes(noW[1]) && row.includes(noA[1][1]) && row.includes(PRE.by[P.by].n), tag + ': the row names the open pieces and the creator');
   check(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tag + ': the page has no sideways overflow');
   if (process.env.VSHOT) { await pg.locator('.bprem').scrollIntoViewIfNeeded(); await pg.waitForTimeout(3000); await pg.screenshot({ path: path.join(process.env.VSHOT, `premade-used-${tag}.png`) }); }
-  const plan = async () => pg.evaluate(() => { document.querySelectorAll('#builds .bld-side details:not([open])').forEach(x => x.open = true); return document.querySelector('.bplan').textContent; });
+  const plan = async () => pg.evaluate(() => { document.querySelectorAll('#builds .bld-side details:not([open])').forEach(x => x.open = true); return document.querySelector('.bplan:not(.bartw)').textContent; });
   const pl = await plan(); check(['Weapons', 'Super', 'Class', 'Grenade', 'Melee'].some(k => pl.includes(k)) && / of \d+/.test(pl) && !pl.includes('Health') && !await pg.$('#bPlanFit'), tag + ': the Stats panel shows the targets and what is reached');
   check(await pg.evaluate(t => document.querySelector('.btips').textContent.includes(t), P.loop) && await pg.evaluate(t => document.querySelector('.btips').textContent.includes(t), P.tips[0]), tag + ': Notes explain how to play it');
+  check(await pg.evaluate(t => document.querySelector('.bartw')?.textContent.includes(t), P.aw) && !await pg.$('#bPreArt'), tag + ': the Artifact section says why these perks');
   // a build made from a premade before it had stat targets: one button fits it, and Undo takes it back
-  await pg.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith('builds')), v = JSON.parse(localStorage.getItem(k)), b = v.list.find(x => x.id === v.cur); for (const s in b.mods) b.mods[s] = ['Health Mod']; localStorage.setItem(k, JSON.stringify(v)); });
+  await pg.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith('builds')), v = JSON.parse(localStorage.getItem(k)), b = v.list.find(x => x.id === v.cur); for (const s in b.mods) b.mods[s] = ['Health Mod']; b.artA = 0; b.art = []; localStorage.setItem(k, JSON.stringify(v)); });
   const pg2 = await cx.newPage(); pg2.on('pageerror', e => errs.push(e.message)); await pg2.goto(pg.url()); await pg2.evaluate(() => document.getElementById('intro')?.remove()); await pg2.waitForTimeout(600); await pg2.click('nav.views [data-view=builds]'); await pg2.click('#builds .lrow'); await pg2.click('#builds [data-lact=edit]'); await pg2.waitForSelector('.bplan', { state: 'attached' });
   const mods = () => pg2.evaluate(() => { const v = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('builds')))); return JSON.stringify(v.list.find(x => x.id === v.cur).mods); }); const m0 = await mods();
   await pg2.evaluate(() => document.querySelector('#bPlanFit').click()); await pg2.waitForTimeout(500); const m1 = await mods(); check(m0.includes('Health Mod') && !m1.includes('Health Mod') && / Mod"/.test(m1), tag + ': "Fit my armor" swaps the Health mods for wanted stats');
-  await pg2.evaluate(() => document.querySelector('#bPreUndo').click()); await pg2.waitForTimeout(500); check((await mods()).split('Health Mod').length === 6, tag + ': and Undo takes it back'); await pg2.close();
+  await pg2.evaluate(() => document.querySelector('#bPreUndo').click()); await pg2.waitForTimeout(500); check((await mods()).split('Health Mod').length === 6, tag + ': and Undo takes it back');
+  const art = q => q.evaluate(() => { const v = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('builds')))), b = v.list.find(x => x.id === v.cur); return [b.artA, [...b.art].sort()].join(); });
+  await pg2.evaluate(() => document.querySelector('#bPreArt').click()); await pg2.waitForTimeout(500); check(await art(pg2) === [P.artA, [...P.art].sort()].join(), tag + ': "Use this artifact" adds the premade\'s artifact');
+  await pg2.evaluate(() => document.querySelector('#bPreUndo').click()); await pg2.waitForTimeout(500); check(await art(pg2) === '0,', tag + ': and Undo takes that back'); await pg2.close();
   await pg.click('#bPreUndo'); check(JSON.stringify(await state()) === JSON.stringify(s0), tag + ': Undo puts the build back');
   await pg.click(`#builds [data-cls=titan]`); await pg.click(`#builds [data-el=arc]`); await pg.click('#bPrem');
   check((await pg.innerText('.gsh h2')).toLowerCase().includes('titan') && await pg.$$eval('[data-prem]', x => x.length) === PRE.b.filter(p => p.cls === 'titan' && p.el === 'arc').length, tag + ': the menu starts at the build\'s class and subclass');
+  const Q = PRE.b.find(p => p.cls === 'titan' && p.el === 'arc' && p.as), [out, into] = Q.as[0]; await pg.click(`[data-prem="${Q.id}"]`); await pg.waitForTimeout(500);
+  const swap = async () => { await pg.evaluate(() => document.querySelector('[data-asw="0"]').click()); await pg.waitForTimeout(500); return art(pg); };
+  await pg.evaluate(() => { const f = document.querySelector('.bartw').closest('.folded'); if (f) f.querySelector('.bfold').click(); }); await pg.waitForTimeout(400);
+  if (process.env.VSHOT) { await pg.locator('.bartw').scrollIntoViewIfNeeded(); await pg.waitForTimeout(3000); await pg.screenshot({ path: path.join(process.env.VSHOT, `premade-artifact-${tag}.png`) }); }
+  const w1 = await swap(), w2 = await swap(); check(w1.includes(into) && !w1.includes(out) && w2 === [Q.artA, [...Q.art].sort()].join(), tag + ': a perk swap goes in and back');
+  check(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1) && (tag !== 'phone' || await pg.evaluate(() => [...document.querySelectorAll('.bartw .btn')].every(x => x.getBoundingClientRect().height >= 44))), tag + ': the Artifact section fits');
   check(!errs.length, tag + ': no page errors ' + errs.slice(0, 2).join(' | ')); await cx.close();
 }
 (async () => {
