@@ -4,9 +4,11 @@
 // authors.json {videoId: {n, u}} and the playlists' video ids (playlists.json). Names, purposes and the one-line
 // descriptions are Ghost's own (tools/premade/names.json: id -> [name, purpose, team size, text]); the choices are the creators'.
 // Row: {id, n, cls, el, role, size, t, by, v: video id, d: date, sub: {slot: hash…}, w: {slot: [hash, name, exotic]},
-//       a: the same, mods: [hash…], artA, art: [hash…], st: stat plan (Core.statPlan), loop, tips: [text]}. A slot the
+//       a: the same, mods: [hash…], artA, art: [hash…], aw: why those perks, as: [[out, in, when]] perk swaps, st: stat plan (Core.statPlan), loop, tips: [text]}. A slot the
 // creator left out is simply missing. Stat plans, loops and tips come from studying each video (what is said and what is
-// shown on screen) and are written in Ghost's words in tools/premade/plans.json: id -> [plan, loop, tips].
+// shown on screen) and are written in Ghost's words in tools/premade/plans.json: id -> [plan, loop, tips]. Artifacts are the
+// same: tools/premade/artifacts.json, id -> [artifact, perks, why, swaps: [out, in, "when …"]], from the shared loadout
+// where it has them, else from what the video says and shows.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -16,7 +18,7 @@ const ROOT = path.join(import.meta.dirname, '..'), DIR = process.argv[2];
 if (!DIR) { console.error('usage: node tools/build-premade.mjs <folder>'); process.exit(1); }
 const Core = createRequire(import.meta.url)('../src/core.js');
 const rd = f => JSON.parse(fs.readFileSync(f, 'utf8')), data = f => rd(path.join(ROOT, 'data', f));
-const NAMES = rd(path.join(ROOT, 'tools/premade/names.json')), PLANS = rd(path.join(ROOT, 'tools/premade/plans.json')), AUTH = rd(path.join(DIR, 'authors.json'));
+const NAMES = rd(path.join(ROOT, 'tools/premade/names.json')), PLANS = rd(path.join(ROOT, 'tools/premade/plans.json')), ARTS = rd(path.join(ROOT, 'tools/premade/artifacts.json')), AUTH = rd(path.join(DIR, 'authors.json'));
 const VIDS = new Set(Object.values(rd(path.join(DIR, 'playlists.json'))).flat());
 const D = data('defs.json'), API = data('api-defs.json'), ART = data('interactions/artifacts.json');
 D.sock = data('sockets.json'); D.artp = ART;
@@ -44,10 +46,15 @@ for (const f of fs.readdirSync(DIR).filter(f => f.endsWith('.json') && !['author
     o[d[1]][s] = [Number(h), d[0], d[3] === 'Exotic' ? 1 : 0];
   }
   o.mods = lo ? (lo.parameters?.mods || []).map(Number) : r.mods.map(n => modHash.get(Core.norm(n))).filter(Boolean);
-  // artifact: from the loadout, else the perks the creator names in the video (only a set the artifact can hold)
-  const perks = r.artifact?.length ? r.artifact : r.artifactFromVideo?.perks || [];
-  const art = ART.map(a => ({ a, hit: perks.map(n => a.p.find(p => same(p[1], n))?.[0]).filter(Boolean) })).sort((x, y) => y.hit.length - x.hit.length)[0];
-  if (art?.hit.length) { o.artA = art.a.h; o.art = Core.artValid(art.hit, art.a); if (o.art.length < perks.length) warn.push(`${id}: ${o.art.length} of ${perks.length} artifact perks fit`); }
+  // artifact: only a set the artifact can hold, and swaps that keep it that way
+  const [an, perks, why, swaps = []] = ARTS[id] || [], art = ART.find(a => a.n === an), ph = n => art?.p.find(p => p[1] === n)?.[0];
+  if (!art) warn.push(`${id}: no artifact in tools/premade/artifacts.json`);
+  else {
+    const fits = l => l.every(Boolean) && Core.artValid(l, art).length === l.length, l = perks.map(ph);
+    if (!fits(l)) throw new Error(`${id}: ${art.n} can't hold ${perks.join(', ')}`);
+    for (const [out, into] of swaps) if (!perks.includes(out) || !fits(perks.map(n => ph(n === out ? into : n)))) throw new Error(`${id}: ${into} can't replace ${out}`);
+    Object.assign(o, { artA: art.h, art: l, aw: why, ...(swaps.length ? { as: swaps.map(([x, y, t]) => [ph(x), ph(y), t]) } : {}) });
+  }
   b.push(o);
 }
 for (const id of Object.keys(NAMES)) if (!b.some(x => x.id === id)) warn.push(`${id}: named but not built`);

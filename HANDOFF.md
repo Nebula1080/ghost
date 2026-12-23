@@ -26,4 +26,5 @@ Own worktree and branch → `npm run gates` → pull request → green checks �
 - The boss damage check shows on every build; there is no boss picker.
 - Find armor searches only when its button is pressed.
 - Premade builds: the creator's stat order decides; set bonuses stay unless they cost more than 70 stat points in total; armor that needs its masterwork is used and named.
+- Premade artifacts: always the creator's artifact and perks, from the DIM link or the video; builds made earlier change only when the user presses *Use this artifact*.
 - Creators are named only on premade builds and on About, each with a link to the video.

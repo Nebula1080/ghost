@@ -2979,7 +2979,7 @@ function renderBuilds() {
   // seasonal artifact: chosen perks (tap for details), Choose perks opens the tier grid
   const artA = Core.artOf(b, D); const artSel = (b.art || []).map(h => artA?.p.find(p => p[0] === h)).filter(Boolean);
   const artHtml = !D?.artp?.length ? '<p class="snote">No artifact data in this build of Ghost.</p>'
-    : `${artA ? `<div class="bartn">${plugIcon(artA.n, 'sq', artA.i)}<b>${esc(artA.n)}</b></div>${artRowHtml(Core.artSlots(b.art, artA), 'artinfo')}${artSel.length ? '<p class="snote">Tap a perk for its details.</p>' : ''}` : ''}<div class="barts"><button class="btn" id="bArt">${artA ? 'Change artifact or perks' : 'Choose an artifact'}</button></div>`;
+    : `${artA ? `<div class="bartn">${plugIcon(artA.n, 'sq', artA.i)}<b>${esc(artA.n)}</b></div>${artRowHtml(Core.artSlots(b.art, artA), 'artinfo')}${artSel.length ? '<p class="snote">Tap a perk for its details.</p>' : ''}` : ''}${artBox(b, artA)}<div class="barts"><button class="btn" id="bArt">${artA ? 'Change artifact or perks' : 'Choose an artifact'}</button></div>`;
   // interactions panel (curated data only): one card per term with what provides it and what uses / changes it.
   // Tap a piece to read the quote, conditions and notes behind it.
   const inact = [...syn.inactive.filter(f => ['creates', 'applies', 'grants', 'uses', 'modifies', 'consumes'].includes(f.e.do)), ...syn.unmatched.map(u => ({ ...u.c, why: [`needs ${u.c.e.from.map(x => IX.t[x]?.l || x).join(' or ')}; here it comes from ${[...new Set(u.ps.flatMap(p => [...syn.srcOf(p.f)].map(x => IX.t[x]?.l || x)))].join(', ') || 'an unclassified source'}`] }))];
@@ -3089,6 +3089,7 @@ function renderBuilds() {
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
   const fb = v.querySelector('#bFill'); if (fb) fb.onclick = () => openFill(b);
   const pb = v.querySelector('#bPrem'); if (pb) pb.onclick = () => openPremades(b);
+  v.querySelectorAll('[data-asw]').forEach(x => x.onclick = () => useArt(b, x.dataset.asw)); const pa = v.querySelector('#bPreArt'); if (pa) pa.onclick = () => useArt(b, '');
   const pf = v.querySelector('#bPlanFit'); if (pf) pf.onclick = () => fitPlan(b);
   const pu = v.querySelector('#bPreUndo'); if (pu) pu.onclick = () => { Object.assign(b, structuredClone(PREUNDO.before)); PREUNDO = null; saveBuilds(); renderBuilds(); toast('Put back the way it was.'); };
   const fu = v.querySelector('#bFillUndo'); if (fu) fu.onclick = () => { Object.assign(b, structuredClone(FILLED.before)); FILLED = null; saveBuilds(); renderBuilds(); toast('Put back the way it was.'); };
@@ -3163,6 +3164,23 @@ function fitPlan(b) {
   FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) }; saveBuilds(); renderBuilds();
   toast(same ? 'This is already the closest your vault gets.' : 'Armor, stat mods and tuning fitted. Undo is at the top of the build.');
 }
+// Artifact section: why the premade uses these perks, what to swap in when, and its artifact for builds that hold another
+const artSet = p => new Set([...p.art, ...(p.as || []).map(x => x[1])]);
+function artBox(b, art) {
+  const p = preOf(b), pa = p?.artA && D.artp.find(a => a.h === p.artA); if (!pa) return '';
+  const nm = h => esc(pa.p.find(x => x[0] === h)?.[1] || ''), ok = artSet(p), same = art?.h === p.artA && p.art.every(h => b.art.includes(h) || p.as?.some(x => x[0] === h && b.art.includes(x[1]))) && (p.art.length < Core.ART_MAX || b.art.every(h => ok.has(h)));
+  const swaps = same ? (p.as || []).map(([x, y, t], i) => { const on = b.art.includes(y); return on || b.art.includes(x) ? `<li><span>${on ? `<b>${nm(y)}</b> is in for when ${esc(t)}.` : `Swap <b>${nm(x)}</b> for <b>${nm(y)}</b> when ${esc(t)}.`}</span><button class="btn" data-asw="${i}" aria-label="${on ? `Put ${nm(x)} back` : `Swap in ${nm(y)}`}">${on ? 'Put back' : 'Swap'}</button></li>` : ''; }).join('') : '';
+  return `<div class="bplan bartw"><h3>${same ? 'Why these perks' : `${esc(p.n)} uses ${esc(pa.n)}`}</h3><p>${esc(p.aw)}</p>${swaps ? `<ul>${swaps}</ul>` : ''}${same ? '' : `<p class="snote">${esc(p.art.map(h => pa.p.find(x => x[0] === h)?.[1]).join(', '))}</p><button class="btn" id="bPreArt">Use this artifact</button>`}</div>`;
+}
+// i: a swap of the premade ('' = its whole artifact, which the row at the top can undo)
+function useArt(b, i) {
+  const p = preOf(b); if (!p) return; const before = prePart(b), s = i === '' ? null : p.as?.[i];
+  if (s) { const on = b.art.includes(s[1]), [x, y] = on ? [s[1], s[0]] : s; b.art = b.art.map(h => h === x ? y : h); }
+  else { b.artA = p.artA; b.art = [...p.art]; }
+  Core.normBuild(b, D); FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) }; saveBuilds(); renderBuilds();
+  if (s) $(`#builds [data-asw="${i}"]`)?.focus({ preventScroll: true });
+  toast(s ? 'Perk swapped.' : 'Artifact and perks added. Undo is at the top of the build.');
+}
 // how to play it: the premade's loop and tips first, then what Ghost finds in the build itself
 const tipsOf = (b, pieces, syn) => { const p = preOf(b); return [...(p?.loop ? [{ h: 'How to play it', l: [p.loop, ...(p.tips || [])] }] : []), ...Core.buildTips(pieces, syn, IX, D, b.role, b.size || '')]; };
 const slotName = x => x.g === 'w' ? `${W_LABEL[x.s].toLowerCase()} weapon` : A_LABEL[x.s].toLowerCase();
@@ -3193,7 +3211,7 @@ function openPremades(b, cls = b.cls, el = b.el, focus = '') {
   const card = ({ p, pc }) => {
     const main = pc.filter(x => x.g === 'w' || x.x), rest = pc.filter(x => x.g === 'a' && !x.x), miss = rest.filter(x => !x.it);
     const armor = !rest.length || !S.items.length ? '' : miss.length ? `You have ${n(rest) || 'none'} of the ${rest.length} other armor pieces; Ghost uses the closest armor you own` : 'You have all the other armor';
-    return `<article class="prem"><div class="prem-h"><h3>${esc(p.n)}</h3><small>${esc([purposeOf(p.role)?.l || 'General', { 3: 'Dungeon team', 1: 'Solo' }[p.size]].filter(Boolean).join(' · '))}</small></div><p>${esc(p.t)}</p>${p.st ? `<p class="pstats"><b>Stats</b> ${esc(planLine(Core.statPlan(p.st)))}</p>` : ''}<ul>${main.map(piece).join('')}</ul><div class="prem-f"><small>${armor ? armor + '. ' : ''}${preCredit(p)}.</small><button class="btn primary" data-prem="${esc(p.id)}" aria-label="Use ${esc(p.n)}">Use this build</button></div></article>`; };
+    return `<article class="prem"><div class="prem-h"><h3>${esc(p.n)}</h3><small>${esc([purposeOf(p.role)?.l || 'General', { 3: 'Dungeon team', 1: 'Solo' }[p.size]].filter(Boolean).join(' · '))}</small></div><p>${esc(p.t)}</p>${p.st ? `<p class="pstats"><b>Stats</b> ${esc(planLine(Core.statPlan(p.st)))}</p>` : ''}${p.artA ? `<p class="pstats"><b>Artifact</b> ${esc(D.artp?.find(a => a.h === p.artA)?.n || '')}</p>` : ''}<ul>${main.map(piece).join('')}</ul><div class="prem-f"><small>${armor ? armor + '. ' : ''}${preCredit(p)}.</small><button class="btn primary" data-prem="${esc(p.id)}" aria-label="Use ${esc(p.n)}">Use this build</button></div></article>`; };
   modal(`<div class="fillsheet">${sheetHead(at, 'Premade builds', subTitle(at), `${S.items.length ? 'The ones you own the most of come first. Ghost picks the armor, stat mods and tuning you own that get closest to each build’s stats.' : 'Load your vault and Ghost adds the weapons and armor too.'}${used ? ' Using one replaces the subclass, gear, mods and artifact chosen in this build; you can undo it.' : ''}`)}${pick}<div class="prems">${rows.map(card).join('')}</div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
   $('#modalBox').classList.add('fill-box');
   $('#modalBox').querySelectorAll('[data-pcls],[data-pel]').forEach(x => x.onclick = () => x.dataset.pcls ? openPremades(b, x.dataset.pcls, el, `[data-pcls=${x.dataset.pcls}]`) : openPremades(b, cls, x.dataset.pel, `[data-pel=${x.dataset.pel}]`));
