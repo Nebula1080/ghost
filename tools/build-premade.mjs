@@ -4,7 +4,9 @@
 // authors.json {videoId: {n, u}} and the playlists' video ids (playlists.json). Names, purposes and the one-line
 // descriptions are Ghost's own (tools/premade/names.json: id -> [name, purpose, team size, text]); the choices are the creators'.
 // Row: {id, n, cls, el, role, size, t, by, v: video id, d: date, sub: {slot: hash…}, w: {slot: [hash, name, exotic]},
-//       a: the same, mods: [hash…], artA, art: [hash…]}. A slot the creator left out is simply missing.
+//       a: the same, mods: [hash…], artA, art: [hash…], st: stat plan (Core.statPlan), loop, tips: [text]}. A slot the
+// creator left out is simply missing. Stat plans, loops and tips come from studying each video (what is said and what is
+// shown on screen) and are written in Ghost's words in tools/premade/plans.json: id -> [plan, loop, tips].
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -14,7 +16,7 @@ const ROOT = path.join(import.meta.dirname, '..'), DIR = process.argv[2];
 if (!DIR) { console.error('usage: node tools/build-premade.mjs <folder>'); process.exit(1); }
 const Core = createRequire(import.meta.url)('../src/core.js');
 const rd = f => JSON.parse(fs.readFileSync(f, 'utf8')), data = f => rd(path.join(ROOT, 'data', f));
-const NAMES = rd(path.join(ROOT, 'tools/premade/names.json')), AUTH = rd(path.join(DIR, 'authors.json'));
+const NAMES = rd(path.join(ROOT, 'tools/premade/names.json')), PLANS = rd(path.join(ROOT, 'tools/premade/plans.json')), AUTH = rd(path.join(DIR, 'authors.json'));
 const VIDS = new Set(Object.values(rd(path.join(DIR, 'playlists.json'))).flat());
 const D = data('defs.json'), API = data('api-defs.json'), ART = data('interactions/artifacts.json');
 D.sock = data('sockets.json'); D.artp = ART;
@@ -31,6 +33,7 @@ for (const f of fs.readdirSync(DIR).filter(f => f.endsWith('.json') && !['author
   for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) { const h = find(k, r.sub[k]); if (h) sub[k] = h; else if (r.sub[k]) warn.push(`${id}: ${k} ${r.sub[k]} not found`); }
   const supers = Core.subList(sc, 'super'); if (!sub.super && supers.length === 1) sub.super = supers[0].h;
   const o = { id, n: nm[0], cls: r.cls, el: r.el, role: nm[1], size: nm[2], t: nm[3], by: '', v: r.video, d: r.date, sub, w: {}, a: {}, mods: [], artA: 0, art: [] };
+  const pl = PLANS[id]; if (pl && Core.statPlan(pl[0])) Object.assign(o, { st: pl[0], loop: pl[1], tips: pl[2] }); else warn.push(`${id}: no stat plan in tools/premade/plans.json`);
   const au = AUTH[r.video]; o.by = au.n.toLowerCase().replace(/[^a-z0-9]/g, ''); by[o.by] = { n: au.n, u: au.u };
   const dimF = path.join(DIR, 'dim', `${r.id}.json`), lo = fs.existsSync(dimF) ? rd(dimF).loadout : null;
   const hashes = lo ? lo.equipped.map(e => String(e.hash)) : [...r.weapons, ...r.armor].map(x => Object.entries(API.i).filter(([, d]) => d[0] === x.n).pop()?.[0]).filter(Boolean);
