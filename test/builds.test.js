@@ -878,4 +878,52 @@ t('premade builds: the closest owned weapon stands in for a missing one', () => 
   assert.strictEqual(pick([w('a', { category: 'Power' }), w('b', { tag: 'junk' }), w('c', { rarity: 'Exotic' })]), undefined, 'other slot, junk and an extra exotic are out');
   assert.deepStrictEqual(C.weaponLike(wi[9], w('a', { element: 'Void' })).same, ['type', 'frame', 'ammo']);
 });
+t('stat plans: levels, ties and marks are read, junk is refused, and the order decides', () => {
+  assert.deepStrictEqual(C.statPlan('W200 > S100+ = C70 > M50!').want.map(x => [x.k, x.t, x.up, x.cap, x.lv]), [['Weapons', 200, false, false, 0], ['Super', 100, true, false, 1], ['Class', 70, false, false, 1], ['Melee', 50, false, true, 2]]);
+  for (const x of ['', null, 'X200', 'W', 'W0', '<b>']) assert.strictEqual(C.statPlan(x), null);
+  const pl = C.statPlan('W200 > S100 > M50!'), v = o => pl.val(C.ARMOR3.map(k => o[k] || 0));
+  assert.ok(v({ Weapons: 100 }) > v({ Super: 100 }) && v({ Super: 50 }) > v({ Melee: 50 }) && v({ Melee: 50 }) > v({ Health: 200 }), 'earlier stats count more, Health hardly');
+  assert.ok(v({ Super: 100, Melee: 50 }) > v({ Super: 100, Melee: 90 }), 'past a hard stop points are wasted');
+  assert.deepStrictEqual(C.fontStats({ mods: { head: ['Super Font', 'Super Font'], legs: ['Super Font', '-', null], arms: ['Grenade Font', 'Super Mod'] } }), { Super: 50, Grenade: 20 });
+});
+t('premade builds: every one has a stat plan, a loop and tips; none asks for Health', () => {
+  for (const p of PRE.b) {
+    const pl = C.statPlan(p.st); assert.ok(pl && p.st.split(/[>=]/).length === pl.want.length, p.id + ' plan'); assert.strictEqual(new Set(pl.want.map(x => x.k)).size, pl.want.length, p.id); assert.ok(!pl.want.some(x => x.k === 'Health'), p.id);
+    assert.ok(p.loop.length >= 40 && p.loop.length <= 190 && p.tips.length >= 1 && p.tips.every(x => x.length >= 25 && x.length <= 150), p.id + ' loop and tips');
+  }
+});
+// a vault with every premade piece at Tier 5 and rival armor: strong in what the plan wants first, or in Health
+const fitVault = p => { const lead = C.statPlan(p.st).want.map(x => x.k), st = o => Object.fromEntries(C.ARMOR3.map(k => [k, o[k] || 0]));
+  const own = Object.values(p.a).map((x, i) => ({ ...preItem(x, p, 100 + i), tier: 5, energy: 11, tuning: 'health', base: st({ Health: 30, [lead[1] || 'Class']: 20 }), stats: st({ Health: 30, [lead[1] || 'Class']: 20 }) }));
+  const rival = Object.entries(API_I).filter(([, d]) => d[1] === 'a' && d[3] === 'Legendary' && ['titan', 'hunter', 'warlock'][d[6]] === p.cls).filter(([h]) => C.modLayout(h, DPRE, 5).filter(([, c]) => c === 's').length === 3); const out = [];
+  for (const s of C.A_SLOTS) { const r = rival.find(([h, d]) => !Object.values(p.a).some(x => String(x[0]) === h) && C.armorSlot(preItem([h, d[0]], p, 1)) === s); if (r) { const b = st({ [lead[0]]: 30, [lead[1] || 'Super']: 25, [lead[2] || 'Class']: 20 }); out.push({ ...preItem([r[0], r[1][0]], p, 200 + out.length), tier: 5, energy: 11, tuning: lead[0].toLowerCase(), base: b, stats: { ...b } }); } }
+  return [...own, ...out]; };
+t('premade builds: armor, stat mods and tuning follow the stat plan; the exotic and the other mods stay', () => {
+  for (const p of PRE.b.filter(x => Object.keys(x.a).length === 5)) {
+    const v = fitVault(p), ids = new Map(v.map(i => [i.id, i])), f = C.premadeFill(p, DPRE, v), b = { cls: p.cls, el: p.el, ...f.b }, pl = C.statPlan(p.st), names = C.A_SLOTS.flatMap(s => b.mods[s] || []);
+    for (const [s, x] of Object.entries(p.a)) if (x[2]) assert.strictEqual(b.a[s].hash, String(x[0]), p.id + ' exotic');
+    assert.ok(Object.values(b.a).some(x => Number(x.id) >= 200), p.id + ' takes better armor'); assert.ok(!names.some(n => /Health Mod|\+Health/.test(n || '')), p.id + ' no Health mods');
+    const plain = C.premadeFill({ ...p, st: '' }, DPRE, v), slot = m => C.A_SLOTS.flatMap(s => m[s] || []).filter(n => n && n !== '-' && !/^(Minor )?(Weapons|Health|Class|Grenade|Super|Melee) Mod$|^\+|^Balanced Tuning$| Forged$/.test(n)).sort();
+    assert.deepStrictEqual(slot(b.mods), slot(plain.b.mods), p.id + ' keeps the slot mods');
+    const val = x => { const s = C.buildStats({ cls: p.cls, el: p.el, ...x }, DPRE, ids).stats; return pl.val(C.ARMOR3.map(k => s[k].total)); };
+    assert.ok(val(f.b) > val(plain.b), p.id + ' is closer to its targets');
+    for (const s of C.A_SLOTS) { const it = ids.get(b.a[s].id), use = (b.mods[s] || []).reduce((t, n) => t + (n && n !== '-' ? C.modCost(n, s, DPRE) : 0), 0), was = (plain.b.mods[s] || []).filter(n => slot({ [s]: [n] }).length).reduce((t, n) => t + C.modCost(n, s, DPRE), 0); assert.ok(use <= Math.max(it.energy, was), `${p.id} ${s} energy ${use}`); }
+    const again = C.premadeFit(structuredClone(b), p, DPRE, v); assert.ok(val(again) >= val(f.b) - 1e-6, p.id + ' fitting again never gets worse');
+  }
+});
+t('premade builds: a set bonus stays while it costs 70 stat points or less in total, then fewer pieces are tried', () => {
+  const setOf = h => D.as[h], p = { ...PRE.b.find(x => { const l = Object.values(x.a).filter(y => !y[2]); return x.cls === 'warlock' && l.length === 4 && new Set(l.map(y => setOf(y[0]))).size === 1 && setOf(l[0][0]) != null; }), st: 'W200 > S200 > C200' }, want = setOf(Object.values(p.a).find(y => !y[2])[0]);
+  const lead = C.statPlan(p.st).want.map(x => x.k), base = n => Object.fromEntries(C.ARMOR3.map(k => [k, k === lead[0] ? 20 + Math.ceil(n / 2) : k === lead[1] ? 20 + Math.floor(n / 2) : 0]));
+  const worn = gap => { const v = Object.values(p.a).map((x, i) => ({ ...preItem(x, p, 100 + i), energy: 10, base: base(0), stats: base(0) }));
+    Object.entries(API_I).filter(([h, d]) => d[1] === 'a' && d[3] === 'Legendary' && d[6] === 2 && setOf(h) !== want && C.modLayout(h, DPRE, 3).filter(([, c]) => c === 's').length === 3).forEach(([h, d], i) => { const it = preItem([h, d[0]], p, 200 + i); if (C.armorSlot(it) && !v.some(y => y.id >= 200 && C.armorSlot(y) === C.armorSlot(it))) v.push({ ...it, energy: 10, base: base(gap), stats: base(gap) }); });
+    const b = C.premadeFill(p, DPRE, v).b; return Object.values(b.a).filter(x => setOf(x.hash) === want).length; };
+  assert.strictEqual(worn(0), 4); assert.strictEqual(worn(17), 4, '68 points: the set stays'); assert.strictEqual(worn(18), 2, '72 points: only the 2-piece bonus, which costs 36'); assert.strictEqual(worn(40), 0, 'even two pieces cost 80');
+});
+t('premade builds: armor that still needs its masterwork is used when it fits best, and named', () => {
+  const p = PRE.b.find(x => x.id === 'wgzphzy'), s = Object.entries(p.a).find(([, x]) => !x[2]), it = (id, o) => ({ ...preItem(s[1], p, id), tier: 5, energy: 11, tuning: 'weapons', ...o }), st = (w, c) => ({ Weapons: w, Class: c, Super: 20, Health: 0, Grenade: 0, Melee: 0 });
+  const raw = it(1, { base: st(30, 25), stats: st(30, 25), energy: 4 }), done = it(2, { base: st(15, 10), stats: { ...st(15, 10), Health: 5, Grenade: 5, Melee: 5 } });
+  const up = C.armorUpgrade(raw, DPRE); assert.deepStrictEqual(up, { st: { Health: 5, Grenade: 5, Melee: 5 }, energy: [4, 11] }); assert.strictEqual(C.armorUpgrade(done, DPRE), null);
+  assert.strictEqual(C.premadeFill(p, DPRE, [raw, done]).b.a[s[0]].id, '1', 'the better roll wins');
+  assert.strictEqual(C.premadeFill(p, DPRE, [{ ...raw, base: done.base, stats: done.base }, done]).b.a[s[0]].id, '2', 'the same roll: the masterworked copy');
+});
 console.log(n, 'build tests passed');

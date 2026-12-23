@@ -25,4 +25,5 @@ Own worktree and branch → `npm run gates` → pull request → green checks �
 - Dark themes only. One self-contained HTML file.
 - The boss damage check shows on every build; there is no boss picker.
 - Find armor searches only when its button is pressed.
+- Premade builds: the creator's stat order decides; set bonuses stay unless they cost more than 70 stat points in total; armor that needs its masterwork is used and named.
 - Creators are named only on premade builds and on About, each with a link to the video.

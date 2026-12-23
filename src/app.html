@@ -2968,6 +2968,7 @@ function renderBuilds() {
       mods = `<div class="bmods">${lay.map(([, c], i) => { if (ms[i] === Core.MOD_NONE) { const sl = Core.modSockLabel(c, A_LABEL[s]); return `<span class="bmodw"><button class="bmod none" data-mod="${s}" data-mi="${i}" title="Planned empty${ins[i] ? `: take ${esc(ins[i])} out` : ''}. Tap to change."><span class="ic sq ph0">∅</span><span><small class="bmk">${esc(sl)} · empty</small>${ins[i] ? `<s>${esc(ins[i])}</s>` : 'No mod'}</span></button></span>`; }
         const m = ms[i]; const on = !m && ins[i]; const sl = Core.modSockLabel(c, A_LABEL[s]); const lk = (m || on) && Core.modLocked(m || on, D); return `<span class="bmodw"><button class="bmod${m ? ' on' : ''}${on ? ' ins' : ''}${lk ? ' locked' : ''}" data-mod="${s}" data-mi="${i}" title="${lk ? esc(LOCK_TIP) : m ? esc(m) : on ? `On the armor now: ${esc(on)}. Tap to plan another mod.` : `Add a ${esc(sl.toLowerCase())} mod`}">${m || on ? plugIcon(m || on, 'sq', pIdx(m || on, 'armor')) : '<span class="ic sq ph0">+</span>'}<span><small class="bmk">${esc(sl)}${on ? ' · on armor' : ''}</small>${m ? esc(m) : on ? esc(on) : 'Mod'}</span></button>${m ? infoBtn(`data-minfo="${esc(m)}"`, m) : ''}</span>`; }).join('')}<span class="ben${cap != null && used > cap ? ' over' : ''}" title="Armor energy used by these mods">${used}${cap != null ? '/' + cap : ''} energy</span></div>`;
     }
+    const mwu = g === 'a' && it && preOf(b) ? Core.armorUpgrade(it, D) : null; if (mwu) mods += `<p class="bmwarn"><b>Masterwork it:</b> ${esc(upText(mwu))}. This build’s stats and mods count on it.</p>`;
     if (g === 'a') mods += modWarn.filter(w => w.slot === s).map(w => `<p class="bmwarn"><b>${w.count}× ${esc(w.n)}:</b> ${esc(w.why)}.</p>`).join('');
     return `<div class="bcard"><div class="bcl">${label}</div><div class="bcrow"><button class="bpick" data-${g}="${s}">${body}</button><span class="bacts">${it ? `<button class="x insp" data-insp="${esc(it.id)}" title="Details" aria-label="Show ${label} details">${ICO.info}</button>` : ''}${ref ? `<button class="x" data-clr${g}="${s}" title="Remove" aria-label="Remove ${label}">×</button>` : ''}</span></div>${mods}</div>`;
   };
@@ -3076,9 +3077,9 @@ function renderBuilds() {
       <section class="bsec" id="bArm"><div class="bh-row"><h2 class="bh">Armor &amp; mods</h2><button class="btn" id="bOpt" title="Pick stat targets; Ghost finds the armor, stat mods and tuning that reach them.">Find armor for target stats</button></div><div class="bcards">${Core.A_SLOTS.map(s => itemCard('a', s)).join('')}</div></section>
       ${setHtml}
       <section class="bsec" id="bArtSec"><h2 class="bh">Artifact <small>${Core.artOf(b, D) ? `${(b.art || []).length}/${Core.ART_MAX} perks` : ''}</small></h2>${artHtml}</section>
-      <section class="bsec" id="bNoteSec"><h2 class="bh">Notes</h2>${tipsHtml(Core.buildTips(pieces, syn, IX, D, b.role, b.size || ''))}<textarea class="notes" id="bNotes" maxlength="1024" aria-label="Your own notes" placeholder="Your own notes: how to play it, what to swap…">${esc(b.notes)}</textarea></section>
+      <section class="bsec" id="bNoteSec"><h2 class="bh">Notes</h2>${tipsHtml(tipsOf(b, pieces, syn))}<textarea class="notes" id="bNotes" maxlength="1024" aria-label="Your own notes" placeholder="Your own notes: how to play it, what to swap…">${esc(b.notes)}</textarea></section>
     </div><aside class="bld-side">
-      <section class="bsec" id="bStats"><h2 class="bh">Stats <small>${st.total} total</small></h2>${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Click or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
+      <section class="bsec" id="bStats"><h2 class="bh">Stats <small>${st.total} total</small></h2>${planBox(b, st)}${statHtml}<p class="snote">${st.src ? 'Each piece: its base roll, its masterwork (Armor 3.0: +1 per level to its 3 lowest stats, up to +5; legacy: +2 to all), tuning, then the mods chosen here (or the ones on the armor where a socket is left empty) and fragments.' : 'Add armor to see its stats.'} Stats run to 200; 0–100 gives each stat's base effect, 100–200 adds the ↑ enhanced bonus. Click or tap a stat for exactly what it does at your value. Numbers and cooldowns from Clarity's Character Stats v2 (Clarity marks them as placeholders until tested), with base cooldowns from the Destiny Data Compendium where Clarity has none.</p></section>
     </aside></div>
     <aside class="syndr${SYNOPEN ? ' open' : ''}" id="bSynD" aria-label="Synergies" style="--ec:${EL_COL[b.el] || 'var(--accent)'}"><div class="syndr-h"><b>Synergies</b><small>${esc(b.name)}</small><button class="btn" id="bSynX">Close</button></div>
       <section class="bsec syn" id="bSyn"><h2 class="bh">Interactions <small>${nLinks}</small></h2>${synHtml}</section>
@@ -3088,6 +3089,7 @@ function renderBuilds() {
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
   const fb = v.querySelector('#bFill'); if (fb) fb.onclick = () => openFill(b);
   const pb = v.querySelector('#bPrem'); if (pb) pb.onclick = () => openPremades(b);
+  const pf = v.querySelector('#bPlanFit'); if (pf) pf.onclick = () => fitPlan(b);
   const pu = v.querySelector('#bPreUndo'); if (pu) pu.onclick = () => { Object.assign(b, structuredClone(PREUNDO.before)); PREUNDO = null; saveBuilds(); renderBuilds(); toast('Put back the way it was.'); };
   const fu = v.querySelector('#bFillUndo'); if (fu) fu.onclick = () => { Object.assign(b, structuredClone(FILLED.before)); FILLED = null; saveBuilds(); renderBuilds(); toast('Put back the way it was.'); };
 }
@@ -3138,6 +3140,31 @@ function bindJump(v) {
 const PRE_KEYS = ['cls', 'el', 'name', 'role', 'size', 'pre', 'sub', 'w', 'a', 'mods', 'artA', 'art'];
 const prePart = b => Object.fromEntries(PRE_KEYS.map(k => [k, structuredClone(b[k])]));
 const premadesFor = b => PREM.b.filter(p => p.cls === b.cls && p.el === b.el);
+const preOf = b => PREM.b.find(p => p.id === b.pre && p.cls === b.cls && p.el === b.el);
+// a premade's stats in the order the build wants them: "Weapons 200, then Class and Super 70+"
+const planLine = plan => { const lv = []; for (const x of plan.want) (lv[x.lv] = lv[x.lv] || []).push(x); return lv.filter(Boolean).map(g => { const same = g.every(x => x.t === g[0].t && x.up === g[0].up), l = g.map(x => same ? x.k : `${x.k} ${x.t}${x.up ? '+' : ''}`); return (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0]) + (same ? ` ${g[0].t}${g[0].up ? '+' : ''}` : ''); }).join(', then '); };
+// armor in the build that still has upgrades left, and what they add
+const upsOf = b => Core.A_SLOTS.map(s => S.byId.get(b.a[s]?.id)).filter(Boolean).map(it => { const u = Core.armorUpgrade(it, D); return u && { ...u, n: it.name, id: it.id }; }).filter(Boolean);
+const upText = u => [...Core.STAT_ORDER.filter(k => u.st[k]).map(k => `+${u.st[k]} ${k}`), u.energy ? `energy ${u.energy[0]} to ${u.energy[1]}` : ''].filter(Boolean).join(', ');
+// Stats panel: the targets of the premade this build started from, next to what it reaches
+function planBox(b, st) {
+  const p = preOf(b), plan = p && Core.statPlan(p.st); if (!plan) return '';
+  const font = Core.fontStats(b), any = Core.A_SLOTS.some(s => b.a[s]), own = optClassItems(b).length;
+  const ups = upsOf(b), up = k => ups.reduce((n, u) => n + (u.st[k] || 0), 0);
+  const rows = plan.want.map((x, i) => { const v = st.stats[x.k].total, m = up(x.k), ok = v >= x.t, f = font[x.k];
+    return `<li class="${any ? ok ? 'ok' : 'short' : ''}"><span class="prk">${x.lv === plan.want[i - 1]?.lv ? '' : x.lv + 1}</span><b>${esc(x.k)}</b><span class="pv">${any ? `${v} of ` : ''}${x.t}${x.up ? '+' : ''}</span><small>${[any ? ok ? 'reached' : v + m >= x.t ? 'reached once masterworked' : `${x.t - v - m} short${m ? ' once masterworked' : ''}` : '', f ? `+${f} with fonts while you have Armor Charge` : '', x.cap ? `more than ${x.t} is wasted` : ''].filter(Boolean).join(' · ')}</small></li>`; }).join('');
+  const fresh = PREUNDO?.id === b.id && JSON.stringify(prePart(b)) === PREUNDO.after;
+  return `<div class="bplan"><h3>Stat targets for ${esc(p.n)}</h3><ol>${rows}</ol>${ups.length ? `<div class="bplan-mw"><b>Masterwork ${ups.length === 1 ? 'this piece' : 'these pieces'} to get there</b><ul>${ups.map(u => `<li>${esc(u.n)}: ${esc(upText(u))}</li>`).join('')}</ul></div>` : ''}<p class="snote">Most important first; equal ones share a number. ${fresh && any ? 'Ghost picked your armor, stat mods and tuning to get as close as your vault allows.' : own ? 'Ghost can pick the armor, stat mods and tuning in your vault that get closest. Your exotic and the other mods stay.' : 'Load your vault and Ghost picks the armor that gets closest.'}</p>${own && !(fresh && any) ? '<button class="btn" id="bPlanFit">Fit my armor to these targets</button>' : ''}</div>`;
+}
+function fitPlan(b) {
+  const p = preOf(b); if (!p) return; const before = prePart(b), d = structuredClone(before);
+  Core.premadeFit(Object.assign(d, { cls: b.cls, el: b.el }), p, D, S.items); b.a = d.a; b.mods = d.mods; Core.normBuild(b, D);
+  const same = JSON.stringify(prePart(b)) === JSON.stringify(before);
+  FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) }; saveBuilds(); renderBuilds();
+  toast(same ? 'This is already the closest your vault gets.' : 'Armor, stat mods and tuning fitted. Undo is at the top of the build.');
+}
+// how to play it: the premade's loop and tips first, then what Ghost finds in the build itself
+const tipsOf = (b, pieces, syn) => { const p = preOf(b); return [...(p?.loop ? [{ h: 'How to play it', l: [p.loop, ...(p.tips || [])] }] : []), ...Core.buildTips(pieces, syn, IX, D, b.role, b.size || '')]; };
 const slotName = x => x.g === 'w' ? `${W_LABEL[x.s].toLowerCase()} weapon` : A_LABEL[x.s].toLowerCase();
 const preCredit = p => { const by = PREM.by[p.by]; return `Based on a build by <a href="https://www.youtube.com/watch?v=${encodeURIComponent(p.v)}" target="_blank" rel="noopener noreferrer">${esc(by?.n || 'its creator')}</a>`; };
 const subTitle = b => `${scAll(b)?.n || ''} ${B_CLASSES.find(c => c[0] === b.cls)?.[1] || ''}`.trim();
@@ -3165,9 +3192,9 @@ function openPremades(b, cls = b.cls, el = b.el, focus = '') {
   const piece = x => `<li class="${x.it || !S.items.length ? '' : 'no'}">${icon(x)}<span>${esc(x.n)}${x.it || !S.items.length ? '' : `<small>Not in your vault</small>${near(x)}`}</span></li>`;
   const card = ({ p, pc }) => {
     const main = pc.filter(x => x.g === 'w' || x.x), rest = pc.filter(x => x.g === 'a' && !x.x), miss = rest.filter(x => !x.it);
-    const armor = !rest.length || !S.items.length ? '' : miss.length ? n(rest) ? `You have ${n(rest)} of the ${rest.length} other armor pieces` : 'You have none of the other armor' : 'You have all the other armor';
-    return `<article class="prem"><div class="prem-h"><h3>${esc(p.n)}</h3><small>${esc([purposeOf(p.role)?.l || 'General', { 3: 'Dungeon team', 1: 'Solo' }[p.size]].filter(Boolean).join(' · '))}</small></div><p>${esc(p.t)}</p><ul>${main.map(piece).join('')}</ul><div class="prem-f"><small>${armor ? armor + '. ' : ''}${preCredit(p)}.</small><button class="btn primary" data-prem="${esc(p.id)}" aria-label="Use ${esc(p.n)}">Use this build</button></div></article>`; };
-  modal(`<div class="fillsheet">${sheetHead(at, 'Premade builds', subTitle(at), `${S.items.length ? 'The ones you own the most of come first.' : 'Load your vault and Ghost adds the weapons and armor too.'}${used ? ' Using one replaces the subclass, gear, mods and artifact chosen in this build; you can undo it.' : ''}`)}${pick}<div class="prems">${rows.map(card).join('')}</div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
+    const armor = !rest.length || !S.items.length ? '' : miss.length ? `You have ${n(rest) || 'none'} of the ${rest.length} other armor pieces; Ghost uses the closest armor you own` : 'You have all the other armor';
+    return `<article class="prem"><div class="prem-h"><h3>${esc(p.n)}</h3><small>${esc([purposeOf(p.role)?.l || 'General', { 3: 'Dungeon team', 1: 'Solo' }[p.size]].filter(Boolean).join(' · '))}</small></div><p>${esc(p.t)}</p>${p.st ? `<p class="pstats"><b>Stats</b> ${esc(planLine(Core.statPlan(p.st)))}</p>` : ''}<ul>${main.map(piece).join('')}</ul><div class="prem-f"><small>${armor ? armor + '. ' : ''}${preCredit(p)}.</small><button class="btn primary" data-prem="${esc(p.id)}" aria-label="Use ${esc(p.n)}">Use this build</button></div></article>`; };
+  modal(`<div class="fillsheet">${sheetHead(at, 'Premade builds', subTitle(at), `${S.items.length ? 'The ones you own the most of come first. Ghost picks the armor, stat mods and tuning you own that get closest to each build’s stats.' : 'Load your vault and Ghost adds the weapons and armor too.'}${used ? ' Using one replaces the subclass, gear, mods and artifact chosen in this build; you can undo it.' : ''}`)}${pick}<div class="prems">${rows.map(card).join('')}</div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
   $('#modalBox').classList.add('fill-box');
   $('#modalBox').querySelectorAll('[data-pcls],[data-pel]').forEach(x => x.onclick = () => x.dataset.pcls ? openPremades(b, x.dataset.pcls, el, `[data-pcls=${x.dataset.pcls}]`) : openPremades(b, cls, x.dataset.pel, `[data-pel=${x.dataset.pel}]`));
   if (focus) { const f = $('#modalBox').querySelector(focus); f?.focus({ preventScroll: true }); f?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -3179,22 +3206,22 @@ function usePremade(b, p) {
   if (/^Build \d+$/.test(b.name) || PREM.b.some(x => x.n === b.name)) b.name = p.n;
   Core.normBuild(b, D); FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) };
   FOLD.id = null; saveBuilds(); closeModal(); renderBuilds();
-  const m = S.items.length ? r.missing.length : 0;
-  toast(`“${p.n}” added${m ? `; ${m} piece${m === 1 ? ' isn’t' : 's aren’t'} in your vault. “Find stand-ins” fills the gaps` : ''}.`, m ? 5000 : 2600);
+  const m = S.items.length ? r.missing.length : 0, u = upsOf(b).length;
+  toast(`“${p.n}” added${m ? `; ${m} piece${m === 1 ? ' isn’t' : 's aren’t'} in your vault. “Find stand-ins” fills the gaps` : ''}${u ? `. Masterwork ${u} armor piece${u === 1 ? '' : 's'} to reach its stats; they’re marked below` : ''}.`, m || u ? 5000 : 2600);
 }
 const FILL_KEYS = ['sub', 'w', 'a', 'mods', 'artA', 'art'];
 const fillPart = b => Object.fromEntries(FILL_KEYS.map(k => [k, structuredClone(b[k])]));
 const fillSame = b => FILLED?.id === b.id && JSON.stringify(fillPart(b)) === FILLED.after;
 const modCount = n => `${n} mod${n === 1 ? '' : 's'}`;
-// how to play the build, written by Core.buildTips and refreshed with every change; the player's own notes stay below
-const tipsHtml = tips => tips.length ? `<div class="btips"><p class="snote">Ghost writes these from the loops, synergies and lessons it finds in this build, and updates them as you change it. They go to DIM after your own notes.</p>${tips.map(g => `<div class="btip"><h3>${esc(g.h)}</h3><ul>${g.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>` : '';
+// how to play the build, written by Core.buildTips and refreshed with every change (a premade adds its own first); the player's own notes stay below
+const tipsHtml = tips => tips.length ? `<div class="btips"><p class="snote">Ghost writes these from the loops, synergies and lessons it knows for this build, and updates them as you change it. They go to DIM after your own notes.</p>${tips.map(g => `<div class="btip"><h3>${esc(g.h)}</h3><ul>${g.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>` : '';
 function fillBar(b) {
   if (!IX?.ph || !S.items.length) return '';
   if (fillSame(b)) return `<div class="bfill done"><span><b>Ghost finished this build</b><small>Change anything you like, or put it back the way it was.</small></span><button class="btn" id="bFillUndo">Undo</button></div>`;
   const open = Core.fillOpen(b, D); if (!open.length) return '';
   const has = [...open.filter(k => k.startsWith('w:')).map(k => W_LABEL[k.slice(2)].toLowerCase() + ' weapon'), ...(open.some(k => k.startsWith('sub:')) ? ['subclass'] : []), ...(open.some(k => k.startsWith('a:')) ? ['armor'] : []), ...(open.includes('mods') ? ['mods'] : []), ...(open.includes('art') ? ['artifact'] : [])];
   const pre = PREM.b.find(p => p.id === b.pre && p.cls === b.cls && p.el === b.el);
-  if (pre && open.some(k => /^[wa]:/.test(k))) return `<div class="bfill"><span><b>Fill the gaps with what you own</b><small>Keeps the pieces you have. Missing weapons get your closest match in type, frame, element and ammo; missing armor follows the build’s purpose. Still open: ${esc(has.join(', '))}.</small></span><button class="btn primary" id="bFill">Find stand-ins</button></div>`;
+  if (pre && open.some(k => /^[wa]:/.test(k))) return `<div class="bfill"><span><b>Fill the gaps with what you own</b><small>Keeps the pieces you have. Missing weapons get your closest match in type, frame, element and ammo; missing armor follows the build’s stat targets. Still open: ${esc(has.join(', '))}.</small></span><button class="btn primary" id="bFill">Find stand-ins</button></div>`;
   return `<div class="bfill"><span><b>Let Ghost fill the rest</b><small>Keeps what you chose and fills the rest from your vault for ${esc(purposeOf(b.role)?.l || 'General')}. Still open: ${esc(has.join(', '))}.</small></span><button class="btn primary" id="bFill">Finish this build</button></div>`;
 }
 const premadeSame = (o, it) => String(it.hash) === String(o[0]) || Core.norm(it.name) === Core.norm(o[1]);
@@ -3203,7 +3230,7 @@ function openFill(b) {
   modal(`<div class="fillsheet">${head}<div class="fillrun" role="status"><p>Trying combinations from your vault…</p><div class="optbar"><i id="fProg"></i></div></div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
   $('#modalBox').classList.add('fill-box');
   const pre = PREM.b.find(p => p.id === b.pre && p.cls === b.cls && p.el === b.el), like = pre && PREM.wi ? Object.fromEntries(Object.entries(pre.w).filter(([s]) => !b.w[s]).filter(([, x]) => PREM.wi[x[0]]).map(([s, x]) => [s, [...PREM.wi[x[0]], x[2]]])) : null;
-  const run = FILLRUN = {}, g = Core.fillSearch(b, S.items, D, IX, like);
+  const run = FILLRUN = {}, g = Core.fillSearch(b, S.items, D, IX, like, pre ? Core.statPlan(pre.st) : null);
   const step = () => {
     if (FILLRUN !== run || !$('#modal').classList.contains('open') || !$('#fProg')) return;
     const until = performance.now() + 14; let r;
@@ -3731,7 +3758,7 @@ async function openShareImage(b) {
   if (cv) cv.toBlob(blob => { if (blob) addShareButton($('#shDl'), { file: new File([blob], fname, { type: 'image/png' }) }); }, 'image/png');
 }
 function openDimLink(b) {
-  const pcs = Core.buildPieces(b, D, S.byId), notes = Core.tipNotes(b.notes, IX ? Core.buildTips(pcs, Core.synergy(pcs, IX, D, b.el), IX, D, b.role, b.size || '') : []);
+  const pcs = Core.buildPieces(b, D, S.byId), notes = Core.tipNotes(b.notes, IX ? tipsOf(b, pcs, Core.synergy(pcs, IX, D, b.el)) : []);
   const lo = Core.dimLoadout({ ...b, notes }, D, S.byId, globalThis.crypto?.randomUUID?.() || 'ghost-' + uid());
   const url = Core.dimLink(lo);
   const nItems = lo.equipped.filter(x => x.hash !== scAll(b)?.h).length;

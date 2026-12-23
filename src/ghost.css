@@ -1253,6 +1253,12 @@ a{color:var(--light)}
 .fpk:has(input:not(:checked)) .bit,.fpk:has(input:not(:checked)) .iwrap{opacity:.45}
 /* premade builds: the row under the class and subclass choice, and the sheet of builds */
 .bprem{margin:14px 0 20px}.bprem a,.prem a{color:var(--text);text-decoration:underline;text-underline-offset:2px}.bfill.bprem small b{font-size:inherit;font-weight:600}
+.pstats b{color:var(--text);font-weight:600;margin-right:4px}
+.bplan{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line2);background:var(--well)}.bplan h3{margin:0 0 8px;font-size:14px;color:var(--text)}
+.bplan ol{display:grid;gap:6px;margin:0 0 10px;padding:0;list-style:none}.bplan li{display:grid;grid-template-columns:14px 66px auto minmax(0,1fr);gap:2px 8px;align-items:baseline;font-size:13px;color:var(--text)}
+.bplan .prk{color:var(--dim);font-variant-numeric:tabular-nums}.bplan .pv{font-variant-numeric:tabular-nums;white-space:nowrap}.bplan li b{font-weight:600}.bplan li small{font-size:12px;line-height:1.4;color:var(--dim)}
+.bplan .ok .pv{color:var(--good)}.bplan .short .pv{color:var(--accent)}.bplan-mw{margin:0 0 10px;padding-left:10px;border-left:1px solid var(--accent);font-size:12.5px;line-height:1.45;color:var(--text)}.bplan-mw ul{margin:4px 0 0;padding:0;list-style:none}.bplan-mw li{display:block!important;font-size:12.5px!important;color:var(--dim)!important}.bplan .snote{margin:0}.bplan .btn{margin-top:10px}
+@media (max-width:760px){.bplan .btn{width:100%;min-height:44px}}
 .bfill .bprem-b{display:flex;flex:0 0 auto;gap:8px}
 .fillsheet>.bclass{margin-top:18px}.prems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;margin-top:18px}
 .prem{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;background:var(--well);border:1px solid var(--line2)}
