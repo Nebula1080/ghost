@@ -186,7 +186,7 @@ t('hosted build: the Fashion 3D page has its own strict CSP and is only ever fra
   assert.deepStrictEqual(parse(main)['frame-src'], ["'self'"]);
   assert.deepStrictEqual(csp['default-src'], ["'none'"]); assert.deepStrictEqual(csp['connect-src'], ["'self'", 'https://www.bungie.net']); assert.deepStrictEqual(csp['img-src'], ["'self'", 'data:', 'blob:']);
   for (const k of ['base-uri', 'form-action', 'object-src']) assert.deepStrictEqual(csp[k], ["'none'"], k);
-  assert.deepStrictEqual(csp['script-src'], [...html.matchAll(/<script>([^]*?)<\/script>/g)].map(x => sha(x[1]))); assert.deepStrictEqual(csp['style-src'], [sha(html.match(/<style>([^]*?)<\/style>/)[1])]);
+  assert.deepStrictEqual(csp['script-src'], [...html.matchAll(/<script\b[^>]*>([^]*?)<\/script\b[^>]*>/gi)].map(x => sha(x[1]))); assert.deepStrictEqual(csp['style-src'], [sha(html.match(/<style>([^]*?)<\/style>/)[1])]);
   assert.ok(!/<script[^>]+src=|<link/.test(html));
   const v = read('src/fashion/viewer.js') + read('src/fashion/reader.js');
   assert.ok(/e\.source !== parent \|\| e\.origin !== location\.origin/.test(v) && /e\.source !== FS\.frame\.contentWindow \|\| e\.origin !== location\.origin/.test(app), 'both sides must check who is talking');

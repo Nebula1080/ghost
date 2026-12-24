@@ -4251,7 +4251,7 @@ window.addEventListener('message', e => {
   else if (m.t === 'lost') { FS.ready = false; FS.dead = 'lost'; stopWaiting(); drawState(); }
   else if (m.t === 'step' && m.n === FS.n0) { FS.left = Number(m.left) || 0; drawState(); }
   else if (m.t === 'done' && m.n === FS.n0) { FS.shown = m.n; FS.missing = Array.isArray(m.missing) ? m.missing : []; drawState(); if (FS.snapFor) savePicture(FS.snapFor); }
-  else if (m.t === 'snap' || m.t === 'read') FS.wait.get(m.t + m.n)?.(m);
+  else if (m.t === 'snap' || m.t === 'read') { const f = Number.isInteger(m.n) ? FS.wait.get(m.t + m.n) : null; if (typeof f === 'function') f(m); }
   else if (m.t === 'file' && m.file instanceof Blob) readPicture(m.file);
   else if (m.t === 'esc') { if (FS.pick) closeFsPick(); else setView('vault'); }
 });
