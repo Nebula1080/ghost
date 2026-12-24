@@ -222,7 +222,9 @@ if (sl.a > .5) { bvec3 f = greaterThan(sl.rgb, vec3(.5));
   if (f.r && f.g && f.b) id = 5; else if (!f.r && f.b) id = 4; else if (f.r && f.g) id = 3; else if (f.g) id = 2; else if (f.r) id = 1; }
 bool dyed = stk.a > .157 && id < 6; int q = min(id, 5), ds = q / 2;
 float wearSig = clamp((stk.a - .188) * 1.232, 0., 1.), keep = saturate(remap(wearSig, mWear[q]));
+bool noWear = mWear[q] == vec4(0.); if (noWear) keep = 1.;      // a wear range of all zeros means no wear, so the main color
 vec4 par = mix(mWPar[q], mPar[q], keep);
+if (noWear && mPar[q] == vec4(0.)) par.x = 1.;                 // nothing set at all: Bungie's icons show these with the full pattern (Snowbound's runes)
 par.xz = clamp(par.xz, 0., 1.);                 // some shaders ask for 5x pattern strength; past 1 the colors break
 vec2 dUv = gUv * 5., du = dUv * dTf[ds].xy + dTf[ds].zw, nu = dUv * nTf[ds].xy + nTf[ds].zw, dX = dFdx(dUv), dY = dFdy(dUv);
 vec4 det = pickD(ds, du, dX * dTf[ds].xy, dY * dTf[ds].xy); vec4 detN = pickN(ds, nu, dX * nTf[ds].xy, dY * nTf[ds].xy);
@@ -257,6 +259,15 @@ if (dyed && mAdv[q].x > -.5) {
   if (int(mAdv[q].x + .5) % 2 == 0) { diffuseColor.rgb = mix(diffuseColor.rgb, shiftC.rgb, k); metalnessFactor = mix(metalnessFactor, 1., k); } else shiftK = k;
 }
 `;
+// see-through materials (ice, jade, jelly): light from the far side and along the rim comes through in the material's own color
+const THROUGH = `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+if (dyed && mAdv[q].z > 0.) { float thin = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.); vec3 lit = vec3(0.);
+  #pragma unroll_loop_start
+  for (int i = 0; i < NUM_DIR_LIGHTS; i++) { lit += directionalLights[i].color * (.18 + .5 * saturate(-dot(normal, directionalLights[i].direction)) + .5 * thin) * RECIPROCAL_PI; }
+  #pragma unroll_loop_end
+  reflectedLight.directDiffuse += alb * lit * saturate(mAdv[q].z); }
+#endif`;
 function makeMaterial(u, kind = 'solid') {
   const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, sheen: 1, sheenRoughness: .6 });
   if (kind !== 'solid') Object.assign(m, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -272,6 +283,7 @@ function makeMaterial(u, kind = 'solid') {
       .replace('#include <normal_fragment_maps>', NORMAL)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gEmi;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.sheenColor = alb * gFuzz * .8; material.sheenRoughness = .6;\nmaterial.specularColor = mix(material.specularColor, shiftC.rgb, shiftK); material.specularColorBlended = mix(material.specularColorBlended, shiftC.rgb, shiftK);')
+      .replace('#include <lights_fragment_end>', THROUGH)
       .replace('#include <aomap_fragment>', `float ao = stk.r; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= clamp(pow(saturate(dot(normal, normalize(vViewPosition))) + ao, 1.5) - 1. + ao, 0., 1.);`);
   };
   return m;
