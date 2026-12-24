@@ -557,7 +557,7 @@ nav.views svg{display:none}
   <header>
     <div class="brand"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span class="word">GHOST</span></div>
     <button class="pbtn" id="bProf" title="Switch or manage profiles"><i></i><span>Profile</span><b><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b></button>
-    <nav class="views"><button data-view="vault" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 4h16v16H4zM4 10h16M10 10v10M15 10v10"/></svg><span>Vault</span></button><button data-view="clean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 21 19H3Z"/><path d="M12 9v6M9 13h6"/></svg><span>Clean up</span></button><button data-view="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 20V9a4 4 0 0 1 8 0v11M13 20V9a4 4 0 0 1 8 0v11M2 20h20"/></svg><span>Compare <i id="cmpN"></i></span></button><button data-view="builds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 20 7v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7Z"/><path d="M8.5 12.5 11 15l4.5-5"/></svg><span>Builds</span></button><button data-view="subv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M12 5 18 16H6Z"/><circle cx="12" cy="13" r="1.4"/></svg><span>Subclasses</span></button></nav>
+    <nav class="views"><button data-view="vault" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 4h16v16H4zM4 10h16M10 10v10M15 10v10"/></svg><span>Vault</span></button><button data-view="clean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 21 19H3Z"/><path d="M12 9v6M9 13h6"/></svg><span>Clean up</span></button><button data-view="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 20V9a4 4 0 0 1 8 0v11M13 20V9a4 4 0 0 1 8 0v11M2 20h20"/></svg><span>Compare <i id="cmpN"></i></span></button><button data-view="builds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 20 7v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7Z"/><path d="M8.5 12.5 11 15l4.5-5"/></svg><span>Builds</span></button><button data-view="fashion" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 3 3.5 5.5 2 11l4 1v9h12v-9l4-1-1.5-5.5L15 3a3 3 0 0 1-6 0Z"/><path d="M9 21V11l3 2 3-2v10"/></svg><span>Fashion</span></button><button data-view="subv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M12 5 18 16H6Z"/><circle cx="12" cy="13" r="1.4"/></svg><span>Subclasses</span></button></nav>
     <span class="stat-pill" id="summary">No vault loaded</span>
     <span class="grow"></span>
     <button type="button" class="stat-pill pendbtn" id="pending" data-pending hidden title="See each change, revert it, or mark it as already in DIM"></button>
@@ -583,6 +583,7 @@ nav.views svg{display:none}
 <div id="clean" class="view"></div>
 <div id="compare" class="view"></div>
 <div id="builds" class="view"></div>
+<div id="fashion" class="view"></div>
 <div id="ratings" class="view"></div>
 <div id="modal"><div class="box" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="toast"></div>
@@ -592,7 +593,7 @@ nav.views svg{display:none}
 <div id="intro" aria-hidden="true"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span>GHOST</span></div>
 <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 
-<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_PREM = /*__PREM__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;window.VS_AE = /*__AE__*/null;</script>
+<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_FASHION = /*__FASHION__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_PREM = /*__PREM__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;window.VS_AE = /*__AE__*/null;</script>
 <script>
 /*__CORE__*/
 /*__QR__*/
@@ -885,7 +886,7 @@ function resetProfileState() {
   editQueue.clear();
 }
 async function loadProfile() {
-  resetProfileState(); loadCompareState(); loadCleanState(); loadBuildState(); loadUserRatings(); loadRateMode();
+  resetProfileState(); loadCompareState(); loadCleanState(); loadBuildState(); loadLooks(); loadUserRatings(); loadRateMode();
   if (!S.db) {
     const v = LS.get(PK('vault')); if (v) setVault(v.weapon || [], v.armor || []);
     S.edits = LS.get(PK('edits')) || {}; S.panes = freshPanes(LS.get(PK('panes')) || defaultPanes());
@@ -932,7 +933,7 @@ async function switchProfile(id) {
   toast(`Switched to ${activeProfile().name}.`);
 }
 async function deleteProfileData(pid) {
-  for (const k of ['vault', 'edits', 'panes', 'clean', 'compare', 'builds', 'perkRatings', 'seen']) LS.del(pkey(pid, k));
+  for (const k of ['vault', 'edits', 'panes', 'clean', 'compare', 'builds', 'looks', 'perkRatings', 'seen']) LS.del(pkey(pid, k));
   if (!S.db) return;
   const del = async path => { try { await S.db.doc(path).delete(); } catch {} };
   try {
@@ -2310,7 +2311,7 @@ $('#scrim').onclick = closeDrawer;
   document.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (tip.classList.contains('on')) place(); }, { passive: true });
   document.addEventListener('click', () => { clearTimeout(timer); tip.classList.remove('on'); }, true);
 })();
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (VIEW !== 'vault' && !$('#drawer').classList.contains('open') && !$('#modal').classList.contains('open')) setView('vault'); closeDrawer(); closeModal(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (VIEW === 'fashion' && FS.pick && !$('#modal').classList.contains('open')) return closeFsPick(); if (VIEW !== 'vault' && !$('#drawer').classList.contains('open') && !$('#modal').classList.contains('open')) setView('vault'); closeDrawer(); closeModal(); } });
 
 // ---------- bulk actions ----------
 function tagAll(p) {
@@ -2354,16 +2355,17 @@ function openAbout() {
       <li><b>Premade builds</b>: based on builds by ${Object.values(PREM.by).map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.n)}</a>`).join(' and ')}, with a link to the video on each one. Names and descriptions are Ghost’s.</li>
       <li><b>D2ArmorPicker</b> by Mijago (d2armorpicker.com): the approach behind the build maker’s “Find armor for target stats”, used with the author’s permission.</li>
       <li><b>qrcode-generator</b> by Kazuhiko Arase (MIT license): draws the QR code for “Send to another device”. QR Code is a registered trademark of DENSO WAVE INCORPORATED.</li>
+      ${window.VS_FASHION ? `<li><b>Fashion</b>: armor models, textures and shader colors are Bungie’s, loaded from bungie.net. Drawn with <b>three.js</b> (MIT license). <b>Destiny Collada Generator</b> by TiredHobgoblin showed how the color-shift table works.</li>` : ''}
       <li><b>light.gg</b>: item page links.</li>
       <li><b>Clarity</b> (Database Clarity): tested perk descriptions.</li>
       <li><b>Destiny Data Compendium</b> by Pip1n: perk, exotic and set-bonus notes.</li>
       <li><b>DIM</b> (Destiny Item Manager): the spreadsheet format Ghost reads and writes.</li>
     </ul>
     <h3>Your data</h3>
-    <p class="stat-pill">Everything stays in this browser on this device: your vault, tags and notes, sort panes, Clean up and Compare state, theme, and profiles. There are no accounts, analytics or trackers, and nothing is sent anywhere except to Bungie when you sign in with Bungie${bungieOn() ? '' : ' (not available in this copy)'}. A Bungie sign-in lasts about an hour, is kept only for this browser tab, and is never saved on the device.</p>
+    <p class="stat-pill">Everything stays in this browser on this device: your vault, tags and notes, sort panes, saved looks, Clean up and Compare state, theme, and profiles. There are no accounts, analytics or trackers, and nothing is sent anywhere except to Bungie when you sign in with Bungie${bungieOn() ? '' : ' (not available in this copy)'}. A Bungie sign-in lasts about an hour, is kept only for this browser tab, and is never saved on the device.</p>
     <div class="msheet"><button class="btn warn" id="aDel">Delete my data</button><button class="btn" data-close>Close</button></div>`);
   $('#aDel').onclick = () => {
-    modal(`<h2>Delete all Ghost data?</h2><p>This removes every profile's vault, tags, notes, panes, Clean up and Compare state, perk ratings and settings from this browser, and signs you out of Bungie. Tags already exported to DIM stay in DIM. This can't be undone.</p>
+    modal(`<h2>Delete all Ghost data?</h2><p>This removes every profile's vault, tags, notes, panes, saved looks, Clean up and Compare state, perk ratings and settings from this browser, and signs you out of Bungie. Tags already exported to DIM stay in DIM. This can't be undone.</p>
       <div class="msheet"><button class="btn warn" id="aDelYes">Delete everything</button><button class="btn" data-close>Cancel</button></div>`);
     $('#aDelYes').onclick = async () => {
       closeModal();
@@ -4160,27 +4162,225 @@ function syncCompact(el = COMPACT.el) {
 document.addEventListener('scroll', e => {
   const el = e.target;
   if (!isMobile() || !(el instanceof Element) || el.closest('#drawer,#modal,.menu-list')) return;
-  if (el.id === 'panes' || el.id === 'paneChips' || el.closest('.qchips,.ctable,.tabs')) return; // sideways scrolling
+  if (el.id === 'panes' || el.id === 'paneChips' || el.closest('.qchips,.ctable,.tabs,#fashion')) return; // sideways scrolling
   COMPACT.el = el; syncCompact(el);
 }, { capture: true, passive: true });
 function setView(v) {
   VIEW = v; COMPACT.el = v === 'vault' ? $('#main') : null; syncCompact();
   document.querySelectorAll('nav.views button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   placeViews();
-  for (const id of ['subv', 'clean', 'compare', 'builds', 'ratings']) $('#' + id).classList.toggle('open', v === id);
+  for (const id of ['subv', 'clean', 'compare', 'builds', 'fashion', 'ratings']) $('#' + id).classList.toggle('open', v === id);
   $('#bRatings')?.classList.toggle('on', v === 'ratings');
-  lightWrite(document.querySelector(v === 'vault' ? '#vscene .title' : `#${v} .band h1, #${v} .svt`));
+  lightWrite(document.querySelector(v === 'vault' ? '#vscene .title' : `#${v} .band h1, #${v} .svt, #${v} .fs-t`));
   if (v === 'subv') openSubclasses();
   if (v === 'clean') renderClean();
   if (v === 'builds') renderBuilds();
+  if (v === 'fashion') openFashion(); else closeFashion();
   if (v === 'compare') renderCompare();
   if (v === 'ratings') renderRatings();
   if (v === 'vault') refreshBodies();
 }
 document.querySelectorAll('nav.views button').forEach(b => b.onclick = () => setView(b.dataset.view));
 // keep the views just below the header even when it wraps or the banner appears
-const placeViews = () => { const hh = isMobile() ? document.querySelector('header').offsetHeight + ($('#banner').offsetHeight || 0) : ($('#banner').offsetHeight || 0); for (const id of ['subv', 'clean', 'compare', 'builds', 'ratings']) $('#' + id).style.top = hh + 'px'; };
+const placeViews = () => { const hh = isMobile() ? document.querySelector('header').offsetHeight + ($('#banner').offsetHeight || 0) : ($('#banner').offsetHeight || 0); for (const id of ['subv', 'clean', 'compare', 'builds', 'fashion', 'ratings']) $('#' + id).style.top = hh + 'px'; };
 try { const ro = new ResizeObserver(placeViews); ro.observe(document.querySelector('header')); ro.observe($('#banner')); } catch { window.addEventListener('resize', placeViews); }
+
+// ---------- Fashion (hosted build only; CLAUDE.md -> Fashion): outfits in 3D, saved looks, looks read from a screenshot ----------
+// The 3D page (src/fashion/) runs in a frame with its own CSP. This side owns the look and the item index (fetched when the
+// tab opens) and sends the frame plain records; nothing is uploaded, and a screenshot never leaves the browser.
+const FS = { on: typeof window.VS_FASHION === 'string', F: null, list: [], cur: null, base: '', prev: null, pick: null, frame: null, ready: false, dead: '', n: 0, shown: 0, check: {}, note: '', wait: new Map(), missing: [] };
+const FS_CLS = ['Titan', 'Hunter', 'Warlock'], FS_SLOT = ['Helmet', 'Arms', 'Chest', 'Legs', 'Class item'], FS_VIEWS = [['full', 'Full'], ['head', 'Head'], ['chest', 'Chest'], ['arms', 'Arms'], ['legs', 'Legs'], ['class', 'Back']];
+const FS_START = [[4129456190, 'Lightkin'], [1740966079, 'Wall-watcher'], [1428562840, 'Dreambane']];   // the first look per class: helmet hash of a full ornament set
+const lookKey = l => JSON.stringify([l.name, l.cls, l.body, l.it, l.sh]);
+const lookDirty = () => !!FS.cur && lookKey(FS.cur) !== FS.base;
+if (FS.on) document.querySelector('nav.views [data-view=fashion]').hidden = false;
+function loadLooks() {
+  const v = LS.get(PK('looks')) || {};
+  FS.list = (Array.isArray(v.list) ? v.list : []).map(Core.validLook).filter(Boolean).slice(0, Core.LOOK_MAX);
+  FS.cur = Core.validLook(v.cur); const saved = FS.cur && FS.list.find(l => l.id === FS.cur.id);
+  FS.base = typeof v.base === 'string' ? v.base : saved ? lookKey(saved) : ''; FS.prev = null; FS.pick = null; FS.check = {}; FS.note = '';
+}
+function storeLooks() {
+  const v = { list: FS.list, cur: FS.cur && { ...FS.cur, pic: '' }, base: FS.base }; LS.set(PK('looks'), v);
+  return LS.get(PK('looks'))?.list?.length === FS.list.length && (!FS.list[0] || LS.get(PK('looks')).list[0].updated === FS.list[0].updated);
+}
+const newLook = (cls, F = FS.F) => { const set = Core.lookSet(F, F.by.get(FS_START[cls][0]) || {}); return Core.validLook({ id: uid(), name: `${FS_CLS[cls]} look`, cls, body: FS.cur?.body, it: set ? set.items.map(x => x.hash) : [], sh: [] }); };
+// put another look on screen; unsaved changes stay one tap away
+function switchLook(l, { base = lookKey(l), note = '', check = {} } = {}) {
+  FS.prev = lookDirty() ? { cur: FS.cur, base: FS.base } : null; FS.cur = structuredClone(l); FS.base = base; FS.check = check; FS.note = note; FS.pick = null;
+  storeLooks(); drawFashion(); wearLook(); frameSay({ t: 'view', v: 'full' }); setFsView('full');
+}
+async function openFashion() {
+  const v = $('#fashion');
+  if (!v.firstChild) {
+    v.innerHTML = `<div class="fs-stage"><p class="fs-state" id="fsState" role="status"></p>
+      <div class="fs-views" role="group" aria-label="Camera">${FS_VIEWS.map(([k, l]) => `<button type="button" data-fsv="${k}" aria-pressed="${k === 'full'}">${l}</button>`).join('')}</div><span class="credit">Models: Bungie, Inc.</span></div>
+      <div class="fs-panel" id="fsPanel"></div><input type="file" id="fsFile" accept="image/*" hidden>`;
+    v.querySelector('.fs-views').onclick = e => { const b = e.target.closest('[data-fsv]'); if (b) { setFsView(b.dataset.fsv); frameSay({ t: 'view', v: b.dataset.fsv }); } };
+    $('#fsFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readPicture(f); };
+    $('#fsPanel').onclick = fashionClick; $('#fsPanel').oninput = fashionInput;
+    v.ondragover = e => { e.preventDefault(); v.classList.add('over'); }; v.ondragleave = e => { if (!v.contains(e.relatedTarget)) v.classList.remove('over'); };
+    v.ondrop = e => { e.preventDefault(); v.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) readPicture(f); };
+  }
+  drawFashion();
+  if (!FS.frame) startFrame();
+  if (!FS.F) {
+    FS.err = ''; drawState();
+    try {
+      const res = await fetch(`fashion/index.json?v=${window.VS_FASHION}`); if (!res.ok) throw new Error(res.status);
+      FS.F = Core.fashionIndex(await res.json()); if (!FS.F) throw new Error('unreadable index');
+    } catch (e) { console.warn(e); FS.err = 'index'; drawState(); return; }
+  }
+  if (!FS.cur) { FS.cur = newLook({ titan: 0, hunter: 1, warlock: 2 }[defaultClass()] ?? 1); FS.base = lookKey(FS.cur); }
+  drawFashion(); wearLook();
+}
+// phones get the memory back when the tab closes; on a PC the 3D view stays ready
+function closeFashion() { if (FS.frame && isMobile()) { FS.frame.remove(); FS.frame = null; FS.ready = false; stopWaiting(); } }
+const stopWaiting = () => { for (const f of [...FS.wait.values()]) f(null); };   // whatever the 3D page still owed is not coming
+function startFrame() {
+  FS.frame?.remove(); stopWaiting(); FS.ready = false; FS.dead = ''; FS.shown = 0; const f = FS.frame = document.createElement('iframe');
+  f.title = 'Guardian in 3D'; f.src = `fashion/view.html?v=${window.VS_FASHION}`; $('#fashion .fs-stage').prepend(f);
+  clearTimeout(FS.slow); FS.slow = setTimeout(() => { if (FS.frame === f && !FS.ready && !FS.dead) { FS.dead = 'load'; drawState(); } }, 30000); drawState();
+}
+const frameSay = m => { if (FS.ready) FS.frame?.contentWindow?.postMessage(m, location.origin); };
+const frameAsk = (m, ms) => new Promise(ok => { if (!FS.ready) return ok(null); const n = ++FS.n, k = m.t + n, t = setTimeout(() => { FS.wait.delete(k); ok(null); }, ms); FS.wait.set(k, v => { clearTimeout(t); FS.wait.delete(k); ok(v); }); frameSay({ ...m, n }); });
+window.addEventListener('message', e => {
+  const m = e.data; if (!FS.frame || e.source !== FS.frame.contentWindow || e.origin !== location.origin || !m) return;
+  if (m.t === 'ready') { if (!FS.dead || FS.dead === 'load') { FS.ready = true; FS.dead = ''; drawFashion(); wearLook(); } }
+  else if (m.t === 'fail' && !FS.ready) { FS.dead = 'webgl'; drawState(); }
+  else if (m.t === 'lost') { FS.ready = false; FS.dead = 'lost'; stopWaiting(); drawState(); }
+  else if (m.t === 'step' && m.n === FS.n0) { FS.left = Number(m.left) || 0; drawState(); }
+  else if (m.t === 'done' && m.n === FS.n0) { FS.shown = m.n; FS.missing = Array.isArray(m.missing) ? m.missing : []; drawState(); if (FS.snapFor) savePicture(FS.snapFor); }
+  else if (m.t === 'snap' || m.t === 'read') FS.wait.get(m.t + m.n)?.(m);
+  else if (m.t === 'file' && m.file instanceof Blob) readPicture(m.file);
+  else if (m.t === 'esc') { if (FS.pick) closeFsPick(); else setView('vault'); }
+});
+document.addEventListener('paste', e => { if (VIEW !== 'fashion') return; const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); readPicture(f); } });
+function wearLook() {
+  if (!FS.ready || !FS.F || !FS.cur) return;
+  const F = FS.F, pieces = {}; Core.LOOK_SLOTS.forEach((s, i) => { const it = F.by.get(FS.cur.it[i]), sh = F.by.get(FS.cur.sh[i]); pieces[s] = it && it.slot === i ? { item: F.full(it), shader: sh?.slot === 5 ? F.full(sh) : null } : null; });
+  FS.n0 = ++FS.n; FS.left = 5; FS.missing = []; frameSay({ t: 'look', n: FS.n0, body: FS.cur.body, pieces }); clearTimeout(FS.busyT); FS.busyT = setTimeout(drawState, 250);
+}
+function setFsView(v) { document.querySelectorAll('[data-fsv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fsv === v)); }
+function drawState() {
+  const el = $('#fsState'); if (!el) return; const retry = ' <button type="button" class="linkbtn" id="fsRetry">Try again</button>';
+  const t = FS.err ? 'The armor list didn’t load. Check your connection.' + retry
+    : FS.dead === 'webgl' ? 'This browser can’t draw 3D here. You can still pick pieces and save looks.'
+    : FS.dead ? (FS.dead === 'lost' ? 'The 3D view stopped, usually because memory ran low.' : 'The 3D view didn’t load. Check your connection.') + retry
+    : FS.reading ? 'Reading your screenshot…'
+    : !FS.ready || !FS.F ? 'Getting the 3D view ready…'
+    : FS.shown !== FS.n0 ? `Loading armor from Bungie${FS.left && FS.left < 5 ? `, ${FS.left} left` : ''}…`
+    : FS.missing.length ? `Bungie didn’t send the 3D model for: ${FS.missing.map(s => FS_SLOT[Core.LOOK_SLOTS.indexOf(s)]).filter(Boolean).join(', ')}.` + retry : '';
+  if (el.innerHTML !== t) el.innerHTML = t; const b = $('#fsRetry'); if (b) b.onclick = () => { if (FS.err) openFashion(); else if (FS.dead) startFrame(); else wearLook(); };
+}
+const fsIcon = (it, c = '') => it ? `<img class="fs-ic ${c}" src="${esc(it.icon)}" alt="" loading="lazy" decoding="async">` : `<span class="fs-ic ph0 ${c}" aria-hidden="true">–</span>`;
+function drawFashion() {
+  const p = $('#fsPanel'); if (!p) return; drawState();
+  if (!FS.F || !FS.cur) { p.innerHTML = '<h1 class="fs-t">Fashion</h1>'; return; }
+  if (FS.pick) return drawFsPick();
+  const c = FS.cur, F = FS.F, saved = FS.list.some(l => l.id === c.id), its = c.it.map(h => F.by.get(h)), ex = its.filter(x => x?.fits), top = p.scrollTop;
+  p.innerHTML = `<h1 class="fs-t">Fashion</h1>
+    <div class="fs-looks" role="group" aria-label="Saved looks">${FS.list.map(l => `<button type="button" class="fs-look${l.id === c.id ? ' on' : ''}" data-look="${esc(l.id)}" aria-pressed="${l.id === c.id}">${l.pic ? `<img src="${esc(l.pic)}" alt="">` : fsIcon(F.by.get(l.it[0]))}<span>${esc(l.name)}</span></button>`).join('')}
+      <button type="button" class="fs-look add" id="fsNew"><i aria-hidden="true">+</i><span>New look</span></button></div>
+    <button type="button" class="btn fs-shot" id="fsShot"${FS.reading || !FS.ready ? ' disabled' : ''}>Load a look from a screenshot</button>
+    <p class="fs-hint">Take it in the game’s Appearance Customization screen. You can also paste it or drop it here. It stays on this device.</p>
+    ${FS.note || FS.prev ? `<p class="fs-note">${esc(FS.note)}${FS.prev ? ` <button type="button" class="linkbtn" id="fsBack">Bring back my unsaved look</button>` : ''}</p>` : ''}
+    <label class="fs-name"><span>Name</span><input type="text" id="fsName" maxlength="60" value="${esc(c.name)}" autocomplete="off"></label>
+    <div class="fs-segs"><div class="seg" role="group" aria-label="Class">${FS_CLS.map((n, i) => `<button type="button" data-fscls="${i}" class="${c.cls === i ? 'on' : ''}" aria-pressed="${c.cls === i}">${n}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Body type">${[['m', 'Body 1'], ['f', 'Body 2']].map(([k, n]) => `<button type="button" data-fsbody="${k}" class="${c.body === k ? 'on' : ''}" aria-pressed="${c.body === k}">${n}</button>`).join('')}</div></div>
+    <ul class="fs-rows">${its.map((it, i) => { const sh = F.by.get(c.sh[i]); return `<li><button type="button" class="fs-item" data-pick="${i}">${fsIcon(it)}<span><small>${FS_SLOT[i]}</small><b>${it ? esc(it.name) : 'Pick a piece'}</b>${it?.fits ? `<small>Only fits ${esc(it.fits)}</small>` : ''}</span></button>
+      <button type="button" class="fs-sh" data-shade="${i}" aria-label="${FS_SLOT[i]} shader: ${esc(sh?.name || 'Default colors')}">${fsIcon(sh, 'sm')}<span>${esc(sh?.name || 'Default colors')}</span></button>${FS.check[i] ? `<p class="fs-check">${esc(FS.check[i])}</p>` : ''}</li>`; }).join('')}</ul>
+    ${ex.length > 1 ? `<p class="fs-check">${ex.length} of these ornaments fit exotics, and the game lets you wear only one exotic.</p>` : ''}
+    <div class="fs-act"><button type="button" class="btn primary" id="fsSave">${saved ? 'Save changes' : 'Save look'}</button>${saved ? '<button type="button" class="btn" id="fsCopy">Save as a copy</button><button type="button" class="btn" id="fsDel">Delete</button>' : ''}</div>`;
+  p.scrollTop = top; drawSave();
+}
+function drawSave() { const b = $('#fsSave'); if (!b) return; const saved = FS.list.some(l => l.id === FS.cur.id); b.disabled = saved && !lookDirty(); b.textContent = !saved ? 'Save look' : lookDirty() ? 'Save changes' : 'Saved'; }
+function lookChanged() { FS.prev = null; FS.note = ''; storeLooks(); wearLook(); }
+function fashionInput(e) {
+  if (e.target.id === 'fsName') { FS.cur.name = e.target.value.slice(0, 60); storeLooks(); drawSave(); }
+  if (e.target.id === 'fsQ') { FS.pick.q = e.target.value; FS.pick.n = 0; drawFsTiles(); }
+}
+function fashionClick(e) {
+  const b = e.target.closest('button'); if (!b || !$('#fsPanel').contains(b)) return; const d = b.dataset, c = FS.cur;
+  if (d.look) { const l = FS.list.find(x => x.id === d.look); if (l && (l.id !== c.id || lookDirty())) switchLook(l); }
+  else if (b.id === 'fsNew') { const l = newLook(c.cls); switchLook(l); $('#fsName')?.select(); }
+  else if (b.id === 'fsShot') $('#fsFile').click();
+  else if (b.id === 'fsBack') { const v = FS.prev; FS.prev = null; FS.cur = v.cur; FS.base = v.base; FS.check = {}; FS.note = ''; storeLooks(); drawFashion(); wearLook(); }
+  else if (d.fscls !== undefined) { const n = +d.fscls; if (n === c.cls) return; const l = newLook(n); l.sh = [...c.sh]; if (!FS.list.some(x => x.id === c.id)) l.name = c.name === `${FS_CLS[c.cls]} look` ? l.name : c.name; switchLook(l); }
+  else if (d.fsbody) { c.body = d.fsbody; lookChanged(); drawFashion(); }
+  else if (d.pick !== undefined) openFsPick(+d.pick, 'item'); else if (d.shade !== undefined) openFsPick(+d.shade, 'shader');
+  else if (b.id === 'fsSave') saveLook(); else if (b.id === 'fsCopy') { c.id = uid(); if (FS.list.some(l => l.name === c.name)) c.name = c.name.slice(0, 55) + ' copy'; saveLook(); }
+  else if (b.id === 'fsDel') deleteLook();
+  else fsPickClick(b, d);
+}
+function saveLook() {
+  const c = FS.cur, i = FS.list.findIndex(l => l.id === c.id);
+  if (i < 0 && FS.list.length >= Core.LOOK_MAX) return toast(`Up to ${Core.LOOK_MAX} looks. Delete one first.`);
+  c.name = c.name.trim() || `${FS_CLS[c.cls]} look`; const was = FS.list, l = { ...structuredClone(c), pic: i < 0 ? '' : FS.list[i].pic, updated: Date.now() };
+  FS.list = i < 0 ? [l, ...FS.list] : FS.list.map((x, k) => k === i ? l : x); FS.base = lookKey(c); FS.prev = null; FS.note = '';
+  if (!storeLooks()) { FS.list = was; FS.base = ''; storeLooks(); drawFashion(); return toast('Not saved: this browser’s storage for Ghost is full. Delete a few looks and try again.', 5000); }
+  drawFashion(); toast('Look saved on this device.'); FS.snapFor = c.id; if (FS.shown === FS.n0) savePicture(c.id);
+}
+async function savePicture(id) {                              // the small picture on the saved look, taken once its armor is on screen
+  FS.snapFor = null; const l = FS.list.find(x => x.id === id); if (!l || FS.cur?.id !== id || lookDirty() || !FS.ready) return;
+  const r = await frameAsk({ t: 'snap' }, 15000), v = r && Core.validLook({ ...l, pic: r.url }); if (!v?.pic || !FS.list.includes(l)) return;
+  l.pic = v.pic; if (!storeLooks()) { l.pic = ''; storeLooks(); } if (!FS.pick) drawLooks();
+}
+function drawLooks() { const l = FS.list.find(x => x.id === FS.cur.id), b = l && [...document.querySelectorAll('.fs-look')].find(x => x.dataset.look === l.id); if (b && l.pic) { const i = new Image(); i.src = l.pic; i.alt = ''; b.firstElementChild.replaceWith(i); } }
+function deleteLook() {
+  const l = FS.list.find(x => x.id === FS.cur.id); if (!l) return;
+  modal(`<h2>Delete “${esc(l.name)}”?</h2><p>The look is removed from this device. This can’t be undone.</p><div class="msheet"><button class="btn warn" id="fsDelYes">Delete look</button><button class="btn" data-close>Cancel</button></div>`);
+  $('#fsDelYes').onclick = () => { closeModal(); FS.list = FS.list.filter(x => x !== l); FS.base = lookKey(FS.cur); switchLook(FS.list[0] || newLook(l.cls)); toast('Look deleted.'); };
+}
+// ----- picking a piece or a shader: each tap shows on the Guardian right away -----
+function openFsPick(slot, kind) { FS.pick = { slot, kind, q: FS.pick?.kind === kind ? FS.pick.q : '', all: FS.pick?.all || false, each: FS.pick?.each || false, n: 0, from: slot }; drawFsPick(); $('#fsPanel').scrollTop = 0; const v = Core.LOOK_SLOTS[slot]; frameSay({ t: 'view', v }); setFsView(v); if (!isMobile()) $('#fsQ').focus({ preventScroll: true }); }
+function closeFsPick() { const { slot, kind } = FS.pick; FS.pick = null; drawFashion(); frameSay({ t: 'view', v: 'full' }); setFsView('full'); $(`#fsPanel [data-${kind === 'item' ? 'pick' : 'shade'}="${slot}"]`)?.focus({ preventScroll: true }); $('#fsPanel').scrollTop = isMobile() ? $('#fsPanel').scrollHeight : 0; }
+function drawFsPick() {
+  const k = FS.pick, sh = k.kind === 'shader';
+  $('#fsPanel').innerHTML = `<div class="fs-ph"><h2 class="fs-t2">${sh ? 'Shader' : 'Armor'}</h2><button type="button" class="btn primary" id="fsDone">Done</button>
+      <div class="fs-slots" role="group" aria-label="Piece">${FS_SLOT.map((n, i) => `<button type="button" data-fslot="${i}" class="tab${k.slot === i ? ' on' : ''}" aria-pressed="${k.slot === i}">${n}</button>`).join('')}</div>
+      <input type="search" id="fsQ" placeholder="${sh ? 'Search shaders' : 'Search armor by name'}" aria-label="${sh ? 'Search shaders' : 'Search armor by name'}" value="${esc(k.q)}" autocomplete="off">
+      <div class="seg" role="group" aria-label="${sh ? 'Apply to' : 'Show'}">${(sh ? [['each', 0, 'This piece'], ['each', 1, 'Every piece']] : [['all', 0, 'Ornaments'], ['all', 1, 'All armor']]).map(([f, v, n]) => `<button type="button" data-fsopt="${f}:${v}" class="${+k[f] === v ? 'on' : ''}" aria-pressed="${+k[f] === v}">${n}</button>`).join('')}</div>
+      <p class="fs-set" id="fsSet" hidden></p></div>
+    <div class="fs-grid" id="fsGrid"></div><div id="fsMore"></div>`;
+  drawFsTiles();
+}
+const fsList = () => {
+  const k = FS.pick, q = Core.norm(k.q).split(/\s+/).filter(Boolean), l = k.kind === 'shader' ? FS.F.slots[5] : FS.F.slots[k.slot].filter(x => (x.cls === FS.cur.cls || x.cls > 2) && (k.all || x.orn));
+  return l.filter(x => { const n = Core.norm(x.name + ' ' + x.fits); return q.every(w => n.includes(w)); });
+};
+function drawFsTiles() {
+  const k = FS.pick, list = fsList(), sh = k.kind === 'shader', on = (sh ? FS.cur.sh : FS.cur.it)[k.slot], from = k.n; k.n = Math.min(list.length, from + (isMobile() ? 60 : 120));
+  const tile = x => `<button type="button" class="fs-tile${x.hash === on ? ' on' : ''}" data-hash="${x.hash}" aria-pressed="${x.hash === on}">${fsIcon(x)}<span>${esc(x.name)}</span>${x.fits ? `<small>${esc(x.fits)}</small>` : ''}</button>`;
+  const html = (from || !sh || k.q ? '' : `<button type="button" class="fs-tile${on ? '' : ' on'}" data-hash="0" aria-pressed="${!on}">${fsIcon(null)}<span>Default colors</span></button>`) + list.slice(from, k.n).map(tile).join(''), g = $('#fsGrid');
+  if (from) g.insertAdjacentHTML('beforeend', html); else g.innerHTML = html || `<p class="fs-none">Nothing matches “${esc(k.q)}”.${!sh && !k.all ? ' <button type="button" class="linkbtn" data-fsopt="all:1">Search all armor too</button>' : ''}</p>`;
+  FS.more?.disconnect(); if (k.n < list.length) { FS.more = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) drawFsTiles(); }, { root: $('#fsPanel'), rootMargin: '400px' }); FS.more.observe($('#fsMore')); }
+  drawFsSet();
+}
+function drawFsSet() {
+  const k = FS.pick, el = $('#fsSet'), it = FS.F.by.get(FS.cur.it[k.slot]), set = k.kind === 'item' && it && Core.lookSet(FS.F, it); el.hidden = !set || set.items.every((x, i) => x.hash === FS.cur.it[i]);
+  el.innerHTML = el.hidden ? '' : `<button type="button" class="linkbtn" id="fsWear">Wear the full ${esc(set.name)} set</button>`;
+}
+function fsPickClick(b, d) {
+  const k = FS.pick, c = FS.cur; if (!k) return;
+  if (b.id === 'fsDone') return closeFsPick();
+  if (d.fslot !== undefined) { openFsPick(+d.fslot, k.kind); return; }
+  if (d.fsopt) { const [f, v] = d.fsopt.split(':'); k[f] = v === '1'; k.n = 0; drawFsPick(); return; }
+  if (b.id === 'fsWear') { c.it = Core.lookSet(FS.F, FS.F.by.get(c.it[k.slot])).items.map(x => x.hash); FS.check = {}; lookChanged(); drawFsSet(); return; }
+  if (d.hash === undefined) return; const h = +d.hash;
+  if (k.kind === 'shader') { if (k.each) c.sh = c.sh.map(() => h); else c.sh[k.slot] = h; } else { c.it[k.slot] = h; }
+  delete FS.check[k.slot]; document.querySelectorAll('#fsGrid .fs-tile').forEach(t => { const on = t === b; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); }); lookChanged(); drawFsSet();
+}
+// ----- a look from a screenshot -----
+const FS_WHY = { screen: 'That picture doesn’t show the Appearance Customization screen. In the game, open your character, choose Appearance Customization, and take a screenshot with the armor list showing.', type: 'That file isn’t a picture Ghost can open. Use a PNG, JPG or WebP screenshot.', big: 'That picture is too big. Use one under 40 MB.', net: 'The icon list didn’t load. Check your connection and try again.' };
+async function readPicture(file) {
+  if (!FS.F || FS.reading) return; if (!FS.ready) return toast('The 3D view is still loading. Try again in a moment.');
+  FS.reading = true; drawState(); const btn = $('#fsShot'); if (btn) btn.disabled = true; await new Promise(r => setTimeout(r, 60));
+  const m = await frameAsk({ t: 'read', file, groups: FS.F.pics }, 45000); FS.reading = false; if (!m && VIEW !== 'fashion') return; const res = m?.res;
+  if (!res?.ok) { FS.note = FS_WHY[res?.why] || 'Ghost couldn’t read that picture. Try again.'; FS.pick = null; drawFashion(); say(FS.note); $('#fashion .fs-note')?.scrollIntoView({ block: 'nearest' }); return; }
+  const got = Core.lookFromPicture(FS.F, res), l = Core.validLook({ id: uid(), name: 'From a screenshot', cls: got.cls, body: FS.cur.body, it: got.it, sh: got.sh }), n = Object.keys(got.check).length;
+  switchLook(l, { base: '', check: got.check, note: `Read from your screenshot: ${FS_CLS[l.cls]}.${n ? ` ${n} of 5 pieces need a look, marked below.` : ''} Pick the body type if it’s wrong.` }); say(FS.note);
+}
 
 // ---------- Ratings (CLAUDE.md -> Ratings): Ghost's own weapon scores ----------
 // RT = shipped tables (DIM wish list, Aegis's Endgame Analysis, default perk / combo tiers); UR = this profile's

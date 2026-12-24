@@ -2871,7 +2871,53 @@ const Core = (() => {
     return { kind: e[0], now: e[1].map(row).filter(Boolean), old: e[2].map(row).filter(Boolean) };
   }
 
-  return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  // ---------- Fashion (hosted build): the outfit index, saved looks, and looks read from a screenshot ----------
+  const LOOK_SLOTS = ['head', 'arms', 'chest', 'legs', 'class'], LOOK_MAX = 60;
+  // data/fashion/index.json (tools/build-fashion.py) -> { by: Map(hash -> item), slots: [items per slot, shaders last], full(item) }
+  function fashionIndex(d) {
+    const hex = (s, i) => s.slice(i * 32, i * 32 + 32), by = new Map(), slots = [[], [], [], [], [], []];
+    if (!d || d.v !== 1 || !Array.isArray(d.items) || !['tex', 'geo', 'gear'].every(k => /^[0-9a-f]*$/.test(d[k]))) return null;
+    for (const r of d.items) {
+      const icon = /^([0-9a-f]{32})(!?)$/.exec(d.icons[r[2]] || ''); if (!icon || !slots[r[3]] || by.has(r[0])) continue;
+      const it = { hash: r[0], name: String(r[1]), icon: `https://www.bungie.net/common/destiny2_content/icons/${icon[1]}.${icon[2] ? 'png' : 'jpg'}`, pic: r[2], slot: r[3], cls: r[4], orn: !!r[5], fits: r[13] || '', r };
+      by.set(it.hash, it); slots[it.slot].push(it);
+    }
+    // the file names the 3D page needs for one item
+    const full = it => ({ hash: it.hash, gear: hex(d.gear, it.r[6]), geo: it.r[7].map(i => hex(d.geo, i)), tex: it.r[8].map(i => hex(d.tex, i)), m: it.r[9] || null, f: it.r[10] || null, locked: it.r[11] || null, dyes: it.r[12] || null });
+    return { by, slots, full, pics: slots.map(l => [...new Set(l.map(x => x.pic))]) };
+  }
+  // a look from storage: five armor hashes and five shader hashes (0 = nothing / default colors), in LOOK_SLOTS order
+  function validLook(x) {
+    if (!x || typeof x !== 'object' || !/^[a-z0-9]{1,16}$/i.test(String(x.id || ''))) return null;
+    const five = a => LOOK_SLOTS.map((_, i) => { const n = Number(Array.isArray(a) ? a[i] : 0); return Number.isInteger(n) && n > 0 && n <= 0xffffffff ? n : 0; });
+    const pic = typeof x.pic === 'string' && x.pic.length < 120000 && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x.pic) ? x.pic : '';
+    return { id: String(x.id), name: String(x.name ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Look', cls: [0, 1, 2].includes(x.cls) ? x.cls : 1, body: x.body === 'f' ? 'f' : 'm', it: five(x.it), sh: five(x.sh), pic, updated: Number.isFinite(x.updated) ? x.updated : 0 };
+  }
+  // rows from src/fashion/reader.js (icon numbers, best first) -> class, items, shaders and what to double-check
+  function lookFromPicture(F, res) {
+    const items = (pic, slot) => F.slots[slot].filter(x => x.pic === pic), votes = [0, 0, 0];
+    res.rows.forEach((r, i) => { for (const c of new Set(items(r.pics[0], i).map(x => x.cls))) if (c < 3) votes[c]++; });
+    const cls = votes.indexOf(Math.max(...votes)), ok = x => x.cls === cls || x.cls > 2, it = [], sh = [], check = {};
+    res.rows.forEach((r, i) => {
+      // an icon that only another class has can't be right: take the closest one this class can wear
+      const own = r.pics.map(p => items(p, i).filter(ok)).filter(l => l.length)[0] || [], list = own.sort((a, b) => b.orn - a.orn);
+      it[i] = list[0]?.hash || 0; sh[i] = F.slots[5].find(x => x.pic === r.shader)?.hash || 0;
+      if (!list.length) check[i] = 'Not recognised. Pick it yourself.';
+      else if (r.from === 'armor') check[i] = 'No ornament seen, so this is the armor itself. Check it.';
+      else if (new Set(list.map(x => x.r[7].join())).size > 1) check[i] = 'Another piece has the same icon. Check it.';
+      else if (!r.shaderSure) check[i] = 'The shader is a guess. Check it.';
+    });
+    return { cls, it, sh, check };
+  }
+  // the matching ornaments for the other slots ("Lightkin Helm" -> Lightkin Mark, ...), only when all five exist
+  function lookSet(F, it) {
+    if (it.slot > 4 || it.cls > 2) return null;
+    const key = n => { const m = / of (?:the )?(.+)$/i.exec(n); return m ? m[1] : n.includes(' ') ? n.replace(/\s+\S+$/, '') : ''; }, k = key(it.name); if (!k) return null;
+    const set = LOOK_SLOTS.map((_, s) => s === it.slot ? it : F.slots[s].find(x => x.cls === it.cls && x.orn === it.orn && !x.fits && key(x.name) === k));
+    return set.every(Boolean) ? { name: k, items: set } : null;
+  }
+
+  return { LOOK_SLOTS, LOOK_MAX, fashionIndex, validLook, lookFromPicture, lookSet, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen };
 })();

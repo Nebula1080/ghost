@@ -179,6 +179,20 @@ t('hosted build: strict CSP meta, hashes match, no third-party hosts', () => {
   assert.ok(/<meta name="referrer" content="no-referrer">/.test(html), 'referrer meta missing');
   assert.ok(!/fonts\.googleapis|fonts\.gstatic|<script[^>]+src=|<link[^>]+href="https?:/.test(html), 'third-party resource in hosted build');
 });
+t('hosted build: the Fashion 3D page has its own strict CSP and is only ever framed from the same site', () => {
+  const html = fs.readFileSync(path.join(root, 'dist-hosted/fashion/view.html'), 'utf8'), main = fs.readFileSync(path.join(root, 'dist-hosted/index.html'), 'utf8'), crypto = require('crypto');
+  const parse = h => Object.fromEntries(h.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)[1].split(';').map(x => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
+  const csp = parse(html), sha = x => "'sha256-" + crypto.createHash('sha256').update(x, 'utf8').digest('base64') + "'";
+  assert.deepStrictEqual(parse(main)['frame-src'], ["'self'"]);
+  assert.deepStrictEqual(csp['default-src'], ["'none'"]); assert.deepStrictEqual(csp['connect-src'], ["'self'", 'https://www.bungie.net']); assert.deepStrictEqual(csp['img-src'], ["'self'", 'data:', 'blob:']);
+  for (const k of ['base-uri', 'form-action', 'object-src']) assert.deepStrictEqual(csp[k], ["'none'"], k);
+  assert.deepStrictEqual(csp['script-src'], [...html.matchAll(/<script>([^]*?)<\/script>/g)].map(x => sha(x[1]))); assert.deepStrictEqual(csp['style-src'], [sha(html.match(/<style>([^]*?)<\/style>/)[1])]);
+  assert.ok(!/<script[^>]+src=|<link/.test(html));
+  const v = read('src/fashion/viewer.js') + read('src/fashion/reader.js');
+  assert.ok(/e\.source !== parent \|\| e\.origin !== location\.origin/.test(v) && /e\.source !== FS\.frame\.contentWindow \|\| e\.origin !== location\.origin/.test(app), 'both sides must check who is talking');
+  assert.ok(!/postMessage\([^)]*['"]\*['"]/.test(v + app), 'messages must name their target origin'); assert.ok(!/innerHTML|\beval\(|new\s+Function/.test(v));
+  assert.ok(!fs.existsSync(path.join(root, 'dist/fashion')) && /VS_FASHION = (\/\*__FASHION__\*\/)?null/.test(fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8')), 'the artifact build has no Fashion tab');
+});
 t('hosted build: service worker caches only its own static files', () => {
   const sw = fs.readFileSync(path.join(root, 'dist-hosted/sw.js'), 'utf8');
   assert.ok(/!PATHS\.has\(u\.pathname\)/.test(sw) && /headers\.has\('Authorization'\)/.test(sw) && /u\.origin !== location\.origin/.test(sw), 'sw fetch guard missing');
