@@ -223,8 +223,9 @@ if (sl.a > .5) { bvec3 f = greaterThan(sl.rgb, vec3(.5));
 bool dyed = stk.a > .157 && id < 6; int q = min(id, 5), ds = q / 2;
 float wearSig = clamp((stk.a - .188) * 1.232, 0., 1.), keep = saturate(remap(wearSig, mWear[q]));
 bool noWear = mWear[q] == vec4(0.); if (noWear) keep = 1.;      // a wear range of all zeros means no wear, so the main color
-vec4 par = mix(mWPar[q], mPar[q], keep);
-if (noWear && mPar[q] == vec4(0.)) par.x = 1.;                 // nothing set at all: Bungie's icons show these with the full pattern (Snowbound's runes)
+bool unset = noWear && mPar[q] == vec4(0.);
+vec4 par = mix(mWPar[q], mPar[q], unset ? 0. : keep);      // material values not set: the worn ones count
+if (unset && mWPar[q] == vec4(0.)) par.x = 1.;                 // nothing set at all: Bungie's icons show these with the full pattern (Snowbound's runes)
 par.xz = clamp(par.xz, 0., 1.);                 // some shaders ask for 5x pattern strength; past 1 the colors break
 vec2 dUv = gUv * 5., du = dUv * dTf[ds].xy + dTf[ds].zw, nu = dUv * nTf[ds].xy + nTf[ds].zw, dX = dFdx(dUv), dY = dFdy(dUv);
 vec4 det = pickD(ds, du, dX * dTf[ds].xy, dY * dTf[ds].xy); vec4 detN = pickN(ds, nu, dX * nTf[ds].xy, dY * nTf[ds].xy);
@@ -234,7 +235,7 @@ if (dyed) {
   alb = over(base, dyeCol);
   alb = max(mix(alb, alb * clamp(det.rgb * 4., 0., 1.) + clamp(det.rgb - .25, 0., 1.), par.x), 0.);
   float sm = mix(stk.g, det.a * clamp(stk.g * 4., 0., 1.) + clamp(stk.g - .25, 0., 1.), par.z);
-  gSmooth = mix(remap(sm, mWRough[q]), remap(sm, mRough[q]), keep); gFuzz = max(mAdv[q].y, 0.);
+  gSmooth = mix(remap(sm, mWRough[q]), remap(sm, mRough[q]), noWear && mRough[q] == vec4(0.) ? 0. : keep); gFuzz = max(mAdv[q].y, 0.);
   gMetal = par.w;
 }
 alb = min(alb, 1.);                            // tints go up to 2 and beyond; the game stores at most 1
@@ -255,8 +256,8 @@ vec4 shiftC = vec4(0.); float shiftK = 0.;                    // color shift: ev
 if (dyed && mAdv[q].x > -.5) {
   shiftC = shiftAt(mAdv[q].x, saturate(dot(normal, normalize(vViewPosition))));
   float k = saturate(1. - dot(dyeCol, vec3(.2126, .7152, .0722)));
-  diffuseColor.rgb *= shiftC.a;
-  if (int(mAdv[q].x + .5) % 2 == 0) { diffuseColor.rgb = mix(diffuseColor.rgb, shiftC.rgb, k); metalnessFactor = mix(metalnessFactor, 1., k); } else shiftK = k;
+  if (int(mAdv[q].x + .5) % 2 == 0) { k *= 1. - gMetal; diffuseColor.rgb = mix(diffuseColor.rgb * mix(shiftC.a, 1., gMetal), shiftC.rgb, k); metalnessFactor = mix(metalnessFactor, 1., k); }   // a part that is metal already keeps its own color
+  else { diffuseColor.rgb *= shiftC.a; shiftK = k; }
 }
 `;
 // see-through materials (ice, jade, jelly): light from the far side and along the rim comes through in the material's own color
@@ -307,7 +308,8 @@ async function readDyes(piece, shader) {                       // the new unifor
       set('mWPar', p[side + '_worn_material_parameters'] || p.worn_material_parameters); set('mAdv', p[side + '_material_advanced_params']);
       set('mEmi', p[side + '_emissive_tint_color_and_intensity_bias']);
     });
-    u.dTf.value[s].fromArray(p.detail_diffuse_transform); u.nTf.value[s].fromArray(p.detail_normal_transform);
+    for (const [v, t] of [[u.dTf.value[s], p.detail_diffuse_transform], [u.nTf.value[s], p.detail_normal_transform]]) {
+      v.fromArray(t); if (!v.x && !v.y) v.x = v.y = 1; }   // size 0 = not set, so 1 (it would stretch one texel over the whole piece)
     const dn = d.textures?.diffuse?.name, nn = d.textures?.normal?.name;
     if (tiles.has(dn)) u.dDif.value[s] = await single(dn, tiles, true);
     if (tiles.has(nn)) u.dNor.value[s] = await single(nn, tiles, false);
@@ -424,4 +426,4 @@ addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer?.fi
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) tell({ t: 'file', file: f }); });
 addEventListener('keydown', e => { if (e.key === 'Escape') tell({ t: 'esc' }); });
 fit(); look('full', false);
-fetch('color-shift.png' + location.search).then(r => r.arrayBuffer()).then(bitmap).then(b => { const t = setup(new THREE.Texture(b), true, false); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; SHIFT.value = t; draw(); }).catch(e => console.warn(e)).finally(() => tell({ t: 'ready' }));
+fetch('color-shift.png' + location.search).then(r => r.arrayBuffer()).then(bitmap).then(b => { const t = setup(new THREE.Texture(b), false, false); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; SHIFT.value = t; draw(); }).catch(e => console.warn(e)).finally(() => tell({ t: 'ready' }));
