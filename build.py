@@ -123,41 +123,6 @@ if TARGET == 'hosted':
 else:
     s = s.replace('/*__BUNGIE__*/', '').replace('/*__BUNGIECFG__*/null', 'null').replace('/*__APIDEFS__*/null', 'null')
 
-# ---- Fashion tab (hosted only: it needs bungie.net). The 3D page is its own document with its own CSP, shown in a
-# frame, so the main page's script-src stays hashes of its own scripts. three.js (src/vendor/three, MIT) is inlined there.
-assert '/*__FASHION__*/null' in s
-fsd = root / 'data/fashion'
-if TARGET == 'hosted' and (fsd / 'index.json').exists():
-    def exports(js):    # a minified ES module's code and its export list as an object literal
-        m = re.search(r'export\{([^}]*)\};?\s*$', js); assert m
-        return js[:m.start()], ','.join((lambda p: f'{p[1]}:{p[0]}' if len(p) == 2 else p[0])(re.split(r'\s+as\s+', x.strip())) for x in m[1].split(','))
-    names = lambda lst: ','.join(':'.join(re.split(r'\s+as\s+', x.strip())) for x in lst.split(',') if x.strip())
-    T = root / 'src/vendor/three'
-    core3, core_out = exports((T / 'three.core.min.js').read_text(encoding='utf-8'))
-    main3 = re.sub(r'export\{[^}]*\}from"\./three\.core\.min\.js";?', '', (T / 'three.module.min.js').read_text(encoding='utf-8'))
-    main3, main_out = exports(main3)
-    main3, n1 = re.subn(r'import\{([^}]*)\}from"\./three\.core\.min\.js";?', lambda m: 'const{' + names(m[1]) + '}=THREE_CORE;', main3)
-    orbit, n2 = re.subn(r"import\s*\{([^}]*)\}\s*from\s*'three';", lambda m: 'const{' + names(m[1]) + '}=THREE;', (T / 'OrbitControls.js').read_text(encoding='utf-8'))
-    orbit, n3 = re.subn(r'export\s*\{\s*OrbitControls\s*\};?\s*$', 'return OrbitControls;', orbit)
-    assert (n1, n2, n3) == (1, 1, 1), 'three.js module layout changed'
-    view = ("'use strict';\naddEventListener('error',e=>parent.postMessage({t:'fail',why:String(e.message||'').slice(0,200)},location.origin));\n"
-            f"const THREE_CORE=(()=>{{{core3}\nreturn{{{core_out}}}}})();\nconst THREE={{...THREE_CORE,...(()=>{{{main3}\nreturn{{{main_out}}}}})()}};\n"
-            f"const OrbitControls=(()=>{{{orbit}\n}})();\n" + (root / 'src/fashion/reader.js').read_text(encoding='utf-8') + (root / 'src/fashion/viewer.js').read_text(encoding='utf-8'))
-    for bad in ('</script', '<!--', '-->'): assert bad not in view.lower(), 'fashion view must not contain ' + bad
-    assert not re.search(r'^(import|export)\b', view, flags=re.M), 'a module statement is left in the fashion view'
-    page = (root / 'src/fashion/view.html').read_text(encoding='utf-8'); assert '/*__VIEW__*/' in page
-    page = page.replace('/*__VIEW__*/', view)
-    sha = lambda x: "'sha256-%s'" % base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode()
-    vcsp = '; '.join(["default-src 'none'", 'script-src ' + sha(view), "connect-src 'self' https://www.bungie.net", "img-src 'self' data: blob:",
-                      'style-src ' + sha(re.search(r'<style>(.*?)</style>', page, flags=re.S)[1]), "base-uri 'none'", "form-action 'none'", "object-src 'none'"])
-    page = page.replace('<meta charset="utf-8">\n', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{vcsp}">\n<meta name="referrer" content="no-referrer">\n', 1)
-    (OUT / 'fashion').mkdir(exist_ok=True)
-    fv = hashlib.sha1(page.encode('utf-8'))
-    for n in ('index.json', 'icons.bin', 'color-shift.png'): fv.update((fsd / n).read_bytes()); shutil.copyfile(fsd / n, OUT / 'fashion' / n)
-    (OUT / 'fashion/view.html').write_text(page, encoding='utf-8', newline='\n')
-    s = s.replace('/*__FASHION__*/null', json.dumps(fv.hexdigest()[:10]))
-    print(f'[{TARGET}] fashion: 3D page {len(page) // 1024} KB, index {(fsd / "index.json").stat().st_size // 1024} KB (loaded when the tab opens)')
-
 # curated build interactions (data/interactions, see its README): glossary terms + per-piece effects, plus the ids
 # of pieces not curated yet. Both targets get them.
 assert '/*__IX__*/null' in s
@@ -287,7 +252,6 @@ if TARGET == 'hosted':
         # validated #hex colour or Core.sanitizeCss output, never raw user or API text.
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self' data:",
-        "frame-src 'self'",    # the Fashion tab's 3D page (fashion/view.html), which has its own CSP
         "manifest-src 'self'",
         "worker-src 'self'",
         "base-uri 'none'",
