@@ -306,9 +306,13 @@ const DYED = ['dDif', 'dNor', 'dTf', 'nTf', 'mTint', 'mWorn', 'mWear', 'mRough',
 
 /* ---------- one armor piece ---------- */
 const SKIN = new THREE.MeshStandardMaterial({ color: 0x0b0d13, roughness: .55, side: THREE.DoubleSide });   // bare hands: dark, like Bungie's mannequin
+function glowOf(gear, id) {                                   // the item's own glow color, softened toward white like in the game; null when it has none
+  const q = id > 5 ? 0 : id, p = gear.default_dyes?.[q >> 1]?.material_properties, c = p?.[(q & 1 ? 'secondary' : 'primary') + '_emissive_tint_color_and_intensity_bias'];
+  return c && Math.max(c[0], c[1], c[2]) > .05 ? new THREE.Color(c[0], c[1], c[2]).lerp(new THREE.Color(1, 1, 1), .35) : null;
+}
 async function loadPiece(item, body) {
   const want = ((body === 'f' ? item.f : item.m) || item.geo.map((_, i) => i)).filter(i => item.geo[i]);
-  const [geos, texs] = await Promise.all([Promise.all(want.map(i => geoFile(item.geo[i]))), Promise.all(item.tex.map(texFile)), gearFile(item.gear)]);
+  const [geos, texs, gear] = await Promise.all([Promise.all(want.map(i => geoFile(item.geo[i]))), Promise.all(item.tex.map(texFile)), gearFile(item.gear)]);
   const tiles = new Map(); for (const t of texs) for (const [k, v] of t) tiles.set(k, v);
   const metas = geos.map(g => JSON.parse(new TextDecoder().decode(g.get('render_metadata.js'))));
   const placed = new Set(metas.flatMap(m => (m.texture_plates || []).flatMap(p => Object.values(p.plate_set).flatMap(x => (x.texture_placements || []).map(t => t.texture_tag_name)))));
@@ -331,10 +335,14 @@ async function loadPiece(item, body) {
       const bare = !set && !loose(0), collar = p => (p.shader?.static_textures || []).some(t => t.includes('collar'));
       const add = (geo, mat, u) => { if (!geo) return; const o = new THREE.Mesh(geo, mat); if (u) o.userData.maps = [u.gDif.value, u.gNor.value, u.gStk.value, u.gSlot.value]; o.castShadow = o.receiveShadow = true; piece.group.add(o); };
       if (bare) { add(readMesh(g, mesh, mi, 0, 1, collar), SKIN); add(readMesh(g, mesh, mi, 0, 1, p => !collar(p)), gloves || SKIN); return; }
-      add(readMesh(g, mesh, mi), makeMaterial(u), u);
+      const solid = readMesh(g, mesh, mi); add(solid, makeMaterial(u), u);
       const over = readMesh(g, mesh, mi, 1, 3);
       if (over) { const k = new THREE.Mesh(over, makeMaterial(u, 'decal')); k.receiveShadow = true; k.renderOrder = 1; k.userData.kind = 'decal'; piece.group.add(k); }
-      // stage 7 (animated energy overlays) is left out: Bungie's files don't say what color they are
+      // stage 7 (animated energy overlays) is left out on top of solid parts: the files don't say what color it is there.
+      // A part with nothing else is made of light (Racer's Scarf's ribbons): drawn see-through in the item's own glow color, which shaders don't change
+      const light = !solid && !over && readMesh(g, mesh, mi, 7, 8), glow = light && glowOf(gear, light.getAttribute('gid').getX(0));
+      if (glow) { const k = new THREE.Mesh(light, new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: .6, depthWrite: false, side: THREE.DoubleSide })); k.renderOrder = 2; k.userData.kind = 'light'; piece.group.add(k); }
+      else if (light) light.dispose();
     });
   }));
   piece.plates = await Promise.all(plates.values()); piece.gloves = gloves;

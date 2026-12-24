@@ -18,25 +18,38 @@ function sampler(bmp) {
     return out;
   } };
 }
-function rank(cell, group, pics, skip) {                         // closest icons first; distance is the typical color difference, 0-255
+function rank(cell, group, pics) {                               // closest icons first; distance is the typical color difference, 0-255
   const res = [];
   for (const pic of group) {
     let s = 0, n = 0; const o = pic * N * N * 3;
-    for (let i = 0; i < cell.length; i++) { if (skip?.(i)) continue; const e = cell[i] - pics[o + i]; s += e * e; n++; }
+    for (let i = 0; i < cell.length; i++) { const e = cell[i] - pics[o + i]; s += e * e; n++; }
     res.push([Math.sqrt(s / n), pic]);
   }
   return res.sort((a, b) => a[0] - b[0]);
 }
 const like2 = (S, x, y, w, pic, pics) => { const c = S.cell(x, y, w); return c ? alike(c, pic, pics) : 0; };
 const nudges = []; for (const dx of [0, -1, 1, -2, 2]) for (const dy of [0, -1, 1, -2, 2]) nudges.push([dx, dy]);
-const best = (S, x, y, w, group, pics, skip) => { let top = null; for (const [dx, dy] of nudges) { const c = S.cell(x + dx * w / 48, y + dy * w / 48, w); if (!c) continue; const r = rank(c, group, pics, skip); if (!top || r[0][0] < top[0][0]) top = r; } return top; };
-// the worn item's big icon carries a level in the corner and a season mark on top, so those cells are ignored
-const covered = i => { const c = Math.floor(i / 3), r = Math.floor(c / N), q = c % N; return (r > 6 && q > 2) || (r < 3 && q < 3); };
+const best = (S, x, y, w, group, pics) => { let top = null; for (const [dx, dy] of nudges) { const c = S.cell(x + dx * w / 48, y + dy * w / 48, w); if (!c) continue; const r = rank(c, group, pics); if (!top || r[0][0] < top[0][0]) top = r; } return top; };
+// the worn item's big icon carries a level in the corner, a season mark on top and tier diamonds down the left, so those cells are ignored
+const clear = [...Array(N * N * 3).keys()].filter(i => { const c = Math.floor(i / 3), r = Math.floor(c / N), q = c % N; return !((r > 6 && q > 2) || (r < 3 && q < 3) || q < 2); });
 // how alike the pattern is, 1 = same; a smooth background can be close in color but never in pattern
 function alike(cell, pic, pics) {
   const o = pic * N * N * 3, n = cell.length; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += cell[i]; mb += pics[o + i]; } ma /= n; mb /= n;
   let ab = 0, aa = 0, bb = 0; for (let i = 0; i < n; i++) { const a = cell[i] - ma, b = pics[o + i] - mb; ab += a * b; aa += a * a; bb += b * b; }
   return aa / n < 25 ? 0 : ab / Math.sqrt(aa * bb || 1);
+}
+// with so much covered, color alone picks wrong armor: pattern and color together got 9 of 10 right on real screenshots, color 8
+function bestWorn(S, x, y, w, group, pics) {
+  const top = new Map(), part = new Uint8Array(clear.length * group.length); group.forEach((pic, g) => clear.forEach((i, j) => { part[g * clear.length + j] = pics[pic * N * N * 3 + i]; }));
+  const n = clear.length; for (const [dx, dy] of nudges) {
+    const all = S.cell(x + dx * w / 48, y + dy * w / 48, w); if (!all) continue; const c = clear.map(i => all[i]), ma = c.reduce((a, b) => a + b) / n, aa = c.reduce((a, b) => a + (b - ma) ** 2, 0);
+    group.forEach((pic, g) => {
+      const o = g * n; let mb = 0, s = 0, ab = 0, bb = 0; for (let j = 0; j < n; j++) mb += part[o + j]; mb /= n;
+      for (let j = 0; j < n; j++) { const b = part[o + j]; s += (c[j] - b) ** 2; ab += (c[j] - ma) * (b - mb); bb += (b - mb) ** 2; }
+      const v = ab / Math.sqrt(aa * bb || 1) - Math.sqrt(s / n) / 100; if (!(top.get(pic) >= v)) top.set(pic, v);
+    });
+  }
+  return top.size ? [...top].sort((a, b) => b[1] - a[1]).map(([pic, v]) => [v, pic]) : null;
 }
 // cropped pictures: look for the thin square frames around the small icons, and work out size and position from their spacing
 function frames({ W, H, d }) {
@@ -68,7 +81,8 @@ function cropFits(S) {
 // groups: icon numbers per slot (head, arms, chest, legs, class, shader). Answers with the best icons per row.
 async function readLook(bmp, groups) {
   const pics = await load(), S = sampler(bmp);
-  const fits = [[S.H / 1080, (S.W - 1920 * S.H / 1080) / 2, 0], [S.H / 1080, 0, 0], [S.W / 1920, 0, (S.H - 1080 * S.W / 1920) / 2]];
+  // the third is the menu as a console draws it: a little further right and up
+  const fits = [[S.H / 1080, (S.W - 1920 * S.H / 1080) / 2, 0], [S.H / 1080, 0, 0], [S.H / 1080, 5.5 * S.H / 1080, -8.5 * S.H / 1080], [S.W / 1920, 0, (S.H - 1080 * S.W / 1920) / 2]];
   let fit = null;
   const tryFit = ([k, ox, oy]) => {
     const sh = ROW.map(y => best(S, ox + SHADER_X * k, oy + (y - 24) * k, SMALL * k, groups[5], pics)); if (sh.some(x => !x)) return;
@@ -85,7 +99,7 @@ async function readLook(bmp, groups) {
     const x0 = ox + ORNAMENT_X * k, y0 = oy + (y - 24) * k, cell = S.cell(x0, y0, SMALL * k);
     let top = best(S, x0, y0, SMALL * k, groups[i], pics), from = 'ornament', sure = cell && top ? alike(cell, top[0][1], pics) : 0;
     if (sure < GOOD) {                                       // no ornament on this piece: read the armor's own big icon
-      const big = best(S, ox + WORN_X * k, oy + (y - 48) * k, BIG * k, groups[i], pics, covered); if (big) { top = big; from = 'armor'; }
+      const big = bestWorn(S, ox + WORN_X * k, oy + (y - 48) * k, BIG * k, groups[i], pics); if (big) { top = big; from = 'armor'; }
     }
     const sh = fit.sh[i];
     return { from, pics: top ? top.slice(0, 4).map(t => t[1]) : [], shader: sh[0][1], shaderSure: like2(S, ox + SHADER_X * k, y0, SMALL * k, sh[0][1], pics) >= GOOD };
