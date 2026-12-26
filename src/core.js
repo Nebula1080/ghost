@@ -1772,9 +1772,11 @@ const Core = (() => {
   function buildFocus(pieces, ix, defs, el) {
     const ev = ixEval(pieces, ix, defs, el), own = pieces.map((_, i) => ev.fx.filter(f => f.i === i && f.ok && !f.implicit));
     const worth = p => p.g === 'armor' ? isExo(p.it) ? 3 : 0.5 : p.slot === 'aspects' ? 2 : p.slot === 'fragments' || p.g === 'weapon' ? 1 : p.g === 'mod' ? 0.5 : 0;
+    // an exotic made for one ability (Cuirass of the Falling Star: Thundercrash) speaks for that ability only, whatever else it touches
+    const tied = pieces.map(p => { const q = p.g === 'armor' && ix.ph?.pieceNeeds?.[norm(p.n)]; const s = q?.sub ? pieces.filter(o => FOCUS[o.slot] && meetsNeed(q, [o])).map(o => o.slot) : []; return s.length ? s : null; });
     const l = Object.entries(FOCUS).map(([id, F]) => { let v = 0; const by = [], runs = new Set();
       pieces.forEach((p, i) => { if (p.slot === id) runs.add(i); const w = worth(p), uses = own[i].some(f => CONSUME.has(f.e.do) && F.t.includes(f.e.t)), feeds = !uses && own[i].some(f => F.t.includes(f.e.t));
-        if (!w || !(uses || feeds)) return; v += uses ? w : w / 2; if (uses && p.g !== 'mod') { runs.add(i); by.push([w, p.n]); } });
+        if (!w || !(uses || feeds) || (tied[i] && !tied[i].includes(id))) return; v += uses ? w : w / 2; if (uses && p.g !== 'mod') { runs.add(i); by.push([w, p.n]); } });
       const st = pieces.reduce((n, p) => n + (p.g === 'armor' && p.it ? optPiece(p.it, defs)?.st[ARMOR3.indexOf(F.stat)] || 0 : 0), 0); v += st >= 130 ? 3 : st >= 100 ? 2 : 0;
       return { id, l: F.l, v, by: by.sort((a, b) => b[0] - a[0]).map(x => x[1]), out: new Set([...runs].flatMap(i => own[i].filter(f => PROVIDE.has(f.e.do) && !F.t.includes(f.e.t) && ['buff', 'debuff'].includes(ix.t?.[f.e.t]?.kind)).map(f => f.e.t))) }; }).sort((a, b) => b.v - a.v);
     return l[0].v >= FOCUS_MIN && l[0].by.length && l[0].v >= l[1].v * FOCUS_LEAD ? l[0] : null;
