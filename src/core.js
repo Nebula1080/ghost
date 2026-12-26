@@ -1444,7 +1444,7 @@ const Core = (() => {
     const wOk = (w, f) => { const own = pieces[f?.i]?.g === 'weapon' && pieces[f.i].it ? new Set([norm(pieces[f.i].it.element)]) : wEls;
       return ['super', 'grenade', 'melee'].includes(w) ? !!abilEl[w] && own.has(abilEl[w]) : own.has(w); };
     const names = new Set(pieces.filter(p => p.g === 'subclass').map(p => p.n)), items = new Set(pieces.filter(p => p.it).map(p => p.it.name));
-    const fails = (c, provided, f) => c.any ? c.any.every(x => fails(x, provided, f)) : c.subclass ? (c.subclass === 'prismatic' ? 'prism' : c.subclass) !== subEl : c.piece ? !names.has(c.piece) : c.item ? !items.has(c.item) : c.slot ? !(c.is || []).includes(slotName[c.slot]) : c.weapon ? !wOk(c.weapon, f) : c.has ? !provided.has(c.has) : true;
+    const fails = (c, provided, f) => c.any ? c.any.every(x => fails(x, provided, f)) : c.subclass ? (c.subclass === 'prismatic' ? 'prism' : c.subclass) !== subEl : c.piece ? !names.has(c.piece) : c.item ? !items.has(c.item) : c.slot ? !(c.is || []).includes(slotName[c.slot]) : c.weapon ? !(c.ty ? pieces.some(p => p.g === 'weapon' && p.it && p.it.type === c.ty && norm(p.it.element) === c.weapon) : wOk(c.weapon, f)) : c.superEl ? abilEl.super !== c.superEl : c.has ? !provided.has(c.has) : true;
     // an exotic's catalyst effects only count when that weapon has its catalyst applied (Core.catalyst)
     const catOf = new Map();
     const catGate = f => { const pc = pieces[f.i]; if (!f.e.perk || !defs?.cata?.[norm(f.e.perk)] || pc?.g !== 'weapon' || !pc.it) return [];
@@ -1511,7 +1511,7 @@ const Core = (() => {
       if (!k) keys.push(k = { t: l.t, l: l.l, el: ix?.t?.[l.t]?.el || '', kind: ix?.t?.[l.t]?.kind || '', p: [], u: [], links: [] });
       if (!k.p.includes(l.from)) k.p.push(l.from); if (!k.u.includes(l.to)) k.u.push(l.to); k.links.push(l);
     }
-    const inactive = fx.filter(f => !f.ok && !f.implicit && f.e.do !== 'counts').map(f => ({ ...f, why: f.unmet.map(function say(c) { return c.any ? c.any.map(say).join(' or ') : c.catalyst ? `needs ${c.catalyst} applied` : c.subclass ? `needs a ${c.subclass[0].toUpperCase() + c.subclass.slice(1)} subclass` : c.piece ? `needs ${c.piece}` : c.item ? `needs ${c.item}` : c.slot ? `needs ${c.is.join(' or ')} (${slotName[c.slot] ? 'you have ' + slotName[c.slot] : 'no ' + SLOT_L[c.slot] + ' chosen'})` : c.weapon ? (['super', 'grenade', 'melee'].includes(c.weapon) ? `needs a weapon matching your ${c.weapon}'s element` : pieces[f.i]?.g === 'weapon' ? `only when this weapon is ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} (it's ${pieces[f.i].it?.element || 'unknown'})` : `needs a ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} weapon`) : `needs ${tLabel(ix, c.has)}`; }) }));
+    const inactive = fx.filter(f => !f.ok && !f.implicit && f.e.do !== 'counts').map(f => ({ ...f, why: f.unmet.map(function say(c) { return c.any ? c.any.map(say).join(' or ') : c.catalyst ? `needs ${c.catalyst} applied` : c.subclass ? `needs a ${c.subclass[0].toUpperCase() + c.subclass.slice(1)} subclass` : c.piece ? `needs ${c.piece}` : c.item ? `needs ${c.item}` : c.slot ? `needs ${c.is.join(' or ')} (${slotName[c.slot] ? 'you have ' + slotName[c.slot] : 'no ' + SLOT_L[c.slot] + ' chosen'})` : c.superEl ? `needs a ${c.superEl[0].toUpperCase() + c.superEl.slice(1)} Super` : c.ty ? `needs a ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} ${c.ty.toLowerCase()}` : c.weapon ? (['super', 'grenade', 'melee'].includes(c.weapon) ? `needs a weapon matching your ${c.weapon}'s element` : pieces[f.i]?.g === 'weapon' ? `only when this weapon is ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} (it's ${pieces[f.i].it?.element || 'unknown'})` : `needs a ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} weapon`) : `needs ${tLabel(ix, c.has)}`; }) }));
     // damage resistance: active curated amounts per kind of incoming damage, stacked multiplicatively (each source
     // multiplies the damage you take by 1 - amount); the same `cat` counts once (highest). Situational sources (with a
     // trigger `on`) are totalled separately from always-on ones.
@@ -1646,9 +1646,11 @@ const Core = (() => {
         const thief = j.block && pieces.find((p, n) => n !== i && p.g === 'armor' && !idle[n] && j.block[K[n]]?.includes(k)); if (thief) { lost.push(`${thief.n} changes ${pc.n}, so it doesn’t count as a ${j.l.toLowerCase()}.`); return; }
         if (pc.g === 'weapon' && pc.it) {
           const x = ae?.xh?.get(String(pc.it.hash || ''));
-          if ((j.wep || []).some(y => wepFits(pc.it, y)) || (j.mark && x?.[j.mark] === '✔')) w = 2; else if (j.mark && x?.[j.mark] === '▲') w = 1;
+          const fit = (j.wep || []).some(y => wepFits(pc.it, y)), m = j.mark && x?.[j.mark];
+          // a heavy exotic isn't boss damage just for its type: its own boss rating has to be good (j.rated)
+          if (m === '✔' || (fit && !(j.rated && m && m !== '▲'))) w = 2; else if (m === '▲') w = 1;
         } else if (pc.g === 'mod') { if ((j.mods || []).includes(modRule(pc.n, ix)?.id) && mods < (j.modMax ?? 9)) { w = 1; mods++; } else if ((j.weakMods || []).includes(modRule(pc.n, ix)?.id)) { w = 1; minor++; } }
-        else if (j.sup && pc.slot === 'super' && (ph.abilities[k]?.boss || 0) >= j.sup) w = 2;
+        else if (j.sup && pc.slot === 'super' && (ph.abilities[k]?.boss || 0) >= j.sup) w = 1; // one burst every few minutes: the build still needs a weapon that hurts a boss
         if (idle[i] && pc.g !== 'weapon') { if (w) by.push({ i, w }); return; }
         if ((j.pieces || []).includes(k) || (j.combos || []).some(c => c[0] === k && c.slice(1).every(q => pieces.some(p => isPiece(p, q))))) w = 2; else if ((j.helps || []).includes(k)) w = Math.max(w, 1);
         // a Super's own healing or resistance can't be relied on between casts
@@ -1759,6 +1761,31 @@ const Core = (() => {
         && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { v.base *= ph.idle; v.role = Math.min(0, v.role); v.note ||= `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
     }
   }
+  // ---------- what a build is built around (Finish this build) ----------
+  // Every piece that runs on an ability (uses it, or feeds its energy or damage) votes for it: exotic armor counts most, then
+  // aspects, and a stat pushed past 100 counts too. One ability clearly ahead of the others is the build's focus:
+  // { id, l, by: [piece names], out: terms its pieces provide }. No clear winner: null.
+  const FOCUS = { melee: { l: 'melee', stat: 'Melee', t: ['melee', 'poweredmelee', 'meleeenergy', 'meleedamage', 'meleestat', 'grapplemelee'] }, grenade: { l: 'grenades', stat: 'Grenade', t: ['grenade', 'grenadeenergy', 'grenadestat'] },
+    super: { l: 'your Super', stat: 'Super', t: ['super', 'superenergy', 'superdamage', 'superstat'] }, classAbility: { l: 'your class ability', stat: 'Class', t: ['classability', 'classenergy'] } };
+  const ANY_ENERGY = new Set(['meleeenergy', 'grenadeenergy', 'classenergy']); // energy for every ability isn't about one of them
+  const FOCUS_MIN = 5, FOCUS_LEAD = 1.3, FOCUS_CAP = 7;
+  function buildFocus(pieces, ix, defs, el) {
+    const ev = ixEval(pieces, ix, defs, el), own = pieces.map((_, i) => ev.fx.filter(f => f.i === i && f.ok && !f.implicit));
+    const worth = p => p.g === 'armor' ? isExo(p.it) ? 3 : 0.5 : p.slot === 'aspects' ? 2 : p.slot === 'fragments' || p.g === 'weapon' ? 1 : p.g === 'mod' ? 0.5 : 0;
+    const l = Object.entries(FOCUS).map(([id, F]) => { let v = 0; const by = [], runs = new Set();
+      pieces.forEach((p, i) => { if (p.slot === id) runs.add(i); const w = worth(p), uses = own[i].some(f => CONSUME.has(f.e.do) && F.t.includes(f.e.t)), feeds = !uses && own[i].some(f => F.t.includes(f.e.t));
+        if (!w || !(uses || feeds)) return; v += uses ? w : w / 2; if (uses && p.g !== 'mod') { runs.add(i); by.push([w, p.n]); } });
+      const st = pieces.reduce((n, p) => n + (p.g === 'armor' && p.it ? optPiece(p.it, defs)?.st[ARMOR3.indexOf(F.stat)] || 0 : 0), 0); v += st >= 130 ? 3 : st >= 100 ? 2 : 0;
+      return { id, l: F.l, v, by: by.sort((a, b) => b[0] - a[0]).map(x => x[1]), out: new Set([...runs].flatMap(i => own[i].filter(f => PROVIDE.has(f.e.do) && !F.t.includes(f.e.t) && ['buff', 'debuff'].includes(ix.t?.[f.e.t]?.kind)).map(f => f.e.t))) }; }).sort((a, b) => b.v - a.v);
+    return l[0].v >= FOCUS_MIN && l[0].by.length && l[0].v >= l[1].v * FOCUS_LEAD ? l[0] : null;
+  }
+  // does this piece run on the focus, or pay off what it sets up?
+  const focusUse = (focus, fx) => !!focus && fx.some(f => f.ok && !f.implicit && CONSUME.has(f.e.do) && (FOCUS[focus.id].t.includes(f.e.t) || focus.out.has(f.e.t)));
+  // how much a piece does for the focus: running on it or feeding it counts most, then paying off what it sets up
+  function focusFit(focus, fx) {
+    if (!focus) return 0; const T = FOCUS[focus.id].t, ok = fx.filter(f => f.ok && !f.implicit); const has = (set, q) => ok.some(f => set.has(f.e.do) && q(f.e.t));
+    return Math.min(FOCUS_CAP, (has(CONSUME, t => T.includes(t)) ? 5 : 0) + (has(PROVIDE, t => T.includes(t)) ? has(PROVIDE, t => ANY_ENERGY.has(t) && !T.includes(t)) ? 1 : 3 : 0) + Math.min(2, new Set(ok.filter(f => CONSUME.has(f.e.do) && focus.out.has(f.e.t)).map(f => f.e.t)).size));
+  }
   // how well one candidate piece fits the rest of the build (picker suggestions):
   //   score = strength + purpose + links. Links: element terms 2, others 1, once per term and role, halved for every
   //   other piece that already provides the term (a fifth source of scorch goes unnoticed); +2 per effect of another
@@ -1784,7 +1811,7 @@ const Core = (() => {
     const v = pieceWorth(mine, rest, ix, defs, role, copies, size);
     if (mine.g === 'mod' && modRule(mine.n, ix)?.orbheal) { const oh = orbHealer(all, ev, me); if (oh) { v.base *= 0.4; v.note ||= `${oh.n} already heals you on Orb pickups`; } }
     idleRule(v, mine, me, own, ev, rest.length, ix, subEl);
-    if (v.off) v.base = v.role = links = 0;
+    if (v.off) v.base = v.role = links = 0; else if (ix?.focus) links += focusFit(ix.focus, own);
     const r1 = x => Math.round(x * 10) / 10; const seen = new Set();
     return { score: Math.max(0, Math.round(v.base + v.role + links)), fit: { tier: v.tier, base: r1(v.base), role: r1(v.role), links: r1(links), note: v.note },
       why: why.filter(x => { const id = x.k + x.role + (x.other || ''); if (seen.has(id)) return false; seen.add(id); return true; }) };
@@ -2651,10 +2678,15 @@ const Core = (() => {
   // `want`, goes first) and set bonuses; then artifact perks and mods, inside the game's limits. With all of that in place the
   // earlier picks are tried again: a swap stays when the whole build, finished anew around it, comes out better.
   // Items tagged junk or infuse cost points (FILL.tagged), so one is only picked when it is clearly better.
-  const FILL = { beam: 6, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 5 }, link: 0.6, mod: 0.5, tagged: { weapon: 6, exotic: 6, armor: 2 }, plan: 18, rounds: 3, tries: 14, close: 35 };
+  const FILL = { beam: 6, jobMore: { damage: 1.5 }, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 10 }, exo: 12, link: 0.6, mod: 0.5, tagged: { weapon: 6, exotic: 6, armor: 2 }, plan: 18, rounds: 3, tries: 14, close: 35 };
   const isTagged = it => it?.tag === 'junk' || it?.tag === 'infuse';
   const tagCost = it => isTagged(it) ? FILL.tagged[isExo(it) ? 'exotic' : it.kind] || 0 : 0;
   const isExo = it => /exotic/i.test(it?.rarity || '');
+  // a build holds one exotic weapon, and going without one is a gap: an exotic earns FILL.exo points, by how well it does this
+  // purpose's job (its Aegis mark for add clear or bosses; General takes the better of the two), not by its overall tier
+  const EXO_MARK = { '✔': 1, '▲': 0.75, '!': 0.4, '✖': 0.1 };
+  const exoFills = (p, ix, defs, role) => { if (p.g !== 'weapon' || !isExo(p.it)) return 0; const x = defs?.ae?.xh?.get(String(p.it.hash || '')), use = ix.ph.use?.[role];
+    return FILL.exo * (x ? Math.max(...(use ? [use] : ['roam', 'dps']).map(k => EXO_MARK[x[k]] ?? 0.1)) : 0.3); };
   // `fits` on an exotic (ph.exotics.pieces) names the Supers that make up for it at a purpose, e.g. Winter's Guile with Song
   // of Flame for Boss damage; while the Super is still open it isn't held against the exotic. sup = normalized Super name.
   const exoticCost = (n, ix, role, sup) => { const F = ix?.ph?.exotics?.fill, fits = ix?.ph?.exotics?.pieces?.[norm(n)]?.fits?.[role]; if (fits && (!sup || fits.includes(sup))) return 0; return F ? exoticLabels(n, ix).reduce((t, x) => t + (F[x.k]?.[role] || 0), 0) : 0; };
@@ -2673,11 +2705,13 @@ const Core = (() => {
     });
     // exotics Ghost itself warns about (fades in hard content, only worn for a moment) need a real reason to be picked
     const sup = norm(P.find(p => p.slot === 'super')?.n || '');
-    for (const p of P) if (p.it && isExo(p.it)) v -= exoticCost(p.n, ix, role, sup);
+    for (const p of P) if (p.it && isExo(p.it)) v += exoFills(p, ix, defs, role) - exoticCost(p.n, ix, role, sup);
+    // pieces that serve what the build is built around (ix.focus, from what the user chose)
+    if (ix.focus) P.forEach((p, i) => { if (p.g !== 'mod') v += focusFit(ix.focus, byI.get(i) || []); });
     for (const p of P) if (p.it) v -= tagCost(p.it);
     for (const k of ev.keys) v += (k.el ? 2 : 1) * FILL.link * Math.min(3, k.u.length);
     const jb = buildJobs(P, ev, ix, defs, role);
-    for (const j of jb?.jobs || []) v += j.need ? j.state === 'have' ? FILL.jobNeed : j.state === 'light' ? FILL.jobLight : 0 : j.state === 'have' ? FILL.jobExtra : 0;
+    for (const j of jb?.jobs || []) v += j.need ? (j.state === 'have' ? FILL.jobNeed : j.state === 'light' ? FILL.jobLight : 0) * (FILL.jobMore[j.id] || 1) : j.state === 'have' ? FILL.jobExtra : 0;
     v -= (jb?.notes.length || 0) * FILL.note;
     const fg = buildFights(P, ix, defs, size);
     if (fg) { const all = [...fg.cells.c, ...fg.cells.f, ...fg.cells.m]; v += all.reduce((n, x) => n + x.v, 0) / all.length * (FILL.fight[role] ?? 2); }
@@ -2703,6 +2737,7 @@ const Core = (() => {
   function* fillSearch(b0, items, defs, ix, like, want, ms = Infinity) {
     const until = ms === Infinity ? ms : Date.now() + ms, late = () => until !== Infinity && Date.now() > until;
     const ph = ix?.ph, role = roleOf(b0.role, ix), byId = new Map(items.map(it => [it.id, it])); const base = normBuild(fillClone(b0), defs); const sc = subOf(base, defs);
+    if (ph) ix = { ...ix, focus: buildFocus(buildPieces(base, defs, byId, true), ix, defs, base.el) };
     const ref = it => ({ id: it.id, hash: it.hash, name: it.name });
     const usable = items;
     const plan = ph?.statPlan?.[role] || ph?.statPlan?.[''] || {}; const tgt = want ? ARMOR3.map((k, i) => [want.want.find(x => x.k === k)?.t || 0, want.w[i]]) : ARMOR3.map(k => plan[k] || [100, 0.5]);
@@ -2856,7 +2891,7 @@ const Core = (() => {
       if (round < 2) yield tick(); if (lead === was) break;
     }
     const b = best.b; steps = total - 1; yield tick();
-    return { b, empty: fillOpen(b, defs).filter(k => k !== 'mods' && k !== 'art'), plan: Object.fromEntries(ARMOR3.map((k, i) => [k, tgt[i][0]])) };
+    return { b, focus: ix?.focus || null, empty: fillOpen(b, defs).filter(k => k !== 'mods' && k !== 'art'), plan: Object.fromEntries(ARMOR3.map((k, i) => [k, tgt[i][0]])) };
   }
   function fillBuild(b, items, defs, ix, like, want) { const g = fillSearch(b, items, defs, ix, like, want); let r; do r = g.next(); while (!r.done); return r.value; }
 
@@ -2928,7 +2963,7 @@ const Core = (() => {
   }
 
   return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

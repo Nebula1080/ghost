@@ -776,6 +776,7 @@
    {
     "do": "uses",
     "t": "exhaust",
+    "if": [{"weapon": "super"}],
     "q": "Defeating exhausted or severed targets with weapons that match your Super element grants Super energy.",
     "s": "bungie",
     "pay": "Super energy on kills with Super-matching weapons",
@@ -784,6 +785,7 @@
    {
     "do": "uses",
     "t": "sever",
+    "if": [{"weapon": "super"}],
     "q": "Defeating exhausted or severed targets with weapons that match your Super element grants Super energy.",
     "s": "bungie",
     "pay": "Super energy on kills with Super-matching weapons",

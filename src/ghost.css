@@ -1245,6 +1245,7 @@ a{color:var(--light)}
 .bfill>span{display:grid;gap:3px;min-width:0;flex:1 1 280px}.bfill b{font-size:14px;color:var(--text)}.bfill small{color:var(--dim);font-size:12.5px;line-height:1.45}
 .bfill.done{border-color:color-mix(in srgb,var(--good) 40%,var(--line2))}.bfill.done b{color:var(--good)}
 .fillrun{padding:26px 0 8px}.fillrun p{margin:0 0 12px;color:var(--dim)}.fillrun .optbar{height:3px;margin:0;background:var(--line)}.fillrun .optbar i{width:0;background:var(--accent)}
+.fsaw p{font-size:13px;color:var(--text)}
 .fillsheet .fline{margin:16px 0 6px;font-weight:600;color:var(--text)}
 .fpks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fpk{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);background:var(--well);cursor:pointer}

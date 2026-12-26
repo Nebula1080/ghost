@@ -130,6 +130,8 @@ For exotic weapons and armor, add `"perk": "<perk name>"` to an effect when it c
   - `{ "item": "<exact exotic weapon or armor name>" }`: the build includes that exotic (e.g. Ex Diris with Mothkeeper's Wraps)
   - `{ "subclass": "solar"|"arc"|"void"|"stasis"|"strand"|"prismatic" }`: the build's subclass (e.g. effects that follow your subclass element)
   - `{ "weapon": "super"|"grenade"|"melee" }`: a weapon whose damage type matches that chosen ability's element ("weapon matching your Super's element")
+  - `{ "weapon": "strand", "ty": "Trace Rifle" }`: needs a weapon of that type and damage type
+  - `{ "superEl": "solar"|"arc"|"void"|"stasis"|"strand" }`: needs a Super of that element ("a buff matching your Super element")
   - `{ "any": [<condition>, <condition>, …] }`: at least one of them (e.g. "Stasis or Kinetic weapon kills")
 - `q`: an **exact** quote from the packet text named by `s` (`bungie`, `clarity`, `clarityEnhanced`, `compendium`;
   for exotic weapon/armor perks the source of that perk). Copy it character for character (whitespace may differ).

@@ -163,7 +163,8 @@ function check(only) {
           else if (c.subclass) { if (!['solar', 'arc', 'void', 'stasis', 'strand', 'prismatic'].includes(c.subclass)) err(we, 'bad subclass ' + c.subclass); }
           else if (c.item) { if (!L.itemNames.has(c.item)) err(we, 'condition names unknown exotic ' + c.item); }
           else if (c.piece) { if (!L.pieceNames.has(c.piece)) err(we, 'condition names unknown piece ' + c.piece); }
-          else if (c.weapon) { if (!(ELS.has(c.weapon) || ['super', 'grenade', 'melee'].includes(c.weapon)) || !c.weapon) err(we, 'bad weapon element ' + c.weapon); }
+          else if (c.superEl) { if (!['solar', 'arc', 'void', 'stasis', 'strand'].includes(c.superEl)) err(we, 'bad Super element ' + c.superEl); }
+          else if (c.weapon) { if (c.ty != null && (typeof c.ty !== 'string' || !/^[A-Z][a-z]+( [A-Z][a-z]+)*$/.test(c.ty) || !ELS.has(c.weapon))) err(we, 'bad weapon type ' + c.ty); if (!(ELS.has(c.weapon) || ['super', 'grenade', 'melee'].includes(c.weapon)) || !c.weapon) err(we, 'bad weapon element ' + c.weapon); }
           else err(we, 'unknown condition ' + JSON.stringify(c));
         }
         if (['uses', 'modifies', 'consumes'].includes(e.do) && !(typeof e.pay === 'string' && e.pay.trim().length >= 4)) err(we, 'missing pay (what the payoff does)');

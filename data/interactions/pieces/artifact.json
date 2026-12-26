@@ -189,6 +189,7 @@
    {
     "do": "grants",
     "t": "superenergy",
+    "if": [{"any": [{"weapon": "kinetic"}, {"weapon": "super"}]}],
     "by": "elementalpickup",
     "on": "collecting an Elemental Pickup",
     "q": "Grants 5% [1%] Element-Matching Super Ability.",
@@ -284,6 +285,13 @@
   "id": "art:singularityblade",
   "n": "Singularity Blade",
   "fx": [
+   {
+    "do": "uses",
+    "t": "melee",
+    "q": "While you have a Void elemental buff, melee and Sword hits weaken targets",
+    "s": "bungie",
+    "pay": "melee hits weaken; melee kills release a weakening burst"
+   },
    {
     "do": "uses",
     "t": "devour",

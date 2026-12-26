@@ -2807,7 +2807,7 @@ const whyHtml = why => {
 function fxHtml(pc, f, extra = '') {
   if (!f || f.implicit) return `<b>${esc(pc.n)}</b> <small>your chosen ${esc(pc.label.toLowerCase())}</small>${extra}`;
   const e = f.e; const src = { bungie: 'Bungie', clarity: 'Clarity', clarityEnhanced: 'Clarity (enhanced)', compendium: 'Data Compendium' }[e.s] || '';
-  const condTxt = c => c.any ? c.any.map(condTxt).join(' or ') : c.subclass ? `a ${c.subclass} subclass` : c.piece ? c.piece : c.item ? c.item : c.slot ? c.is.join(' or ') : c.weapon ? (['super', 'grenade', 'melee'].includes(c.weapon) ? `a weapon matching your ${c.weapon}` : `a ${c.weapon} weapon`) : (IX?.t?.[c.has]?.l || c.has);
+  const condTxt = c => c.any ? c.any.map(condTxt).join(' or ') : c.subclass ? `a ${c.subclass} subclass` : c.piece ? c.piece : c.item ? c.item : c.slot ? c.is.join(' or ') : c.superEl ? `a ${c.superEl} Super` : c.ty ? `a ${c.weapon} ${c.ty.toLowerCase()}` : c.weapon ? (['super', 'grenade', 'melee'].includes(c.weapon) ? `a weapon matching your ${c.weapon}` : `a ${c.weapon} weapon`) : (IX?.t?.[c.has]?.l || c.has);
   const conds = (e.if || []).map(condTxt);
   return `<b>${esc(pc.n)}</b> <small>${esc(VERB[e.do] || e.do)} ${esc(IX?.t?.[e.t]?.l || e.t)}${e.by ? ' through ' + esc(IX?.t?.[e.by]?.l || e.by) : ''}${e.who === 'team' ? ' · you and allies' : e.who === 'allies' ? ' · allies' : ''}${e.perk ? ' · ' + esc(e.perk) : ''} · ${esc(src)}</small>${e.on ? `<span class="son">${esc(e.on)}</span>` : ''}${conds.length ? `<span class="son">only with ${esc(conds.join(' + '))}</span>` : ''}${e.pay ? `<span class="spay">${esc(e.pay)}</span>` : ''}<q>${esc(e.q)}</q>${e.pq && e.pq !== e.q ? `<q>${esc(e.pq)}</q>` : ''}${e.amt ? `<span class="son">${esc(e.amt)}% vs ${esc((e.vs || ['all']).map(v => Core.DR_VS[v] || v).join(', '))}</span>` : ''}${e.dmg ? `<span class="son">counts as ${esc(e.dmg.map(x => IX?.t?.[x]?.l || x).join(' + '))}</span>` : ''}${e.from ? `<span class="son">only from ${esc(e.from.map(x => IX?.t?.[x]?.l || x).join(' or '))}</span>` : ''}${e.note ? `<span class="snote2">${esc(e.note)}</span>` : ''}${extra}`;
 }
@@ -3267,6 +3267,12 @@ function reviewFill(b, res, head) {
   // what a pick does here: the jobs it covers, then the pieces it works with
   const why = i => { const js = i < 0 ? [] : jobsOf(i); const ls = new Map(); for (const l of g.ev.links) if (l.from === i || l.to === i) { const o = P[l.from === i ? l.to : l.from]; if (o && o.g !== 'mod' && o.g !== 'artifact') ls.set(o.n, (ls.get(o.n) || 0) + 1); }
     const w = [...ls].sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]); return [js.length ? `Covers ${js.join(', ')}` : '', w.length ? `Works with ${w.join(' and ')}` : ''].filter(Boolean).join(' · '); };
+  // what Ghost read from the build as it was: what it is built around, and the gaps it set out to fill
+  const and = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0] || ''; const F = res.focus, isX = r => /exotic/i.test(S.byId.get(r?.id)?.rarity || '');
+  const g0 = Core.fillGrade(b, D, S.byId, IX), own = g0.pieces.length >= 4, wOpen = Core.W_SLOTS.some(s => !b.w[s]);
+  const gaps0 = own ? [...g0.jobs.jobs.filter(j => j.need && j.state !== 'have').map(j => j.l.toLowerCase() + (j.state === 'light' ? ' (only partly covered)' : '')), ...(wOpen && !Object.values(b.w).some(isX) ? ['an exotic weapon'] : [])] : [];
+  const saw = [F ? `Built around ${F.l}: ${and([...new Set(F.by)].slice(0, 4))}.` : '', gaps0.length ? `Gaps to fill: ${and(gaps0)}.` : ''].filter(Boolean);
+  const feeds = n => { const i = P.findIndex(p => p.g === 'artifact' && p.n === n); return i >= 0 && Core.focusUse(F, g.ev.fx.filter(f => f.i === i && f.key)); };
   // in a premade: which of the original's pieces a pick stands in for, and what they share
   const inFor = (k, s, it) => { const o = pre?.[k]?.[s]; if (!o || premadeSame(o, it)) return ''; const l = k === 'w' ? Core.weaponLike(PREM.wi?.[o[0]], it).same.map(x => x === 'ammo' ? 'ammo type' : x) : []; return `Stands in for ${o[1]}${l.length ? `: same ${l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]}` : ''}`; };
   // a pick the user meant to get rid of says so
@@ -3276,16 +3282,17 @@ function reviewFill(b, res, head) {
   const sub = (k, h, key) => { const a = subPick(d, k, h); if (a) add('Subclass', key, plugIcon(a.n, 'sq', a.i), a.n, SUB_L[k], why(at('subclass', k, a.n))); };
   for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) if (!b.sub[k] && d.sub[k]) sub(k, d.sub[k], 'sub:' + k);
   for (const k of ['aspects', 'fragments']) for (const h of d.sub[k]) if (!b.sub[k].includes(h)) sub(k, h, `${k}:${h}`);
-  for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s]) { const it = S.byId.get(d.w[s].id); add('Weapons', 'w:' + s, iIcon(it, 40), it.name, [W_LABEL[s], it.type, it.element, Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''].filter(Boolean).join(' · '), [tagNote(it), inFor('w', s, it), why(at('weapon', s))].filter(Boolean).join(' · ')); }
+  for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s]) { const it = S.byId.get(d.w[s].id); add('Weapons', 'w:' + s, iIcon(it, 40), it.name, [W_LABEL[s], it.type, it.element, Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''].filter(Boolean).join(' · '), [tagNote(it), inFor('w', s, it), isX(d.w[s]) ? 'Your exotic weapon' : '', why(at('weapon', s))].filter(Boolean).join(' · ')); }
   for (const s of Core.A_SLOTS) if (!b.a[s] && d.a[s]) { const it = S.byId.get(d.a[s].id); add('Armor', 'a:' + s, iIcon(it, 40), it.name, [A_LABEL[s], it.frame, it.set ? '◈ ' + it.set : ''].filter(Boolean).join(' · '), [tagNote(it), inFor('a', s, it), /exotic/i.test(it.rarity) ? why(at('armor', s)) : ''].filter(Boolean).join(' · ')); }
   for (const s of Core.A_SLOTS) { const l = (d.mods[s] || []).filter((n, i) => n && n !== b.mods?.[s]?.[i]), on = l.filter(n => n !== Core.MOD_NONE); if (on.length) add('Mods and artifact', 'm:' + s, plugIcon(on[0], 'sq', pIdx(on[0], 'armor')), `${A_LABEL[s]}: ${modCount(on.length)}`, on.join(', '), ''); }
   const art = Core.artOf(d, D), ap = d.art.filter(h => !b.art.includes(h)).map(h => art?.p.find(p => p[0] === h)?.[1]).filter(Boolean);
-  if (ap.length) add('Mods and artifact', 'art', plugIcon(art.n, 'sq', art.i), art.n, ap.join(', '), '');
+  if (ap.length) add('Mods and artifact', 'art', plugIcon(art.n, 'sq', art.i), art.n, ap.join(', '), F && ap.some(feeds) ? `Best for ${F.l}: ${and(ap.filter(feeds))}` : '');
   const n = Object.values(rows).flat().length;
   const open = g.jobs.jobs.filter(j => j.need && j.state !== 'have'); const st = Core.buildStats(d, D, S.byId).stats;
   const lack = res.empty.map(k => { const [t, s] = k.split(':'); return t === 'w' ? `${W_LABEL[s].toLowerCase()} weapon` : t === 'a' ? A_LABEL[s].toLowerCase() : (SUB_L[s] || s).toLowerCase(); });
   const warn = [...open.map(j => `${j.l} is ${j.state === 'light' ? 'only partly' : 'not'} covered. ${j.fix || ''}`), ...g.jobs.notes, ...(g.fights?.groups.warn || []), ...(lack.length ? [`Nothing in your vault fits: ${lack.join(', ')}.`] : [])];
   modal(`<div class="fillsheet">${head}
+    ${n && saw.length ? `<div class="fnotes fsaw"><h4>Your build so far</h4>${saw.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
     ${n ? `<p class="fline">${esc(Core.fightLine(g.fights, IX.ph.fights))}</p>
     <p class="snote">Jobs covered: ${g.jobs.jobs.filter(j => j.need && j.state === 'have').length} of ${g.jobs.jobs.filter(j => j.need).length}.${Core.A_SLOTS.some(s => d.a[s]) ? ` Stats: ${Core.STAT_ORDER.map(k => `${esc(k)} ${st[k].total}`).join(' · ')}.` : ''}</p>
     ${warn.length ? `<div class="fnotes fwarn"><h4>Watch out</h4>${warn.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
@@ -3796,7 +3803,7 @@ function openDimLink(b) {
 // it does (with conditions), so you can read it without opening the picker
 function pieceInfo(name, opt, id) {
   const fx = IX?.p?.[id] || [];
-  const cond = c => c.any ? c.any.map(cond).join(' or ') : c.slot ? c.is.join(' or ') : c.piece || c.item || (c.subclass ? `${c.subclass} subclass` : c.weapon ? `${c.weapon} weapon` : IX?.t?.[c.has]?.l || c.has || '');
+  const cond = c => c.any ? c.any.map(cond).join(' or ') : c.slot ? c.is.join(' or ') : c.piece || c.item || (c.subclass ? `${c.subclass} subclass` : c.superEl ? `${c.superEl} Super` : c.weapon ? `${c.weapon} ${c.ty ? c.ty.toLowerCase() : 'weapon'}` : IX?.t?.[c.has]?.l || c.has || '');
   const list = fx.length ? `<span class="src2">What it does in builds</span><ul class="pfx">${fx.map(e => `<li><b>${esc(VERB[e.do] || e.do)} ${esc(IX.t[e.t]?.l || e.t)}</b>${e.do === 'counts' ? ` as ${esc(IX.t[e.as]?.l || e.as)}` : ''}${e.amt ? ` <span class="bst">${esc(e.amt)}%</span>` : ''}${e.who === 'team' ? ' <small>you and allies</small>' : e.who === 'allies' ? ' <small>allies</small>' : ''}${e.on ? ` <small>${esc(e.on)}</small>` : ''}${(e.if || []).length ? ` <small class="warn">only with ${esc(e.if.map(cond).join(' + '))}</small>` : ''}</li>`).join('')}</ul>` : (IX?.pending?.includes(id) ? '<p class="snote">Not reviewed for interactions yet.</p>' : '');
   modal(`<div class="pdet" style="margin:0">${infoHtml(name, { ...opt, extra: list })}</div><div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>`);
 }
