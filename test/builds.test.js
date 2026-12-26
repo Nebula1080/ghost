@@ -809,6 +809,25 @@ t('finish this build: Winter’s Guile is picked for Boss damage with Song of Fl
   assert.strictEqual(exo('Song of Flame', 'boss'), "Winter's Guile"); assert.strictEqual(exo('', 'boss'), "Winter's Guile"); assert.strictEqual(exo('Daybreak', 'boss'), 'Sanguine Alchemy');
   for (const [k, p] of Object.entries(PHX.ph.exotics.pieces)) for (const [r, l] of Object.entries(p.fits || {})) { assert.ok(r in PHX.ph.exotics.fill.fades, k); for (const s of l) assert.ok(Object.values(FD.sub).some(c => Object.values(c).some(sc => (sc.s?.super || []).some(x => C.norm(x.n) === s))), k + ' names a real Super: ' + s); }
 });
+t('finish this build: every copy counts, junk only when clearly better, and nothing owned is cut off by the shortlist', () => {
+  const b = () => C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', w: { power: fref('P1') } }, FD), run = (V, x = b()) => C.fillBuild(x, V, FD, PHX).b, k1 = FV.find(i => i.name === 'K1');
+  const V = FV.filter(i => i.name !== 'K Junk'), copy = (id, x) => ({ ...k1, id, ...x });
+  // a lower rated roll wins when its perk does a job the build lacks (Heal Clip heals); the higher rated one is otherwise the same
+  const heal = [{ n: 'Heal Clip', s: true }], links = C.ixIds({ g: 'weapon', it: copy('1', { perks: heal }) }, FD); assert.deepStrictEqual(links, ['wp:healclip']);
+  const roll = [copy('601', { element: 'Arc', rating: 62 }), copy('602', { element: 'Arc', rating: 60, perks: heal })]; assert.strictEqual(run([...V.filter(i => i !== k1), ...roll]).w.kinetic.id, '602');
+  // tagged items: a little better stays out, the only one there is goes in
+  const near = tag => run([...V, copy('603', { rating: 90, tag })]).w.kinetic.id; assert.strictEqual(near(''), '603'); assert.strictEqual(near('junk'), k1.id); assert.strictEqual(near('infuse'), k1.id);
+  assert.strictEqual(run([...V.filter(i => i !== k1), copy('604', { tag: 'junk' })]).w.kinetic.id, '604'); assert.ok(C.isTagged({ tag: 'infuse' }) && !C.isTagged({ tag: 'keep' }) && !C.isTagged(null));
+  // forty better rated weapons of the same type don't hide the one that fits
+  const crowd = Array.from({ length: 40 }, (_, i) => copy('7' + (100 + i), { hash: '77' + i, name: 'Crowd ' + i, element: 'Arc', rating: 61 })), fit = copy('605', { hash: '7799', name: 'Fits', element: 'Arc', rating: 55, perks: heal });
+  assert.strictEqual(run([...V.filter(i => i !== k1), ...crowd, fit]).w.kinetic.name, 'Fits');
+});
+t('finish this build: looking back never leaves the build worse, and a time limit still returns a full build', () => {
+  const need = b => { const g = C.fillGrade(b, FD, FB, PHX); return [g.jobs.jobs.filter(j => j.need && j.state === 'have').length, g.v]; };
+  for (const role of ['boss', 'surv', '']) { const x = C.normBuild({ cls: 'titan', el: 'arc', role }, FD), go = ms => { const g = C.fillSearch(x, FV, FD, PHX, null, null, ms); let r; do r = g.next(); while (!r.done); return r.value; };
+    const quick = go(-1), full = go(); assert.deepStrictEqual(quick.empty, []); assert.deepStrictEqual(full.empty, []); assert.ok(need(full.b)[0] >= need(quick.b)[0], role + ' jobs'); assert.ok(need(full.b)[1] >= need(quick.b)[1] - 8, role + ' grade');
+    for (const r of [quick, full]) assert.ok(C.A_SLOTS.every(s => r.b.a[s] && r.b.mods[s].some(Boolean)) && r.b.art.length); }
+});
 t('finish this build: a Super brings the exotic built for it, and gaps are reported', () => {
   const S = D.sub.titan.arc.s; const b = C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', sub: { super: S.super.find(a => a.n === 'Thundercrash').h } }, FD);
   assert.strictEqual(C.fillBuild(b, FV, FD, PHX).b.a.chest.name, 'Cuirass of the Falling Star');
