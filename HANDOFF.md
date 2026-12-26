@@ -1,6 +1,6 @@
 # Handoff: Ghost
 
-Updated 2026-12-23. `CLAUDE.md` describes how everything works; this file is only the current state, what is open and what is already decided. Earlier progress notes are in this file's git history.
+Updated 2026-12-26. `CLAUDE.md` describes how everything works; this file is only the current state, what is open and what is already decided. Earlier progress notes are in this file's git history.
 
 ## Status
 - **Live:** https://nebula1080.github.io/ghost/ (GitHub Pages, from `main` of github.com/Nebula1080/ghost). A merged pull request deploys by itself in about 10 minutes.
@@ -28,6 +28,7 @@ Own worktree and branch → `npm run gates` → pull request → green checks �
 - Find armor searches only when its button is pressed.
 - Premade builds: the creator's stat order decides; set bonuses stay unless they cost more than 70 stat points in total; armor that needs its masterwork is used and named.
 - Finish this build looks for gaps first (a real boss weapon, an exotic weapon) and favors pieces that serve what the build is built around; the sheet says what it read.
+- A synergy counts only when every part of it is in the build; an artifact is fitted to the build, never the other way round. Volatile Marksman keeps counting with slow Void weapons, slightly lower.
 - Finish this build tries everything owned; junk and infuse items only when clearly better, with the tag named.
 - Premade artifacts: always the creator's artifact and perks, from the DIM link or the video; builds made earlier change only when the user presses *Use this artifact*.
 - Creators are named only on premade builds and on About, each with a link to the video.

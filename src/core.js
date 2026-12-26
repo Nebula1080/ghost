@@ -1554,7 +1554,7 @@ const Core = (() => {
     const m = (ix?.ph?.mods || []).find(m => m.names.includes(key)) || (ix?.ph?.mods || []).find(m => m.names.includes(bare));
     return m ? { ...m, els: MOD_EL[key] || (key.match(PH_EL) || []).map(x => x.toLowerCase()) } : null;
   }
-  const wepFits = (it, need) => (!need.ty || need.ty.includes(it.type)) && (!need.el || need.el.includes(norm(it.element))) && (!need.fr || new RegExp(need.fr, 'i').test(it.frame || ''))
+  const wepFits = (it, need) => (!need.ty || need.ty.includes(it.type)) && (!need.el || need.el.includes(norm(it.element))) && (!need.fr || new RegExp(need.fr, 'i').test(it.frame || '')) && (!need.leg || !isExo(it))
     && (!need.ammo || (need.ammo === 'notprimary' ? !/primary/i.test(it.ammo || '') : norm(it.ammo) === need.ammo))
     && (!need.perk || (it.perks || []).some(x => x.s !== false && norm(x.n) === norm(need.perk)));
   const avg = a => a.length ? a.reduce((n, x) => n + x, 0) / a.length : null;
@@ -1598,17 +1598,18 @@ const Core = (() => {
       const x = pc.slot === 'set' ? null : ae?.xa?.get(k); if (!x) { r.role = byJobs(); return r; }
       r.tier = x.t; r.base = pts(x.t); if (role) r.role = Math.max(...ph.useArmor[role].map(m => ph.marks[x[m]] ?? 0));
       // built around an ability or weapon this build has chosen not to bring: it keeps only a share of its worth
-      const q = ph.pieceNeeds?.[k]; if (q && !meetsNeed(q, rest) && needFull(q, rest)) { r.base *= ph.idle; r.role = Math.min(0, r.role); r.note = `needs ${needText(q)}`; }
+      const q = ph.pieceNeeds?.[k]; if (q && !meetsNeed(q, rest) && needFull(q, rest)) { r.base *= q.keep ?? ph.idle; r.role = Math.min(0, r.role); r.note = `needs ${needText(q)}`; }
       return r;
     }
     if (pc.g === 'artifact') {
       const row = (ae?.am?.get(k) || [])[0]; if (row) { r.tier = row.t; r.base = pts(row.t); r.role = byTags(row.tags); }
       const need = ph.needs['art:' + k];
       if (need?.solo && size !== '1') { r.base *= ph.idle; r.role = 0; r.note = 'only works when you play alone'; }
-      else if (need && !need.solo && !weps.some(it => wepFits(it, need))) { r.off = true; r.note = `needs a ${[need.el?.join(' or '), need.ty?.join(' or ') || 'weapon', need.fr ? '(micro-missile frame)' : ''].filter(Boolean).join(' ')}`; }
+      else if (need && !need.solo && !weps.some(it => wepFits(it, need))) { r.off = true; r.note = `needs a ${[need.leg ? 'non-exotic' : '', need.el?.join(' or '), need.ty?.join(' or ') || 'weapon', need.fr ? '(micro-missile frame)' : ''].filter(Boolean).join(' ')}`; }
       // ph.artFit: worth more in a small team, for a purpose, with a piece or an Overload weapon; or only with one piece
       const af = ph.artFit?.[k]; if (af && !r.off) {
         const has = q => rest.some(p => isPiece(p, q)), off = offNote(af, role); if (off) { r.off = true; r.note = off; }
+        if (af.less && !weps.some(it => wepFits(it, af.less))) r.role -= af.less.by;
         if (af.only && !af.only.some(has)) { r.base *= ph.idle; r.role = Math.min(0, r.role); r.note = af.n; }
         r.role += (af.size?.[size] || 0) + (af.role?.[role] ?? 0) + (af.with?.some(has) ? af.add : 0) + (af.brk && weps.some(it => new RegExp(af.brk === 'overload' ? 'overload|disruption' : af.brk, 'i').test(it.breaker || '')) ? af.add : 0);
       }
@@ -1682,7 +1683,7 @@ const Core = (() => {
     const same = (jobs.find(j => j.id === 'hits')?.by || []).filter(x => pieces[x.i].g === 'weapon').map(x => pieces[x.i].n);
     if (same.length > 2 || (same.length === 2 && swap)) notes.push(`${same.slice(0, -1).join(', ')} and ${same[same.length - 1]} do similar work${swap ? `. One of those slots could cover ${swap.l.toLowerCase()} instead` : ''}.`);
     // an exotic that can't do its job, once the slots it depends on are filled
-    for (const pc of pieces) { const q = needOf(pc); if (q && !meetsNeed(q, pieces) && needFull(q, pieces)) notes.push(`${pc.n} needs ${needText(q)} to do its job.`); }
+    for (const pc of pieces) { const q = needOf(pc); if (q && !q.keep && !meetsNeed(q, pieces) && needFull(q, pieces)) notes.push(`${pc.n} needs ${needText(q)} to do its job.`); }
     // pieces that work against each other (ph.clash)
     for (const c of ph.clash || []) if (pieces.some(p => isPiece(p, c.a)) && pieces.some(p => isPiece(p, c.b))) notes.push(c.n);
     // artifact perks that do nothing, or nothing for this purpose (ph.artFit off)
@@ -1758,7 +1759,7 @@ const Core = (() => {
       // what it builds on (a buff, debuff or object it uses or changes) that nothing here provides
       const nat = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && n === subEl); };
       const g = own.find(f => f.ok && CONSUME.has(f.e.do) && ['buff', 'debuff', 'object'].includes(ix?.t?.[f.e.t]?.kind) && !nat(f.e.t) && !ph.always.includes(f.e.t)
-        && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { v.base *= ph.idle; v.role = Math.min(0, v.role); v.note ||= `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
+        && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { if (mine.g === 'artifact') v.off = true; v.base *= ph.idle; v.role = Math.min(0, v.role); v.note ||= `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
     }
   }
   // ---------- what a build is built around (Finish this build) ----------
@@ -1808,13 +1809,17 @@ const Core = (() => {
     }
     const was = new Map(base.fx.filter(f => f.key).map(f => [f.key + '@' + f.i, f.ok]));
     for (const f of ev.fx) if (f.key && f.i !== me && f.ok && was.get(f.key + '@' + f.i) === false) { links += 2; why.push({ k: f.e.t, l: tLabel(ix, f.e.t), role: 'on', other: all[f.i].n }); }
-    if (ph) links = Math.min(links, ph.linkCap);
+    const art = mine.g === 'artifact' && ph?.artWeigh; if (ph) links = Math.min(links, art ? art.cap : ph.linkCap);
     const own = ev.fx.filter(f => f.key && f.i === me); mine.fxOk = own.filter(f => f.ok && PROVIDE.has(f.e.do)).map(f => f.e);
     const v = pieceWorth(mine, rest, ix, defs, role, copies, size);
     if (mine.g === 'mod' && modRule(mine.n, ix)?.orbheal) { const oh = orbHealer(all, ev, me); if (oh) { v.base *= 0.4; v.note ||= `${oh.n} already heals you on Orb pickups`; } }
     idleRule(v, mine, me, own, ev, rest.length, ix, subEl);
-    if (v.off) v.base = v.role = links = 0; else if (ix?.focus) links += focusFit(ix.focus, own);
+    if (v.off) v.base = v.role = links = 0; else if (ix?.focus) links += focusFit(ix.focus, own) * (art ? art.focus : 1);
     const r1 = x => Math.round(x * 10) / 10; const seen = new Set();
+    // an artifact perk is judged by this build more than by its tier: links count for more, a weapon it names is a link too,
+    // and a perk nothing here has to do with loses points (ph.artWeigh)
+    if (art && !v.off) { const w = !!ph.needs['art:' + norm(mine.n)] && !ph.needs['art:' + norm(mine.n)].solo || own.some(f => f.ok && (f.e.if || []).some(c => c.weapon || c.any?.some(y => y.weapon)));
+      v.base *= art.base; v.role *= art.role; links = links * art.link + (w ? art.weapon : 0); if (links < 1) v.base = Math.max(0, v.base - art.loose); }
     return { score: Math.max(0, Math.round(v.base + v.role + links)), fit: { tier: v.tier, base: r1(v.base), role: r1(v.role), links: r1(links), note: v.note },
       why: why.filter(x => { const id = x.k + x.role + (x.other || ''); if (seen.has(id)) return false; seen.add(id); return true; }) };
   }
@@ -2747,7 +2752,9 @@ const Core = (() => {
     const statVal = want ? want.val : st => { let n = 0; for (let i = 0; i < 6; i++) { const [t, w] = tgt[i], x = Math.max(0, Math.min(OPT_CAP, st[i])); const m = 1 - Math.min(x, t) / t; n += w * t * (1 - m * m) + 0.12 * Math.max(0, x - t); } return n; };
     const statPt = FILL.plan / Math.max(1, statVal(tgt.map(x => x[0]))); // what a stat plan point is worth in fillGrade points
     let steps = 0; const total = 9; const tick = () => ({ done: ++steps, total });
-    const grade = b => fillGrade(b, defs, byId, ix, like).v;
+    // the artifact is fitted to the build, never the build to the artifact: perks this search added give no credit to the pieces
+    // they work with (else a weapon and the perks picked for it hold each other up). Perks the user chose do count.
+    const grade = b => fillGrade({ ...b, art: base.art }, defs, byId, ix, like).v;
     // ---- candidates
     // every owned weapon, ranked by what it adds to the build as it stands: [{ it, v }], best first
     const near = (s, it) => weaponLike(like[s], it).v >= 9 && (like[s][4] || !isExo(it));

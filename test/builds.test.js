@@ -829,6 +829,19 @@ t('finish this build: looking back never leaves the build worse, and a time limi
     const quick = go(-1), full = go(); assert.deepStrictEqual(quick.empty, []); assert.deepStrictEqual(full.empty, []); assert.ok(need(full.b)[0] >= need(quick.b)[0], role + ' jobs'); assert.ok(need(full.b)[1] >= need(quick.b)[1] - 8, role + ' grade');
     for (const r of [quick, full]) assert.ok(C.A_SLOTS.every(s => r.b.a[s] && r.b.mods[s].some(Boolean)) && r.b.art.length); }
 });
+t('artifact perks: a synergy counts only when every part of it is in the build, and the build decides more than the tier', () => {
+  const x = (n, type, el, o) => ({ g: 'weapon', slot: 'power', n, label: '', parts: [], it: { kind: 'weapon', name: n, type, element: el, ammo: 'heavy', rarity: 'Legendary', perks: [], ...o } });
+  const fit = (n, P, ix = PHX) => C.fitScore({ g: 'artifact', slot: 'artifact', n }, P, ix, FD, '', 0, '');
+  // Perpetual Destruction doesn't work with exotic rocket launchers
+  assert.strictEqual(fit('Perpetual Destruction', [x('R', 'Rocket Launcher', 'Solar', { rarity: 'Exotic' })]).score, 0); assert.ok(fit('Perpetual Destruction', [x('R', 'Rocket Launcher', 'Solar')]).score > 0);
+  // Volatile Marksman: a slow Void weapon still works, only slightly worse than a fast one
+  const vm = ty => { const q = fit('Volatile Marksman', [x('V', ty, 'Void')]).fit; return q.base + q.role + q.links; }, d = vm('Machine Gun') - vm('Fusion Rifle'); assert.ok(d > 0 && d <= 1, 'tiny difference: ' + d);
+  // a perk nothing in the build has to do with is worth less than its tier
+  const loose = { ...PHX, ph: { ...PHX.ph, artWeigh: { ...PHX.ph.artWeigh, loose: 0 } } }; assert.ok(fit('Gold from Lead', []).fit.base < fit('Gold from Lead', [], loose).fit.base);
+  // the artifact is fitted to the build: perks the search adds give the weapons no credit, perks the user chose do
+  const b0 = C.normBuild({ cls: 'titan', el: 'arc', role: '' }, FD), a = C.fillBuild(b0, FV, FD, PHX).b, only = { ...FD, artp: FD.artp.filter(z => String(z.h) !== String(a.artA)) }, b = C.fillBuild(b0, FV, only, PHX).b;
+  assert.ok(a.art.length && a.artA !== b.artA); assert.deepStrictEqual(Object.values(a.w).map(q => q.id), Object.values(b.w).map(q => q.id), 'a different artifact never changes the weapons');
+});
 t('finish this build: a melee build gets what it lacks: a boss weapon, an exotic weapon, and an artifact for melee', () => {
   const S = D.sub.warlock.prism.s, h = (k, n) => S[k].find(a => a.n === n).h, xh = n => [...DP.ae.xh].find(([, v]) => v.n === n)[0];
   const b = C.normBuild({ cls: 'warlock', el: 'prism', role: '', size: '1', sub: { super: h('super', 'Song of Flame'), melee: h('melee', 'Penumbral Blast'), grenade: h('grenade', 'Vortex Grenade'), classAbility: h('classAbility', 'Healing Rift'),
