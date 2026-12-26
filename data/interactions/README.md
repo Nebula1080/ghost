@@ -26,7 +26,7 @@ outrank a piece that does the job.
 - `jobs`: glossary terms that count as healing, toughness, damage, ammo or clear, for pieces without tags.
 - `escapes`: subclass pieces worth more than their keywords say because they get you out of trouble.
 - `checklist`: the jobs `Core.buildJobs` looks for. `need`: purposes that want it. `wep` (weapon types / frames), `mark`
-  (Aegis's exotic use column), `sup` (a Super worth this much for bosses), `pieces` and `t` (terms) do the job alone, `helps` pieces count half, `light` pieces never count more than half even when their effects match `t`, and `not` never count;
+  (Aegis's exotic use column), `sup` (a Super worth this much for bosses counts half: one burst isn't enough), `rated` (an exotic of a `wep` type needs a ✔ or ▲ in the `mark` column), `pieces` and `t` (terms) do the job alone, `helps` pieces count half, `light` pieces never count more than half even when their effects match `t`, and `not` never count;
   `block`: an exotic that takes the job away from the pieces listed (Hoarfrost-Z and barricades), which `buildJobs` also says in a note;
   `ally` / `allyWeak` are the same for effects that reach allies (the team job);
   `mods` (families, at most `modMax`) count half, and all `weak` terms together count as one half. `fix` is the advice when it's missing.
