@@ -3248,7 +3248,7 @@ function openFill(b) {
   modal(`<div class="fillsheet">${head}<div class="fillrun" role="status"><p>Trying combinations from your vault…</p><div class="optbar"><i id="fProg"></i></div></div><div class="gfoot"><button class="btn" data-close>Cancel</button></div></div>`);
   $('#modalBox').classList.add('fill-box');
   const pre = PREM.b.find(p => p.id === b.pre && p.cls === b.cls && p.el === b.el), like = pre && PREM.wi ? Object.fromEntries(Object.entries(pre.w).filter(([s]) => !b.w[s]).filter(([, x]) => PREM.wi[x[0]]).map(([s, x]) => [s, [...PREM.wi[x[0]], x[2]]])) : null;
-  const run = FILLRUN = {}, g = Core.fillSearch(b, S.items, D, IX, like, pre ? Core.statPlan(pre.st) : null);
+  const run = FILLRUN = {}, g = Core.fillSearch(b, S.items, D, IX, like, pre ? Core.statPlan(pre.st) : null, 15000);
   const step = () => {
     if (FILLRUN !== run || !$('#modal').classList.contains('open') || !$('#fProg')) return;
     const until = performance.now() + 14; let r;
@@ -3269,13 +3269,15 @@ function reviewFill(b, res, head) {
     const w = [...ls].sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]); return [js.length ? `Covers ${js.join(', ')}` : '', w.length ? `Works with ${w.join(' and ')}` : ''].filter(Boolean).join(' · '); };
   // in a premade: which of the original's pieces a pick stands in for, and what they share
   const inFor = (k, s, it) => { const o = pre?.[k]?.[s]; if (!o || premadeSame(o, it)) return ''; const l = k === 'w' ? Core.weaponLike(PREM.wi?.[o[0]], it).same.map(x => x === 'ammo' ? 'ammo type' : x) : []; return `Stands in for ${o[1]}${l.length ? `: same ${l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]}` : ''}`; };
+  // a pick the user meant to get rid of says so
+  const tagNote = it => Core.isTagged(it) ? `You tagged this ${TAG_LABEL[it.tag].toLowerCase()}, but it beats what you kept` : '';
   const at = (g2, slot, n) => P.findIndex(p => p.g === g2 && p.slot === slot && (n == null || p.n === n));
   const add = (sec, k, icon, n, label, note) => rows[sec].push(`<label class="fpk"><input type="checkbox" data-fk="${esc(k)}" checked>${icon}<span class="bit"><b>${esc(n)}</b><small>${esc(label)}</small>${note ? `<small class="fwhy">${esc(note)}</small>` : ''}</span></label>`);
   const sub = (k, h, key) => { const a = subPick(d, k, h); if (a) add('Subclass', key, plugIcon(a.n, 'sq', a.i), a.n, SUB_L[k], why(at('subclass', k, a.n))); };
   for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) if (!b.sub[k] && d.sub[k]) sub(k, d.sub[k], 'sub:' + k);
   for (const k of ['aspects', 'fragments']) for (const h of d.sub[k]) if (!b.sub[k].includes(h)) sub(k, h, `${k}:${h}`);
-  for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s]) { const it = S.byId.get(d.w[s].id); add('Weapons', 'w:' + s, iIcon(it, 40), it.name, [W_LABEL[s], it.type, it.element, Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''].filter(Boolean).join(' · '), [inFor('w', s, it), why(at('weapon', s))].filter(Boolean).join(' · ')); }
-  for (const s of Core.A_SLOTS) if (!b.a[s] && d.a[s]) { const it = S.byId.get(d.a[s].id); add('Armor', 'a:' + s, iIcon(it, 40), it.name, [A_LABEL[s], it.frame, it.set ? '◈ ' + it.set : ''].filter(Boolean).join(' · '), [inFor('a', s, it), /exotic/i.test(it.rarity) ? why(at('armor', s)) : ''].filter(Boolean).join(' · ')); }
+  for (const s of Core.W_SLOTS) if (!b.w[s] && d.w[s]) { const it = S.byId.get(d.w[s].id); add('Weapons', 'w:' + s, iIcon(it, 40), it.name, [W_LABEL[s], it.type, it.element, Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''].filter(Boolean).join(' · '), [tagNote(it), inFor('w', s, it), why(at('weapon', s))].filter(Boolean).join(' · ')); }
+  for (const s of Core.A_SLOTS) if (!b.a[s] && d.a[s]) { const it = S.byId.get(d.a[s].id); add('Armor', 'a:' + s, iIcon(it, 40), it.name, [A_LABEL[s], it.frame, it.set ? '◈ ' + it.set : ''].filter(Boolean).join(' · '), [tagNote(it), inFor('a', s, it), /exotic/i.test(it.rarity) ? why(at('armor', s)) : ''].filter(Boolean).join(' · ')); }
   for (const s of Core.A_SLOTS) { const l = (d.mods[s] || []).filter((n, i) => n && n !== b.mods?.[s]?.[i]), on = l.filter(n => n !== Core.MOD_NONE); if (on.length) add('Mods and artifact', 'm:' + s, plugIcon(on[0], 'sq', pIdx(on[0], 'armor')), `${A_LABEL[s]}: ${modCount(on.length)}`, on.join(', '), ''); }
   const art = Core.artOf(d, D), ap = d.art.filter(h => !b.art.includes(h)).map(h => art?.p.find(p => p[0] === h)?.[1]).filter(Boolean);
   if (ap.length) add('Mods and artifact', 'art', plugIcon(art.n, 'sq', art.i), art.n, ap.join(', '), '');
@@ -3288,7 +3290,7 @@ function reviewFill(b, res, head) {
     <p class="snote">Jobs covered: ${g.jobs.jobs.filter(j => j.need && j.state === 'have').length} of ${g.jobs.jobs.filter(j => j.need).length}.${Core.A_SLOTS.some(s => d.a[s]) ? ` Stats: ${Core.STAT_ORDER.map(k => `${esc(k)} ${st[k].total}`).join(' · ')}.` : ''}</p>
     ${warn.length ? `<div class="fnotes fwarn"><h4>Watch out</h4>${warn.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
     ${Object.entries(rows).filter(([, l]) => l.length).map(([h, l]) => `${sheetSec(h)}<div class="fpks">${l.join('')}</div>`).join('')}
-    <p class="snote">Untick anything you don’t want. Junk and infuse items are left out. Ghost can’t see which abilities, mods or artifact perks you’ve unlocked.</p>` : `<div class="empty"><b>Nothing to add</b><span>Ghost found nothing in your vault for the slots that are still open${lack.length ? `: ${esc(lack.join(', '))}` : ''}.</span></div>`}
+    <p class="snote">Untick anything you don’t want. Items you tagged junk or infuse are only picked when they are clearly better, and say so. Ghost can’t see which abilities, mods or artifact perks you’ve unlocked.</p>` : `<div class="empty"><b>Nothing to add</b><span>Ghost found nothing in your vault for the slots that are still open${lack.length ? `: ${esc(lack.join(', '))}` : ''}.</span></div>`}
     <div class="gfoot"><button class="btn" data-close>${n ? 'Cancel' : 'Close'}</button>${n ? '<button class="btn primary" id="fUse">Use these picks</button>' : ''}</div></div>`);
   const box = $('#modalBox'); box.classList.add('fill-box'); box.scrollTop = 0;
   box.querySelectorAll('[data-fk]').forEach(x => x.onchange = () => { x.checked ? off.delete(x.dataset.fk) : off.add(x.dataset.fk); $('#fUse').disabled = off.size === n; });

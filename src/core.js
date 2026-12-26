@@ -107,7 +107,9 @@ const Core = (() => {
   const unesc = v => (typeof v === 'string' && /^'[=+\-@\t\r]/.test(v)) ? v.slice(1) : (v ?? '');
   const num = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; };
   const bool = v => /^(true|yes|crafted|1)$/i.test(String(v).trim());
-  const norm = s => String(s ?? '').toLowerCase().replace(/^enhanced\s+/, '').replace(/[^a-z0-9]/g, '');
+  // memoized: the build search asks for the same few thousand names millions of times
+  const NORM = new Map(), normNew = s => String(s ?? '').toLowerCase().replace(/^enhanced\s+/, '').replace(/[^a-z0-9]/g, '');
+  const norm = s => { if (typeof s !== 'string') return normNew(s); let r = NORM.get(s); if (r === undefined) { if (NORM.size > 20000) NORM.clear(); NORM.set(s, r = normNew(s)); } return r; };
   const JUNK_PERK = /(shader|ornament|combat flair|empty .*socket|tracker|memento|^default |deepsight|weapon level boost|change frame|^upgrade armor)/i;
 
   function rowToItem(r, kindHint) {
@@ -1542,8 +1544,13 @@ const Core = (() => {
   const MOD_EL = { 'Thermodynamic Siphon': ['solar', 'stasis'], 'Kinetic Charge Siphon': ['kinetic', 'arc'], 'Kinetic Entropy Siphon': ['kinetic', 'void'], 'Kinetic Thermal Siphon': ['kinetic', 'solar'] };
   const PH_EL = /\b(Arc|Solar|Void|Stasis|Strand|Kinetic|Harmonic)\b/g;
   // the philosophy row of a mod, and the weapon elements it works with ('harmonic' = your Super's element)
+  const RULES = new WeakMap();
   function modRule(n, ix) {
-    const key = String(n || ''), bare = key.replace(PH_EL, '{el}');
+    const key = String(n || ''), l = ix?.ph?.mods; if (!l) return null; let c = RULES.get(l); if (!c) RULES.set(l, c = new Map());
+    if (!c.has(key)) c.set(key, modRuleNew(key, ix)); return c.get(key);
+  }
+  function modRuleNew(key, ix) {
+    const bare = key.replace(PH_EL, '{el}');
     const m = (ix?.ph?.mods || []).find(m => m.names.includes(key)) || (ix?.ph?.mods || []).find(m => m.names.includes(bare));
     return m ? { ...m, els: MOD_EL[key] || (key.match(PH_EL) || []).map(x => x.toLowerCase()) } : null;
   }
@@ -1628,13 +1635,15 @@ const Core = (() => {
     // exotics built around one ability or weapon type do nothing for a job without it (ph.pieceNeeds)
     const needOf = pc => (pc.g === 'armor' || pc.g === 'weapon') ? ph.pieceNeeds?.[norm(pc.n)] : null;
     const idle = pieces.map((pc, i) => { const own = ev.fx.filter(f => f.i === i && !f.implicit); return !meetsNeed(needOf(pc), pieces) || (own.length > 0 && !own.some(f => f.ok)); });
-    const lost = [];
+    const lost = [], K = pieces.map(pc => norm(pc.n));
+    const own0 = pieces.map(() => null); // a piece's active effects, worked out once for all jobs
+    const active = i => own0[i] ||= ev.fx.filter(f => f.i === i && f.ok && !f.implicit && !f.pick && PROVIDE.has(f.e.do) && !(f.e.vs?.length && f.e.vs.every(v => v === 'players' || v === 'blocked')));
     const score = j => {
       const by = []; let mods = 0, minor = 0;
       pieces.forEach((pc, i) => {
-        const k = norm(pc.n); let w = 0, gives = []; if (j.not?.includes(k)) return;
+        const k = K[i]; let w = 0, gives = []; if (j.not?.includes(k)) return;
         // an exotic that takes this piece's job away (Hoarfrost-Z and your barricade)
-        const thief = pieces.find((p, n) => n !== i && p.g === 'armor' && !idle[n] && j.block?.[norm(p.n)]?.includes(k)); if (thief) { lost.push(`${thief.n} changes ${pc.n}, so it doesn’t count as a ${j.l.toLowerCase()}.`); return; }
+        const thief = j.block && pieces.find((p, n) => n !== i && p.g === 'armor' && !idle[n] && j.block[K[n]]?.includes(k)); if (thief) { lost.push(`${thief.n} changes ${pc.n}, so it doesn’t count as a ${j.l.toLowerCase()}.`); return; }
         if (pc.g === 'weapon' && pc.it) {
           const x = ae?.xh?.get(String(pc.it.hash || ''));
           if ((j.wep || []).some(y => wepFits(pc.it, y)) || (j.mark && x?.[j.mark] === '✔')) w = 2; else if (j.mark && x?.[j.mark] === '▲') w = 1;
@@ -1644,7 +1653,7 @@ const Core = (() => {
         if ((j.pieces || []).includes(k) || (j.combos || []).some(c => c[0] === k && c.slice(1).every(q => pieces.some(p => isPiece(p, q))))) w = 2; else if ((j.helps || []).includes(k)) w = Math.max(w, 1);
         // a Super's own healing or resistance can't be relied on between casts
         if ((w < 2 || j.ally) && pc.g !== 'mod' && !(j.notSuper && pc.slot === 'super') && pc.slot !== 'transcendence') {
-          const own = ev.fx.filter(f => f.i === i && f.ok && !f.implicit && !f.pick && PROVIDE.has(f.e.do) && !(f.e.vs?.length && f.e.vs.every(v => v === 'players' || v === 'blocked')));
+          const own = active(i);
           const ts = own.filter(f => f.e.who !== 'allies').map(f => f.e.t), al = own.filter(f => f.e.who === 'allies' || f.e.who === 'team' || f.e.t === 'healallies').map(f => f.e.t);
           // damage resistance big enough to do the job (strongAmt percent), not a few percent from a mod or a stack
           const bigDr = j.strongAmt ? own.filter(f => f.e.t === 'damageresistance' && f.e.who !== 'allies' && f.e.amt >= j.strongAmt).map(f => f.e.t) : [];
@@ -1756,9 +1765,10 @@ const Core = (() => {
   //   piece it switches on (Healing Rift turns on Child of the Old Gods' energy); capped at ph.linkCap.
   // A piece whose own effects can't run here scores 0; one that waits for something nothing provides keeps ph.idle of it,
   // once the build has ph.settled pieces (a build just started isn't missing anything yet).
-  function fitScore(mine, rest, ix, defs, role, copies = 0, size = '') {
+  // ev0: ixEval of `rest` when the caller already has it (many candidates against the same build)
+  function fitScore(mine, rest, ix, defs, role, copies = 0, size = '', ev0 = null) {
     const all = [...rest, mine]; const me = all.length - 1; const ph = ix?.ph; role = roleOf(role, ix);
-    const subEl = all.find(p => p.subEl)?.subEl; const ev = ixEval(all, ix, defs, subEl); const base = ixEval(rest, ix, defs, subEl);
+    const subEl = all.find(p => p.subEl)?.subEl; const ev = ixEval(all, ix, defs, subEl); const base = ev0 || ixEval(rest, ix, defs, subEl);
     const why = []; let links = 0; const counted = new Set();
     const w = t => ix?.t?.[t]?.el ? 2 : 1;
     const others = t => new Set(base.fx.filter(f => f.ok && PROVIDE.has(f.e.do) && f.e.t === t).map(f => f.i)).size;
@@ -1807,21 +1817,22 @@ const Core = (() => {
   // best set that fits the 7 slots. The slot rules (≤2 tier 3, ≤5 tier 2-3, ≤7 in all) form a matroid, so taking the
   // highest-scoring perk whenever it still fits gives the best total.
   const artFits = ps => { const n = [0, 0, 0]; for (const p of ps) n[p[2] - 1]++; return ps.length <= ART_MAX && n[2] <= ART_SLOTS[2] && n[1] + n[2] <= ART_SLOTS[1] + ART_SLOTS[2]; };
-  function artPerkScore(p, art, pieces, ix, defs, role, size = '') {
+  function artPerkScore(p, art, pieces, ix, defs, role, size = '', ev0 = null) {
     const mine = { g: 'artifact', slot: 'artifact', n: p[1], label: `${art.n} · tier ${p[2]}`, parts: p[3] ? [['Bungie', p[3]]] : [] };
-    return fitScore(mine, pieces.filter(q => q.g !== 'artifact'), ix, defs, role, 0, size);
+    return fitScore(mine, pieces.filter(q => q.g !== 'artifact'), ix, defs, role, 0, size, ev0);
   }
   function artBest(art, pieces, ix, defs, role, size = '') {
-    const perks = (art?.p || []).map(p => ({ p, ...artPerkScore(p, art, pieces, ix, defs, role, size) }));
+    const rest = pieces.filter(q => q.g !== 'artifact'), ev0 = ixEval(rest, ix, defs, rest.find(p => p.subEl)?.subEl);
+    const perks = (art?.p || []).map(p => ({ p, ...artPerkScore(p, art, pieces, ix, defs, role, size, ev0) }));
     const picks = [];
     for (const x of perks.filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.p[2] - b.p[2])) if (artFits([...picks.map(y => y.p), x.p])) picks.push(x);
     return { score: picks.reduce((n, x) => n + x.score, 0), picks, perks };
   }
   // a mod as a candidate for an armor slot
   // copies = how many of it the slot's other sockets already hold
-  function modScore(n, slot, defs, pieces, ix, role, copies = 0) {
+  function modScore(n, slot, defs, pieces, ix, role, copies = 0, ev0 = null) {
     const mine = { g: 'mod', slot, n, label: 'Armor mod' };
-    return fitScore(mine, pieces.filter(p => !(p.g === 'mod' && p.n === n)), ix, defs, role, copies);
+    const rest = pieces.filter(p => !(p.g === 'mod' && p.n === n)); return fitScore(mine, rest, ix, defs, role, copies, '', rest.length === pieces.length ? ev0 : null);
   }
   // character stats: armor (base values when DIM gives them, else current) + fragment and mod bonuses
   const ARMOR3 = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'];
@@ -2635,9 +2646,14 @@ const Core = (() => {
   // ---------- Finish this build: fill every empty slot from the vault ----------
   // Whatever the build already holds stays. The rest is searched as a whole, not slot by slot: a small beam of drafts
   // goes through exotic armor, Super, weapons, aspects, abilities and fragments, each draft graded by fillGrade, then a
-  // polish pass retries every slot it filled, so an early pick can't trap the result. Legendary armor follows the
-  // purpose's stat plan (ph.statPlan; a premade's own plan, `want`, goes first) and set bonuses; artifact perks and mods come last, inside the game's limits.
-  const FILL = { beam: 6, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 5 }, link: 0.6, mod: 0.5 };
+  // polish pass retries every slot it filled with everything owned (every copy of a weapon), so neither the shortlist nor an
+  // early pick can trap the result. Legendary armor follows the purpose's stat plan (ph.statPlan; a premade's own plan,
+  // `want`, goes first) and set bonuses; then artifact perks and mods, inside the game's limits. With all of that in place the
+  // earlier picks are tried again: a swap stays when the whole build, finished anew around it, comes out better.
+  // Items tagged junk or infuse cost points (FILL.tagged), so one is only picked when it is clearly better.
+  const FILL = { beam: 6, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 5 }, link: 0.6, mod: 0.5, tagged: { weapon: 6, exotic: 6, armor: 2 }, plan: 18, rounds: 3, tries: 14, close: 35 };
+  const isTagged = it => it?.tag === 'junk' || it?.tag === 'infuse';
+  const tagCost = it => isTagged(it) ? FILL.tagged[isExo(it) ? 'exotic' : it.kind] || 0 : 0;
   const isExo = it => /exotic/i.test(it?.rarity || '');
   // `fits` on an exotic (ph.exotics.pieces) names the Supers that make up for it at a purpose, e.g. Winter's Guile with Song
   // of Flame for Boss damage; while the Super is still open it isn't held against the exotic. sup = normalized Super name.
@@ -2658,6 +2674,7 @@ const Core = (() => {
     // exotics Ghost itself warns about (fades in hard content, only worn for a moment) need a real reason to be picked
     const sup = norm(P.find(p => p.slot === 'super')?.n || '');
     for (const p of P) if (p.it && isExo(p.it)) v -= exoticCost(p.n, ix, role, sup);
+    for (const p of P) if (p.it) v -= tagCost(p.it);
     for (const k of ev.keys) v += (k.el ? 2 : 1) * FILL.link * Math.min(3, k.u.length);
     const jb = buildJobs(P, ev, ix, defs, role);
     for (const j of jb?.jobs || []) v += j.need ? j.state === 'have' ? FILL.jobNeed : j.state === 'light' ? FILL.jobLight : 0 : j.state === 'have' ? FILL.jobExtra : 0;
@@ -2682,32 +2699,43 @@ const Core = (() => {
   // generator: yields { done, total } while it works, returns { b: the finished draft, empty: [slots nothing fits], stats }
   // like: {weapon slot: [type, element, frame, ammo, exotic]} = what a premade had there; when something close is owned
   // (premadeNear's rule), only close weapons are tried
-  function* fillSearch(b0, items, defs, ix, like, want) {
+  // ms: how long it may run in all; past it the look back stops and the best build so far is returned (slow phones)
+  function* fillSearch(b0, items, defs, ix, like, want, ms = Infinity) {
+    const until = ms === Infinity ? ms : Date.now() + ms, late = () => until !== Infinity && Date.now() > until;
     const ph = ix?.ph, role = roleOf(b0.role, ix), byId = new Map(items.map(it => [it.id, it])); const base = normBuild(fillClone(b0), defs); const sc = subOf(base, defs);
     const ref = it => ({ id: it.id, hash: it.hash, name: it.name });
-    const usable = items.filter(it => it.tag !== 'junk' && it.tag !== 'infuse');
+    const usable = items;
     const plan = ph?.statPlan?.[role] || ph?.statPlan?.[''] || {}; const tgt = want ? ARMOR3.map((k, i) => [want.want.find(x => x.k === k)?.t || 0, want.w[i]]) : ARMOR3.map(k => plan[k] || [100, 0.5]);
     // the further a stat is below its target the more a point is worth; points past it count a little, never past 200
     const statVal = want ? want.val : st => { let n = 0; for (let i = 0; i < 6; i++) { const [t, w] = tgt[i], x = Math.max(0, Math.min(OPT_CAP, st[i])); const m = 1 - Math.min(x, t) / t; n += w * t * (1 - m * m) + 0.12 * Math.max(0, x - t); } return n; };
+    const statPt = FILL.plan / Math.max(1, statVal(tgt.map(x => x[0]))); // what a stat plan point is worth in fillGrade points
     let steps = 0; const total = 9; const tick = () => ({ done: ++steps, total });
     const grade = b => fillGrade(b, defs, byId, ix, like).v;
     // ---- candidates
-    const worth = (p, r = role) => { const w = pieceWorth(p, [], ix, defs, r); return w.base + w.role; };
-    const wPool = Object.fromEntries(W_SLOTS.map(s => {
-      const best = new Map(); for (const it of usable) if (it.kind === 'weapon' && weaponSlot(it) === s) { const o = best.get(it.hash); if (!o || (buildRating(it) ?? -1) > (buildRating(o) ?? -1)) best.set(it.hash, it); }
-      const l = [...best.values()].map(it => ({ it, v: worth({ g: 'weapon', slot: s, n: it.name, it }) + (buildRating(it) ?? 0) / 25 + (like?.[s] ? weaponLike(like[s], it).v * 2 : 0) })).sort((x, y) => y.v - x.v)
-        .filter((x, i, l) => { const near = it => weaponLike(like[s], it).v >= 9 && (like[s][4] || !isExo(it)); return !like?.[s] || near(x.it) || !l.some(y => near(y.it)); });
-      const ty = new Set(); return [s, l.filter((x, i) => { const k = x.it.type + isExo(x.it), first = !ty.has(k); ty.add(k); return i < 16 || first; }).map(x => x.it)];
-    }));
+    // every owned weapon, ranked by what it adds to the build as it stands: [{ it, v }], best first
+    const near = (s, it) => weaponLike(like[s], it).v >= 9 && (like[s][4] || !isExo(it));
+    const wAll = {}, wPool = {};
+    for (const s of W_SLOTS) { wAll[s] = []; wPool[s] = []; if (base.w[s]) continue;
+      let l = usable.filter(it => it.kind === 'weapon' && weaponSlot(it) === s); if (like?.[s] && l.some(it => near(s, it))) l = l.filter(it => near(s, it));
+      for (const [i, it] of l.entries()) { wAll[s].push({ it, v: grade({ ...base, w: { ...base.w, [s]: ref(it) } }) }); if (i % 12 === 11) yield { done: steps, total }; }
+      wAll[s].sort((x, y) => y.v - x.v);
+      // the first drafts use the best copy of the 16 best weapons and the best of each type; the polish pass tries them all
+      const seen = new Set(), ty = new Set(), one = wAll[s].filter(x => !seen.has(x.it.hash) && seen.add(x.it.hash));
+      wPool[s] = one.filter((x, i) => { const k = x.it.type + isExo(x.it), first = !ty.has(k); ty.add(k); return i < 16 || first; }).map(x => x.it); }
     const mine = usable.filter(it => it.kind === 'armor' && (norm(it.equippable || '') === base.cls || !it.equippable || /^any$/i.test(it.equippable)));
     const opt = new Map(mine.map(it => [it.id, optPiece(it, defs)]).filter(x => x[1]));
     const pieceVal = it => { const o = opt.get(it.id); return o ? o.st.reduce((n, v, i) => n + v * tgt[i][1], 0) : -1; };
     const locA = A_SLOTS.map(s => byId.get(base.a[s]?.id)).filter(Boolean), exoLocked = locA.some(isExo);
-    const xPool = exoLocked ? [] : (() => { const best = new Map(); for (const it of mine) if (isExo(it) && !base.a[armorSlot(it)]) { const o = best.get(it.hash); if (!o || pieceVal(it) > pieceVal(o)) best.set(it.hash, it); }
-      return [...best.values()].map(it => ({ it, v: worth({ g: 'armor', slot: armorSlot(it), n: it.name, it }) - exoticCost(it.name, ix, role, norm(findSub(sc, 'super', base.sub.super)?.n || '')) })).sort((x, y) => y.v - x.v).slice(0, 16).map(x => x.it); })();
+    // the best copy of every exotic armor piece owned; exotic class items differ by their perks, so each kind of roll counts
+    const xPool = exoLocked ? [] : (() => { const best = new Map(), val = it => pieceVal(it) - tagCost(it) * 10;
+      for (const it of mine) if (isExo(it) && !base.a[armorSlot(it)]) { const k = it.hash + (armorSlot(it) === 'class' ? '|' + (it.perks || []).map(p => p.n).join() : ''), o = best.get(k); if (!o || val(it) > val(o)) best.set(k, it); }
+      return [...best.values()]; })();
     // ---- moves: every way to fill one slot of a draft
     const setSub = (k, h) => b => { const c = fillClone(b); c.sub[k] = h; return c; };
     const setW = (s, it) => b => { if (isExo(it) && W_SLOTS.some(o => o !== s && isExo(byId.get(b.w[o]?.id)))) return null; const c = fillClone(b); c.w[s] = ref(it); return c; };
+    // later passes may move the exotic weapon to another slot: the best legendary takes the place it leaves
+    const swapW = (s, it) => b => { const o = isExo(it) && W_SLOTS.find(o => o !== s && isExo(byId.get(b.w[o]?.id))); if (!o) return setW(s, it)(b); const l = !base.w[o] && wPool[o].find(x => !isExo(x)); if (!l) return null;
+      const c = fillClone(b); c.w[o] = ref(l); c.w[s] = ref(it); return c; };
     const setX = it => b => { const c = fillClone(b); for (const s of A_SLOTS) if (!base.a[s]) delete c.a[s]; c.a[armorSlot(it)] = ref(it); return c; };
     const aspL = subList(sc, 'aspects').map(a => a.h), keepA = base.sub.aspects;
     const aspSets = keepA.length >= 2 ? [] : keepA.length ? aspL.filter(h => !keepA.includes(h)).map(h => [...keepA, h]) : aspL.flatMap((h, i) => aspL.slice(i + 1).map(g => [h, g]));
@@ -2719,6 +2747,8 @@ const Core = (() => {
     if (sc && aspSets.length) stages.push(['aspects', aspSets.map(setAsp)]);
     for (const s of ['power', 'energy', 'kinetic']) if (!base.w[s] && wPool[s].length) stages.push(['w' + s, wPool[s].map(it => setW(s, it))]);
     for (const k of ['classAbility', 'grenade', 'melee', 'movement']) if (sc && !base.sub[k]) stages.push([k, subList(sc, k).map(a => setSub(k, a.h))]);
+    const retry = stages.map(([k, l]) => [k, k[0] === 'w' && W_SLOTS.includes(k.slice(1)) ? wAll[k.slice(1)].map(x => swapW(k.slice(1), x.it)) : l]);
+    const sig = b => JSON.stringify([b.sub, W_SLOTS.map(s => b.w[s]?.id), A_SLOTS.map(s => b.a[s]?.id)]);
     let beam = [{ b: base, v: grade(base) }];
     const spread = Math.ceil(stages.length / 4) || 1;
     for (let n = 0; n < stages.length; n++) {
@@ -2743,31 +2773,32 @@ const Core = (() => {
     let cur = fin.sort((x, y) => y.v - x.v)[0];
     // ---- polish: retry every slot this search filled until nothing improves
     for (let pass = 0; pass < 2; pass++) { const was = cur.v;
-      for (const [, mvs] of stages) for (const mv of mvs) { let x = mv(cur.b); if (!x) continue; let v = grade(x); yield { done: steps, total };
+      for (const [, mvs] of retry) for (const mv of mvs) { let x = mv(cur.b); if (!x) continue; let v = grade(x); yield { done: steps, total };
         if (sc && x.sub.fragments.length < fragSlots(x, defs)) { if (v < cur.v - 25) continue; const f = yield* frags({ b: x, v }); x = f.b; v = f.v; }
         if (v > cur.v + 0.01) cur = { b: x, v }; }
       for (let i = keepF.length; i < cur.b.sub.fragments.length; i++) for (const h of frL) { if (cur.b.sub.fragments.includes(h)) continue; const c = fillClone(cur.b); c.sub.fragments[i] = h; const v = grade(c); if (v > cur.v + 0.01) cur = { b: c, v }; }
       yield { done: steps, total }; if (cur.v <= was + 0.01) break; }
     yield tick();
     // ---- legendary armor: the best stats for the plan, plus set bonuses this build can use
-    const b = cur.b; const openA = A_SLOTS.filter(s => !b.a[s]); const pcs = () => buildPieces(b, defs, byId, true);
+    function* finish(d) {
+    const b = fillClone(d); const openA = A_SLOTS.filter(s => !b.a[s]); const pcs = () => buildPieces(b, defs, byId, true);
     if (openA.length) {
-      const P = pcs(); const bonus = new Map(); const setOf = it => defs?.as?.[it.hash];
-      const setVal = (si, n) => { const k = si + ':' + n; if (!bonus.has(k)) bonus.set(k, (defs.sets?.[si]?.p || []).filter(p => n >= p.c).reduce((t, p) => t + 2 * fitScore({ g: 'armor', slot: 'set', n: p.n, label: '', parts: [] }, P, ix, defs, role).score, 0)); return bonus.get(k); };
+      const P = pcs(), ev0 = ixEval(P, ix, defs, b.el); const bonus = new Map(); const setOf = it => defs?.as?.[it.hash];
+      const setVal = (si, n) => { const k = si + ':' + n; if (!bonus.has(k)) bonus.set(k, (defs.sets?.[si]?.p || []).filter(p => n >= p.c).reduce((t, p) => t + 2 * fitScore({ g: 'armor', slot: 'set', n: p.n, label: '', parts: [] }, P, ix, defs, role, 0, '', ev0).score, 0)); return bonus.get(k); };
       const st0 = [0, 0, 0, 0, 0, 0], n0 = {};
       for (const s of A_SLOTS) { const it = byId.get(b.a[s]?.id), o = it && (opt.get(it.id) || optPiece(it, defs)); if (o) o.st.forEach((v, i) => { st0[i] += v; }); if (it && setOf(it) != null) n0[setOf(it)] = (n0[setOf(it)] || 0) + 1; }
       for (const h of b.sub.fragments) for (const [k, v] of Object.entries(findSub(sc, 'fragments', h)?.st || {})) { const i = ARMOR3.indexOf(k); if (i >= 0) st0[i] += v; }
-      const val = d => { let n = statVal(d.st); for (const si in d.n) n += setVal(si, d.n[si]); return n; };
+      const val = d => { let n = statVal(d.st); for (const si in d.n) n += setVal(si, d.n[si]); return n - (d.tag || 0); };
       let ds = [{ st: st0, n: n0, ids: [] }];
       for (const s of openA) {
-        const l = mine.filter(it => !isExo(it) && armorSlot(it) === s && opt.has(it.id)).map(it => [it, pieceVal(it)]).sort((x, y) => y[1] - x[1]); const per = {};
+        const l = mine.filter(it => !isExo(it) && armorSlot(it) === s && opt.has(it.id)).map(it => [it, pieceVal(it) - tagCost(it) / statPt]).sort((x, y) => y[1] - x[1]); const per = {};
         const pool = l.filter(([it], i) => { const k = setOf(it) ?? '-'; per[k] = (per[k] || 0) + 1; return i < 30 || per[k] <= 2; }).map(x => x[0]);
         yield { done: steps, total }; if (!pool.length) { ds = ds.map(d => ({ ...d, ids: [...d.ids, null] })); continue; }
-        ds = ds.flatMap(d => pool.map(it => { const x = { st: d.st.map((v, i) => v + opt.get(it.id).st[i]), n: { ...d.n }, ids: [...d.ids, it] }; const k = setOf(it); if (k != null) x.n[k] = (x.n[k] || 0) + 1; x.v = val(x); return x; })).sort((x, y) => y.v - x.v).slice(0, 120);
+        ds = ds.flatMap(d => pool.map(it => { const x = { st: d.st.map((v, i) => v + opt.get(it.id).st[i]), n: { ...d.n }, ids: [...d.ids, it], tag: (d.tag || 0) + tagCost(it) / statPt }; const k = setOf(it); if (k != null) x.n[k] = (x.n[k] || 0) + 1; x.v = val(x); return x; })).sort((x, y) => y.v - x.v).slice(0, 120);
       }
       openA.forEach((s, i) => { if (ds[0].ids[i]) b.a[s] = ref(ds[0].ids[i]); });
     }
-    yield tick();
+    yield { done: steps, total };
     // ---- artifact: the best perks for the free slots (of the chosen artifact, or the one that helps most)
     if (b.art.length < ART_MAX && defs?.artp?.length) {
       const P = pcs(); let best = null;
@@ -2778,7 +2809,7 @@ const Core = (() => {
         if (n && (!best || n > best.n)) best = { a, l, n }; yield { done: steps, total }; }
       if (best) { b.artA = best.a.h; b.art = artValid(best.l.map(p => p[0]), best.a); }
     }
-    yield tick();
+    yield { done: steps, total };
     // ---- mods: a stat mod for the stat that gains most, then the best slot mods that still fit the armor's energy
     const gain = (st, m) => { const x = st.slice(); for (const [k, v] of Object.entries(m)) { const i = ARMOR3.indexOf(k); if (i >= 0) x[i] += v; } return statVal(x) - statVal(st); };
     const dead = n => modLocked(n, defs) || /deprecated|no longer functions/i.test(plugOf(n, defs, 'armor')?.[2] || '');
@@ -2792,14 +2823,39 @@ const Core = (() => {
         const l = modsOf(s, c).filter(m => m[1] <= left && (c !== 't' || tuneFits(m[0], it))).map(m => [m, gain(st, modStatsOn(m[0], s, pt.base, defs))]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1] || x[0][1] - y[0][1]);
         if (l.length) { cur2[i] = l[0][0][0]; left -= l[0][0][1]; } }
       b.mods[s] = cur2;
-      for (const [i, [, c]] of lay.entries()) { if (cur2[i] || c !== 's') continue; const P = pcs(); const cnt = n => cur2.filter(m => m === n).length;
+      for (const [i, [, c]] of lay.entries()) { if (cur2[i] || c !== 's') continue; const P = pcs(), ev0 = ixEval(P, ix, defs, b.el); const cnt = n => cur2.filter(m => m === n).length;
         const l = modsOf(s, 's').filter(m => m[1] <= left).map(m => [m, pieceWorth({ g: 'mod', slot: s, n: m[0], subEl: b.el }, P, ix, defs, role, cnt(m[0]))]).filter(x => !x[1].off && x[1].base > 0).sort((x, y) => y[1].base - x[1].base).slice(0, 8)
-          .map(([m]) => [m, modScore(m[0], s, defs, P, ix, role, cnt(m[0])).score]).filter(x => x[1] > 1).sort((x, y) => y[1] - x[1] || x[0][1] - y[0][1]);
+          .map(([m]) => [m, modScore(m[0], s, defs, P, ix, role, cnt(m[0]), ev0).score]).filter(x => x[1] > 1).sort((x, y) => y[1] - x[1] || x[0][1] - y[0][1]);
         if (l.length) { cur2[i] = l[0][0][0]; left -= l[0][0][1]; } yield { done: steps, total }; }
       // a mod already on the armor stays in a socket nothing was planned for, unless its energy is needed
       for (const [i] of lay.entries()) if (!cur2[i] && pt.inserted[i]) { const n = cost(pt.inserted[i]); if (n <= left) left -= n; else cur2[i] = MOD_NONE; }
     }
-    normBuild(b, defs); yield tick();
+    normBuild(b, defs); yield { done: steps, total };
+    const st = buildStats(b, defs, byId).stats; return { core: d, b, jobs: need(b), v: grade(b) + statPt * statVal(ARMOR3.map(k => st[k].total)) };
+    }
+    const need = b => (fillGrade(b, defs, byId, ix, like).jobs?.jobs || []).filter(j => j.need && j.state === 'have').length;
+    // a better build never covers fewer of the purpose's jobs
+    const beats = (x, y) => x.jobs > y.jobs ? x.v > y.v - FILL.jobNeed : x.jobs === y.jobs && x.v > y.v + 0.01;
+    // `lead` climbs by score alone, so it can pass through a build that covers fewer jobs; `best` is what counts in the end
+    let lead = yield* finish(cur.b), best = lead;
+    for (const d of fin.slice(1)) { const r = yield* finish(d.b); if (beats(r, best)) best = r; }
+    yield tick();
+    // ---- look back: with armor, artifact and mods in place, try the earlier picks again. The most promising swaps are
+    // each finished as a build of their own; the best whole build wins
+    const seen = new Set([sig(cur.b)]);
+    for (let round = 0; round < FILL.rounds && !late(); round++) {
+      const tries = [], g0 = grade(lead.b), c0 = grade(lead.core); let n = 0;
+      const add = (k, mv) => { const c = mv(lead.core); if (!c || seen.has(sig(c))) return; const x = k === 'x' ? null : mv(lead.b);
+        const v = grade(c) - c0; if (v > -FILL.close) tries.push({ k, c, v: x ? Math.max(v, grade(x) - g0) : v }); };
+      for (const [k, mvs] of retry) for (const mv of mvs) { if (late()) break; add(k, mv); if (++n % 6 === 0) yield { done: steps, total }; }
+      for (let i = keepF.length; i < lead.core.sub.fragments.length; i++) for (const h of frL) { if (lead.core.sub.fragments.includes(h)) continue; add('fragments', b => { const c = fillClone(b); c.sub.fragments[i] = h; return c; }); if (++n % 6 === 0) yield { done: steps, total }; }
+      // a few of each kind, so one slot with many near-equal weapons doesn't use up all tries
+      const per = {}; const l = tries.sort((x, y) => y.v - x.v).filter(x => (per[x.k] = (per[x.k] || 0) + 1) <= 3).slice(0, FILL.tries); const was = lead;
+      for (const x of l) { if (late()) break; let c = x.c; if (sc && c.sub.fragments.length < fragSlots(c, defs)) c = (yield* frags({ b: c, v: grade(c) })).b;
+        if (seen.has(sig(c))) continue; seen.add(sig(c)); const r = yield* finish(c); if (beats(r, best)) best = r; if (r.v > lead.v + 0.01) lead = r; }
+      if (round < 2) yield tick(); if (lead === was) break;
+    }
+    const b = best.b; steps = total - 1; yield tick();
     return { b, empty: fillOpen(b, defs).filter(k => k !== 'mods' && k !== 'art'), plan: Object.fromEntries(ARMOR3.map((k, i) => [k, tgt[i][0]])) };
   }
   function fillBuild(b, items, defs, ix, like, want) { const g = fillSearch(b, items, defs, ix, like, want); let r; do r = g.next(); while (!r.done); return r.value; }
@@ -2873,6 +2929,6 @@ const Core = (() => {
 
   return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
-    MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen };
+    MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
