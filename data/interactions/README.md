@@ -26,7 +26,7 @@ outrank a piece that does the job.
 - `jobs`: glossary terms that count as healing, toughness, damage, ammo or clear, for pieces without tags.
 - `escapes`: subclass pieces worth more than their keywords say because they get you out of trouble.
 - `checklist`: the jobs `Core.buildJobs` looks for. `need`: purposes that want it. `wep` (weapon types / frames), `mark`
-  (Aegis's exotic use column), `sup` (a Super worth this much for bosses), `pieces` and `t` (terms) do the job alone, `helps` pieces count half, `light` pieces never count more than half even when their effects match `t`, and `not` never count;
+  (Aegis's exotic use column), `sup` (a Super worth this much for bosses counts half: one burst isn't enough), `rated` (an exotic of a `wep` type needs a ✔ or ▲ in the `mark` column), `pieces` and `t` (terms) do the job alone, `helps` pieces count half, `light` pieces never count more than half even when their effects match `t`, and `not` never count;
   `block`: an exotic that takes the job away from the pieces listed (Hoarfrost-Z and barricades), which `buildJobs` also says in a note;
   `ally` / `allyWeak` are the same for effects that reach allies (the team job);
   `mods` (families, at most `modMax`) count half, and all `weak` terms together count as one half. `fix` is the advice when it's missing.
@@ -130,6 +130,8 @@ For exotic weapons and armor, add `"perk": "<perk name>"` to an effect when it c
   - `{ "item": "<exact exotic weapon or armor name>" }`: the build includes that exotic (e.g. Ex Diris with Mothkeeper's Wraps)
   - `{ "subclass": "solar"|"arc"|"void"|"stasis"|"strand"|"prismatic" }`: the build's subclass (e.g. effects that follow your subclass element)
   - `{ "weapon": "super"|"grenade"|"melee" }`: a weapon whose damage type matches that chosen ability's element ("weapon matching your Super's element")
+  - `{ "weapon": "strand", "ty": "Trace Rifle" }`: needs a weapon of that type and damage type
+  - `{ "superEl": "solar"|"arc"|"void"|"stasis"|"strand" }`: needs a Super of that element ("a buff matching your Super element")
   - `{ "any": [<condition>, <condition>, …] }`: at least one of them (e.g. "Stasis or Kinetic weapon kills")
 - `q`: an **exact** quote from the packet text named by `s` (`bungie`, `clarity`, `clarityEnhanced`, `compendium`;
   for exotic weapon/armor perks the source of that perk). Copy it character for character (whitespace may differ).

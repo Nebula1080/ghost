@@ -699,7 +699,8 @@ t('boss fights and artifacts follow the damage meta: floor, boosts, warnings, op
   assert.ok(f([xw('Truth', 'Rocket Launcher', 'heavy')]).notes.some(x => /^Truth front-loads/.test(x))); assert.ok(!f([wep('Rl', 'Rocket Launcher', 'Solar', 'heavy')]).notes.some(x => /front-loads/.test(x)));
   // Super generation job
   const job = P => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss').jobs.find(j => j.id === 'supergen');
-  assert.strictEqual(job([]).state, 'none'); assert.strictEqual(job([wep('Fr', 'Fusion Rifle', 'Arc', 'special')]).state, 'have'); assert.strictEqual(job([art('Elemental Supercharger')]).state, 'have');
+  assert.strictEqual(job([]).state, 'none'); assert.strictEqual(job([wep('Fr', 'Fusion Rifle', 'Arc', 'special')]).state, 'have'); assert.strictEqual(job([art('Elemental Supercharger')]).state, 'none', 'needs a weapon that matches the Super');
+  assert.strictEqual(job([art('Elemental Supercharger'), { ...sup('Song of Flame'), el: 'solar' }, wep('S', 'Sidearm', 'Solar', 'primary')]).state, 'have'); assert.strictEqual(job([art('Elemental Supercharger'), { ...sup('Song of Flame'), el: 'solar' }, wep('S', 'Sidearm', 'Void', 'primary')]).state, 'none');
   assert.strictEqual(C.buildJobs([], C.ixEval([], PHX, DP, ''), PHX, DP, 'clear').jobs.find(j => j.id === 'supergen').need, false);
   // artifact perks by team size, purpose, partner piece and Overload weapon
   const ap = (n, P, role, size) => C.fitScore(art(n), P, PHX, DP, role, 0, size).score;
@@ -707,7 +708,7 @@ t('boss fights and artifacts follow the damage meta: floor, boosts, warnings, op
   const fus = [wep('Fr', 'Fusion Rifle', 'Arc', 'special')]; assert.ok(ap('Particle Reconstruction', fus, 'boss', '1') > ap('Particle Reconstruction', fus, 'boss', ''));
   assert.ok(ap('Thunderous Retort', [sup('Thundercrash')], 'boss') > ap('Thunderous Retort', [sup('Golden Gun: Marksman')], 'boss'));
   const solw = [wep('Sw', 'Auto Rifle', 'Solar', 'primary')]; assert.ok(ap('Cauterized Darkness', solw, 'clear') > ap('Cauterized Darkness', solw, 'boss'));
-  const ov = wep('Ov', 'Auto Rifle', 'Arc', 'primary'); ov.it.breaker = 'Disruption'; assert.ok(ap('Elemental Supercharger', [ov], 'boss') > ap('Elemental Supercharger', [wep('Pl', 'Auto Rifle', 'Arc', 'primary')], 'boss'));
+  const ov = wep('Ov', 'Auto Rifle', 'Arc', 'primary'); ov.it.breaker = 'Disruption'; assert.ok(ap('Elemental Supercharger', [ov, { ...sup('Any'), el: ov.it.element.toLowerCase() }], 'boss') > ap('Elemental Supercharger', [wep('Pl', 'Auto Rifle', 'Arc', 'primary'), { ...sup('Any'), el: 'arc' }], 'boss'));
   { const izk = xw("Izanagi's Burden", 'Sniper Rifle', 'special'); izk.it.element = 'Kinetic'; assert.ok(ap('Kinetic Rupture', [izk], 'boss') > ap('Kinetic Rupture', [wep('Kr', 'Auto Rifle', 'Kinetic', 'primary')], 'boss')); }
 });
 
@@ -827,6 +828,26 @@ t('finish this build: looking back never leaves the build worse, and a time limi
   for (const role of ['boss', 'surv', '']) { const x = C.normBuild({ cls: 'titan', el: 'arc', role }, FD), go = ms => { const g = C.fillSearch(x, FV, FD, PHX, null, null, ms); let r; do r = g.next(); while (!r.done); return r.value; };
     const quick = go(-1), full = go(); assert.deepStrictEqual(quick.empty, []); assert.deepStrictEqual(full.empty, []); assert.ok(need(full.b)[0] >= need(quick.b)[0], role + ' jobs'); assert.ok(need(full.b)[1] >= need(quick.b)[1] - 8, role + ' grade');
     for (const r of [quick, full]) assert.ok(C.A_SLOTS.every(s => r.b.a[s] && r.b.mods[s].some(Boolean)) && r.b.art.length); }
+});
+t('finish this build: a melee build gets what it lacks: a boss weapon, an exotic weapon, and an artifact for melee', () => {
+  const S = D.sub.warlock.prism.s, h = (k, n) => S[k].find(a => a.n === n).h, xh = n => [...DP.ae.xh].find(([, v]) => v.n === n)[0];
+  const b = C.normBuild({ cls: 'warlock', el: 'prism', role: '', size: '1', sub: { super: h('super', 'Song of Flame'), melee: h('melee', 'Penumbral Blast'), grenade: h('grenade', 'Vortex Grenade'), classAbility: h('classAbility', 'Healing Rift'),
+    aspects: ['Lightning Surge', 'Feed the Void'].map(n => h('aspects', n)), fragments: ['Facet of Dominance', 'Facet of Bravery', 'Facet of Balance', 'Facet of Dawn', 'Facet of Courage'].map(n => h('fragments', n)) } }, FD);
+  const heavy = (id, n, type, x) => ({ ...FV.find(i => i.name === 'P1'), id, hash: '88' + id, name: n, type, element: 'Void', rating: 80, perks: [], ...x });
+  const V = [...FV.filter(i => i.kind === 'weapon' && i.name !== 'P1'), heavy('901', 'Gun', 'Machine Gun'), heavy('902', "Leviathan's Breath", 'Combat Bow', { rarity: 'Exotic', hash: xh("Leviathan's Breath") }), heavy('903', 'Heartshadow', 'Sword', { rarity: 'Exotic', hash: xh('Heartshadow') }),
+    { ...FV.find(i => i.kind === 'armor'), id: '904', hash: '88904', name: 'Claws of Ahamkara', type: 'Gauntlets', category: 'Gauntlets', equippable: 'Warlock', rarity: 'Exotic', perks: [] }]; b.a.arms = { id: '904', hash: '88904', name: 'Claws of Ahamkara' };
+  const by = new Map(V.map(i => [i.id, i])), P = C.buildPieces(b, FD, by, true), F = C.buildFocus(P, PHX, FD, 'prism');
+  assert.strictEqual(F.id, 'melee'); assert.ok(F.by[0] === 'Claws of Ahamkara' && F.by.includes('Lightning Surge') && F.out.has('jolt')); assert.strictEqual(C.buildFocus([], PHX, FD, 'prism'), null); assert.strictEqual(C.buildFocus(P.filter(p => p.g !== 'armor'), PHX, FD, 'prism'), null, 'no clear winner');
+  // a Thundercrash build isn't a melee build because its exotic also mentions melee kills
+  const T = D.sub.titan.arc.s, th = (k, n) => T[k].find(a => a.n === n).h, tb = C.normBuild({ cls: 'titan', el: 'arc', sub: { super: th('super', 'Thundercrash'), melee: T.melee[0].h, aspects: [th('aspects', 'Knockout')], fragments: [th('fragments', 'Spark of Frequency')] } }, FD);
+  const TP = [...C.buildPieces(tb, FD, by, true), { g: 'armor', slot: 'chest', n: 'Cuirass of the Falling Star', label: '', parts: [], it: { kind: 'armor', name: 'Cuirass of the Falling Star', rarity: 'Exotic', perks: [], stats: {} } }]; assert.notStrictEqual(C.buildFocus(TP, PHX, FD, 'arc')?.id, 'melee');
+  const dmg = x => C.fillGrade(C.normBuild({ ...b, w: x ? { power: { id: x.id, hash: x.hash, name: x.name } } : {} }, FD), FD, by, PHX).jobs.jobs.find(j => j.id === 'damage').state;
+  assert.strictEqual(dmg(null), 'light', 'a Super alone is only part of the job'); assert.strictEqual(dmg(by.get('901')), 'light'); assert.strictEqual(dmg(by.get('903')), 'light', 'an exotic bad at bosses'); assert.strictEqual(dmg(by.get('902')), 'have');
+  const r = C.fillBuild(b, V, FD, PHX); assert.strictEqual(r.b.w.power.name, "Leviathan's Breath"); assert.strictEqual(r.focus.id, 'melee');
+  // an artifact perk that runs on the focus is worth more, one that needs teammates less when alone
+  const ap = (n, ix, size) => C.fitScore({ g: 'artifact', slot: 'artifact', n }, P, ix, FD, '', 0, size).score; assert.ok(ap('Singularity Blade', { ...PHX, focus: F }) > ap('Singularity Blade', PHX)); assert.ok(ap('Shoulder to Shoulder', PHX, '1') < ap('Shoulder to Shoulder', PHX, ''));
+  // Limit Break only pays off buffs of the Super's own element
+  const ev = C.ixEval([...P, { g: 'artifact', slot: 'artifact', n: 'Limit Break' }], PHX, FD, 'prism'); const on = ev.fx.filter(f => f.i === P.length && f.ok && f.e.do === 'uses').map(f => f.e.t); assert.ok(on.includes('radiant') && !on.includes('devour') && !on.includes('amplified'));
 });
 t('finish this build: a Super brings the exotic built for it, and gaps are reported', () => {
   const S = D.sub.titan.arc.s; const b = C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', sub: { super: S.super.find(a => a.n === 'Thundercrash').h } }, FD);
