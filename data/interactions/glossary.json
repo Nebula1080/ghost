@@ -718,6 +718,7 @@
    ],
    "def": "A Void buff that makes your Void weapons apply Volatile on hit.",
    "q": "Void Weapons inflict Volatile upon dealing damage",
+   "then": "volatile",
    "src": "compendium:void"
   },
   "unravelingrounds": {
@@ -729,6 +730,7 @@
    ],
    "def": "A Strand buff that makes your Strand weapons apply Unravel on hit.",
    "q": "Strand Weapons inflict Unravel upon dealing damage.",
+   "then": "unravel",
    "src": "compendium:strand"
   },
   "grappletangle": {
