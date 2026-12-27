@@ -1355,7 +1355,7 @@ const Core = (() => {
       // an ability's own element (Prismatic borrows abilities from the other subclasses)
       const elOf = (k, n) => b.el !== 'prism' ? b.el : Object.entries(defs.sub[b.cls] || {}).find(([e, s]) => e !== 'prism' && (s.s[k] || []).some(x => x.n === n))?.[0] || '';
       for (const k of SUB_SINGLE) { const a = findSub(sc, k, b.sub?.[k]); if (a) out.push({ g: 'subclass', slot: k, n: a.n, label: SEC_L[k], el: elOf(k, a.n), parts: text(a.n, defs, a.d) }); }
-      for (const k of ['aspects', 'fragments']) for (const h of b.sub?.[k] || []) { const a = findSub(sc, k, h); if (a) out.push({ g: 'subclass', slot: k, n: a.n, label: SEC_L[k], st: a.st, parts: text(a.n, defs, a.d) }); }
+      for (const k of ['aspects', 'fragments']) for (const h of b.sub?.[k] || []) { const a = findSub(sc, k, h); if (a) out.push({ g: 'subclass', slot: k, n: a.n, label: SEC_L[k], ...(k === 'aspects' ? { ael: elOf(k, a.n) } : {}), st: a.st, parts: text(a.n, defs, a.d) }); }
       for (const a of subList(sc, 'transcendence')) out.push({ g: 'subclass', slot: 'transcendence', n: a.n, label: 'Transcendence', parts: text(a.n, defs, a.d) });
     }
     const itemPieces = (it, slot, g) => {
@@ -1443,12 +1443,21 @@ const Core = (() => {
     // also provides the debuff, with a weapon of that element (a weapon that grants them to itself is that weapon)
     for (const f of [...fx]) { const tm = ix?.t?.[f.e.t], to = tm?.then; if (!to || !ix.t[to] || !PROVIDE.has(f.e.do) || fx.some(g => g.i === f.i && g.e.t === to && PROVIDE.has(g.e.do))) continue;
       const cs = f.e.if || []; fx.push({ i: f.i, e: { do: 'applies', t: to, on: tm.l, q: tm.q, s: 'compendium', if: pieces[f.i]?.g === 'weapon' || cs.some(c => c.weapon) ? cs : [...cs, { weapon: tm.el }], ...(f.e.perk ? { perk: f.e.perk } : {}), ...(f.e.who ? { who: f.e.who } : {}) }, key: (f.key || 'x') + '>then:' + to, then: f.e.t, from: pieces[f.i]?.n }); }
+    // what a debuff or buff leads to (Sever → a Tangle when the target dies, Devour → grenade energy on kills): the piece that
+    // applies it provides that too, under its own conditions and the lead's. `build` marks what needs stacks first (100 Scorch)
+    for (let k = 0; k < fx.length; k++) { const f = fx[k], tm = ix?.t?.[f.e.t]; if (!tm?.leads || !PROVIDE.has(f.e.do) || f.implicit) continue;
+      for (const l of tm.leads) { const cs = [...(f.e.if || []), ...(l.if || [])], id = JSON.stringify(cs), kind = ix.t[l.t]?.kind;
+        if (!kind || fx.some(g => g.i === f.i && g.e.t === l.t && PROVIDE.has(g.e.do) && (!(g.e.if || []).length || JSON.stringify(g.e.if) === id))) continue;
+        fx.push({ i: f.i, e: { do: kind === 'object' ? 'creates' : kind === 'debuff' || kind === 'state' ? 'applies' : 'grants', t: l.t, on: l.on, q: l.q, s: l.src === 'ingame' ? 'bungie' : 'compendium', if: cs, ...(f.e.perk ? { perk: f.e.perk } : {}), ...(f.e.who ? { who: f.e.who } : {}), ...(f.e.vs ? { vs: f.e.vs } : {}) },
+          key: (f.key || 'x') + '>lead:' + l.t, then: f.e.t, lead: 1, from: pieces[f.i]?.n, ...(l.build || f.build ? { build: 1 } : {}) }); } }
     const abilEl = Object.fromEntries(pieces.filter(p => p.g === 'subclass' && p.el && ABIL_TERM[p.slot]).map(p => [p.slot, p.el]));
     // a weapon's own perks (Physic, Golden Tricorn…) look at that weapon's element; anything else at every weapon in the build
     const wOk = (w, f) => { const own = pieces[f?.i]?.g === 'weapon' && pieces[f.i].it ? new Set([norm(pieces[f.i].it.element)]) : wEls;
       return ['super', 'grenade', 'melee'].includes(w) ? !!abilEl[w] && own.has(abilEl[w]) : own.has(w); };
     const names = new Set(pieces.filter(p => p.g === 'subclass').map(p => p.n)), items = new Set(pieces.filter(p => p.it).map(p => p.it.name));
-    const fails = (c, provided, f) => c.any ? c.any.every(x => fails(x, provided, f)) : c.subclass ? (c.subclass === 'prismatic' ? 'prism' : c.subclass) !== subEl : c.piece ? !names.has(c.piece) : c.item ? !items.has(c.item) : c.slot ? !(c.is || []).includes(slotName[c.slot]) : c.weapon ? !(c.ty ? pieces.some(p => p.g === 'weapon' && p.it && p.it.type === c.ty && norm(p.it.element) === c.weapon) : wOk(c.weapon, f)) : c.superEl ? abilEl.super !== c.superEl : c.has ? !provided.has(c.has) : true;
+    // the elements of the build's abilities and aspects: a Strand one allows Tangles on Prismatic, an Arc one Amplified
+    const abilOf = new Set([subEl === 'prism' ? '' : subEl, ...pieces.filter(p => p.g === 'subclass').map(p => p.slot === 'aspects' ? p.ael : ['super', 'melee', 'grenade'].includes(p.slot) ? p.el : '')]);
+    const fails = (c, provided, f) => c.any ? c.any.every(x => fails(x, provided, f)) : c.abil ? !abilOf.has(c.abil) : c.subclass ? (c.subclass === 'prismatic' ? 'prism' : c.subclass) !== subEl : c.piece ? !names.has(c.piece) : c.item ? !items.has(c.item) : c.slot ? !(c.is || []).includes(slotName[c.slot]) : c.weapon ? !(c.ty ? pieces.some(p => p.g === 'weapon' && p.it && p.it.type === c.ty && norm(p.it.element) === c.weapon) : wOk(c.weapon, f)) : c.superEl ? abilEl.super !== c.superEl : c.has ? !provided.has(c.has) : true;
     // an exotic's catalyst effects only count when that weapon has its catalyst applied (Core.catalyst)
     const catOf = new Map();
     const catGate = f => { const pc = pieces[f.i]; if (!f.e.perk || !defs?.cata?.[norm(f.e.perk)] || pc?.g !== 'weapon' || !pc.it) return [];
@@ -1485,7 +1494,7 @@ const Core = (() => {
       return out;
     };
     // nat: true = any build can enter it; nat: '<element>' = that subclass grants it intrinsically (Arc → Amplified)
-    const natHas = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && n === subEl); };
+    const natHas = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && (n === subEl || abilOf.has(n))); };
     const links = [], gaps = [], unmatched = [];
     const abil = new Set(Object.values(ABIL_TERM));
     for (const c of fx) {
@@ -1537,7 +1546,7 @@ const Core = (() => {
       const list = [...b.items, ...extra.filter(f => !b.items.includes(f))];
       b.always = stack(list.filter(f => !f.e.on)); b.all = stack(list); b.shared = new Set(list.filter(f => f.cat === 'resist').map(f => f.i)).size > 1; b.incl = extra.length ? [...new Set(extra.map(f => (f.e.vs || ['all']).includes('all') ? 'all' : 'combatants'))] : [];
     }
-    return { fx, links: real, keys, gaps, inactive, unmatched, dr, srcOf, pending: pieces.map((pc, i) => pc.ixState === 'pending' ? i : -1).filter(i => i >= 0) };
+    return { fx, els: abilOf, links: real, keys, gaps, inactive, unmatched, dr, srcOf, pending: pieces.map((pc, i) => pc.ixState === 'pending' ? i : -1).filter(i => i >= 0) };
   }
   const synergy = (pieces, ix, defs, subEl) => ixEval(pieces, ix, defs, subEl);
   const DR_VS = { all: 'All incoming damage', combatants: 'Combatants (PvE)', players: 'Players (PvP)', melee: 'Melee', ranged: 'Ranged', explosive: 'Explosive', sniper: 'Sniper', precision: 'Precision', solar: 'Solar', arc: 'Arc', void: 'Void', stasis: 'Stasis', strand: 'Strand', kinetic: 'Kinetic', elemental: 'Elemental', blocked: 'Blocked attacks', subclass: 'Your subclass element' };
@@ -1642,7 +1651,7 @@ const Core = (() => {
     const idle = pieces.map((pc, i) => { const own = ev.fx.filter(f => f.i === i && !f.implicit); return !meetsNeed(needOf(pc), pieces) || (own.length > 0 && !own.some(f => f.ok)); });
     const lost = [], K = pieces.map(pc => norm(pc.n));
     const own0 = pieces.map(() => null); // a piece's active effects, worked out once for all jobs
-    const active = i => own0[i] ||= ev.fx.filter(f => f.i === i && f.ok && !f.implicit && !f.pick && PROVIDE.has(f.e.do) && !(f.e.vs?.length && f.e.vs.every(v => v === 'players' || v === 'blocked')));
+    const active = i => own0[i] ||= ev.fx.filter(f => f.i === i && f.ok && !f.implicit && !f.pick && !f.lead && PROVIDE.has(f.e.do) && !(f.e.vs?.length && f.e.vs.every(v => v === 'players' || v === 'blocked')));
     const score = j => {
       const by = []; let mods = 0, minor = 0;
       pieces.forEach((pc, i) => {
@@ -1761,12 +1770,12 @@ const Core = (() => {
     if (own.length && !own.some(f => f.ok)) { v.off = true; v.note ||= 'its effects aren’t active in this build'; }
     else if (ph && !v.off && nRest >= ph.settled && mine.g !== 'weapon' && mine.g !== 'mod' && !ev.links.some(l => l.to === me)) {
       // what it builds on (a buff, debuff or object it uses or changes) that nothing here provides
-      const nat = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && n === subEl); };
+      const nat = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && (n === subEl || ev.els?.has(n))); };
       const g = own.find(f => f.ok && CONSUME.has(f.e.do) && ['buff', 'debuff', 'object'].includes(ix?.t?.[f.e.t]?.kind) && !nat(f.e.t) && !ph.always.includes(f.e.t)
         && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { if (mine.g === 'artifact') v.off = true; v.base *= ph.idle; v.role = Math.min(0, v.role);
         // something here would provide it with the right weapon: say so
-        const near = ev.fx.find(f => f.then && !f.ok && f.i !== me && f.e.t === g.e.t && f.unmet?.length && f.unmet.every(c => c.weapon));
-        v.note ||= near ? `needs a ${near.unmet[0].weapon[0].toUpperCase() + near.unmet[0].weapon.slice(1)} weapon for ${tLabel(ix, near.then)} (${near.from})` : `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
+        const near = ev.fx.find(f => f.then && !f.ok && f.i !== me && f.e.t === g.e.t && f.unmet?.length && f.unmet.every(c => c.weapon || c.abil)), cap = s => s[0].toUpperCase() + s.slice(1), nw = near?.unmet.find(c => c.weapon), na = near?.unmet.find(c => c.abil);
+        v.note ||= nw ? `needs a ${cap(nw.weapon)} weapon for ${tLabel(ix, near.then)} (${near.from})` : na ? `needs a ${cap(na.abil)} ability or aspect to make a ${tLabel(ix, g.e.t)}` : `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
     }
   }
   // ---------- what a build is built around (Finish this build) ----------
@@ -2026,7 +2035,7 @@ const Core = (() => {
   // ---------- champion breakers per build ----------
   // 1 Shield Piercing (Barrier), 2 Disruption (Overload), 3 Stagger (Unstoppable). Sources: every weapon's intrinsic
   // breaker; debuffs the build applies whose glossary term says they stun a champion (Compendium: Jolt, Slow and
-  // Suppression stun Overload; Ignition, Blind, Shatter and Suspend stun Unstoppable); pieces whose own text says
+  // Suppression stun Overload; Ignition, Blind, Shatter and Suspend stun Unstoppable; in game: Radiant, Volatile and Unraveling Rounds stun Barrier); pieces whose own text says
   // they stun one (ix.bk, data/interactions/breakers.json), when the build has what they need.
   const BRK_IDS = [1, 2, 3];
   function buildBreakers(pieces, ev, ix, defs) {
@@ -2035,7 +2044,7 @@ const Core = (() => {
     const weapons = pieces.filter(p => p.g === 'weapon' && p.it);
     for (const p of weapons) { const b = breakerId(p.it.breaker); if (b) add(b, { n: p.it.name, how: `intrinsic (${p.it.frame || p.it.type || 'archetype'})`, g: 'weapon', it: p.it }); }
     for (const f of ev?.fx || []) {
-      if (!f.ok || !PROVIDE.has(f.e.do)) continue; const tm = ix?.t?.[f.e.t]; const b = tm?.brk?.b; if (!b) continue;
+      if (!f.ok || f.build || !PROVIDE.has(f.e.do)) continue; const tm = ix?.t?.[f.e.t]; const b = tm?.brk?.b; if (!b) continue;
       if (/stun/i.test(String(f.e.q || '') + ' ' + String(f.e.on || ''))) continue;   // only after a stun (Revitalizing Blast): not a way to stun
       const pc = pieces[f.i]; if (!pc) continue; add(b, { n: pc.n, how: `${tm.l}: ${tm.brk.q}`, g: pc.g, slot: pc.slot, term: f.e.t, it: pc.it });
     }

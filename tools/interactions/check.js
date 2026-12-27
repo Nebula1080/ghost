@@ -39,6 +39,7 @@ function sourceText(rec, s, perk) {
 function check(only) {
   const L = load(); const errors = []; const warnings = L.dupTerms.map(d => 'duplicate term id ' + d);
   const err = (where, m) => errors.push(`${where}: ${m}`);
+  const tabOf = s => s === 'ingame' ? L.gsrc.ingame : String(s || '').startsWith('compendium:') ? L.gsrc[s.slice(11)] : null;
   for (const [id, t] of Object.entries(L.terms)) {
     const w = `term ${id}`;
     if (!/^[a-z0-9]+$/.test(id)) err(w, 'id must be lowercase letters/digits');
@@ -56,10 +57,14 @@ function check(only) {
     if (t.dr) { const d = t.dr; const tab = String(d.src || '').startsWith('compendium:') ? L.gsrc[d.src.slice(11)] : null;
       if (!(typeof d.amt === 'number' && d.amt > 0 && d.amt < 100)) err(w, 'dr.amt must be a percent');
       if (!tab || !flat(tab).includes(flat(d.q)) || !String(d.q).includes(String(d.amt))) err(w, 'dr.q must be a Compendium quote (dr.src compendium:<tab>) containing dr.amt'); }
+    // leads: what a buff or debuff turns into (Sever → Tangle on kill); a quote, known terms, only abil/subclass conditions
+    for (const l of t.leads || []) { const tab = tabOf(l.src); if (!L.terms[l.t] || !l.on) err(w, 'leads needs a known t and an on');
+      if (!tab || !l.q || !flat(tab).includes(flat(l.q))) err(w, 'leads.q must be a quote from its src: ' + l.t);
+      for (const c of l.if || []) if (!['solar', 'arc', 'void', 'stasis', 'strand'].includes(c.abil || c.subclass)) err(w, 'leads.if takes abil or subclass'); }
     // brk: the champion this debuff stuns (1 Barrier, 2 Overload, 3 Unstoppable), with the Compendium's line
-    if (t.brk) { const d = t.brk; const tab = String(d.src || '').startsWith('compendium:') ? L.gsrc[d.src.slice(11)] : null;
+    if (t.brk) { const d = t.brk; const tab = tabOf(d.src);
       if (![1, 2, 3].includes(d.b)) err(w, 'brk.b must be 1, 2 or 3');
-      if (!tab || !flat(tab).includes(flat(d.q))) err(w, 'brk.q must be a Compendium quote (brk.src compendium:<tab>)'); }
+      if (!tab || !flat(tab).includes(flat(d.q))) err(w, 'brk.q must be a quote from brk.src (compendium:<tab> or ingame)'); }
     if (!t.q || !t.src) err(w, 'missing q/src');
     else {
       const hay = String(t.src).startsWith('compendium:') ? flat(L.gsrc[t.src.slice(11)]) : L.src[t.src] ? flat(Object.values(L.src[t.src].src || {}).join(' ') + ' ' + (L.src[t.src].perks || []).map(p => Object.values(p.src || {}).join(' ')).join(' ')) : null;

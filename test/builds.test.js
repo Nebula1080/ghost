@@ -851,6 +851,20 @@ t('rounds: Unraveling Rounds also provide Unravel with a Strand weapon, Volatile
   const no = fit('Horde Shuttle', 'Solar'); assert.strictEqual(no.score, 0); assert.strictEqual(no.fit.note, 'needs a Strand weapon for Unraveling Rounds (Facet of Bravery)');
   assert.ok(!C.ixEval([...P, w('Solar')], PHX, FD, 'prism').inactive.some(f => f.then), 'the missing weapon is listed once');
 });
+t('element rules: debuff kills make pickups, buffs feed energy, and champion stuns follow the in-game keywords', () => {
+  const S = D.sub.warlock.prism.s, id = (k, n) => S[k].find(a => a.n === n).h, w = el => ({ g: 'weapon', slot: 'kinetic', n: 'W', label: '', parts: [], it: { kind: 'weapon', name: 'W', type: 'Auto Rifle', element: el, ammo: 'primary', rarity: 'Legendary', perks: [] } });
+  const mk = (aspects, fr = ['Facet of Bravery', 'Facet of Dawn']) => [...C.buildPieces(C.normBuild({ cls: 'warlock', el: 'prism', sub: { super: id('super', 'Song of Flame'), melee: id('melee', 'Penumbral Blast'), grenade: id('grenade', 'Vortex Grenade'), classAbility: S.classAbility[0].h, aspects: aspects.map(n => id('aspects', n)), fragments: fr.map(n => id('fragments', n)) } }, FD), FD, new Map(), true), w('Strand'), w('Void')];
+  const got = P => { const ev = C.ixEval(P, PHX, FD, 'prism'); return { ev, t: new Set(ev.fx.filter(f => f.ok && /grants|applies|creates/.test(f.e.do)).map(f => f.e.t)), bk: C.buildBreakers(P, ev, PHX, FD) }; };
+  const surge = got(mk(['Lightning Surge', 'Feed the Void'])), call = got(mk(["Weaver's Call", 'Feed the Void']));
+  assert.ok(surge.t.has('unravel') && !surge.t.has('tangle'), 'no Tangles without a Strand ability or aspect'); assert.ok(call.t.has('tangle'));
+  assert.ok(surge.ev.els.has('arc') && !call.ev.els.has('arc'), 'Amplified is reachable with an Arc aspect');
+  const terms = b => new Set(surge.bk[b].map(x => x.term)); for (const t of ['radiant', 'volatilerounds', 'unravelingrounds']) assert.ok(terms(1).has(t), t + ' stuns Barrier'); assert.ok(terms(3).has('shatter'), 'freezing leads to a shatter');
+  assert.ok(!surge.ev.fx.some(f => f.build && f.ok && surge.bk[3].some(x => x.term === f.e.t && x.n === f.from)), 'Scorch alone is not an Unstoppable stun');
+  // chains per element: Bolt Charge → melee energy, Devour → grenade energy, slow or freeze → Stasis Shards on Stasis only
+  const one = (el, t) => C.ixEval([{ g: 'mod', slot: 'mods', n: 'X', label: '', parts: [] }], { t: PHX.t, p: { 'mod:x': [{ do: 'grants', t, q: 'q', s: 'bungie' }] }, ph: PHX.ph }, FD, el).fx.filter(f => f.lead && f.ok).map(f => f.e.t);
+  assert.deepStrictEqual(one('arc', 'boltcharge'), ['meleeenergy']); assert.deepStrictEqual(one('void', 'devour'), ['grenadeenergy', 'healing']); assert.deepStrictEqual(one('solar', 'scorch'), ['ignition']);
+  assert.ok(one('stasis', 'freeze').includes('stasisshard') && !one('prism', 'freeze').includes('stasisshard')); assert.deepStrictEqual(one('strand', 'sever'), ['tangle']); assert.deepStrictEqual(one('solar', 'sever'), []);
+});
 t('finish this build: a melee build gets what it lacks: a boss weapon, an exotic weapon, and an artifact for melee', () => {
   const S = D.sub.warlock.prism.s, h = (k, n) => S[k].find(a => a.n === n).h, xh = n => [...DP.ae.xh].find(([, v]) => v.n === n)[0];
   const b = C.normBuild({ cls: 'warlock', el: 'prism', role: '', size: '1', sub: { super: h('super', 'Song of Flame'), melee: h('melee', 'Penumbral Blast'), grenade: h('grenade', 'Vortex Grenade'), classAbility: h('classAbility', 'Healing Rift'),

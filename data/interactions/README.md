@@ -77,6 +77,8 @@ outrank a piece that does the job.
   classability, super, movement, rift, barricade, dodge, finisher, and named families like `healinggrenade`),
   `damage` (solarweapon, arcdamage… only when a piece really keys off them), `state` (e.g. `transcendence`, `airborne`).
 - `then` (optional, on a buff with `el`): the debuff the buff makes weapons of that element apply (Unraveling Rounds → `unravel`). Don't add it to the pieces too.
+- `leads` (optional): what the buff, debuff or object turns into, each with `t`, `on`, a quote `q` and its `src` (`compendium:<tab>` or `ingame`); `if` takes
+  `abil` (an ability or aspect of that element) or `subclass`; `build: 1` when stacks come first (never a champion stun). Don't add these to the pieces too.
 - `isa` (optional): more general terms this one also counts as, e.g. `overshield` (Void Overshield) has
   `"isa": ["overshieldgeneric"]`, so payoffs that accept any overshield link to Void ones too.
 - `also` (optional): more Interactions-panel sections the term belongs to, e.g. Orb of Power is a Creation and a
