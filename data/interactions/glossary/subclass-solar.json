@@ -5,7 +5,7 @@
    "kind": "buff",
    "el": "solar",
    "aka": [],
-   "def": "A Warlock buff from consuming your grenade with the Heat Rises aspect: long glides and extra airborne effectiveness, and airborne kills extend it.",
+   "def": "A Warlock buff from consuming your grenade with the Heat Rises aspect: long glides, extra airborne effectiveness, and enemies miss you more often, even on the ground. Airborne kills extend it.",
    "q": "Hold to consume your grenade, gaining Heat Rises",
    "src": "sub:heatrises"
   },

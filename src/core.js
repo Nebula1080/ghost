@@ -1630,10 +1630,12 @@ const Core = (() => {
     }
     if (pc.g === 'subclass') {
       const ab = SUB_SINGLE.includes(pc.slot) ? ph.abilities[k] : null;
-      if (ab) { r.base = ab[role] || 0; return r; }
+      // a choice an exotic already covers or doesn't add up with (ph.clash with keep) is worth only that share
+      const cover = (ph.clash || []).find(c => c.keep && c.b === k && rest.some(p => isPiece(p, c.a))), less = () => { if (cover) { r.base *= cover.keep; r.role = Math.min(0, r.role); r.note = `adds little next to ${rest.find(p => isPiece(p, cover.a)).n}`; } return r; };
+      if (ab) { r.base = ab[role] || 0; return less(); }
       const row = pc.slot === 'aspects' ? ae?.asp?.get(k) : pc.slot === 'fragments' ? ae?.fr?.get(k) : null;
       if (row) { r.tier = row.t; r.base = pts(row.t); }
-      r.role = Math.max(row?.tags?.length ? byTags(row.tags) : byJobs(), ph.escapes[k]?.[role] || 0);
+      r.role = Math.max(row?.tags?.length ? byTags(row.tags) : byJobs(), ph.escapes[k]?.[role] || 0); less();
     }
     return r;
   }
@@ -1749,7 +1751,8 @@ const Core = (() => {
       ...(F.needs || []).filter(q => at(q.p) >= 0 && !q.any.some(x => at(x) >= 0)).map(q => q.n),
       ...[...low].map(s => `${s.all ? s.all.map(q => typeof q === 'string' ? (pieces[at(q)]?.n || q) : q.ty?.join(' or ')).join(' with ') : s.ty.join(' or ')} measured under ${floor.toLocaleString('en-US')} damage per second, below what most ${size ? 'small teams' : 'teams'} need.`)])];
     const team = [...new Set([...(F.team || []).filter(t => at(t.p) >= 0).map(t => t.n), ...(size && all.some(x => x.v) && F.small ? [F.small] : [])])];
-    const tip = [...new Set([...new Set(all.filter(x => x.v >= 1.5 && x.o.s.open).map(x => x.o.s))].map(s => F.openNote?.replace('{x}', s.all.filter(q => typeof q === 'string').map(q => pieces[at(q)]?.n || q).join(' with '))).filter(Boolean))];
+    // tip on a setup: what a Super was measured at, shown whatever its cells
+    const tip = [...new Set([...[...new Set(all.filter(x => x.v >= 1.5 && x.o.s.open).map(x => x.o.s))].map(s => F.openNote?.replace('{x}', s.all.filter(q => typeof q === 'string').map(q => pieces[at(q)]?.n || q).join(' with '))), ...found.map(o => o.s.tip)].filter(Boolean))];
     for (const x of all) delete x.o;
     return { cells, notes: [...warn, ...team, ...tip], groups: { warn, team, tip }, backup: pieces.map((p, i) => i).filter(i => pieces[i].g === 'weapon' && F.backup.includes(norm(pieces[i].n))) };
   }

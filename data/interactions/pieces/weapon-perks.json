@@ -3805,5 +3805,20 @@
    "wp:sundering",
    "wp:underover"
   ]
+ },
+ {
+  "id": "wp:skulkingwolf",
+  "n": "Skulking Wolf",
+  "fx": [
+   {
+    "do": "grants",
+    "t": "evasion",
+    "on": "kills with this weapon at low health",
+    "who": "self",
+    "q": "combatants become less accurate at targeting the user",
+    "s": "compendium",
+    "note": "Needs a weapon kill while you’re hurt; lasts about 10 seconds."
+   }
+  ]
  }
 ]

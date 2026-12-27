@@ -712,6 +712,33 @@ t('boss fights and artifacts follow the damage meta: floor, boosts, warnings, op
   { const izk = xw("Izanagi's Burden", 'Sniper Rifle', 'special'); izk.it.element = 'Kinetic'; assert.ok(ap('Kinetic Rupture', [izk], 'boss') > ap('Kinetic Rupture', [wep('Kr', 'Auto Rifle', 'Kinetic', 'primary')], 'boss')); }
 });
 
+t('covered choices, rocket artifacts, evasion, micro-missile launchers and measured Supers', () => {
+  const sub = (slot, n) => ({ g: 'subclass', slot, n }), art = n => ({ g: 'artifact', slot: 'artifact', n }), xa = (n, slot) => ({ g: 'armor', slot, n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } });
+  const fit = (p, P, role = '') => C.fitScore(p, P, PHX, DP, role), notes = P => C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'boss').notes;
+  // Speedloader Slacks already does what Marksman's Dodge does; without the exotic that dodge keeps its worth
+  const slacks = xa('Speedloader Slacks', 'legs'), md = sub('classAbility', "Marksman's Dodge"), ad = sub('classAbility', "Acrobat's Dodge");
+  for (const r of ['', 'boss', 'clear']) assert.ok(fit(md, [slacks], r).fit.base < fit(ad, [slacks], r).fit.base, 'dodge ' + r);
+  assert.ok(fit(md, []).fit.base > fit(ad, []).fit.base); assert.ok(/adds little next to Speedloader Slacks/.test(fit(md, [slacks]).fit.note));
+  assert.ok(notes([slacks, md]).some(x => /already reloads/.test(x))); assert.ok(!notes([slacks, ad]).some(x => /already reloads/.test(x)));
+  // radiant doesn't add to Hazardous Propulsion's rocket bonus
+  const hp = xa('Hazardous Propulsion', 'chest'), dawn = sub('fragments', 'Facet of Dawn'); const w0 = fit(dawn, [], 'boss').fit, w1 = fit(dawn, [hp], 'boss').fit;
+  assert.ok(w1.base + w1.role < (w0.base + w0.role) / 2, JSON.stringify([w0, w1])); assert.ok(notes([hp, dawn]).some(x => /doesn’t add to/.test(x))); assert.ok(!notes([hp]).length);
+  // artifact perks made for rockets rise with a rocket launcher, not with a grenade launcher
+  const rl = wep('Rl', 'Rocket Launcher', 'Void', 'heavy'), gl = wep('Gl', 'Grenade Launcher', 'Void', 'heavy');
+  assert.ok(fit(art('Blast Radius'), [rl], 'boss').fit.role > fit(art('Blast Radius'), [gl], 'boss').fit.role); assert.strictEqual(fit(art('Argent Ordnance'), [gl], 'boss').score, 0);
+  // enemies missing you: Heat Rises protects, Skulking Wolf helps a little
+  const guard = P => C.buildJobs(P, C.ixEval(P, PHX, DP, 'solar'), PHX, DP, 'surv').jobs.find(j => j.id === 'alive').parts.find(p => p.id === 'guard').state;
+  const sw = wep('Sw', 'Auto Rifle', 'Solar', 'primary'), plain = guard([sw]); sw.it.perks = [{ n: 'Skulking Wolf', s: true }];
+  assert.strictEqual(plain, 'none'); assert.strictEqual(guard([sw]), 'light'); assert.strictEqual(guard([sub('aspects', 'Heat Rises')]), 'have');
+  // micro-missile grenade launchers clear groups
+  const clear = fr => { const P = [wep('M', 'Grenade Launcher', 'Kinetic', 'special', fr)]; return C.buildJobs(P, C.ixEval(P, PHX, DP, ''), PHX, DP, 'clear').jobs.find(j => j.id === 'clear').state; };
+  assert.strictEqual(clear('Micro-Missile Frame'), 'have'); assert.strictEqual(clear('Lightweight Frame'), 'none');
+  // Supers say what they measured; one weaker than a weapon fills no cell
+  const f = n => C.buildFights([sub('super', n)], PHX, DP);
+  assert.ok(f('Blade Barrage').groups.tip.some(x => /13,000/.test(x))); const wr = f("Winter's Wrath"); assert.ok(wr.groups.tip.some(x => /2,300/.test(x))); assert.ok([...wr.cells.c, ...wr.cells.f, ...wr.cells.m].every(x => x.state === 'none'));
+  assert.strictEqual(f('Gathering Storm').cells.f[0].state, 'good'); assert.strictEqual(f('Glacial Quake').cells.f[0].state, 'none'); assert.strictEqual(f('Glacial Quake').cells.c[1].state, 'good');
+});
+
 t('boss fights: range, length and crit spot follow from the weapons, Super and exotics', () => {
   const xw = (n, type, ammo) => { const w = wep(n, type, 'Void', ammo); w.it.rarity = 'Exotic'; const h = [...DP.ae.xh].find(([, v]) => v.n === n)?.[0]; if (h) w.it.hash = h; return w; };
   const sup = n => ({ g: 'subclass', slot: 'super', n }), xa = n => ({ g: 'armor', slot: 'head', n, it: { kind: 'armor', name: n, rarity: 'Exotic', perks: [], stats: {} } });
