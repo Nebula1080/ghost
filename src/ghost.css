@@ -1169,6 +1169,8 @@ a{color:var(--light)}
 .artsheet .artg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 .artsheet .artp{position:relative;display:flex;gap:10px;align-items:flex-start;min-height:64px;padding:10px 12px 10px 10px;background:var(--well);border:1px solid var(--line);font-size:13px;transition:border-color .25s,background-color .25s}
 .artsheet .artp:hover:not(:disabled){border-color:var(--light)}
+.artpw{display:flex;min-width:0}.artpw .artp{flex:1;min-width:0}.artpw .binfo{position:static;flex:none;width:36px;height:auto;border-left:0;background:var(--well)}.artpw .binfo:hover{border-color:var(--light)}.apfit{font-size:13px}.apfit>small{display:block}
+@media (max-width:760px){.artpw .binfo{width:48px}}
 .artsheet .artp b{font-size:13px;font-weight:600;color:var(--text);padding-right:52px}
 .artsheet .artp small{font-size:11.5px;color:var(--dim);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .artsheet .artp.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--well));box-shadow:inset 0 -2px 0 var(--accent)}

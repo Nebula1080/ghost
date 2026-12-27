@@ -26,6 +26,16 @@ async function flow(b, tag, opt) {
   if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `finish-${tag}.png`) });
   const wk = keys.find(k => k.startsWith('w:')); await pg.locator(`[data-fk="${wk}"]`).uncheck(); await pg.click('#fUse'); await pg.waitForTimeout(400);
   const s1 = await state(); check(s1.sub.super === s0.sub.super && s1.n === 2 && s1.sub.melee && s1.art.length > 0, tag + ': fills the subclass and artifact, keeps the Super');
+  // artifact picker: (i) opens a perk's full text and data, and closing it goes back to the same place; nothing is slotted
+  { await pg.$eval('#bArt', e => e.click()); await pg.waitForSelector('.artpw .binfo'); const q = await pg.evaluate(() => { const m = document.querySelector('#modalBox'), i = [...m.querySelectorAll('[data-api]')], r = i.map(e => e.getBoundingClientRect()); return { n: i.length, perks: m.querySelectorAll('button.artp').length, w: Math.min(...r.map(x => x.width)), h: Math.min(...r.map(x => x.height)), over: m.scrollWidth - m.clientWidth }; });
+    check(q.n === q.perks && q.n > 10 && q.w >= (tag === 'phone' ? 44 : 32) && q.h >= 44 && q.over <= 1, tag + ': every artifact perk has a big enough (i), no overflow ' + JSON.stringify(q));
+    const last = pg.locator('[data-api]').last(), name = (await last.getAttribute('aria-label')).replace(/^Show | details$/g, ''); await last.scrollIntoViewIfNeeded(); const at = () => pg.$eval('#modalBox', m => Math.round(m.scrollTop)), y = await at();
+    await last.focus(); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150); const d = await pg.$eval('#modalBox', m => m.innerText);
+    check(d.includes(name) && /bungie/i.test(d) && /in this build/i.test(d) && /Score \d/.test(d) && !await pg.$('.artpw'), tag + ': (i) shows the perk’s text and its data for this build'); if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `perkinfo-${tag}.png`) });
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(150); check(!!await pg.$('.artpw') && Math.abs(await at() - y) <= 2 && await pg.evaluate(n => document.activeElement.getAttribute('aria-label') === `Show ${n} details`, name), tag + ': Escape goes back to the picker, same place and focus');
+    if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `perks-${tag}.png`) });
+    await last.click(); await pg.click('#modalBox [data-close]'); check(!!await pg.$('.artpw') && JSON.stringify((await state()).art) === JSON.stringify(s1.art), tag + ': Back to perks works, slots unchanged');
+    await pg.click('.gfoot [data-close]'); check(!await pg.$('#modal.open'), tag + ': Done closes the picker'); }
   check(await pg.$$eval('#bNoteSec .btip li', x => x.length > 3), tag + ': Ghost writes tips in Notes'); check(await pg.$$eval('#bFight h4', x => !x.some(e => /team|tips/i.test(e.innerText))), tag + ': no team or tips in the boss box');
   check(await pg.evaluate(() => { const st = [...document.querySelectorAll('.bstat')], s = st[2], y = st[3].getBoundingClientRect().top; s.click(); const t = s.querySelector('.bstip').getBoundingClientRect(), n = st[3].getBoundingClientRect(); const okk = t.height > 40 && n.top >= t.bottom && n.top > y; s.click(); return okk; }), tag + ': stat details push the other stats down');
   check(!s1.w[wk.slice(2)], tag + ': an unticked weapon stays out');

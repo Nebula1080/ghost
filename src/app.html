@@ -792,7 +792,7 @@ const say = msg => { const s = $('#say'); s.textContent = ''; clearTimeout(say.h
 const KB = 'data-kb role="button" tabindex="0"';
 const kb = el => { if (!/^(BUTTON|A|INPUT)$/.test(el.tagName)) { el.dataset.kb = ''; el.setAttribute('role', 'button'); el.tabIndex = 0; } };
 // opened from the keyboard, a panel or sheet takes the focus and gives it back when it closes; the mouse is left alone
-let KEYNAV = false, MBACK = null;
+let KEYNAV = false, MBACK = null, MUP = null; // MUP: set by a sheet opened from another sheet; closing it goes back there
 document.addEventListener('pointerdown', () => { KEYNAV = false; }, true);
 document.addEventListener('keydown', e => {
   KEYNAV = true;
@@ -925,7 +925,7 @@ async function flushSaves() {
 async function switchProfile(id) {
   if (id === PROF.active) return;
   await flushSaves();
-  closeDrawer(); closeModal();
+  MUP = null; closeDrawer(); closeModal();
   PROF.active = id; await saveRegistry();
   await loadProfile();
   renderProfileButton(); setView('vault');
@@ -2337,9 +2337,9 @@ async function copyDimQuery(p) {
 }
 
 // ---------- modal / help ----------
-function modal(html) { $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box'); if (!$('#modal').classList.contains('open')) MBACK = document.activeElement;
+function modal(html) { MUP = null; $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box'); if (!$('#modal').classList.contains('open')) MBACK = document.activeElement;
   $('#modalBox').innerHTML = html; $('#modal').classList.add('open'); $('#modalBox').setAttribute('aria-label', $('#modalBox').querySelector('h2,h3')?.textContent || 'Details'); if (KEYNAV) $('#modalBox').focus({ preventScroll: true }); $('#modalBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
-function closeModal() { const was = $('#modal').classList.contains('open'); $('#modal').classList.remove('open'); if (was && KEYNAV && MBACK) (MBACK.isConnected ? MBACK : MBACK.id ? document.getElementById(MBACK.id) : null)?.focus(); MBACK = null; }
+function closeModal() { if (MUP) { const up = MUP; MUP = null; return up(); } const was = $('#modal').classList.contains('open'); $('#modal').classList.remove('open'); if (was && KEYNAV && MBACK) (MBACK.isConnected ? MBACK : MBACK.id ? document.getElementById(MBACK.id) : null)?.focus(); MBACK = null; }
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 // About & privacy (GHOST_PLAN A7): Bungie notice, credits, what is stored where, and "Delete my data"
 function openAbout() {
@@ -3805,7 +3805,7 @@ function pieceInfo(name, opt, id) {
   const fx = IX?.p?.[id] || [];
   const cond = c => c.any ? c.any.map(cond).join(' or ') : c.slot ? c.is.join(' or ') : c.piece || c.item || (c.subclass ? `${c.subclass} subclass` : c.superEl ? `${c.superEl} Super` : c.weapon ? `${c.weapon} ${c.ty ? c.ty.toLowerCase() : 'weapon'}` : IX?.t?.[c.has]?.l || c.has || '');
   const list = fx.length ? `<span class="src2">What it does in builds</span><ul class="pfx">${fx.map(e => `<li><b>${esc(VERB[e.do] || e.do)} ${esc(IX.t[e.t]?.l || e.t)}</b>${e.do === 'counts' ? ` as ${esc(IX.t[e.as]?.l || e.as)}` : ''}${e.amt ? ` <span class="bst">${esc(e.amt)}%</span>` : ''}${e.who === 'team' ? ' <small>you and allies</small>' : e.who === 'allies' ? ' <small>allies</small>' : ''}${e.on ? ` <small>${esc(e.on)}</small>` : ''}${(e.if || []).length ? ` <small class="warn">only with ${esc(e.if.map(cond).join(' + '))}</small>` : ''}</li>`).join('')}</ul>` : (IX?.pending?.includes(id) ? '<p class="snote">Not reviewed for interactions yet.</p>' : '');
-  modal(`<div class="pdet" style="margin:0">${infoHtml(name, { ...opt, extra: list })}</div><div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>`);
+  modal(`<div class="pdet" style="margin:0">${infoHtml(name, { ...opt, extra: (opt.lead || '') + list })}</div><div style="text-align:right;margin-top:8px"><button class="btn" data-close>${esc(opt.back || 'Close')}</button></div>`);
 }
 // ---------- Bungie actions: switch weapon perks, swap armor mods, equip (moving from the vault first) ----------
 // Approved by the user 2026-11-17 (GHOST_PLAN -> Security). Only for vaults loaded from Bungie while signed in. Every
@@ -4104,12 +4104,19 @@ function pickArtifact(b) {
       <div class="artboard">${artRowHtml(rows, 'ap')}<small>Like the in-game artifact: ◆ slots take Tier I perks, ◆◆ Tier I or II, ◆◆◆ any tier. Tap a perk to slot it; tap it again, or its slot, to take it out.</small></div>
       ${[1, 2, 3].map(t => `${sheetSec(`Tier ${'I'.repeat(t)}`, `${'◆'.repeat(t)} ${TIER_FIT[t]}`)}<div class="artg">${art.p.filter(p => p[2] === t).map(p => { const on = sel.has(p[0]); const ok = on || fits(t);
         const sc = fit.get(art.h).perks.find(x => x.p[0] === p[0]); const best = fit.get(art.h).picks.some(x => x.p[0] === p[0]);
-        return `<button class="artp t${t}${on ? ' on' : ''}${best ? ' best' : ''}" data-ap="${p[0]}" ${ok ? '' : 'disabled'} aria-pressed="${on}" title="${esc(ok ? p[3] : why(t))}">${plugIcon(p[1], 'sq', p[4])}<span><b>${esc(p[1])}${aeChip(p[1])}</b><small>${esc(ok ? (p[3] || '') : why(t))}</small>${fitLine(sc?.fit)}${sc?.score && sc.why.length ? `<small class="awhy">${esc(whyLine(sc.why))}</small>` : ''}</span>${on ? '<em>Slotted</em>' : ''}${sc?.score ? `<span class="pscore" title="${esc(whyTxt(sc.why))}">${sc.score}</span>` : ''}</button>`; }).join('')}</div>`).join('')}` : '<div class="empty"><b>No artifact chosen</b><span>Pick one above to see its perks.</span></div>'}
+        return `<div class="artpw"><button class="artp t${t}${on ? ' on' : ''}${best ? ' best' : ''}" data-ap="${p[0]}" ${ok ? '' : 'disabled'} aria-pressed="${on}" title="${esc(ok ? p[3] : why(t))}">${plugIcon(p[1], 'sq', p[4])}<span><b>${esc(p[1])}${aeChip(p[1])}</b><small>${esc(ok ? (p[3] || '') : why(t))}</small>${fitLine(sc?.fit)}${sc?.score && sc.why.length ? `<small class="awhy">${esc(whyLine(sc.why))}</small>` : ''}</span>${on ? '<em>Slotted</em>' : ''}${sc?.score ? `<span class="pscore" title="${esc(whyTxt(sc.why))}">${sc.score}</span>` : ''}</button><button class="binfo" data-api="${p[0]}" title="Details" aria-label="Show ${esc(p[1])} details">${ICO.info}</button></div>`; }).join('')}</div>`).join('')}` : '<div class="empty"><b>No artifact chosen</b><span>Pick one above to see its perks.</span></div>'}
       <div class="gfoot"><button class="btn" id="artClr">Clear</button><button class="btn primary" data-close>Done</button></div></div>`);
     $('#modalBox').classList.add('art-box'); $('#modalBox').scrollTop = top;
     $('#modalBox').querySelectorAll('[data-aa]').forEach(x => x.onclick = () => { b.artA = +x.dataset.aa; b.art = Core.artValid(b.art, Core.artOf(b, D)); saveBuilds(); draw(); });
     $('#modalBox').querySelectorAll('[data-ap]').forEach(x => x.onclick = () => {
       const h = +x.dataset.ap; b.art = Core.artValid(sel.has(h) ? [...sel].filter(y => y !== h) : [...sel, h], art); saveBuilds(); draw(); });
+    // (i): the perk's full text and data; closing it comes back here, same scroll and focus
+    $('#modalBox').querySelectorAll('[data-api]').forEach(x => x.onclick = () => {
+      const p = art.p.find(y => y[0] === +x.dataset.api); if (!p) return; const sc = fit.get(art.h).perks.find(y => y.p[0] === p[0]), at = $('#modalBox').scrollTop;
+      const by = new Map(); for (const w of sc?.why || []) { const k = (w.role === 'p' ? 'Provides ' : w.role === 'u' ? 'Uses ' : 'Turns on ') + w.l; if (!by.has(k)) by.set(k, new Set()); if (w.other) by.get(k).add(w.other); }
+      pieceInfo(p[1], { bd: p[3], icon: p[4], sq: true, kind: `${art.n} · tier ${p[2]}`, back: 'Back to perks',
+        lead: IX ? `<span class="src2">In this build</span><div class="apfit"><b>Score ${sc?.score || 0}</b>${fitLine(sc?.fit)}${by.size ? `<ul class="pfx">${[...by].map(([k, o]) => `<li><b>${esc(k)}</b>${o.size ? ` <small>${esc([...o].join(', '))}</small>` : ''}</li>`).join('')}</ul>` : ''}</div>` : '' }, 'art:' + Core.norm(p[1]));
+      $('#modalBox').scrollTop = 0; MUP = () => { draw(); $('#modalBox').scrollTop = at; if (KEYNAV) $(`#modalBox [data-api="${p[0]}"]`)?.focus({ preventScroll: true }); }; });
     $('#artClr').onclick = () => { b.artA = 0; b.art = []; saveBuilds(); draw(); };
     const bb = $('#artBest'); if (bb) bb.onclick = () => { b.art = Core.artValid(fit.get(art.h).picks.map(x => x.p[0]), art); saveBuilds(); draw(); };
     $('#modalBox').querySelector('[data-close]').onclick = () => { closeModal(); renderBuilds(); };
