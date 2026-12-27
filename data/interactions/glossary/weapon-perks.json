@@ -1,4 +1,7 @@
 { "terms": {
+  "evasion": { "l": "Evasion", "kind": "buff", "el": null, "aka": ["less accurate"],
+    "def": "Enemies miss you more often for a while. Amplified and Heat Rises do the same, and it doesn’t add up with Amplified.",
+    "q": "combatants become less accurate at targeting the user", "src": "wp:skulkingwolf" },
   "arcdamage": { "l": "Arc damage", "kind": "damage", "el": "arc", "aka": ["arc final blows", "arc kills"],
     "def": "Damage of the Arc type from any source (weapons or abilities). Some weapon perks charge or trigger when you deal or receive it.",
     "q": "Dealing Arc damage from any source aligns the battery's coils.", "src": "wp:arcalignment" },

@@ -1886,6 +1886,19 @@
   }
  },
  {
+  "id": "wp:skulkingwolf",
+  "n": "Skulking Wolf",
+  "kind": "originTrait",
+  "hashes": [
+   3989629871
+  ],
+  "src": {
+   "bungie": "While at low health, final blows with this weapon grant enhanced radar, remove you from opposing Guardians' radar, and make combatants less aggressive toward you.",
+   "clarity": "Weapon Kills while at or below 90 HP grant the following benefits for 10 seconds:\n• Enhanced Radar (6⁠🠚⁠12 sectors)\n• Removes you from passively pinging enemy radars\n• PvE Combatants become less accurate when targeting you\nFiring weapons will still ping enemy radars for 2 seconds. (Radar Blip indicates that it's only visible for 0.75 seconds; this is inaccurate)",
+   "compendium": "Upon scoring a Weapon Kill while HP ≤90%: \nGrants Enhanced Radar, combatants become less accurate at targeting the user, and prevents passively pinging enemy radar for 10 ↑11 seconds. \nShooting will ping enemy radar for 2 seconds. Blue Radar Blip inaccurately shows that it's only visible for 0.75 seconds.\nBuff remains active while stowed."
+  }
+ },
+ {
   "id": "wp:slice",
   "n": "Slice",
   "kind": "weaponTrait",

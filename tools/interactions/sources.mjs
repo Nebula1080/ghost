@@ -62,7 +62,9 @@ for (const w of Object.values(items)) {
 // ---------- weapon perks (traits, origins) whose text names a subclass keyword or an element ----------
 const KEY = new RegExp(Core.SYN.map(s => s.re.source).join('|') + '|\\b(solar|arc|void|stasis|strand|prismatic|light|darkness) (weapon|abilit|damage|debuff|buff|subclass)'
   // perks that pay off or feed abilities (grenade / melee / class ability / Super kills or energy)
-  + '|\\b(grenade|melee|class ability|super)s? (final blow|kill|energy|damage)|\\babilit(y|ies) (final blow|kill|energy)', 'i');
+  + '|\\b(grenade|melee|class ability|super)s? (final blow|kill|energy|damage)|\\babilit(y|ies) (final blow|kill|energy)'
+  // and perks that make enemies miss you
+  + '|less accurate at targeting', 'i');
 // pi keys are normalized; recover display names from the manifest
 const plugName = new Map();
 for (const it of Object.values(items)) { const n = it.displayProperties?.name; const c = it.plug?.plugCategoryIdentifier; if (n && (c === 'frames' || c === 'origins')) { const k = norm(n); if (!plugName.has(k) || /^Enhanced/.test(plugName.get(k))) plugName.set(k, n.replace(/^Enhanced\s+/, '')); } }

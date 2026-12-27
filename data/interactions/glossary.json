@@ -131,7 +131,7 @@
     "amplify",
     "amplifies"
    ],
-   "def": "An Arc buff earned through rapid Arc kills or aspects that boosts mobility, handling and slide, and gives some damage resistance.",
+   "def": "An Arc buff earned through rapid Arc kills or aspects that boosts mobility, handling and slide, gives some damage resistance, and makes enemies miss you more often.",
    "q": "Intrinsic Arc Subclass Buff Obtained by reaching 100% Counter Progress through Arc Kills within 6 seconds of each, or through Aspects.",
    "src": "compendium:arc"
   },
