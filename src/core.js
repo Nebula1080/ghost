@@ -1439,6 +1439,10 @@ const Core = (() => {
     // energy), so the piece that creates it also feeds whatever spends that energy; it inherits the creator's conditions
     for (const f of [...fx]) { const tm = ix?.t?.[f.e.t]; if (!PROVIDE.has(f.e.do) || !Array.isArray(tm?.pick)) continue;
       for (const p of tm.pick) if (ix.t[p]) fx.push({ i: f.i, e: { do: 'grants', t: p, on: `picking up a ${tm.l}`, q: tm.q, s: String(tm.src || '').startsWith('compendium') ? 'compendium' : 'bungie', ...(f.e.if ? { if: f.e.if } : {}), ...(f.e.perk ? { perk: f.e.perk } : {}) }, key: (f.key || 'x') + '>pick:' + p, pick: f.e.t, ...(f.implicit ? { implicit: 1 } : {}) }); }
+    // rounds: a buff that makes weapons of its element apply a debuff (Unraveling Rounds → Unravel), so what grants the rounds
+    // also provides the debuff, with a weapon of that element (a weapon that grants them to itself is that weapon)
+    for (const f of [...fx]) { const tm = ix?.t?.[f.e.t], to = tm?.then; if (!to || !ix.t[to] || !PROVIDE.has(f.e.do) || fx.some(g => g.i === f.i && g.e.t === to && PROVIDE.has(g.e.do))) continue;
+      const cs = f.e.if || []; fx.push({ i: f.i, e: { do: 'applies', t: to, on: tm.l, q: tm.q, s: 'compendium', if: pieces[f.i]?.g === 'weapon' || cs.some(c => c.weapon) ? cs : [...cs, { weapon: tm.el }], ...(f.e.perk ? { perk: f.e.perk } : {}), ...(f.e.who ? { who: f.e.who } : {}) }, key: (f.key || 'x') + '>then:' + to, then: f.e.t, from: pieces[f.i]?.n }); }
     const abilEl = Object.fromEntries(pieces.filter(p => p.g === 'subclass' && p.el && ABIL_TERM[p.slot]).map(p => [p.slot, p.el]));
     // a weapon's own perks (Physic, Golden Tricorn…) look at that weapon's element; anything else at every weapon in the build
     const wOk = (w, f) => { const own = pieces[f?.i]?.g === 'weapon' && pieces[f.i].it ? new Set([norm(pieces[f.i].it.element)]) : wEls;
@@ -1511,7 +1515,7 @@ const Core = (() => {
       if (!k) keys.push(k = { t: l.t, l: l.l, el: ix?.t?.[l.t]?.el || '', kind: ix?.t?.[l.t]?.kind || '', p: [], u: [], links: [] });
       if (!k.p.includes(l.from)) k.p.push(l.from); if (!k.u.includes(l.to)) k.u.push(l.to); k.links.push(l);
     }
-    const inactive = fx.filter(f => !f.ok && !f.implicit && f.e.do !== 'counts').map(f => ({ ...f, why: f.unmet.map(function say(c) { return c.any ? c.any.map(say).join(' or ') : c.catalyst ? `needs ${c.catalyst} applied` : c.subclass ? `needs a ${c.subclass[0].toUpperCase() + c.subclass.slice(1)} subclass` : c.piece ? `needs ${c.piece}` : c.item ? `needs ${c.item}` : c.slot ? `needs ${c.is.join(' or ')} (${slotName[c.slot] ? 'you have ' + slotName[c.slot] : 'no ' + SLOT_L[c.slot] + ' chosen'})` : c.superEl ? `needs a ${c.superEl[0].toUpperCase() + c.superEl.slice(1)} Super` : c.ty ? `needs a ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} ${c.ty.toLowerCase()}` : c.weapon ? (['super', 'grenade', 'melee'].includes(c.weapon) ? `needs a weapon matching your ${c.weapon}'s element` : pieces[f.i]?.g === 'weapon' ? `only when this weapon is ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} (it's ${pieces[f.i].it?.element || 'unknown'})` : `needs a ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} weapon`) : `needs ${tLabel(ix, c.has)}`; }) }));
+    const inactive = fx.filter(f => !f.ok && !f.implicit && !f.then && f.e.do !== 'counts').map(f => ({ ...f, why: f.unmet.map(function say(c) { return c.any ? c.any.map(say).join(' or ') : c.catalyst ? `needs ${c.catalyst} applied` : c.subclass ? `needs a ${c.subclass[0].toUpperCase() + c.subclass.slice(1)} subclass` : c.piece ? `needs ${c.piece}` : c.item ? `needs ${c.item}` : c.slot ? `needs ${c.is.join(' or ')} (${slotName[c.slot] ? 'you have ' + slotName[c.slot] : 'no ' + SLOT_L[c.slot] + ' chosen'})` : c.superEl ? `needs a ${c.superEl[0].toUpperCase() + c.superEl.slice(1)} Super` : c.ty ? `needs a ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} ${c.ty.toLowerCase()}` : c.weapon ? (['super', 'grenade', 'melee'].includes(c.weapon) ? `needs a weapon matching your ${c.weapon}'s element` : pieces[f.i]?.g === 'weapon' ? `only when this weapon is ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} (it's ${pieces[f.i].it?.element || 'unknown'})` : `needs a ${c.weapon[0].toUpperCase() + c.weapon.slice(1)} weapon`) : `needs ${tLabel(ix, c.has)}`; }) }));
     // damage resistance: active curated amounts per kind of incoming damage, stacked multiplicatively (each source
     // multiplies the damage you take by 1 - amount); the same `cat` counts once (highest). Situational sources (with a
     // trigger `on`) are totalled separately from always-on ones.
@@ -1759,7 +1763,10 @@ const Core = (() => {
       // what it builds on (a buff, debuff or object it uses or changes) that nothing here provides
       const nat = t => { const n = ix?.t?.[t]?.nat; return n === true || (!!n && n === subEl); };
       const g = own.find(f => f.ok && CONSUME.has(f.e.do) && ['buff', 'debuff', 'object'].includes(ix?.t?.[f.e.t]?.kind) && !nat(f.e.t) && !ph.always.includes(f.e.t)
-        && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { if (mine.g === 'artifact') v.off = true; v.base *= ph.idle; v.role = Math.min(0, v.role); v.note ||= `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
+        && (mine.g === 'artifact' || !mine.fxOk.some(e => e.t === f.e.t))); if (g) { if (mine.g === 'artifact') v.off = true; v.base *= ph.idle; v.role = Math.min(0, v.role);
+        // something here would provide it with the right weapon: say so
+        const near = ev.fx.find(f => f.then && !f.ok && f.i !== me && f.e.t === g.e.t && f.unmet?.length && f.unmet.every(c => c.weapon));
+        v.note ||= near ? `needs a ${near.unmet[0].weapon[0].toUpperCase() + near.unmet[0].weapon.slice(1)} weapon for ${tLabel(ix, near.then)} (${near.from})` : `nothing in this build provides ${tLabel(ix, g.e.t)}`; }
     }
   }
   // ---------- what a build is built around (Finish this build) ----------

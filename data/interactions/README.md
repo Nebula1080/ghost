@@ -76,6 +76,7 @@ outrank a piece that does the job.
   (grenadeenergy, meleeenergy, classenergy, superenergy), `resource` (armorcharge…), `ability` (grenade, melee,
   classability, super, movement, rift, barricade, dodge, finisher, and named families like `healinggrenade`),
   `damage` (solarweapon, arcdamage… only when a piece really keys off them), `state` (e.g. `transcendence`, `airborne`).
+- `then` (optional, on a buff with `el`): the debuff the buff makes weapons of that element apply (Unraveling Rounds → `unravel`). Don't add it to the pieces too.
 - `isa` (optional): more general terms this one also counts as, e.g. `overshield` (Void Overshield) has
   `"isa": ["overshieldgeneric"]`, so payoffs that accept any overshield link to Void ones too.
 - `also` (optional): more Interactions-panel sections the term belongs to, e.g. Orb of Power is a Creation and a

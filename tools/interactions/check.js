@@ -50,6 +50,8 @@ function check(only) {
     if (t.nat != null && t.nat !== true && !['solar', 'arc', 'void', 'stasis', 'strand', 'prism'].includes(t.nat)) err(w, 'nat must be true or a subclass element');
     // pick: what picking the pickup up gives (Firesprite → grenade energy); terms that must exist, and an object
     for (const g of t.pick || []) { if (!L.terms[g]) err(w, 'pick names unknown term ' + g); if (t.kind !== 'object') err(w, 'pick only on object terms'); }
+    // then: the debuff a weapon buff makes weapons of its element apply (Unraveling Rounds → Unravel)
+    if (t.then && (L.terms[t.then]?.kind !== 'debuff' || t.kind !== 'buff' || !t.el)) err(w, 'then must name a debuff, on a buff with an element');
     for (const g of t.isa || []) if (!L.terms[g] && !String(g).match(/^[a-z0-9]+$/)) err(w, 'isa names unknown term ' + g);
     if (t.dr) { const d = t.dr; const tab = String(d.src || '').startsWith('compendium:') ? L.gsrc[d.src.slice(11)] : null;
       if (!(typeof d.amt === 'number' && d.amt > 0 && d.amt < 100)) err(w, 'dr.amt must be a percent');

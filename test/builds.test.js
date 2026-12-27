@@ -842,6 +842,15 @@ t('artifact perks: a synergy counts only when every part of it is in the build, 
   const b0 = C.normBuild({ cls: 'titan', el: 'arc', role: '' }, FD), a = C.fillBuild(b0, FV, FD, PHX).b, only = { ...FD, artp: FD.artp.filter(z => String(z.h) !== String(a.artA)) }, b = C.fillBuild(b0, FV, only, PHX).b;
   assert.ok(a.art.length && a.artA !== b.artA); assert.deepStrictEqual(Object.values(a.w).map(q => q.id), Object.values(b.w).map(q => q.id), 'a different artifact never changes the weapons');
 });
+t('rounds: Unraveling Rounds also provide Unravel with a Strand weapon, Volatile Rounds Volatile with a Void one', () => {
+  const w = el => ({ g: 'weapon', slot: 'kinetic', n: 'W', label: '', parts: [], it: { kind: 'weapon', name: 'W', type: 'Auto Rifle', element: el, ammo: 'primary', rarity: 'Legendary', perks: [] } });
+  const S = D.sub.warlock.prism.s, b = C.normBuild({ cls: 'warlock', el: 'prism', sub: { super: S.super[0].h, melee: S.melee[0].h, grenade: S.grenade[0].h, classAbility: S.classAbility[0].h, aspects: S.aspects.slice(0, 2).map(a => a.h), fragments: [S.fragments.find(a => a.n === 'Facet of Bravery').h] } }, FD), P = C.buildPieces(b, FD, new Map(), true);
+  const fit = (n, el) => C.fitScore({ g: 'artifact', slot: 'artifact', n }, [...P, w(el)], PHX, FD, '', 0, ''), ev = el => C.ixEval([...P, w(el)], PHX, FD, 'prism').fx.filter(f => f.ok && f.then).map(f => f.e.t);
+  assert.ok(ev('Strand').includes('unravel') && !ev('Strand').includes('volatile') && ev('Void').includes('volatile') && !ev('Void').includes('unravel'));
+  const ok = fit('Horde Shuttle', 'Strand'); assert.ok(ok.score > 5 && !ok.fit.note && ok.why.some(x => x.k === 'unravel' && x.other === 'Facet of Bravery'));
+  const no = fit('Horde Shuttle', 'Solar'); assert.strictEqual(no.score, 0); assert.strictEqual(no.fit.note, 'needs a Strand weapon for Unraveling Rounds (Facet of Bravery)');
+  assert.ok(!C.ixEval([...P, w('Solar')], PHX, FD, 'prism').inactive.some(f => f.then), 'the missing weapon is listed once');
+});
 t('finish this build: a melee build gets what it lacks: a boss weapon, an exotic weapon, and an artifact for melee', () => {
   const S = D.sub.warlock.prism.s, h = (k, n) => S[k].find(a => a.n === n).h, xh = n => [...DP.ae.xh].find(([, v]) => v.n === n)[0];
   const b = C.normBuild({ cls: 'warlock', el: 'prism', role: '', size: '1', sub: { super: h('super', 'Song of Flame'), melee: h('melee', 'Penumbral Blast'), grenade: h('grenade', 'Vortex Grenade'), classAbility: h('classAbility', 'Healing Rift'),
