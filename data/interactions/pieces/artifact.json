@@ -369,20 +369,7 @@
    {
     "do": "uses",
     "t": "melee",
-    "if": [
-     {
-      "slot": "melee",
-      "is": [
-       "Ball Lightning",
-       "Ballistic Slam",
-       "Chain Lightning",
-       "Combination Blow",
-       "Disorienting Blow",
-       "Seismic Strike",
-       "Thunderclap"
-      ]
-     }
-    ],
+    "if": [{ "any": [{ "slot": "melee", "is": ["Ball Lightning", "Ballistic Slam", "Chain Lightning", "Combination Blow", "Disorienting Blow", "Seismic Strike", "Thunderclap"] }, { "piece": "Lightning Surge" }] }],
     "q": "Arc-powered melee hits jolt combatants and deal further damage for a short duration.",
     "s": "bungie",
     "pay": "Arc melee hits jolt and add Arc damage over time"
@@ -390,27 +377,14 @@
    {
     "do": "applies",
     "t": "jolt",
-    "if": [
-     {
-      "slot": "melee",
-      "is": [
-       "Ball Lightning",
-       "Ballistic Slam",
-       "Chain Lightning",
-       "Combination Blow",
-       "Disorienting Blow",
-       "Seismic Strike",
-       "Thunderclap"
-      ]
-     }
-    ],
+    "if": [{ "any": [{ "slot": "melee", "is": ["Ball Lightning", "Ballistic Slam", "Chain Lightning", "Combination Blow", "Disorienting Blow", "Seismic Strike", "Thunderclap"] }, { "piece": "Lightning Surge" }] }],
     "on": "Arc melee hits",
     "dmg": [
      "melee"
     ],
     "q": "Arc-powered melee hits jolt combatants and deal further damage for a short duration.",
     "s": "bungie",
-    "note": "Compendium says any Arc melee damage triggers it"
+    "note": "Compendium says any Arc melee damage triggers it. Lightning Surge turns any charged melee into Arc lightning; not confirmed by a direct test"
    }
   ]
  },

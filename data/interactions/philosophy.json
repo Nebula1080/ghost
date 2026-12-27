@@ -17,7 +17,7 @@
   },
   "tier": {"S":10,"A":8,"B":6,"C":3,"D":1,"E":0,"F":0},
   "linkCap": 4,
-  "artWeigh": {"base":1,"role":0.5,"link":1,"cap":6,"weapon":4,"loose":2,"focus":2.5},
+  "artWeigh": {"base":1,"role":0.5,"link":1,"cap":6,"weapon":4,"loose":2,"focus":1.5},
   "idle": 0.25,
   "settled": 4,
   "always": ["orbofpower","ammobrick"],
@@ -71,7 +71,7 @@
       {"all":["outbreakperfected"],"mv":1,"dps":2200,"c":[1.5,1.5,1.5],"f":[1.5,1.5,1.5],"crit":1},
       {"all":["peacekeepers",{"ty":["Submachine Gun"]}],"mv":1,"dps":2000,"c":[2,2,2],"f":[1,1,1],"crit":0},
       {"all":["truth"],"open":1,"mv":0.8,"effort":2,"dps":9500,"c":[2,2,0],"f":[3,3,1],"crit":0,"n":"Truth needs Truthseeker ready before damage, and Reaper’s Tithe lasts only 15 seconds, so it fades in long fights. It runs out of ammo in about 20 seconds."},
-      {"all":["leviathansbreath"],"mv":0.9,"effort":1,"dps":12293,"c":[2,2,0],"f":[3,3,1],"crit":1,"n":"Leviathan’s Breath runs out of ammo in about 20 seconds."},
+      {"all":["leviathansbreath"],"mv":0.9,"effort":1,"dps":12293,"lacks":{"p":"shadowshotmoebiusquiver","x":0.4,"n":"Leviathan’s Breath does less than half its damage without Moebius Quiver, which only Hunters have."},"c":[2,2,0],"f":[3,3,1],"crit":1,"n":"Leviathan’s Breath runs out of ammo in about 20 seconds."},
       {"all":["hierarchyofneeds"],"mv":0.8,"size":{"1":0.6,"3":0.8},"effort":1,"dps":12294,"lacks":{"p":"shadowshotmoebiusquiver","x":0.4,"n":"Hierarchy of Needs does less than half its damage without Moebius Quiver, which only Hunters have."},"c":[1,3,3],"f":[1,3,3],"crit":1,"n":"Hierarchy of Needs starts slowly and is best shot through its rings."},
       {"all":["turncoat",{"ty":["Rocket Launcher"]}],"mv":0.6,"dps":10000,"effort":2,"c":[2,2,0],"f":[3,3,1],"crit":0,"n":"Turncoat and a rocket launcher are spent in under 20 seconds."},
       {"all":["turncoat"],"mv":0.8,"c":[1,1,0],"f":[1,1,0],"crit":0},
@@ -238,6 +238,10 @@
   "artFit": {"_comment":"Artifact perks: extra fit points by team size (size), purpose (role), with a piece (with + add), with an Overload weapon (brk + add), or only useful with a piece (only + n).","solooperative":{"size":{"1":4}}, "volatilemarksman": {"less": {"el": ["void"], "ty": ["Auto Rifle","Submachine Gun","Machine Gun","Pulse Rifle","Scout Rifle","Hand Cannon","Sidearm","Trace Rifle"], "by": 1}}, "shouldertoshoulder": {"size": {"1": -8}}, "elementalbenevolence": {"size": {"1": -8}}, "prismatictransfer": {"size": {"1": -10}}, "squadgoals": {"size": {"1": -6}}, "heartoftheflame": {"size": {"1": -4}},"particlereconstruction":{"size":{"1":3,"3":1}},"thunderousretort":{"with":["thundercrash"],"add":3},"cauterizeddarkness":{"role":{"clear":3,"":1}},"suppressingglaive":{"role":{"mech":2,"surv":2}},"elementalsupercharger":{"brk":"overload","add":2},"creepingchill": {"off":{"*":"doesn’t work in the game right now"}},
     "torch": {"off":{"boss":"does nothing against bosses"}},
     "kineticrupture":{"only":["izanagisburden"],"n":"lowers damage for most weapons; only Izanagi’s Burden gains"}},
+  "ratedWith": {
+    "leviathansbreath": {"p":"shadowshotmoebiusquiver","t":"C","marks":{"dps":"!"},"n":"rated for Hunters with Moebius Quiver; much weaker without it"},
+    "hierarchyofneeds": {"p":"shadowshotmoebiusquiver","t":"C","marks":{"dps":"!"},"n":"rated for Hunters with Moebius Quiver; much weaker without it"}
+  },
   "pieceNeeds": {
     "aninsurmountableskullfort": {"sub":["Ballistic Slam","Seismic Strike","Thunderclap"],"n":"an Arc melee","keep":0.6},
     "celestialnighthawk": {"sub":["Golden Gun"]},
