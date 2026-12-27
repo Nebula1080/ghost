@@ -843,7 +843,8 @@
     "q": "Having an active elemental buff grants an additional 40% Base Class Ability Regeneration Rate.",
     "s": "clarity",
     "pay": "faster class ability regeneration (+40%; +60% with 2+ buffs)"
-   }
+   },
+   {"do": "uses", "t": "cure", "q": "Having an active elemental buff grants an additional 40% Base Class Ability Regeneration Rate.", "s": "clarity", "pay": "faster class ability regeneration (+40%; +60% with 2+ buffs)"}
   ]
  },
  {
@@ -1183,7 +1184,8 @@
     "s": "clarity",
     "pay": "kills with an Arc, Solar or Void buff active grant extra Darkness Transcendence energy",
     "pq": "Ability Kills with an active Arc, Solar, or Void Elemental buff grant an additional 1% [?%] Darkness Transcendence Energy."
-   }
+   },
+   {"do": "uses", "t": "cure", "q": "Ability Kills with an active Arc, Solar, or Void Elemental buff grant an additional 1% [?%] Darkness Transcendence Energy.", "s": "clarity", "pay": "ability kills grant extra Darkness Transcendence energy"}
   ]
  },
  {
@@ -1350,7 +1352,8 @@
     ],
     "q": "20% [5%] Damage Resist for 20 seconds",
     "s": "compendium"
-   }
+   },
+   {"do": "grants", "t": "weapondamage", "on": "while Transcendent", "q": "Grants 5% Increased Weapon Damage", "s": "compendium"}
   ]
  }
 ]
