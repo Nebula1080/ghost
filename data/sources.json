@@ -540,8 +540,8 @@
       ],
       "refresh": "node tools/build-premade.mjs <folder with the shared loadouts>.",
       "snap": {
-        "builds": 74,
-        "fetched": "2026-12-23"
+        "builds": 76,
+        "fetched": "2026-12-27"
       }
     }
   }
