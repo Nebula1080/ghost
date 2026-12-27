@@ -114,6 +114,9 @@ function check(only) {
     for (const t of F.team || []) { req('philosophy fight team', t.p); if (!t.n) err('philosophy fight team ' + t.p, 'needs a note'); }
     for (const [k, v] of Object.entries(ph.artFit || {})) if (v.off) { if (!L.src['art:' + k]) err('philosophy artFit ' + k, 'unknown artifact perk'); for (const [r, x] of Object.entries(v.off)) if (!(r === '*' || ph.purposes.some(q => q.id === r)) || !x) err('philosophy artFit ' + k, 'off needs a purpose or * with a reason'); }
     for (const c of ph.clash || []) { req('philosophy clash', c.a); req('philosophy clash', c.b); if (!c.n) err('philosophy clash ' + c.a, 'needs a note'); }
+    { const w = ph.artWeigh || {}; for (const k of ['base', 'role', 'link', 'cap', 'weapon', 'loose', 'focus']) if (!(w[k] >= 0)) err('philosophy artWeigh', `${k} needs a number of 0 or more`); }
+    for (const [k, v] of Object.entries(ph.artFit || {})) if (v.less && !(v.less.by > 0 && L.src['art:' + k])) err('philosophy artFit ' + k, 'less needs by, and a known artifact perk');
+    for (const [k, q] of Object.entries(ph.pieceNeeds)) if (q.keep != null && !(q.keep > 0 && q.keep < 1)) err('philosophy pieceNeeds ' + k, 'keep is a share between 0 and 1');
     for (const [k, q] of Object.entries(ph.pieceNeeds)) { const w = 'philosophy pieceNeeds ' + k; if (!L.src['xa:' + k] && !L.src['xw:' + k]) err(w, 'unknown exotic');
       if (!q.sub?.length === !q.wty?.length) err(w, 'needs sub or wty'); for (const x of q.sub || []) if (![...abil].some(a => a.includes(flat(x).replace(/[^a-z0-9]/gi, '').toLowerCase()))) err(w, 'no subclass piece named ' + x); }
     for (const p of ids) if (!ph.useArmor[p]?.length || !ph.useArmor[p].every(m => ['dps', 'off', 'def', 'uti'].includes(m))) err('philosophy useArmor ' + p, 'needs the exotic armor marks it reads');
