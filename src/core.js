@@ -1586,8 +1586,8 @@ const Core = (() => {
       return r;
     }
     if (pc.g === 'weapon' && pc.it) {
-      const it = pc.it, h = String(it.hash || ''); const x = ae?.xh?.get(h), w = ae?.wh?.get(h);
-      if (x) { r.tier = x.t; r.base = pts(x.t); if (role) r.role = (ph.marks[x[ph.use[role]]] ?? 0) * (role === 'surv' ? 0.5 : 1); if (role === 'surv' && x.tags.includes('survivability')) r.role += 3; return r; }
+      const it = pc.it, h = String(it.hash || ''); const x = exoRow(it, rest, ix, ae), w = ae?.wh?.get(h);
+      if (x) { r.tier = x.t; r.note = x.lacks || ''; r.base = pts(x.t); if (role) r.role = (ph.marks[x[ph.use[role]]] ?? 0) * (role === 'surv' ? 0.5 : 1); if (role === 'surv' && x.tags.includes('survivability')) r.role += 3; return r; }
       // a legendary's tier ranks it inside its own weapon type; its frame's tier says how good that type is
       const arch = ae ? aegisArch(ae, it.type, it.frame, it.ammo).map(a => a.t).filter(Boolean) : [];
       r.tier = w?.t || ''; const b = avg([...(w?.t ? [pts(w.t)] : []), ...(arch.length ? [pts(arch[0])] : [])]); r.base = b ?? 0;
@@ -1646,7 +1646,7 @@ const Core = (() => {
         // an exotic that takes this piece's job away (Hoarfrost-Z and your barricade)
         const thief = j.block && pieces.find((p, n) => n !== i && p.g === 'armor' && !idle[n] && j.block[K[n]]?.includes(k)); if (thief) { lost.push(`${thief.n} changes ${pc.n}, so it doesn’t count as a ${j.l.toLowerCase()}.`); return; }
         if (pc.g === 'weapon' && pc.it) {
-          const x = ae?.xh?.get(String(pc.it.hash || ''));
+          const x = exoRow(pc.it, pieces, ix, ae);
           const fit = (j.wep || []).some(y => wepFits(pc.it, y)), m = j.mark && x?.[j.mark];
           // a heavy exotic isn't boss damage just for its type: its own boss rating has to be good (j.rated)
           if (m === '✔' || (fit && !(j.rated && m && m !== '▲'))) w = 2; else if (m === '▲') w = 1;
@@ -1785,6 +1785,9 @@ const Core = (() => {
   // does this piece run on the focus, or pay off what it sets up?
   const focusUse = (focus, fx) => !!focus && fx.some(f => f.ok && !f.implicit && CONSUME.has(f.e.do) && (FOCUS[focus.id].t.includes(f.e.t) || focus.out.has(f.e.t)));
   // how much a piece does for the focus: running on it or feeding it counts most, then paying off what it sets up
+  // an exotic weapon's Aegis row as it applies to this build: one rated together with a piece this build doesn't have
+  // (ph.ratedWith: Leviathan's Breath with the Hunter Super Moebius Quiver) gets its tier and marks without that piece
+  const exoRow = (it, pieces, ix, ae) => { const x = ae?.xh?.get(String(it?.hash || '')), q = x && ix?.ph?.ratedWith?.[norm(it.name)]; return q && !pieces.some(p => isPiece(p, q.p)) ? { ...x, t: q.t, ...q.marks, lacks: q.n } : x; };
   function focusFit(focus, fx) {
     if (!focus) return 0; const T = FOCUS[focus.id].t, ok = fx.filter(f => f.ok && !f.implicit); const has = (set, q) => ok.some(f => set.has(f.e.do) && q(f.e.t));
     return Math.min(FOCUS_CAP, (has(CONSUME, t => T.includes(t)) ? 5 : 0) + (has(PROVIDE, t => T.includes(t)) ? has(PROVIDE, t => ANY_ENERGY.has(t) && !T.includes(t)) ? 1 : 3 : 0) + Math.min(2, new Set(ok.filter(f => CONSUME.has(f.e.do) && focus.out.has(f.e.t)).map(f => f.e.t)).size));
@@ -1814,13 +1817,14 @@ const Core = (() => {
     const v = pieceWorth(mine, rest, ix, defs, role, copies, size);
     if (mine.g === 'mod' && modRule(mine.n, ix)?.orbheal) { const oh = orbHealer(all, ev, me); if (oh) { v.base *= 0.4; v.note ||= `${oh.n} already heals you on Orb pickups`; } }
     idleRule(v, mine, me, own, ev, rest.length, ix, subEl);
-    if (v.off) v.base = v.role = links = 0; else if (ix?.focus) links += focusFit(ix.focus, own) * (art ? art.focus : 1);
+    // the playstyle adds to an artifact perk in proportion to how strong the perk is, so a weak one never wins by naming it
+    let play = 0; if (v.off) v.base = v.role = links = 0; else if (ix?.focus) play = focusFit(ix.focus, own) * (art ? art.focus * v.base / ph.tier.A : 1);
     const r1 = x => Math.round(x * 10) / 10; const seen = new Set();
     // an artifact perk is judged by this build more than by its tier: links count for more, a weapon it names is a link too,
     // and a perk nothing here has to do with loses points (ph.artWeigh)
     if (art && !v.off) { const w = !!ph.needs['art:' + norm(mine.n)] && !ph.needs['art:' + norm(mine.n)].solo || own.some(f => f.ok && (f.e.if || []).some(c => c.weapon || c.any?.some(y => y.weapon)));
-      v.base *= art.base; v.role *= art.role; links = links * art.link + (w ? art.weapon : 0); if (links < 1) v.base = Math.max(0, v.base - art.loose); }
-    return { score: Math.max(0, Math.round(v.base + v.role + links)), fit: { tier: v.tier, base: r1(v.base), role: r1(v.role), links: r1(links), note: v.note },
+      v.base *= art.base; v.role *= art.role; links = links * art.link + (w ? art.weapon : 0); if (links + play < 1) v.base = Math.max(0, v.base - art.loose); }
+    return { score: Math.max(0, Math.round(v.base + v.role + links + play)), fit: { tier: v.tier, base: r1(v.base), role: r1(v.role), links: r1(links), play: r1(play), note: v.note },
       why: why.filter(x => { const id = x.k + x.role + (x.other || ''); if (seen.has(id)) return false; seen.add(id); return true; }) };
   }
   // the mods that end up in an armor slot: the planned one, else the one on the armor now
@@ -2692,7 +2696,7 @@ const Core = (() => {
   // a build holds one exotic weapon, and going without one is a gap: an exotic earns FILL.exo points, by how well it does this
   // purpose's job (its Aegis mark for add clear or bosses; General takes the better of the two), not by its overall tier
   const EXO_MARK = { '✔': 1, '▲': 0.75, '!': 0.4, '✖': 0.1 };
-  const exoFills = (p, ix, defs, role) => { if (p.g !== 'weapon' || !isExo(p.it)) return 0; const x = defs?.ae?.xh?.get(String(p.it.hash || '')), use = ix.ph.use?.[role];
+  const exoFills = (p, P, ix, defs, role) => { if (p.g !== 'weapon' || !isExo(p.it)) return 0; const x = exoRow(p.it, P, ix, defs?.ae), use = ix.ph.use?.[role];
     return FILL.exo * (x ? Math.max(...(use ? [use] : ['roam', 'dps']).map(k => EXO_MARK[x[k]] ?? 0.1)) : 0.3); };
   // `fits` on an exotic (ph.exotics.pieces) names the Supers that make up for it at a purpose, e.g. Winter's Guile with Song
   // of Flame for Boss damage; while the Super is still open it isn't held against the exotic. sup = normalized Super name.
@@ -2712,7 +2716,7 @@ const Core = (() => {
     });
     // exotics Ghost itself warns about (fades in hard content, only worn for a moment) need a real reason to be picked
     const sup = norm(P.find(p => p.slot === 'super')?.n || '');
-    for (const p of P) if (p.it && isExo(p.it)) v += exoFills(p, ix, defs, role) - exoticCost(p.n, ix, role, sup);
+    for (const p of P) if (p.it && isExo(p.it)) v += exoFills(p, P, ix, defs, role) - exoticCost(p.n, ix, role, sup);
     // pieces that serve what the build is built around (ix.focus, from what the user chose)
     if (ix.focus) P.forEach((p, i) => { if (p.g !== 'mod') v += focusFit(ix.focus, byI.get(i) || []); });
     for (const p of P) if (p.it) v -= tagCost(p.it);

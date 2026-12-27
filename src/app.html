@@ -3963,7 +3963,7 @@ function bindModAct(it, root, after) {
 const purposeOf = r => (IX?.ph?.purposes || []).find(p => p.id === r) || null;
 function fitLine(f) {
   if (!f) return ''; const role = purposeOf(curBuild()?.role); const n = v => (v > 0 ? '+' : '−') + Math.abs(v);
-  const t = [f.base ? `Strength ${f.base}` : '', f.role && role ? `${role.l} ${n(f.role)}` : '', f.links ? `Links ${n(f.links)}` : ''].filter(Boolean).join(' · ');
+  const t = [f.base ? `Strength ${f.base}` : '', f.role && role ? `${role.l} ${n(f.role)}` : '', f.links ? `Links ${n(f.links)}` : '', f.play ? `Playstyle ${n(f.play)}` : ''].filter(Boolean).join(' · ');
   return t || f.note ? `<small class="fitl">${esc(t)}${f.note ? `${t ? ' · ' : ''}<span class="warn">${esc(f.note)}</span>` : ''}</small>` : '';
 }
 // picker sheet: a searchable list of choices, best fit first
@@ -4077,7 +4077,9 @@ function pickArtifact(b) {
   // fit with this build (curated interactions, like the other pickers): every perk scored against the build without
   // its artifact perks, each artifact by its best set of perks that fits the 7 slots; best fit first
   const pieces = Core.buildPieces(b, D, S.byId);
-  const fit = new Map((D.artp || []).map(a => [a.h, IX ? Core.artBest(a, pieces, IX, D, b.role, b.size || '') : { score: 0, picks: [], perks: [] }]));
+  // the same playstyle Finish this build reads, so both give the same scores
+  const ixf = IX && { ...IX, focus: Core.buildFocus(pieces.filter(p => p.g !== 'artifact'), IX, D, b.el) };
+  const fit = new Map((D.artp || []).map(a => [a.h, IX ? Core.artBest(a, pieces, ixf, D, b.role, b.size || '') : { score: 0, picks: [], perks: [] }]));
   const arts = (D.artp || []).slice().sort((x, y) => fit.get(y.h).score - fit.get(x.h).score);
   const topH = arts[0] && fit.get(arts[0].h).score > 0 ? arts[0].h : null;
   // one short line per perk: what it uses / provides and from which piece ("uses Scorch · Daybreak, Celestial Fire")
