@@ -185,14 +185,14 @@ const Core = (() => {
     for (const it of resp.profileInventory?.data?.items || []) raw.push([it, 'Vault', false, '']);
     for (const [cid, inv] of Object.entries(resp.characterInventories?.data || {})) for (const it of inv?.items || []) raw.push([it, clsOf(cid), false, cid]);
     for (const [cid, inv] of Object.entries(resp.characterEquipment?.data || {})) for (const it of inv?.items || []) raw.push([it, clsOf(cid), true, cid]);
-    const weapons = [], armor = [], subs = [];
+    const weapons = [], armor = [], subs = [], arts = [];
     for (const [r, owner, equipped, cid0] of raw) {
       const id = String(r?.itemInstanceId ?? ''); if (!ID_RE.test(id)) continue;
       const hash = String(r.itemHash ?? '').replace(/\D/g, '');
-      // subclasses on a character: their inserted plugs per socket, so Ghost can equip a build's subclass setup
-      if (ad.c?.[hash]) {
+      // subclasses and artifacts on a character: their inserted plugs per socket, so Ghost can equip a build's setup
+      if (ad.c?.[hash] || ad.a?.[hash]) {
         const sk = so[id]?.sockets;
-        if (ID_RE.test(String(cid0)) && Array.isArray(sk)) subs.push({ id, hash: +hash, cid: String(cid0), eq: !!equipped, plugs: sk.map(x => /^\d{1,10}$/.test(String(x?.plugHash ?? '')) ? +x.plugHash : 0) });
+        if (ID_RE.test(String(cid0)) && Array.isArray(sk)) (ad.c?.[hash] ? subs : arts).push({ id, hash: +hash, cid: String(cid0), eq: !!equipped, plugs: sk.map(x => /^\d{1,10}$/.test(String(x?.plugHash ?? '')) ? +x.plugHash : 0) });
         continue;
       }
       const def = ad.i[hash]; if (!def) continue;
@@ -251,7 +251,7 @@ const Core = (() => {
     }
     // the account's characters (id + class), for equip / transfer actions
     const charList = Object.entries(chars0()).map(([id, c]) => ({ id, cls: API_CLASS[c?.classType] || '' })).filter(c => ID_RE.test(c.id) && c.cls);
-    return { weapons, armor, chars: charList, subs };
+    return { weapons, armor, chars: charList, subs, arts };
   }
 
   // ---------- reference data (data/defs.json, built by tools/build-defs.mjs) ----------
@@ -2426,6 +2426,48 @@ const Core = (() => {
     }
     return [...removes, ...aspects, ...abil, ...frags];
   }
+  // builds saved by several open windows: base = what this window last read or wrote (Map id -> JSON), mine = its list,
+  // theirs = what is stored now. A build only one side changed takes that change, both sides: the newest; a build deleted
+  // on one side goes unless the other side changed it.
+  function mergeBuilds(base, mine, theirs) {
+    const js = JSON.stringify, their = new Map(theirs.map(b => [b.id, b])), own = new Set(mine.map(b => b.id)), out = [];
+    for (const m of mine) {
+      const t = their.get(m.id), was = base.get(m.id), changed = js(m) !== was;
+      if (!t) { if (was == null || changed) out.push(m); continue; }
+      out.push(js(t) !== was && js(t) !== js(m) && (!changed || (t.updated || 0) > (m.updated || 0)) ? t : m);
+    }
+    for (const t of theirs) if (!own.has(t.id) && js(t) !== base.get(t.id)) out.push(t);
+    return out;
+  }
+  // the artifact socket changes that turn a character's artifact (inst.plugs, init = each socket's empty plug) into the
+  // build's perks: [{ si, h, was, n }]. Perks already in a socket that takes them stay; a socket the build has no perk
+  // for keeps what it holds. Bungie refuses the same perk twice, so a perk that moves leaves its old socket first.
+  function artifactPlan(b, defs, inst, init) {
+    const art = artOf(b, defs); if (!art || !inst || !Array.isArray(inst.plugs)) return null;
+    const cur = inst.plugs.slice(), socks = art.s || [], nameOf = h => art.p.find(p => p[0] === h)?.[1] || '';
+    const want = artValid(b.art, art).map(h => art.p.find(p => p[0] === h));
+    // the placement that leaves the most sockets as they are (7 sockets at most)
+    let best = null; const at = new Map();
+    const go = (k, kept) => {
+      if (best && kept + want.length - k <= best.kept) return;
+      if (k === want.length) { best = { kept, at: new Map(at) }; return; }
+      const p = want[k];
+      for (const [si, tier] of [...socks].sort((x, y) => (cur[y[0]] === p[0]) - (cur[x[0]] === p[0]) || x[1] - y[1])) {
+        if (tier < p[2] || at.has(si)) continue;
+        at.set(si, p[0]); go(k + 1, kept + (cur[si] === p[0] ? 1 : 0)); at.delete(si);
+      }
+    };
+    go(0, 0); if (!best) return [];
+    const todo = [...best.at].filter(([si, h]) => cur[si] !== h).sort((x, y) => x[0] - y[0]), out = [];
+    const put = (si, h) => { out.push({ si, h, was: nameOf(cur[si]), n: nameOf(h) }); cur[si] = h; };
+    while (todo.length) {
+      const i = todo.findIndex(([, h]) => !cur.includes(h));
+      if (i >= 0) { put(...todo[i]); todo.splice(i, 1); continue; }
+      const from = cur.indexOf(todo[0][1]); if (!init?.[from]) return null;
+      put(from, init[from]);
+    }
+    return out;
+  }
   // armor mod sockets of one armor piece (Bungie, defs.sock): [[socketIndex, code]], code g general, s slot-specific,
   // t tuning, a artifice, x:<name> raid / seasonal. Without a known piece: 1 general + 3 slot sockets (Armor 3.0).
   const MOD_DEFAULT = [[-1, 'g'], [-1, 's'], [-1, 's'], [-1, 's']];
@@ -2508,6 +2550,8 @@ const Core = (() => {
     return best ? { score: bestS, pick: best } : null;
   }
   // one vault piece as the optimizer sees it (null when it can't take part)
+  // an exotic class item is its two Spirits: copies with other Spirits are other items ('' for everything else)
+  const spiritsOf = it => isExoticArmor(it) ? (it.perks || []).filter(p => p.s && /^spirit of /i.test(p.n)).map(p => p.n).sort().join(' + ') : '';
   function optPiece(it, defs, cfg = {}) {
     const slot = armorSlot(it); const ap = slot && armorParts(it, defs, slot); if (!ap) return null;
     const exotic = /exotic/i.test(it.rarity || '');
@@ -2518,14 +2562,13 @@ const Core = (() => {
       else { const on = assume || Object.values(ap.mw).some(Boolean); if (on) for (let i = 0; i < 6; i++) st[i] += 2; }
     }
     const lay = modLayout(it.hash, defs, tuneTier(it));
-    const locked = (it.perks || []).some(p => p.s && /^(locked artifice socket|upgrade to artifice armor)$/i.test(p.n));
-    const art = lay.some(([, c]) => c === 'a') && !locked ? 1 : 0;
+    const art = lay.some(([, c]) => c === 'a') ? 1 : 0;
     // Tier 5 tuning: a legendary follows its Tuned stat; an exotic can tune any pair at any tier
     const tuneSock = ap.gen3 && lay.some(([, c]) => c === 't') && (exotic || Number(it.tier) >= 5);
     const tunedK = ARMOR3.find(k => norm(k) === norm(it.tuning || '') || norm(k) === norm(String(it.tuning || '').replace(/s$/i, '')));
     const tune = !tuneSock ? null : exotic || tuneAny(it) ? { flex: true } : tunedK ? { fixed: ARMOR3.indexOf(tunedK) } : { bal: true };
     const low = lowest3(ap.base).map(k => ARMOR3.indexOf(k));
-    return { id: String(it.id), hash: String(it.hash || ''), name: it.name, slot, exotic, gen3: ap.gen3, st, art, tune, low, set: it.set || '', cls: norm(it.equippable || ''), tier: Number(it.tier) || 0 };
+    return { id: String(it.id), hash: String(it.hash || ''), name: it.name, slot, exotic, gen3: ap.gen3, st, art, tune, low, roll: spiritsOf(it), set: it.set || '', cls: norm(it.equippable || ''), tier: Number(it.tier) || 0 };
   }
   // tuning choices of one piece that could help: [vector, mod name] (no change is always allowed)
   function optTunes(p, need) {
@@ -2571,7 +2614,7 @@ const Core = (() => {
     const rest = p => p.st.reduce((n, v, i) => n + (target[i] > 0 ? 0 : v), 0);
     const tl = p => !p.tune ? 0 : p.tune.flex ? 3 : p.tune.fixed != null && target[p.tune.fixed] > 0 ? 2 : 1;
     const tuneCovers = (q, p) => tl(q) >= tl(p) && (tl(p) !== 2 || tl(q) === 3 || q.tune.fixed === p.tune.fixed);
-    const covers = (q, p) => (q.exotic ? q.hash : 'L') === (p.exotic ? p.hash : 'L') && (!setNames.size || (setNames.has(q.set) ? q.set : '') === (setNames.has(p.set) ? p.set : ''))
+    const covers = (q, p) => (q.exotic ? q.hash + q.roll : 'L') === (p.exotic ? p.hash + p.roll : 'L') && (!setNames.size || (setNames.has(q.set) ? q.set : '') === (setNames.has(p.set) ? p.set : ''))
       && q.art >= p.art && tuneCovers(q, p) && tv.every(k => q.st[k] >= p.st[k]) && rest(q) >= rest(p);
     for (const s of A_SLOTS) {
       const l = by[s];
@@ -2995,7 +3038,7 @@ const Core = (() => {
   }
 
   return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

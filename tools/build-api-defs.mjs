@@ -8,6 +8,7 @@
 //                          ah/aa/ac/al/ax/ag armor mod (head/arms/chest/legs/class item/general), '' other
 //   s: stats            -> short name as DIM's spreadsheet uses it (only stats DIM exports)
 //   c: subclasses       -> each socket's empty / default plug hash (so Ghost can clear aspects and fragments)
+//   a: artifacts        -> the same (the ones with perk sockets, seasonal artifact bucket)
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -40,7 +41,7 @@ const AMOD = { 'enhancements.v2_head': 'ah', 'enhancements.v2_arms': 'aa', 'enha
 const plugCat = c => !c ? '' : AMOD[c] ? AMOD[c] : c === 'intrinsics' ? 'i' : /armor_archetypes/.test(c) ? 'r' : /trackers/.test(c) ? 'k'
   : /tuning/.test(c) ? 'u' : /masterwork/.test(c) ? 'm' : '';
 
-const out = { v: manifest.Response.version, i: {}, p: {}, s: {}, c: {} };
+const out = { v: manifest.Response.version, i: {}, p: {}, s: {}, c: {}, a: {} };
 for (const [h, d] of Object.entries(items)) {
   const n = d.displayProperties?.name; if (!n) continue;
   if (d.itemType === 3 || d.itemType === 2) {
@@ -51,6 +52,7 @@ for (const [h, d] of Object.entries(items)) {
       (d.sockets?.socketCategories || []).filter(c => PERK_CATS.has(c.socketCategoryHash)).flatMap(c => c.socketIndexes || [])];
   }
   if (d.inventory?.bucketTypeHash === 3284755031 && d.sockets) out.c[h] = d.sockets.socketEntries.map(e => e.singleInitialItemHash || 0);
+  if (d.inventory?.bucketTypeHash === 1506418338 && d.sockets?.socketEntries?.length && !d.redacted) out.a[h] = d.sockets.socketEntries.map(e => e.singleInitialItemHash || 0);
   if (d.plug) out.p[h] = [n, plugCat(d.plug.plugCategoryIdentifier)];
 }
 for (const [h, d] of Object.entries(stats)) {
@@ -106,11 +108,13 @@ for (const [h, d] of Object.entries(items)) {
   const lay = [];
   for (const i of cat.socketIndexes || []) {
     const e = d.sockets.socketEntries[i]; const c = modCode(items[e.singleInitialItemHash]?.plug?.plugCategoryIdentifier); if (!c) continue;
+    // exotic class items carry a hidden "Locked Artifice Socket" that takes no artifice mod: not a mod socket
+    if (/^locked /i.test(items[e.singleInitialItemHash]?.displayProperties?.name || '')) continue;
     lay.push([i, c, e.singleInitialItemHash || 0]);   // [socketIndex, code, its empty plug] (Equip build empties a socket with it)
     if (c === 't' || c === 'a' || c.startsWith('x:')) {
       const list = so.m[c] ||= []; const seen = new Set(list.map(x => x[3]));
       for (const p of psItems(e.reusablePlugSetHash || e.randomizedPlugSetHash)) {
-        const pd = items[p.plugItemHash]; const n = pd?.displayProperties?.name; if (!n || /^empty|^default/i.test(n) || seen.has(p.plugItemHash)) continue;
+        const pd = items[p.plugItemHash]; const n = pd?.displayProperties?.name; if (!n || /^empty|^default|^locked |^upgrade to /i.test(n) || seen.has(p.plugItemHash)) continue;
         seen.add(p.plugItemHash); list.push([n, pd.plug?.energyCost?.energyCost || 0, statsOf(pd), p.plugItemHash]);
       }
     }

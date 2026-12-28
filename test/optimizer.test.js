@@ -134,4 +134,13 @@ t('game data: all 12 stat mods sit in the general socket with their stats, none 
     assert.strictEqual(C.plugOf(m[0], G, 'armor')?.[3], m[3], `${m[0]}: description and icon come from the same plug`);
   }
 });
+t('exotic class items with other Spirits never stand in for each other', () => {
+  const sp = l => l.map(n => ({ n: 'Spirit of ' + n, s: 1 })), P = ['head', 'arms', 'chest', 'legs'].map(s => piece(s, [30, 15, 5, 5, 5, 5]));
+  const strong = piece('class', [30, 25, 20, 5, 5, 5], { exotic: true, hash: 9 }), weak = piece('class', [20, 15, 10, 5, 5, 5], { exotic: true, hash: 9 });
+  strong.perks = sp(['Vesper', 'the Swarm']); weak.perks = sp(['Starfire', 'the Filaments']);
+  assert.strictEqual(C.spiritsOf(weak), 'Spirit of Starfire + Spirit of the Filaments');
+  const used = l => new Set(C.armorOptimize([...P, ...l], D, { target: [60, 0, 0, 0, 0, 0], exotic: '9' }).results.map(r => r.exotic));
+  assert.deepStrictEqual([...used([strong, weak])].sort(), [strong.id, weak.id].sort(), 'both rolls are offered');
+  strong.perks = sp(['the Filaments', 'Starfire']); assert.deepStrictEqual([...used([strong, weak])], [strong.id], 'the same roll: only the better copy');
+});
 console.log(`${n} optimizer tests passed`);
