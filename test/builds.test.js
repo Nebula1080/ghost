@@ -168,6 +168,32 @@ t('equip build: subclass plan keeps what is in place, clears unwanted fragments 
   assert.deepStrictEqual(r.subs, [{ id: '6917529000000000009', hash: sc.h, cid: '2305843009300000001', eq: true, plugs }]);
   assert.strictEqual(r.weapons.length + r.armor.length, 0);
 });
+t('equip build: the artifact plan keeps perks in place, never holds a perk twice, and respects tiers', () => {
+  const AD = JSON.parse(fs.readFileSync(__dirname + '/../data/api-defs.json', 'utf8')), artp = JSON.parse(fs.readFileSync(__dirname + '/../data/interactions/artifacts.json', 'utf8'));
+  for (const a of artp) assert.ok(AD.a[a.h]?.length > Math.max(...a.s.map(x => x[0])) && a.s.every(([i]) => AD.a[a.h][i]), a.n + ' has an empty plug for every perk socket');
+  const D2 = { ...D, artp }, a = artp.find(x => x.n === 'Tablet of Ruin'), init = AD.a[a.h], h = n => a.p.find(p => p[1] === n)[0], tier = x => a.p.find(p => p[0] === x)?.[2] || 0;
+  const want = ['Dielectric', 'Volatile Marksman', 'Maligned Harvest', 'Flashover', 'Horde Shuttle', 'Heavy Ordnance Regeneration', 'Particle Reconstruction'].map(h), b = { artA: a.h, art: want };
+  // run the plan like Bungie would: refuse a perk already slotted elsewhere or above the socket's tier
+  const run = (plugs, bb = b) => { const plan = C.artifactPlan(bb, D2, { plugs }, init), cur = plugs.slice(); for (const x of plan) { if (x.n) { assert.ok(!cur.includes(x.h), 'perk twice: ' + x.n); assert.ok(tier(x.h) <= a.s.find(s => s[0] === x.si)[1], 'tier'); } cur[x.si] = x.h; } return { plan, cur }; };
+  const done = c => assert.deepStrictEqual(c.slice(0, 7).sort(), want.slice().sort());
+  let r = run(init); done(r.cur); assert.strictEqual(r.plan.length, 7, 'empty artifact: one step per perk');
+  assert.deepStrictEqual(C.artifactPlan(b, D2, { plugs: r.cur }, init), [], 'already set: nothing to send');
+  r = run([h('Dielectric'), h('Hold the Line'), h('No Bell'), h('Flashover'), h('Horde Shuttle'), h('To Shreds'), h('Particle Reconstruction'), 0]); done(r.cur);
+  assert.deepStrictEqual(r.plan.map(x => [x.si, x.was, x.n]).sort(), [[1, 'Hold the Line', 'Volatile Marksman'], [2, 'No Bell', 'Maligned Harvest'], [5, 'To Shreds', 'Heavy Ordnance Regeneration']]);
+  // low-tier perks sitting in the high slots have to move down, each leaving its old socket first
+  r = run([h('Hold the Line'), h('Photonic Flare'), h('Maligned Harvest'), h('Dielectric'), h('Flashover'), h('Volatile Marksman'), h('Horde Shuttle'), 0]); done(r.cur);
+  // fewer perks than slots: the other sockets keep what they hold; no artifact or an unknown one: no plan
+  r = run([h('Hold the Line'), h('Dielectric'), 0, 0, 0, h('To Shreds'), 0, 0], { artA: a.h, art: [h('Dielectric')] }); assert.deepStrictEqual(r.plan, []);
+  assert.strictEqual(C.artifactPlan({ art: [] }, D2, { plugs: init }, init), null);
+});
+t('exotic class items have no artifice socket (Bungie lists a hidden locked one)', () => {
+  const d = { ...D, sock: JSON.parse(fs.readFileSync(__dirname + '/../data/sockets.json', 'utf8')) }, hash = '2273643087';
+  assert.deepStrictEqual(C.modLayout(hash, d, 5).map(x => x[1]), ['g', 's', 's', 's', 't']);
+  assert.ok(Object.values(d.sock.a).some(i => d.sock.lay[i].some(x => x[1] === 'a')), 'real artifice armor keeps its socket');
+  assert.ok(!d.sock.m.a.some(x => /locked|upgrade/i.test(x[0])), 'only real artifice mods are offered');
+  const b = C.normBuild({ cls: 'warlock', el: 'prism', a: { class: { id: '1', hash } }, mods: { class: [null, null, null, null, null, 'Melee Forged'] } }, d);
+  assert.ok(!b.mods.class.includes('Melee Forged'), 'a saved artifice mod drops');
+});
 t('artifact perks, set bonuses, natural states and damage-source rules', () => {
   // one artifact, 7 slots: 2 tier-1, 3 tier 1-2, 2 any tier
   const art = { h: 9, n: 'Art', d: '', i: '', p: [[1, 'A', 1, 'x', ''], [2, 'B', 1, '', ''], [3, 'C', 1, '', ''], [4, 'D', 2, '', ''], [5, 'E', 2, '', ''], [6, 'F', 2, '', ''], [7, 'G', 3, '', ''], [8, 'H', 3, '', ''], [10, 'I', 3, '', ''], [11, 'J', 1, '', '']] };

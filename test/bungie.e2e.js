@@ -29,11 +29,14 @@ const profile = {
   characterEquipment: { data: { '2305843009300000001': { items: [{ itemHash: 437854388, itemInstanceId: '6917529000000000003' }] } } },
   // a Hunter helmet on the character with Heavy Ammo Finder in a head mod socket (index 1)
   // + Gunslinger (not equipped): Golden Gun: Deadshot, no aspects or fragments
-  characterInventories: { data: { '2305843009300000001': { items: [{ itemHash: 30472172, itemInstanceId: '6917529000000000004' }, { itemHash: 2240888816, itemInstanceId: '6917529000000000005' }] } } },
+  characterInventories: { data: { '2305843009300000001': { items: [{ itemHash: 30472172, itemInstanceId: '6917529000000000004' }, { itemHash: 2240888816, itemInstanceId: '6917529000000000005' },
+    // Tablet of Ruin (not equipped): Dielectric and Hold the Line slotted, the rest empty
+    { itemHash: 3821685388, itemInstanceId: '6917529000000000006' }] } } },
   itemComponents: { instances: { data: { '6917529000000000001': { damageType: 6, primaryStat: { value: 500 } } } },
     // Action Item: trait socket 3 holds Rimestealer and can switch to Rewind Rounds
     sockets: { data: { '6917529000000000001': { sockets: [{ plugHash: 1294026524, isVisible: true }, { plugHash: 839105230, isVisible: true }, { plugHash: 2680121939, isVisible: true }, { plugHash: 1955165503, isVisible: true }, { plugHash: 2922950962, isVisible: true }] },
       '6917529000000000004': { sockets: [{ plugHash: 0, isVisible: true }, { plugHash: 644105, isVisible: true }] },
+      '6917529000000000006': { sockets: [3585856470, 3585856469, 1235188590, 1235188590, 1235188590, 1235188590, 1235188590, 1235188590].map(plugHash => ({ plugHash, isVisible: true })) },
       '6917529000000000005': { sockets: [3636300854, 1128768652, 375052469, 4016776972, 3199702642, 3875863236, 3875863236, 424005861, 424005861, 424005861, 424005861, 424005861, 424005861].map(plugHash => ({ plugHash, isVisible: true })) } } },
     reusablePlugs: { data: { '6917529000000000001': { plugs: { 3: [{ plugItemHash: 1955165503 }, { plugItemHash: 3418782618 }] } } } } },
 };
@@ -137,20 +140,22 @@ srv.listen(8766, async () => {
   writes.length = 0;
   // a stored build, picked up after a reload (the Bungie session lives in sessionStorage and survives it)
   await pg.evaluate(([W, H]) => localStorage.setItem('vs:builds', JSON.stringify({ cur: 'beqtest', list: [{ id: 'beqtest', name: 'Eq test', cls: 'hunter', el: 'solar',
-    sub: { super: 375052468, aspects: [3066103996], fragments: [362132288] }, w: { kinetic: { id: W } }, a: { head: { id: H } }, mods: { head: ['Heavy Ammo Finder'] } }] })), [W, H]);
+    sub: { super: 375052468, aspects: [3066103996], fragments: [362132288] }, w: { kinetic: { id: W } }, a: { head: { id: H } }, mods: { head: ['Heavy Ammo Finder'] }, artA: 3821685388, art: [3585856470, 3585856471, 1319563991] }] })), [W, H]);
   await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.getElementById('intro')?.remove());
   await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(600); await pg.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await pg.waitForTimeout(500);
   const be = await pg.$('#bEquip'); be ? ok('Builds shows "Equip build" when signed in') : fail('no Equip build button');
   await be?.click(); await pg.waitForTimeout(300);
   const bsteps = await pg.$$eval('#modalBox .actsteps li', x => x.map(l => l.textContent));
   /Equip Gunslinger/.test(bsteps[0]) && bsteps.some(l => /Aspect: Gunpowder Gamble/.test(l)) && !writes.length ? ok('build confirm sheet lists ' + bsteps.length + ' steps, nothing sent yet') : fail('build steps ' + JSON.stringify(bsteps));
-  await pg.click('#actGo'); await pg.waitForTimeout(5000);
+  await pg.click('#actGo'); await pg.waitForTimeout(6500);
   const SUBB = { itemId: '6917529000000000005', characterId: cid, membershipType: 3 };
+  const ARTB = { itemId: '6917529000000000006', characterId: cid, membershipType: 3 };
   const pl = (si, h) => ['InsertSocketPlugFree', { plug: { socketIndex: si, socketArrayType: 0, plugItemHash: h }, ...SUBB }];
   const got = writes.map(w => [w[0], w[1]]);
   JSON.stringify(got.slice(0, 4)) === JSON.stringify([['EquipItem', SUBB], pl(5, 3066103996), pl(2, 375052468), pl(7, 362132288)])
-    && JSON.stringify(got[4]) === JSON.stringify(['EquipItem', { itemId: H, characterId: cid, membershipType: 3 }]) && got[5]?.[0] === 'InsertSocketPlugFree' && got[5][1].itemId === H && got[5][1].plug.socketIndex === 1 && got.length === 6
-    ? ok('equip build: subclass, sockets, armor, then mod, with exact bodies') : fail('equip build writes ' + JSON.stringify(got));
+    && JSON.stringify(got[4]) === JSON.stringify(['EquipItem', { itemId: H, characterId: cid, membershipType: 3 }]) && got[5]?.[0] === 'InsertSocketPlugFree' && got[5][1].itemId === H && got[5][1].plug.socketIndex === 1
+    && JSON.stringify(got.slice(6)) === JSON.stringify([['EquipItem', ARTB], ...[[1, 3585856471], [5, 1319563991]].map(([si, h]) => ['InsertSocketPlugFree', { plug: { socketIndex: si, socketArrayType: 0, plugItemHash: h }, ...ARTB }])])
+    ? ok('equip build: subclass, sockets, armor, mod, then the artifact and its perks, with exact bodies') : fail('equip build writes ' + JSON.stringify(got));
   await pg.waitForSelector('#modal.open', { state: 'detached', timeout: 5000 }).catch(() => {});
   writes.length = 0; await pg.evaluate(() => document.querySelector('#bEquip')?.click()); await pg.waitForTimeout(300);
   const again = await pg.evaluate(() => document.querySelector('#modal.open') ? [...document.querySelectorAll('#modalBox .actsteps li')].map(l => l.textContent) : []);

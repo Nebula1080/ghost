@@ -1164,8 +1164,8 @@ async function loadFromBungie(pick) {
       m = list[0];
     }
     const resp = await BG.profile(m.type, m.id);
-    const { weapons, armor, chars, subs } = Core.apiToItems(resp, window.VS_APIDEFS);
-    LS.set(BCTX_KEY, { type: Number(m.type), id: String(m.id), chars, subs, lo: Core.apiLoadouts(resp) }); BNG_CACHE = null;
+    const { weapons, armor, chars, subs, arts } = Core.apiToItems(resp, window.VS_APIDEFS);
+    LS.set(BCTX_KEY, { type: Number(m.type), id: String(m.id), chars, subs, arts, lo: Core.apiLoadouts(resp) }); BNG_CACHE = null;
     if (!weapons.length && !armor.length) { toast('Bungie returned no weapons or armor for this account.', 6000); return; }
     routeParsed([{ kind: 'weapon', items: weapons }, { kind: 'armor', items: armor }], [`From Bungie: ${weapons.length} weapons, ${armor.length} armor`]);
   } catch (e) { toast(e?.message || 'Couldn’t load your vault from Bungie.', 7000); }
@@ -3816,14 +3816,15 @@ function bctx() {
   const v = LS.get(BCTX_KEY);
   if (!v || !(v.type >= 1 && v.type <= 6) || !/^\d{1,20}$/.test(String(v.id))) return null;
   const chars = (Array.isArray(v.chars) ? v.chars : []).filter(c => /^\d{1,20}$/.test(String(c?.id)) && ['Titan', 'Hunter', 'Warlock'].includes(c?.cls)).map(c => ({ id: String(c.id), cls: c.cls }));
-  const subs = (Array.isArray(v.subs) ? v.subs : []).filter(x => /^\d{1,20}$/.test(String(x?.id)) && chars.some(c => c.id === String(x.cid)) && Number.isInteger(x.hash) && Array.isArray(x.plugs))
+  const plugged = l => (Array.isArray(l) ? l : []).filter(x => /^\d{1,20}$/.test(String(x?.id)) && chars.some(c => c.id === String(x.cid)) && Number.isInteger(x.hash) && Array.isArray(x.plugs))
     .map(x => ({ id: String(x.id), cid: String(x.cid), hash: x.hash, eq: !!x.eq, plugs: x.plugs.slice(0, 32).map(h => Number.isInteger(h) && h >= 0 && h < 2 ** 32 ? h : 0) }));
+  const subs = plugged(v.subs), arts = plugged(v.arts);
   const lo = (Array.isArray(v.lo) ? v.lo : []).filter(x => chars.some(c => c.id === String(x?.cid)) && Number.isInteger(x?.idx) && x.idx >= 0 && x.idx < 20 && Array.isArray(x.items))
     .map(x => ({ cid: String(x.cid), idx: x.idx, items: x.items.filter(y => /^\d{1,20}$/.test(String(y?.id)) && Array.isArray(y.plugs)).slice(0, 20).map(y => ({ id: String(y.id), plugs: y.plugs.slice(0, 32).map(h => Number.isInteger(h) && h > 0 && h < 2 ** 32 ? h : 0) })) }));
-  return { type: Number(v.type), id: String(v.id), chars, subs, lo };
+  return { type: Number(v.type), id: String(v.id), chars, subs, arts, lo };
 }
-// keep the stored subclass state in step with what Bungie confirmed
-function saveSub(sub) { const v = LS.get(BCTX_KEY); if (!v || !Array.isArray(v.subs)) return; for (const x of v.subs) if (String(x.id) === sub.id) { x.eq = sub.eq; x.plugs = sub.plugs.slice(); } else if (sub.eq && String(x.cid) === sub.cid) x.eq = false; LS.set(BCTX_KEY, v); }
+// keep the stored subclass / artifact (key 'arts') state in step with what Bungie confirmed
+function saveSub(sub, key = 'subs') { const v = LS.get(BCTX_KEY); if (!v || !Array.isArray(v[key])) return; for (const x of v[key]) if (String(x.id) === sub.id) { x.eq = sub.eq; x.plugs = sub.plugs.slice(); } else if (sub.eq && String(x.cid) === sub.cid) x.eq = false; LS.set(BCTX_KEY, v); }
 const canAct = it => !!(BG?.signedIn?.() && it?.src === 'api' && /^\d{1,20}$/.test(String(it.id)) && bctx()?.chars.length);
 const charOf = id => bctx()?.chars.find(c => c.id === id) || null;
 // the character Bungie should act through: the item's own, else (vault) the first character that can use it
@@ -3874,7 +3875,7 @@ function bindEquip(it, root, after) {
   root.querySelectorAll('[data-equip]').forEach(b => b.onclick = () => { const ch = charOf(b.dataset.equip); if (ch) runActions(`Equip ${it.name}`, equipSteps(it, ch), ok => { if (ok) toast(`${it.name} equipped on your ${ch.cls}.`); after?.(); }); });
 }
 // a whole build onto one character: subclass (equip, then super / abilities / aspects / fragments), weapons and
-// armor (non-exotics first so the old exotic leaves its slot), then the build's armor mods on the equipped armor
+// armor (non-exotics first so the old exotic leaves its slot), the build's armor mods on the equipped armor, then its artifact
 function buildChar(b) { return (bctx()?.chars || []).filter(c => c.cls.toLowerCase() === b.cls); }
 function equipBuildPlan(b, ch) {
   const steps = [], skipped = [], ctx = bctx(), sc = scAll(b);
@@ -3906,6 +3907,18 @@ function equipBuildPlan(b, ch) {
     });
     for (const w of swaps.sort((x, y) => x.d - y.d)) steps.push({ action: 'plug', label: w.rm ? `${it.name}: take out ${w.k.n}` : `${it.name}: ${/^Empty/.test(w.k.n) ? 'add' : `replace ${w.k.n} with`} ${w.n}`,
       body: { plug: { socketIndex: w.k.si, socketArrayType: 0, plugItemHash: w.h }, itemId: String(it.id), characterId: ch.id, membershipType: ctx.type }, apply: () => { w.k.n = w.n; w.k.h = w.h; } });
+  }
+  // the artifact and its perks (2026-12-27, user report)
+  const art = (D?.artp || []).find(a => a.h === b.artA);
+  if (art) {
+    const have = ctx.arts.filter(x => x.cid === ch.id && x.hash === art.h), own = have.find(x => x.eq) || have[0];
+    if (!own) skipped.push(ctx.arts.some(x => x.cid === ch.id) ? `${art.n} (your ${ch.cls} doesn’t have this artifact)` : `${art.n} (press Refresh from Bungie so Ghost can see your artifacts)`);
+    else {
+      const a = { ...own, plugs: own.plugs.slice() }, body = { itemId: a.id, characterId: ch.id, membershipType: ctx.type };
+      if (!a.eq) steps.push({ action: 'equip', label: `Equip ${art.n} (artifact)`, body, apply: () => { a.eq = true; saveSub(a, 'arts'); } });
+      for (const x of Core.artifactPlan(b, D, a, window.VS_APIDEFS?.a?.[art.h]) || [])
+        steps.push({ action: 'plug', label: `${art.n}: ${!x.n ? `take out ${x.was}` : x.was ? `replace ${x.was} with ${x.n}` : `add ${x.n}`}`, body: { plug: { socketIndex: x.si, socketArrayType: 0, plugItemHash: x.h }, ...body }, apply: () => { a.plugs[x.si] = x.h; saveSub(a, 'arts'); } });
+    }
   }
   return { steps, skipped };
 }
