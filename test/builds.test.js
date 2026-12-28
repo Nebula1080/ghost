@@ -186,6 +186,14 @@ t('equip build: the artifact plan keeps perks in place, never holds a perk twice
   r = run([h('Hold the Line'), h('Dielectric'), 0, 0, 0, h('To Shreds'), 0, 0], { artA: a.h, art: [h('Dielectric')] }); assert.deepStrictEqual(r.plan, []);
   assert.strictEqual(C.artifactPlan({ art: [] }, D2, { plugs: init }, init), null);
 });
+t('builds from two open windows merge: one-sided changes win, then the newest; deletions hold', () => {
+  const m = (base, mine, theirs) => C.mergeBuilds(new Map(base.map(b => [b.id, JSON.stringify(b)])), mine, theirs), A = (v, updated = 1) => ({ id: 'a', v, updated }), B = { id: 'b', v: 1, updated: 1 };
+  assert.deepStrictEqual(m([A(1), B], [A(1), B], [A(2, 5), B]), [A(2, 5), B], 'an older window takes the newer pick');
+  assert.deepStrictEqual(m([A(1), B], [A(3, 9), B], [A(1), B]), [A(3, 9), B], 'an edit here stays');
+  assert.deepStrictEqual(m([A(1)], [A(3, 9)], [A(2, 5)]), [A(3, 9)]); assert.deepStrictEqual(m([A(1)], [A(3, 4)], [A(2, 5)]), [A(2, 5)]);
+  assert.deepStrictEqual(m([A(1), B], [A(1)], [A(1), B]), [A(1)], 'deleted here'); assert.deepStrictEqual(m([A(1), B], [A(1), B], [A(1)]), [A(1)], 'deleted there');
+  assert.deepStrictEqual(m([A(1)], [A(1), B], [A(1)]), [A(1), B], 'new here'); assert.deepStrictEqual(m([A(1)], [A(1)], [A(1), B]), [A(1), B], 'new there');
+});
 t('exotic class items have no artifice socket (Bungie lists a hidden locked one)', () => {
   const d = { ...D, sock: JSON.parse(fs.readFileSync(__dirname + '/../data/sockets.json', 'utf8')) }, hash = '2273643087';
   assert.deepStrictEqual(C.modLayout(hash, d, 5).map(x => x[1]), ['g', 's', 's', 's', 't']);

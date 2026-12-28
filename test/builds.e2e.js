@@ -110,6 +110,14 @@ const pick = async (pg, sel, text) => {
   await pg.click('#builds [data-lact=edit]'); await pg.waitForTimeout(400);
   const back = await pg.evaluate(() => ({ name: document.querySelector('#bName')?.textContent, frag: document.querySelector('[data-sub=fragments][data-i="0"] .bn')?.textContent, weapon: !!document.querySelector('[data-w=energy] .iwrap'), role: document.querySelector('#bRole .on')?.dataset.role }));
   back.name === 'Scorch test' && back.frag === 'Ember of Searing' && back.weapon && back.role === 'boss' ? ok('build saved and reopened after reload') : fail('reopen ' + JSON.stringify(back));
+  // two open windows: an older one never puts back a build's previous state, and a change just before closing is kept
+  const w2 = await pg.context().newPage(); await w2.goto(url); await w2.waitForTimeout(700); await w2.evaluate(() => document.getElementById('intro')?.remove());
+  await w2.click('nav.views [data-view=builds]'); await w2.waitForTimeout(300); await w2.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await w2.waitForTimeout(400);
+  const saved = () => pg.evaluate(() => { const x = JSON.parse(localStorage.getItem('vs:builds')).list.find(x => x.name === 'Scorch test'); return [x.size, x.notes]; });
+  await pg.click('#bRole [data-size="1"]'); await pg.waitForTimeout(700);
+  await w2.fill('#bNotes', 'from window two'); await w2.waitForTimeout(600); const s2 = await saved();
+  await pg.click('#bRole [data-size="3"]'); await pg.reload(); await pg.waitForTimeout(700); const s3 = await saved(); await w2.close();
+  s2[0] === '1' && s2[1] === 'from window two' && s3[0] === '3' && s3[1] === 'from window two' ? ok('two windows keep each other\'s build changes; closing right after a change keeps it') : fail('two windows ' + JSON.stringify([s2, s3]));
   // a hostile stored build is dropped / cleaned, never rendered as markup
   await pg.evaluate(() => { const v = JSON.parse(localStorage.getItem('vs:builds')); v.list.push({ id: '<img src=x onerror=alert(1)>', name: 'x' }, { id: 'evil1', name: '<img src=x onerror=window.__x=1>', role: '"><img src=x onerror=window.__x=1>', w: { kinetic: { id: '"><script>', name: 'y' } } }); localStorage.setItem('vs:builds', JSON.stringify(v)); });
   await pg.reload(); await pg.waitForTimeout(600); await pg.evaluate(() => document.getElementById('intro')?.remove());

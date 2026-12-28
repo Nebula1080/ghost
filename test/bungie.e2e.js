@@ -162,10 +162,14 @@ srv.listen(8766, async () => {
   !writes.length && !again.length ? ok('equipping the same build again has nothing to send') : fail('second equip still had steps ' + JSON.stringify(again));
   await pg.keyboard.press('Escape');
   await pg.evaluate(() => document.querySelector('nav.views [data-view=vault]').click()); await pg.waitForTimeout(300);
+  // refreshing from Bungie and signing out never change what a saved build holds
+  const held = () => pg.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('vs:builds')).list.map(b => [b.id, b.w, b.a, b.mods, b.sub, b.artA, b.art])));
+  const held0 = await held(); await pg.click('#bBungie'); await pg.waitForTimeout(2000); held0 === await held() ? ok('a refresh from Bungie leaves saved builds as they were') : fail('refresh changed a build');
   // sign out clears the session but keeps the vault
   await pg.click('#bLoad'); await pg.waitForTimeout(200);
   await pg.click('[data-bg=out]'); await pg.waitForTimeout(300);
   const after = await pg.evaluate(() => ({ ss: JSON.stringify(Object.assign({}, sessionStorage)), n: document.querySelectorAll('#panes .card').length }));
+  held0 === await held() ? ok('signing out leaves saved builds as they were') : fail('sign out changed a build');
   !after.ss.includes(TOKEN) && after.n > 0 ? ok('sign out clears the token, vault stays') : fail('sign out did not clear the token');
   // a forged callback (state never issued) is rejected without any token request
   const before = bungieReqs.length;

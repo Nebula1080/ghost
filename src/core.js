@@ -2426,6 +2426,19 @@ const Core = (() => {
     }
     return [...removes, ...aspects, ...abil, ...frags];
   }
+  // builds saved by several open windows: base = what this window last read or wrote (Map id -> JSON), mine = its list,
+  // theirs = what is stored now. A build only one side changed takes that change, both sides: the newest; a build deleted
+  // on one side goes unless the other side changed it.
+  function mergeBuilds(base, mine, theirs) {
+    const js = JSON.stringify, their = new Map(theirs.map(b => [b.id, b])), own = new Set(mine.map(b => b.id)), out = [];
+    for (const m of mine) {
+      const t = their.get(m.id), was = base.get(m.id), changed = js(m) !== was;
+      if (!t) { if (was == null || changed) out.push(m); continue; }
+      out.push(js(t) !== was && js(t) !== js(m) && (!changed || (t.updated || 0) > (m.updated || 0)) ? t : m);
+    }
+    for (const t of theirs) if (!own.has(t.id) && js(t) !== base.get(t.id)) out.push(t);
+    return out;
+  }
   // the artifact socket changes that turn a character's artifact (inst.plugs, init = each socket's empty plug) into the
   // build's perks: [{ si, h, was, n }]. Perks already in a socket that takes them stay; a socket the build has no perk
   // for keeps what it holds. Bungie refuses the same perk twice, so a perk that moves leaves its old socket first.
@@ -2537,6 +2550,8 @@ const Core = (() => {
     return best ? { score: bestS, pick: best } : null;
   }
   // one vault piece as the optimizer sees it (null when it can't take part)
+  // an exotic class item is its two Spirits: copies with other Spirits are other items ('' for everything else)
+  const spiritsOf = it => isExoticArmor(it) ? (it.perks || []).filter(p => p.s && /^spirit of /i.test(p.n)).map(p => p.n).sort().join(' + ') : '';
   function optPiece(it, defs, cfg = {}) {
     const slot = armorSlot(it); const ap = slot && armorParts(it, defs, slot); if (!ap) return null;
     const exotic = /exotic/i.test(it.rarity || '');
@@ -2553,7 +2568,7 @@ const Core = (() => {
     const tunedK = ARMOR3.find(k => norm(k) === norm(it.tuning || '') || norm(k) === norm(String(it.tuning || '').replace(/s$/i, '')));
     const tune = !tuneSock ? null : exotic || tuneAny(it) ? { flex: true } : tunedK ? { fixed: ARMOR3.indexOf(tunedK) } : { bal: true };
     const low = lowest3(ap.base).map(k => ARMOR3.indexOf(k));
-    return { id: String(it.id), hash: String(it.hash || ''), name: it.name, slot, exotic, gen3: ap.gen3, st, art, tune, low, set: it.set || '', cls: norm(it.equippable || ''), tier: Number(it.tier) || 0 };
+    return { id: String(it.id), hash: String(it.hash || ''), name: it.name, slot, exotic, gen3: ap.gen3, st, art, tune, low, roll: spiritsOf(it), set: it.set || '', cls: norm(it.equippable || ''), tier: Number(it.tier) || 0 };
   }
   // tuning choices of one piece that could help: [vector, mod name] (no change is always allowed)
   function optTunes(p, need) {
@@ -2599,7 +2614,7 @@ const Core = (() => {
     const rest = p => p.st.reduce((n, v, i) => n + (target[i] > 0 ? 0 : v), 0);
     const tl = p => !p.tune ? 0 : p.tune.flex ? 3 : p.tune.fixed != null && target[p.tune.fixed] > 0 ? 2 : 1;
     const tuneCovers = (q, p) => tl(q) >= tl(p) && (tl(p) !== 2 || tl(q) === 3 || q.tune.fixed === p.tune.fixed);
-    const covers = (q, p) => (q.exotic ? q.hash : 'L') === (p.exotic ? p.hash : 'L') && (!setNames.size || (setNames.has(q.set) ? q.set : '') === (setNames.has(p.set) ? p.set : ''))
+    const covers = (q, p) => (q.exotic ? q.hash + q.roll : 'L') === (p.exotic ? p.hash + p.roll : 'L') && (!setNames.size || (setNames.has(q.set) ? q.set : '') === (setNames.has(p.set) ? p.set : ''))
       && q.art >= p.art && tuneCovers(q, p) && tv.every(k => q.st[k] >= p.st[k]) && rest(q) >= rest(p);
     for (const s of A_SLOTS) {
       const l = by[s];
@@ -3023,7 +3038,7 @@ const Core = (() => {
   }
 
   return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
-    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
+    SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
