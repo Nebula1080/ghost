@@ -95,7 +95,7 @@ async function every(b) {
     await pg.evaluate(() => document.querySelector('#modal').classList.remove('open'));
   }
   check(seen > 20 && !no.length, `artifact perk and exotic sheets have their icons (${seen}) ` + no.slice(0, 4).join(', '));
-  const sip = await pg.evaluate(() => Object.values(IX.m).filter(m => /siphon/i.test(m[0]) && m[1] === 'armorMod').map(m => m[0]).sort()); check(sip.length === 7 && !sip.some(n => /Dual|Combo|Kinetic .+ Siphon|Thermodynamic/.test(n)), 'only the siphon mods in the game now: ' + sip.join(', '));
+  const sip = await pg.evaluate(() => Object.values(window.VS_IX.m).filter(m => /siphon/i.test(m[0]) && m[1] === 'armorMod').map(m => m[0]).sort()); check(sip.length === 7 && !sip.some(n => /Dual|Combo|Kinetic .+ Siphon|Thermodynamic/.test(n)), 'only the siphon mods in the game now: ' + sip.join(', '));
   check(!bad.length && !errs.length, 'all 18 subclasses open with both sides filled ' + bad.join(', ') + errs.join('|')); await ctx.close();
 }
 async function hostile(b) {
