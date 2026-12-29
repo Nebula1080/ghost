@@ -1651,6 +1651,10 @@ body:has(#subv.open.drafting) #toast{margin-bottom:64px}
 .ch-link{display:flex;align-items:center;gap:10px;min-height:30px;padding-left:22px;font-size:13px;color:var(--dim)}.ch-link i{align-self:stretch;width:2px;background:var(--kc)}.ch-link small{color:var(--bad)}.ch-link.e{min-height:14px}
 .ch-step,.ch-row{display:flex;align-items:center;min-width:0}.ch-step{border:1px solid var(--line);background:var(--panel)}.ch-step.on{border-color:var(--ec,var(--accent));background:color-mix(in srgb,var(--ec,var(--accent)) 15%,var(--panel))}
 .ch-step.hole{border-style:dashed;border-color:var(--line2);background:none}.ch-step.hole.on{border-style:solid;border-color:var(--ec,var(--accent));background:color-mix(in srgb,var(--ec,var(--accent)) 15%,var(--panel))}.ch-step.hole:not(.on) b{color:var(--dim)}
+/* hold and drag to reorder: the held piece follows the pointer, the others slide to where they would land */
+.ch-steps [data-cat],.ch-ring [data-cat]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.drag .ch-step,.drag>[data-cat]{transition:transform .16s ease-out}.drag .ch-link{opacity:.2}.drag,.drag *{cursor:grabbing!important}
+.drag .ch-step.held,.drag>[data-cat].held{position:relative;z-index:3;transition:none;border-color:var(--accent);background:var(--panel);box-shadow:0 8px 22px rgba(0,0,0,.5)}
 .ch-plus{flex:none;display:grid;place-items:center;width:32px;height:32px;color:var(--dim)}.ch-plus svg{width:18px;height:18px}.ch-step.on .ch-plus{color:var(--text)}.ch-side button:disabled{opacity:.45;cursor:default}
 .ch-go{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:50px;padding:6px 6px 6px 8px;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .ch-go .ic,.ch-go .itm,.ch-me .ic,.ch-me .itm{flex:none;width:32px;height:32px}.ch-go>span:last-child,.ch-me>span:not(.ic):not(.itm):not(.ch-plus){display:grid;min-width:0}

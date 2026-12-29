@@ -2491,6 +2491,12 @@ const Core = (() => {
   const tuneFits = (n, it) => !/^[+]/.test(n) || !it || tuneAny(it) || !it.tuning || n.toLowerCase().startsWith(`+${String(it.tuning).toLowerCase()} /`);
   // mods whose only copy needs a Seasonal Artifact selection no current artifact offers (dual / combo siphons)
   const modLocked = (n, defs) => !!defs?.aml?.includes(n);
+  // The curated interactions without armor mods nobody can equip now: the dual / combo siphons only work from an artifact, and
+  // no artifact offers them (defs.aml, from Bungie's own insertion rule, so a data refresh brings back any that returns).
+  function liveIx(ix, defs) {
+    for (const [id, m] of Object.entries(ix?.m || {})) if (id.startsWith('mod:') && modLocked(m[0], defs)) { delete ix.m[id]; if (ix.p) delete ix.p[id]; }
+    return ix;
+  }
   const MOD_SOCK_L = { g: 'General', t: 'Tuning', a: 'Artifice' };
   const modSockLabel = (c, slotLabel) => c === 's' ? slotLabel : MOD_SOCK_L[c] || (/^x:raid/.test(c) ? 'Raid' : /^x:season/.test(c) ? 'Seasonal' : 'Activity');
   // the mods one socket takes (code given), or every mod an armor slot can hold (lookups: costs, stats, hashes)
@@ -3313,6 +3319,17 @@ const Core = (() => {
     if (next && !(t && out === false)) tie(next, chainTie(g, me, next.id, l[k + 2]?.t));
     return { tr: l, at: k };
   }
+  // Move the piece in slot a to slot b. An empty slot just takes it; at a filled one the pieces between shift by one, so
+  // nothing is replaced. Two pieces that stay next to each other keep their link, new neighbours get one if there is any.
+  const chainShift = (S, a, b) => S.map((_, k) => k === a ? b : !S[b] ? (k === b ? a : k) : a < b ? (k > a && k <= b ? k - 1 : k) : k >= b && k < a ? k + 1 : k);
+  function chainMove(g, S, a, b) {
+    const o = chainTrim(S); if (a === b || !o[a] || !(b >= 0 && b < CHAIN_MAX)) return null; while (o.length <= b) o.push(null);
+    const l = []; chainShift(o, a, b).forEach((to, k) => { l[to] = o[k] && { id: o[k].id }; });
+    const had = (x, y) => { const k = o.findIndex(s => s?.id === y); return k > 0 && o[k - 1]?.id === x && o[k].t || ''; }, near = f => l.forEach((x, k) => { if (k && x && l[k - 1]) f(x, l[k - 1], l[k + 1]); });
+    near((x, was) => { const u = had(was.id, x.id); if (u) x.t = u; });
+    near((x, was, next) => { const u = x.t || chainTie(g, was, x.id, next?.t); if (u) x.t = u; });
+    return { tr: chainTrim(l), at: b };
+  }
   // empty slot k; everything else stays where it is
   function chainDrop(S, k) { const l = S.map(x => x ? { ...x } : null); l[k] = null; if (l[k + 1]) delete l[k + 1].t; return chainTrim(l); }
   // Choices for one side of the selected slot. from = the filled slot they are read from, to = the slot a choice goes in
@@ -3348,7 +3365,7 @@ const Core = (() => {
   // the chain as a build's gameplay loop: [{ n: piece, t: what it gives the next step }]
   const chainSteps = (g, tr, ix) => { const lp = chainLoop(g, tr), l = t => ix.t[t]?.l || ''; return tr.map((s, k) => ({ n: g.P[s.id].n, t: l(tr[k + 1] ? tr[k + 1].t : lp).slice(0, 32) })); };
 
-  return { catalystText, CHAIN_MAX, chainGraph, chainCause, chainLoop, chainNeeds, chainClash, chainSide, chainRoom, chainWhole, chainPut, chainDrop, chainAim, chainSlot, chainAny, chainClean, chainSteps, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  return { catalystText, CHAIN_MAX, chainGraph, chainCause, chainLoop, chainNeeds, chainClash, chainSide, chainRoom, chainWhole, chainPut, chainShift, chainMove, chainDrop, liveIx, chainAim, chainSlot, chainAny, chainClean, chainSteps, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();

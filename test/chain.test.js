@@ -73,6 +73,17 @@ t('slots: five to start with, six at most, a new first step uses up an empty one
   assert.strictEqual(C.chainPut(g, l.slice(0, 6), -1, l[6].id, '', null), null); assert.strictEqual(C.chainPut(g, l.slice(0, 6), 6, l[6].id, '', null), null); assert(C.chainAim(l.slice(0, 6), 5, true).full && C.chainAim(l.slice(0, 6), 0, false).full);
   const h = [...l.slice(0, 3), null, ...l.slice(4, 6)], r = C.chainPut(g, h, -1, l[6].id, '', null).tr; assert.deepStrictEqual(r.map(x => x.id), [6, 0, 1, 2, 4, 5].map(i => l[i].id));
 });
+t('dragging a piece: the others shift, nothing is lost, links that still hold stay', () => {
+  const ids = Object.keys(g.P).slice(0, 5), S = [...ids.slice(0, 3).map(i => ({ id: i })), null, { id: ids[3] }], at = (a, b, L = S) => C.chainMove(g, L, a, b).tr.map(x => x ? ids.indexOf(x.id) : '-').join('');
+  assert.strictEqual(at(0, 2), '120-3'); assert.strictEqual(at(2, 0), '201-3'); assert.strictEqual(at(1, 3), '0-213'); assert.strictEqual(at(4, 3), '0123'); assert.strictEqual(at(4, 1), '0312'); assert.strictEqual(at(0, 5), '-12-30');
+  for (const [a, b] of [[1, 1], [3, 0], [0, 6], [0, -1], [9, 0]]) assert.strictEqual(C.chainMove(g, S, a, b), null);
+  // moving the pair as a whole keeps the keyword it was linked with; the other way round gets its own
+  const p = [{ id: snap }, { id: sear, t: 'scorch' }], w = C.chainMove(g, [null, ...p], 0, 1); assert.strictEqual(w, null);
+  const r = C.chainMove(g, p, 0, 1); assert.deepStrictEqual(r, { tr: [{ id: sear }, { id: snap, t: 'meleeenergy' }], at: 1 }); assert.deepStrictEqual(C.chainMove(g, r.tr, 0, 1).tr, p);
+  assert.deepStrictEqual(p, [{ id: snap }, { id: sear, t: 'scorch' }]);
+  const all = Object.keys(g.P); for (let i = 0; i + 6 < all.length; i += 6) { const L = all.slice(i, i + 6).map((id, k) => k === i % 4 ? null : { id }); const F = C.chainClean(g, { tr: L, at: 0 }).tr;
+    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const m = C.chainMove(g, F, a, b); if (!m) continue; assert.strictEqual(m.tr[b].id, F[a].id); assert.deepStrictEqual(m.tr.filter(Boolean).map(x => x.id).sort(), F.filter(Boolean).map(x => x.id).sort()); assert.deepStrictEqual(C.chainClean(g, m).tr, m.tr); } }
+});
 t('an empty slot is filled from both neighbours, and says what links to both', () => {
   const S = [{ id: snap }, null, { id: sear }], out = C.chainSlot(g, S, 1, true, { ix }), back = C.chainSlot(g, S, 1, false, { ix }); assert(out.from === 0 && out.to === 1 && out.far === sear && back.from === 2 && back.far === snap);
   let n = 0; for (const [s, o] of [[out, true], [back, false]]) for (const gr of s.groups) for (const r of gr.rows) { if (r.here) { assert(S.some(x => x?.id === r.id)); continue; } const p = C.chainPut(g, S, 1, r.id, gr.t, o).tr, w = C.chainWhole(p); if (r.links) { n++; assert(w && C.chainCause(g, r.id, p[1].t, p[2].t), r.id); } assert.strictEqual(!!w && !!C.chainLoop(g, w), !!r.closes); }

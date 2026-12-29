@@ -44,6 +44,17 @@ async function flow(b, tag, opts) {
   await pg.fill('[data-cq=out]', 'benevolence'); await pg.waitForTimeout(300); await pg.click('[data-cl=out] .ch-go'); check(await tr() === [SNAP, SEAR, '-', 'sub:emberofbenevolence'].join('>') && /Slot 3 is still empty/.test(await pg.locator('.ch-chain .ch-loop').textContent()), tag + ': it goes in that slot and nothing else moves');
   await slot(2); check(/Searing/.test(await pg.locator('.ch-out h2').textContent()) && /Benevolence/.test(await pg.locator('.ch-in h2').textContent()), tag + ': an empty slot is filled from both neighbours'); await shot('gap'); await side('in'); await shot('gapin'); await pg.locator('[data-cl=in] .ch-go').first().click();
   const four = (await tr()).split('>'); check(four.length === 4 && four[2] !== '-' && four[0] === SNAP && four[1] === SEAR && four[3] === 'sub:emberofbenevolence', tag + ': the gap is filled ' + four.join('>')); await shot('four');
+  // hold and drag to reorder: the others shift, Undo brings the order back, a tap still selects
+  const cdp = phone && await ctx.newCDPSession(pg), at = async (l, k) => { const r = await pg.locator(`${l} [data-cat="${k}"]`).boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+  const drag = async (l, a, z, o = {}) => { const p = await at(l, a), q = await at(l, z), go = async (t, x, y) => phone ? cdp.send('Input.dispatchTouchEvent', { type: t, touchPoints: t === 'touchEnd' ? [] : [{ x, y }] }) : t === 'touchStart' ? (await pg.mouse.move(x, y), await pg.mouse.down()) : t === 'touchMove' ? pg.mouse.move(x, y) : pg.mouse.up();
+    await go('touchStart', p.x, p.y); await pg.waitForTimeout(o.hold ?? 420); for (let i = 1; i <= 8; i++) await go('touchMove', p.x + (q.x - p.x) * i / 8, p.y + (q.y - p.y) * i / 8); await pg.waitForTimeout(220); if (o.mid) await o.mid(); await go('touchEnd'); await pg.waitForTimeout(150); };
+  const L = phone ? '.ch-ring' : '.ch-chain .ch-steps', f = four; await drag(L, 0, 2, { mid: async () => { check(await pg.$$eval('.held', x => x.length) === 1 && await pg.$$eval('.drag [data-cat="1"]', x => x.some(e => (e.closest('.ch-step') || e).style.transform)), tag + ': the others make room while a piece is dragged'); await shot('drag'); } });
+  check(await tr() === [f[1], f[2], f[0], f[3]].join('>') && (await store(pg, 'chain'))['warlock.solar'].at === 2, tag + ': dragging the first piece to slot 3 shifts the others and selects it'); check(!await pg.$('.drag,.held') && !await pg.$('#modal.open'), tag + ': and nothing else happens on release'); await shot('dragged');
+  await pg.click('#chUndo'); check(await tr() === f.join('>'), tag + ': Undo brings the order back');
+  await drag(L, 3, 4); check(await tr() === [f[0], f[1], f[2], '-', f[3]].join('>'), tag + ': an empty slot takes a piece without moving the others'); await pg.click('#chUndo');
+  if (phone) { await drag(L, 0, 2, { hold: 30 }); check(await tr() === f.join('>'), tag + ': a quick swipe moves nothing'); await pg.click('#chFull'); await drag('#modalBox', 3, 1); check(await tr() === [f[0], f[3], f[1], f[2]].join('>') && await pg.isVisible('#modalBox .ch-steps'), tag + ': the full chain can be reordered too and stays open'); await shot('fulldrag'); await pg.click('#modalBox [data-close]'); await pg.click('#chUndo'); }
+  else { await drag(L, 0, 2, { mid: () => pg.keyboard.press('Escape') }); check(await tr() === f.join('>') && await pg.isVisible('.chx'), tag + ': Escape cancels a drag'); await pg.focus(`${L} [data-cat="0"]`); await pg.keyboard.press('Alt+ArrowDown'); check(await tr() === [f[1], f[0], f[2], f[3]].join('>') && await pg.evaluate(() => document.activeElement.dataset.cat === '1'), tag + ': Alt + arrow moves a piece and keeps the focus on it'); await pg.click('#chUndo'); }
+  await slot(1); check((await store(pg, 'chain'))['warlock.solar'].at === 1 && await tr() === f.join('>'), tag + ': a tap still selects');
   if (phone) await pg.click('#chFull'); await pg.click(`${phone ? '#modalBox' : '.ch-steps'} [data-cx="1"]`); check((await tr()).split('>')[1] === '-' && /Slot 2/.test(await cur()), tag + ': taking a piece out leaves its slot empty and selected');
   while (await tr() !== SNAP + '>' + SEAR && await pg.isEnabled('#chUndo')) await pg.click('#chUndo'); check(await tr() === SNAP + '>' + SEAR, tag + ': Undo goes back step by step'); await slot(1);
   // fit in one build
@@ -84,6 +95,7 @@ async function every(b) {
     await pg.evaluate(() => document.querySelector('#modal').classList.remove('open'));
   }
   check(seen > 20 && !no.length, `artifact perk and exotic sheets have their icons (${seen}) ` + no.slice(0, 4).join(', '));
+  const sip = await pg.evaluate(() => Object.values(IX.m).filter(m => /siphon/i.test(m[0]) && m[1] === 'armorMod').map(m => m[0]).sort()); check(sip.length === 7 && !sip.some(n => /Dual|Combo|Kinetic .+ Siphon|Thermodynamic/.test(n)), 'only the siphon mods in the game now: ' + sip.join(', '));
   check(!bad.length && !errs.length, 'all 18 subclasses open with both sides filled ' + bad.join(', ') + errs.join('|')); await ctx.close();
 }
 async function hostile(b) {

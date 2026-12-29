@@ -89,5 +89,12 @@ t('causes (via): every effect of a piece that needs something says which need ca
   const { check } = require('../tools/interactions/check.js'); assert.deepStrictEqual(check().errors, []);
 });
 
+t('mods nobody can equip now (artifact-only siphons) are left out, everything else stays', () => {
+  const D = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/defs.json'), 'utf8')), arts = JSON.parse(fs.readFileSync(path.join(dir, 'artifacts.json'), 'utf8')), offered = new Set(arts.flatMap(a => a.p.map(p => p[1])));
+  assert(D.aml.length && !D.aml.some(n => offered.has(n)), 'no current artifact offers them');
+  const live = C.liveIx({ t: ix.t, p: { ...ix.p }, m: { ...ix.m } }, D), gone = Object.keys(ix.m).filter(id => !live.m[id]);
+  assert.deepStrictEqual(gone.map(id => ix.m[id][0]).sort(), [...D.aml].sort()); assert(gone.every(id => id.startsWith('mod:') && !live.p[id])); assert(live.m['mod:harmonicsiphon'] && live.m['mod:arcsiphon'] && live.m['art:elementalsiphon']);
+  assert.strictEqual(C.liveIx(null, D), null); assert.deepStrictEqual(C.pinIds(gone, live), []);
+});
 console.log(`\nsubindex: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

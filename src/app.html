@@ -2872,14 +2872,14 @@ function renderChain() {
     <div class="ch-bar"><div class="ch-top"><button type="button" class="ch-ringh" id="chFull"><span>${n} step${n > 1 ? 's' : ''}, ${lp ? 'loop closed' : 'loop open'}</span><b>Full chain</b></button>
       <div class="ch-ring">${S.map((s, k) => `${k ? `<i style="--kc:${s?.t ? col(s.t) : 'var(--line2)'}" aria-hidden="true">${ICO.next}</i>` : ''}<button type="button" data-cat="${k}" class="${k === at ? 'on' : ''}${s ? '' : ' e'}" aria-current="${k === at}" aria-label="Slot ${k + 1}: ${s ? esc(chP(s.id).n) : 'empty'}">${s ? svIcon(chP(s.id), 32) : ICO.plus}</button>`).join('')}${lp ? `<span class="ch-ok">${ICO_LOOP} ${esc(chL(lp))}</span>` : ''}</div></div>
     <div class="ch-side" role="group" aria-label="Which side"><button type="button" data-cs="out" aria-pressed="${CH.side === 'out'}"${me || aim.out || any ? '' : ' disabled'}>${sideL[0]} ${any ? '' : ICO.next}</button><button type="button" data-cs="in" aria-pressed="${CH.side === 'in'}"${me || aim.in ? '' : ' disabled'}>${ICO.prev} ${sideL[1]}</button></div></div>
-    <div class="chx" data-side="${CH.side}"><section class="ch-chain" aria-label="Your chain"><div class="ch-h"><h2>Your chain</h2><p>Select a slot to fill it or build on it</p></div>${chainHtml}${pinB}</section>
+    <div class="chx" data-side="${CH.side}"><section class="ch-chain" aria-label="Your chain"><div class="ch-h"><h2>Your chain</h2><p>Select a slot to fill it or build on it. Hold and drag a piece to move it.</p></div>${chainHtml}${pinB}</section>
       <div class="ch-me">${me ? `${svIcon(me)}<span><b>${esc(me.n)}</b><small>Selected · ${esc(chKind(me))}</small></span>${chInfo(me.id)}` : `<span class="ch-plus" aria-hidden="true">${ICO.plus}</span><span><b>Slot ${at + 1}</b><small>Empty, choose a piece for it</small></span>`}</div>${panel(true)}${panel(false)}
       <aside class="ch-draft" aria-label="Draft"></aside></div><div class="sv-draft" id="svDraft"></div>`;
   $('#chBack').onclick = closeChain;
   $('#chFit').onchange = e => { CH.fit = e.target.checked; chLists(); };
   $('#chUndo').onclick = () => { const u = CH.undo.pop(); if (!u) return; CH.by[pinKey()] = u; saveChains(); chGo('#chUndo'); };
   $('#chNew').onclick = () => { chSet({ tr: [{ id: me.id }], at: 0 }); chGo('.ch-go'); };
-  $('#chFull').onclick = () => { modal(`<div class="ch-full"><h2>Your chain</h2><p class="snote">Select a slot to fill it or build on it.</p>${chainHtml}<div class="msheet">${pinB}<button class="btn" data-close>Close</button></div></div>`); chBind($('#modalBox')); };
+  $('#chFull').onclick = () => { modal(`<div class="ch-full"><h2>Your chain</h2><p class="snote">Select a slot to fill it or build on it. Hold and drag a piece to move it.</p>${chainHtml}<div class="msheet">${pinB}<button class="btn" data-close>Close</button></div></div>`); chBind($('#modalBox')); };
   v.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { CH.side = b.dataset.cs; v.querySelector('.chx').dataset.side = CH.side; v.querySelectorAll('[data-cs]').forEach(x => x.setAttribute('aria-pressed', x === b)); chToTop(); });
   v.querySelectorAll('[data-cq]').forEach(i => { let h; i.oninput = () => { clearTimeout(h); h = setTimeout(() => { if (!i.isConnected) return; CH.q[i.dataset.cq] = i.value; chLists(i.dataset.cq); }, 150); }; });
   v.querySelectorAll('[data-co]').forEach(i => i.onchange = () => { CH.only[i.dataset.co] = i.checked; chLists(i.dataset.co); });
@@ -2890,10 +2890,46 @@ const ICO_LOOP = TI('M20 11a8 8 0 0 0-14.3-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14.3 4L
 function chToTop() { const v = $('#subv'); if (isMobile()) v.scrollTop = Math.min(v.scrollTop, v.querySelector('.ch-head').offsetHeight); }
 function chGo(focus) { const v = $('#subv'), top = v.scrollTop; renderChain(); v.scrollTop = top; chToTop(); v.querySelector('.ch-step.on')?.scrollIntoView({ block: 'nearest' }); if (KEYNAV) (v.querySelector(focus + ':not(:disabled)') || v.querySelector('.ch-step.on .ch-go'))?.focus({ preventScroll: true }); }
 function chBind(root) {
+  chDrag(root);
   root.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { closeModal(); chSet({ tr: chNow().tr, at: +b.dataset.cat }); chGo('[aria-current=true]'); });
   root.querySelectorAll('[data-cx]').forEach(b => b.onclick = () => { const k = +b.dataset.cx; closeModal(); chSet({ tr: Core.chainDrop(chNow().tr, k), at: k }); chGo('.ch-step.on .ch-go'); });
   root.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => svSheet(b.dataset.ci, b.dataset.cd ? { out: b.dataset.cd === 'any' ? null : b.dataset.cd === 'out', t: b.dataset.ct } : null));
   root.querySelectorAll('[data-chpin]').forEach(b => b.onclick = () => { const l = draftIds(), add = chHave(chNow()).map(s => s.id).filter(id => chPin(id) && !l.includes(id)); if (l.length + add.length > Core.PIN_MAX) return toast(`A draft holds up to ${Core.PIN_MAX} pins.`); setDraft([...l, ...add]); closeModal(); toast(`${add.length} pinned to your draft.`); });
+}
+// Reorder the chain (2026-12-29, user request): hold a piece and drag it to another slot (mouse: press and move; touch: hold
+// first, so the page still scrolls), or Alt + arrow keys. Core.chainMove shifts the pieces between; nothing is replaced.
+function chMove(a, b) {
+  const r = Core.chainMove(chGraph(), chNow().tr, a, b), full = !!document.querySelector('#modal.open .ch-full'); if (!r) return;
+  chSet(r); const w = Core.chainWhole(r.tr), i = r.tr.findIndex((s, k) => k && s && r.tr[k - 1] && !s.t);
+  say(`${chP(r.tr[b].id).n} is in slot ${b + 1}. ${w && Core.chainLoop(chGraph(), w) ? 'Loop closed.' : i > 0 ? `Nothing links slot ${i} to slot ${i + 1}.` : ''}`);
+  chGo('.ch-step.on .ch-go'); if (full) $('#chFull').click();
+}
+function chDrag(root) {
+  root.querySelectorAll('.ch-steps,.ch-ring').forEach(list => {
+    const btns = [...list.querySelectorAll('[data-cat]')], els = btns.map(b => b.closest('.ch-step') || b); let scr = list.parentElement; while (scr && !/auto|scroll/.test(getComputedStyle(scr).overflowY)) scr = scr.parentElement;
+    btns.forEach((btn, a) => {
+      if (!chNow().tr[a]) return;
+      btn.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown'); btn.ondragstart = () => false; btn.oncontextmenu = e => { if (matchMedia('(pointer:coarse)').matches) e.preventDefault(); };
+      btn.onkeydown = e => { const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (!e.altKey || !d) return; e.preventDefault(); if (btns[a + d]) chMove(a, a + d); };
+      btn.onpointerdown = e => {
+        if (e.button || !e.isPrimary) return; const touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY; let on = false, to = a, x = x0, y = y0, pos, top0 = 0, hold, roll;
+        const S = btns.map((_, k) => chNow().tr[k] || null), sy = () => scr ? scr.scrollTop - top0 : 0;
+        const start = () => { if (!btn.isConnected) return stop(); on = true; top0 = scr?.scrollTop || 0; pos = els.map(el => el.getBoundingClientRect()); list.classList.add('drag'); els[a].classList.add('held'); if (touch) navigator.vibrate?.(15); roll = setInterval(edge, 16); draw(); };
+        const draw = () => {
+          const dx = x - x0, dy = y - y0 + sy(), cx = pos[a].x + pos[a].width / 2 + dx, cy = pos[a].y + pos[a].height / 2 + dy, far = r => Math.hypot(r.x + r.width / 2 - cx, r.y + r.height / 2 - cy);
+          to = pos.reduce((m, r, k) => far(r) < far(pos[m]) ? k : m, a);
+          (to === a ? S.map((_, k) => k) : Core.chainShift(S, a, to)).forEach((n, k) => { els[k].style.transform = k === a ? `translate(${list.matches('.ch-steps') ? 0 : dx}px,${dy}px)` : n === k ? '' : `translate(${pos[n].x - pos[k].x}px,${pos[n].y - pos[k].y}px)`; });
+        };
+        // a list taller than its panel scrolls while the piece is held near the edge
+        const edge = () => { if (!btn.isConnected) return stop(); if (!scr) return; const r = scr.getBoundingClientRect(), d = y < r.top + 40 ? -6 : y > r.bottom - 40 ? 6 : 0, was = scr.scrollTop; if (d) { scr.scrollTop += d; if (scr.scrollTop !== was) draw(); } };
+        const move = e => { if (e.pointerId !== undefined && !e.isPrimary) return; x = e.clientX; y = e.clientY; if (on) return draw(); if (Math.hypot(x - x0, y - y0) > (touch ? 10 : 5)) touch ? stop() : start(); };
+        const stop = () => { clearTimeout(hold); clearInterval(roll); for (const [n, f, o] of ev) document.removeEventListener(n, f, o); list.classList.remove('drag'); els.forEach(el => { el.classList.remove('held'); el.style.transform = ''; }); };
+        const drop = e => { if (!e.isPrimary) return; const was = on; stop(); if (!was) return; const no = c => { c.preventDefault(); c.stopPropagation(); }; document.addEventListener('click', no, true); setTimeout(() => document.removeEventListener('click', no, true), 60); if (to !== a) chMove(a, to); };
+        const ev = [['pointermove', move], ['pointerup', drop], ['pointercancel', stop], ['touchmove', e => { if (on && e.cancelable) e.preventDefault(); }, { passive: false }], ['keydown', e => { if (on && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); } }, true]];
+        for (const [n, f, o] of ev) document.addEventListener(n, f, o); if (touch) hold = setTimeout(start, 300);
+      };
+    });
+  });
 }
 // put a piece in the slot this side fills (out null: the selected empty slot); a taken slot is only replaced after asking
 function chPick(id, t, out, sure) {
@@ -2977,7 +3013,7 @@ function wantHtml(b, l, pieces) {
 const BLD = { list: [], cur: null };
 let JOBSOPEN = false;   // job checklist fold in the build editor
 let IXTAB = 'ov';   // open tab of the Interactions panel (kept while you edit the build)
-const IX = window.VS_IX || null;   // curated interactions (data/interactions)
+const IX = Core.liveIx(window.VS_IX || null, D);   // curated interactions (data/interactions)
 // artifact + perk icons are Bungie paths in the data; build.py lists their sprite cells in D.ai
 const artIcon = t => { const k = D?.ai?.[String(t || '').split('/').pop()]; return typeof k === 'number' ? k : -1; };
 if (D && Array.isArray(IX?.art)) D.artp = IX.art.map(a => ({ ...a, i: artIcon(a.i), p: (a.p || []).map(p => [p[0], p[1], p[2], p[3], artIcon(p[4])]) }));   // the artifacts and their perks (build maker artifact section)
