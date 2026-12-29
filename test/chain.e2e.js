@@ -27,6 +27,8 @@ async function flow(b, tag, opts) {
   const names = await pg.$$eval('[data-cl=out] .ch-go b', x => x.map(e => e.textContent)); check(names.length && names.every(n => n === 'Ember of Searing') && await pg.evaluate(() => document.activeElement.dataset.cq === 'out'), tag + ': search narrows the list and keeps the cursor');
   await pg.click('[data-cl=out] [data-ci]'); check(/Ember of Searing/.test(await pg.innerText('#modalBox')) && await tr() === SNAP, tag + ': (i) shows the piece without adding it');
   await pg.click('#svAct'); check(await tr() === SNAP + '>' + SEAR && /loop closed/i.test(await pg.innerText(phone ? '.ch-top' : '.ch-chain')), tag + ': Add after puts it in the chain and closes the loop'); await shot('loop');
+  const ics = await pg.$$eval('#subv.chaining .spr', x => x.filter(e => e.getClientRects().length).map(e => { const a = e.getBoundingClientRect(), p = e.parentElement; return Math.abs(a.width - p.clientWidth) < 1 && Math.abs(a.height - p.clientHeight) < 1; }));
+  check(ics.length > 2 && ics.every(Boolean), tag + `: every icon fills its frame (${ics.filter(Boolean).length} of ${ics.length})`);
   check(/closes the loop/.test(await pg.innerText('[data-cl=out] .ch-row.shut')), tag + ': the piece that closes it is marked');
   await pg.click('[data-cl=out] .ch-row.shut .ch-go'); check((await store(pg, 'chain'))['warlock.solar'].at === 0, tag + ': choosing a piece of the chain goes to it');
   // effects that don't come from the step before wait behind their own button; the loop filter
