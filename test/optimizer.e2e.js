@@ -1,7 +1,7 @@
 // Armor optimizer UI (part of `npm run e2e`): Builds → Find armor for target stats. Nothing searches until Find armor
 // is pressed; results reach the targets; "Use this armor" fills the build; phone: bottom sheet, no sideways
 // overflow, 44px controls. The armor CSV is written at runtime to the temp folder (a full Warlock set, Tier 5).
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), os = require('os');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path'), os = require('os');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const url = 'file://' + path.join(root, 'dist/index.html').split(path.sep).join('/');
@@ -25,7 +25,7 @@ async function open(pg) {
   await pg.evaluate(() => document.querySelector('#modal').classList.remove('open'));
   await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(300);
   if (await pg.$('#bNew2')) await pg.click('#bNew2');
-  await pg.waitForTimeout(200); await pg.click('#builds [data-cls=warlock]'); await pg.waitForTimeout(200);
+  await pg.waitForTimeout(200); await PB.setup(pg, { cls: 'warlock' });
   await pg.click('#bOpt'); await pg.waitForSelector('#modalBox.opt-box');
 }
 const setT = async (pg, i, v) => { await pg.fill(`[data-on="${i}"]`, String(v)); await pg.dispatchEvent(`[data-on="${i}"]`, 'change'); };

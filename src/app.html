@@ -576,7 +576,7 @@ nav.views svg{display:none}
   <div id="main">
   <div id="banner"></div>
   <section class="scene" id="vscene"><div class="vs-in"><h1 class="title lw">Vault</h1><div class="vmode" data-rmodes></div><p class="sum" id="vsum"></p><div class="vnext" id="vnext"></div></div><span class="credit">Art: Bungie, Inc.</span></section>
-  <div id="paneChips"></div>
+  <div id="paneChips" data-vok="the next search peeks in"></div>
   <div id="panes"></div>
   </div>
 </div>
@@ -3440,7 +3440,7 @@ function phBuild(v, b, x) {
   const { sc, st, pieces, syn, want } = x;
   if (BSEEN !== b.id) { BSEEN = b.id; BTAB = SYNOPEN ? 'p' : 'b'; } SYNOPEN = false;
   const top = v.dataset.at === b.id + BTAB ? v.querySelector('.phm')?.scrollTop || 0 : 0; v.dataset.at = b.id + BTAB;
-  const fold = (l, small, html) => `<details class="phd" data-fk="${esc(l)}"${PHFOLD.has(l) ? ' open' : ''}><summary><span><b>${esc(l)}</b>${small ? `<small>${esc(small)}</small>` : ''}</span>${ICO.next}</summary><div>${html}</div></details>`;
+  const fold = (l, small, html) => `<details class="phd" data-fold="${esc(l)}"${PHFOLD.has(l) ? ' open' : ''}><summary><span><b>${esc(l)}</b>${small ? `<small>${esc(small)}</small>` : ''}</span>${ICO.next}</summary><div>${html}</div></details>`;
   const sec = (k, t, link, html) => `<section class="phs phbs" id="${{ sub: 'bSub', w: 'bWep', a: 'bArm', art: 'bArtSec' }[k]}"><div class="h"><h2>${t}</h2>${link}<button type="button" class="phi" data-sec="${k}" aria-label="More for ${t.toLowerCase()}">${ICO.more}</button></div>${html}</section>`;
   const pre = preOf(b), orig = pre ? Object.fromEntries(Core.premadePieces(pre, new Map()).map(y => [y.g + y.s, y.n])) : {};
   const undone = PREUNDO?.id === b.id && JSON.stringify(prePart(b)) === PREUNDO.after, undo = fillSame(b) ? '<div class="phundo"><span>Ghost finished this build.</span><button class="btn" id="bFillUndo">Undo</button></div>' : undone ? '<div class="phundo"><span>Several pieces changed at once.</span><button class="btn" id="bPreUndo">Undo</button></div>' : '';
@@ -3486,7 +3486,7 @@ function phBuild(v, b, x) {
     <div class="phm">${html}</div><div class="phact"><button class="btn${eq || fin ? '' : ' primary'}" id="bDim">Send to DIM</button>${fin ? `<button class="btn primary" id="bFill">${pre && Core.fillOpen(b, D).some(k => /^[wa]:/.test(k)) ? 'Find stand-ins' : 'Finish this build'}</button>` : eq ? '<button class="btn primary" id="bEquip">Equip</button>' : ''}</div></div>`;
   const m = v.querySelector('.phm'); m.scrollTop = top;
   v.querySelectorAll('[data-btab]').forEach(y => y.onclick = () => { BTAB = y.dataset.btab; renderBuilds(); v.querySelector(`[role=tab][data-btab="${BTAB}"]`)?.focus({ preventScroll: true }); });
-  v.querySelectorAll('[data-fk]').forEach(y => y.addEventListener('toggle', e => { if (e.target === y) PHFOLD[y.open ? 'add' : 'delete'](y.dataset.fk); }));
+  v.querySelectorAll('[data-fold]').forEach(y => y.addEventListener('toggle', e => { if (e.target === y) PHFOLD[y.open ? 'add' : 'delete'](y.dataset.fold); }));
   v.querySelectorAll('[data-sec]').forEach(y => y.onclick = () => phSection(b, y.dataset.sec));
   v.querySelectorAll('[data-mods]').forEach(y => y.onclick = () => phMods(b, y.dataset.mods));
   v.querySelectorAll('[data-artadd]').forEach(y => y.onclick = () => pickArtifact(b));

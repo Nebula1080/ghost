@@ -6,7 +6,7 @@
 //  - stretched controls: a bordered row of buttons whose box runs far past its buttons
 //  - horizontal overflow of the page
 // Elements marked data-vok="reason" are allowed an intentional open side.
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), zlib = require('zlib');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
@@ -104,29 +104,31 @@ async function walk(b, tag, vp, opt) {
   await click('nav.views [data-view=subv]'); await pg.waitForTimeout(400);
   for (const t of ['kit', 'kw', 'ex', 'wp', 'arm', 'art']) if (await click(`#subv [data-svtab=${t}]`)) { await pg.waitForTimeout(400); await check(pg, tag + ' subclasses ' + t); }
   await click('nav.views [data-view=builds]'); await check(pg, tag + ' builds list');
-  await click('#bNew2'); await click('#builds [data-cls=titan]'); await click('#builds [data-el=solar]'); await check(pg, tag + ' new build');
+  await click('#bNew2'); if (phone) { await click('#bSetup'); await check(pg, tag + ' build setup'); await esc(); } await PB.setup(pg, { cls: 'titan', el: 'solar' }); await check(pg, tag + ' new build');
   await click('#builds [data-sub=super]'); await check(pg, tag + ' super picker'); await pg.locator('#plist .prow').first().click(); await pg.waitForTimeout(300);
   for (const s of ['grenade', 'melee', 'classAbility']) if (await click(`#builds [data-sub=${s}]`)) { await pg.locator('#plist .prow').first().click(); await pg.waitForTimeout(300); }
-  if (await click('#builds button:has-text("Choose energy")')) { await check(pg, tag + ' weapon picker'); const q = pg.locator('#modal input[type=search], #modal input').first(); if (await q.count()) { await q.fill('shotgun'); await check(pg, tag + ' weapon picker search');
+  if (await click('#builds [data-w=energy]')) { await check(pg, tag + ' weapon picker'); const q = pg.locator('#modal input[type=search], #modal input').first(); if (await q.count()) { await q.fill('shotgun'); await check(pg, tag + ' weapon picker search');
       // a weapon type typed as plain words means that type, also when it belongs to another slot
       const shown = async t => { await q.fill(t); await pg.waitForTimeout(250); return pg.$$eval('#plist .prow:not([hidden]) b', x => x.map(e => e.innerText)); };
       const smg = await shown('submachine gun'), lfr = await shown('linear fusion rifles');
       smg.length === 1 && /Funnelweb/.test(smg[0]) && !lfr.length ? ok(tag + ' picker reads weapon types') : fail(tag + ' picker types ' + JSON.stringify([smg, lfr]));  await q.fill(''); await pg.waitForTimeout(250); } await pg.locator('#plist .prow').first().click(); await pg.waitForTimeout(400); }
-  await click('[data-role=boss]'); await check(pg, tag + ' build with purpose');
+  await PB.setup(pg, { role: 'boss' }); await check(pg, tag + ' build with purpose');
+  if (phone) { for (const [q, l] of [['[data-open^="w|"]', 'weapon in a build'], ['[data-sec=a]', 'section menu'], ['#hMore', 'build menu']]) if (await click('#builds ' + q) || await click(q)) { await pg.waitForTimeout(400); await check(pg, tag + ' ' + l); await esc(); } else fail(tag + ' ' + l + ' did not open');
+    await PB.tab(pg, 's'); await check(pg, tag + ' build stats'); await PB.tab(pg, 'p'); }
   if (await pg.$('#bJobs:not([open])')) await click('#bJobs>summary'); await pg.locator('#bRole').scrollIntoViewIfNeeded().catch(() => {}); await check(pg, tag + ' boss grid and jobs');
+  if (phone) { await check(pg, tag + ' how it plays'); await PB.tab(pg, 'b'); }
   if (await click('#bFill')) { await pg.waitForSelector('#fUse', { timeout: 30000 }); await check(pg, tag + ' finish build sheet'); await esc(); }
   if (await click('#bArt')) { await check(pg, tag + ' artifact sheet'); await esc(); }
   if (await click('#bOpt, #builds button:has-text("Find armor")')) { await check(pg, tag + ' armor finder'); await esc(); }
   if (await click('#bSynBtn')) { await check(pg, tag + ' synergies'); await esc(); }
-  if (phone) { await click('#bMenu'); await click('#mRatings'); } else await click('#bRatings'); await check(pg, tag + ' perk ratings');
+  if (phone) { await click('#bMenu'); await check(pg, tag + ' builds as cards'); await click('#bMenu'); await click('#mRatings'); } else await click('#bRatings'); await check(pg, tag + ' perk ratings');
   errs.length ? fail(tag + ' page errors: ' + errs.slice(0, 3).join(' | ')) : ok(tag + ' no page errors');
   await pg.close();
 }
 
 (async () => {
   const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}) });
-  await walk(b, 'desktop', { width: 1440, height: 900 }, {});
-  await walk(b, 'phone', { width: 390, height: 844 }, { isMobile: true, hasTouch: true });
+  await Promise.all([walk(b, 'desktop', { width: 1440, height: 900 }, {}), walk(b, 'phone', { width: 390, height: 844 }, { isMobile: true, hasTouch: true })]);
   await b.close();
   console.log(fails.length ? `\n${fails.length} visual check(s) failed` : '\nall visual checks passed'); process.exit(fails.length ? 1 : 0);
 })();

@@ -77,35 +77,25 @@ const fails = []; const ok = m => console.log('  ok  ', m); const fail = m => { 
     await p3.goto('file://' + path.join(root, 'dist/index.html').split(path.sep).join('/')); await p3.waitForTimeout(400);
     await p3.evaluate(() => document.getElementById('intro')?.remove());
     await p3.setInputFiles('#file', fx); await p3.waitForTimeout(900);
-    // phones scroll the whole page (#main): the art, chips and pane controls scroll away; only the top bar slims
-    await p3.evaluate(() => { const p = [...document.querySelectorAll('.pane')].find(p => p.getBoundingClientRect().left < 50 && p.getBoundingClientRect().left > -5); window.__pb = p.querySelector('.pane-body'); window.__sc = document.querySelector('#main'); const f = document.createElement('div'); f.style.height = '3000px'; window.__pb.appendChild(f); });
-    const pageScroll = await p3.evaluate(() => getComputedStyle(window.__pb).overflowY === 'visible' && window.__sc.scrollHeight > window.__sc.clientHeight + 1000);
-    pageScroll ? ok('phone: the vault scrolls as one page (no inner list scroller)') : fail('phone: the pane list still scrolls on its own');
-    const chipH = await p3.evaluate(() => { const c = document.querySelector('#paneChips .pchip'); return c ? Math.round(c.getBoundingClientRect().height) : 0; });
-    chipH >= 30 ? ok(`phone: pane tabs show in full (${chipH}px)`) : fail(`phone: pane tabs are squeezed (${chipH}px)`);
-    const hh0 = await p3.evaluate(() => document.querySelector('header').offsetHeight);
-    for (let i = 0; i < 5; i++) { await p3.evaluate(() => window.__sc.scrollBy(0, 120)); await p3.waitForTimeout(50); }
-    await p3.waitForTimeout(700);
-    const c1 = await p3.evaluate(() => document.body.classList.contains('compact')), hh1 = await p3.evaluate(() => document.querySelector('header').offsetHeight);
-    c1 && hh1 < hh0 ? ok(`phone: scrolling down slims the top bar (${hh0}px → ${hh1}px)`) : fail(`phone: no fold on scroll (compact ${c1}, ${hh0} → ${hh1})`);
-    for (let i = 0; i < 3; i++) { await p3.evaluate(() => window.__sc.scrollBy(0, -40)); await p3.waitForTimeout(50); }
-    await p3.waitForTimeout(300);
-    (await p3.evaluate(() => document.body.classList.contains('compact'))) ? ok('phone: scrolling up part way keeps it slim') : fail('phone: top bar expanded before reaching the top');
-    await p3.evaluate(() => { window.__sc.scrollTop = 0; }); await p3.waitForTimeout(800);
-    (await p3.evaluate(() => !document.body.classList.contains('compact'))) ? ok('phone: reaching the very top restores it') : fail('phone: header chrome stays collapsed at the top');
-    await p3.evaluate(() => window.__pb.closest('.pane').querySelector('[data-act=menu]').click()); await p3.waitForTimeout(200);
-    const m = await p3.evaluate(() => {
-      const pane = window.__pb.closest('.pane'), l = pane.querySelector('.menu-list'), r = l.getBoundingClientRect();
-      const limit = Math.min(document.querySelector('nav.views').getBoundingClientRect().top, pane.getBoundingClientRect().bottom);
-      l.scrollTop = l.scrollHeight; const last = [...l.querySelectorAll('button')].pop().getBoundingClientRect();
-      return { fits: r.top >= 0 && r.bottom <= limit + 1 && r.height > 0, lastVisible: last.bottom <= r.bottom + 1 && last.top >= r.top - 1 };
-    });
-    m.fits && m.lastVisible ? ok('phone: pane menu stays inside the pane and scrolls to its last option') : fail('phone: pane menu runs off screen or cannot reach its last option ' + JSON.stringify(m));
-    // item panel: tall single scroll area, header collapsed while open, pull down from the top closes it
-    await p3.evaluate(() => document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open')));
-    await p3.evaluate(() => document.querySelector('#panes .card').click()); await p3.waitForTimeout(600);
-    const dr = await p3.evaluate(() => ({ sc: document.querySelector('#drawer .d-scroll').clientHeight, vh: innerHeight, compact: document.body.classList.contains('compact') }));
-    dr.sc > dr.vh * 0.6 && dr.compact ? ok(`phone: item panel scroll area is ${dr.sc}px of ${dr.vh}px, header collapsed`) : fail('phone: item panel too short or header not collapsed ' + JSON.stringify(dr));
+    // phones: each search scrolls its own list, the header never changes size, search cards sit above it
+    await p3.evaluate(() => { const p = document.querySelector('.pane:not([inert])'); window.__pb = p.querySelector('.pane-body'); const f = document.createElement('div'); f.style.height = '3000px'; window.__pb.appendChild(f); });
+    const sc0 = await p3.evaluate(() => ({ list: window.__pb.scrollHeight > window.__pb.clientHeight + 1000, h: document.querySelector('header').offsetHeight, chip: Math.round(document.querySelector('#paneChips .pchip').getBoundingClientRect().height), room: window.__pb.clientHeight }));
+    sc0.list && sc0.chip >= 44 && sc0.room > 667 * 0.5 ? ok(`phone: the list scrolls in ${sc0.room}px of 667px under full search cards`) : fail('phone: vault layout ' + JSON.stringify(sc0));
+    await p3.evaluate(() => window.__pb.scrollBy(0, 600)); await p3.waitForTimeout(300);
+    (await p3.evaluate(() => document.querySelector('header').offsetHeight)) === sc0.h && (await p3.evaluate(() => window.__pb.scrollTop)) > 500 ? ok('phone: the header stays the same while scrolling') : fail('phone: header or scroll');
+    // side by side searches: nothing moves by itself; a swipe (real touch events) goes to the next one and back
+    const x0 = () => p3.evaluate(() => document.querySelector('#panes').style.transform), a0 = await x0(); await p3.waitForTimeout(500); a0 === await x0() ? ok('phone: the searches stay still') : fail('phone: searches moved by themselves');
+    const cdp = await p3.context().newCDPSession(p3), swipe = async (x, to) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 400 }] }); for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (to - x) * i / 6, y: 400 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p3.waitForTimeout(500); };
+    const at = () => p3.evaluate(() => [...document.querySelectorAll('#panes .pane')].findIndex(x => !x.inert)); const i0 = await at(); await swipe(330, 60); const i1 = await at(); await swipe(60, 330); const i2 = await at();
+    i1 === i0 + 1 && i2 === i0 ? ok('phone: a swipe goes to the next search and back') : fail('phone: swipe ' + [i0, i1, i2]);
+    // the ⋯ of a search card opens its actions as a sheet that fits
+    await p3.click('#paneChips .pmore'); await p3.waitForTimeout(300);
+    const m = await p3.evaluate(() => { const b = document.querySelector('#modalBox'), r = b.getBoundingClientRect(); b.scrollTop = 1e5; return { n: b.querySelectorAll('[data-pa]').length, bottom: Math.round(innerHeight - r.bottom), last: [...b.querySelectorAll('[data-pa]')].pop().getBoundingClientRect().bottom <= innerHeight }; });
+    m.n >= 6 && m.bottom === 0 && m.last ? ok('phone: a search’s actions open as a sheet') : fail('phone: search sheet ' + JSON.stringify(m)); await p3.keyboard.press('Escape'); await p3.waitForTimeout(200);
+    // item panel: tall single scroll area, tags pinned at the foot, pull down from the top closes it
+    await p3.evaluate(() => document.querySelector('.pane:not([inert]) .card').click()); await p3.waitForTimeout(600);
+    const dr = await p3.evaluate(() => { const r = document.querySelector('#drawer .mtags').getBoundingClientRect(); return { sc: document.querySelector('#drawer .d-scroll').clientHeight, vh: innerHeight, tags: r.bottom <= innerHeight + 1 && r.height > 40 }; });
+    dr.sc > dr.vh * 0.6 && dr.tags ? ok(`phone: item panel scrolls in ${dr.sc}px of ${dr.vh}px, tag buttons at the foot`) : fail('phone: item panel ' + JSON.stringify(dr));
     const pulled = await p3.evaluate(() => new Promise(res => {
       const el = document.querySelector('#drawer .grab'), r = el.getBoundingClientRect(), x = r.left + 40, y = r.top + 8;
       const T = yy => new Touch({ identifier: 1, target: el, clientX: x, clientY: yy });

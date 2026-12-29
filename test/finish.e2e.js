@@ -1,6 +1,6 @@
 // Finish this build (part of `npm run e2e`): the bar under Purpose opens a sheet that searches, then lists every pick.
 // Nothing changes until "Use these picks"; unticked picks stay out; chosen pieces stay; Undo restores the build.
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
@@ -11,8 +11,8 @@ async function flow(b, tag, opt) {
   await pg.click('nav.views [data-view=builds]'); await pg.click('#bNew2');
   check(!await pg.$('#bFill'), tag + ': no bar without a vault');
   await pg.setInputFiles('#file', fx); await pg.waitForTimeout(1000); await pg.evaluate(() => document.querySelector('#modal').classList.remove('open'));
-  await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(300);
-  await pg.click('#builds [data-cls=titan]'); await pg.click('#builds [data-el=solar]'); await pg.click('[data-role=boss]');
+  await pg.evaluate(() => document.querySelector('nav.views [data-view=builds]').click()); await pg.waitForTimeout(300);
+  await PB.setup(pg, { cls: 'titan', el: 'solar', role: 'boss' });
   await pg.click('#builds [data-sub=grenade]'); await pg.waitForTimeout(200);
   check(await pg.$$eval('#plist .bcd', x => x.length > 2 && x.every(e => /^Base recharge [\d.]+ s/.test(e.innerText))), tag + ': ability picker shows the base recharge'); await pg.click('#modalBox [data-close]');
   await pg.click('#builds [data-sub=super]'); await pg.waitForTimeout(200); await pg.locator('#plist .prow').first().click(); await pg.waitForTimeout(300);
@@ -36,10 +36,10 @@ async function flow(b, tag, opt) {
     if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `perks-${tag}.png`) });
     await last.click(); await pg.click('#modalBox [data-close]'); check(!!await pg.$('.artpw') && JSON.stringify((await state()).art) === JSON.stringify(s1.art), tag + ': Back to perks works, slots unchanged');
     await pg.click('.gfoot [data-close]'); check(!await pg.$('#modal.open'), tag + ': Done closes the picker'); }
-  check(await pg.$$eval('#bNoteSec .btip li', x => x.length > 3), tag + ': Ghost writes tips in Notes'); check(await pg.$$eval('#bFight h4', x => !x.some(e => /team|tips/i.test(e.innerText))), tag + ': no team or tips in the boss box');
-  check(await pg.evaluate(() => { const st = [...document.querySelectorAll('.bstat')], s = st[2], y = st[3].getBoundingClientRect().top; s.click(); const t = s.querySelector('.bstip').getBoundingClientRect(), n = st[3].getBoundingClientRect(); const okk = t.height > 40 && n.top >= t.bottom && n.top > y; s.click(); return okk; }), tag + ': stat details push the other stats down');
+  await PB.tab(pg, 'p'); check(await pg.$$eval('.btip li', x => x.length > 3), tag + ': Ghost writes tips in Notes'); check(await pg.$$eval('#bFight h4', x => !x.some(e => /team|tips/i.test(e.innerText))), tag + ': no team or tips in the boss box');
+  await PB.tab(pg, 's'); check(await pg.evaluate(() => { const st = [...document.querySelectorAll('.bstat')], s = st[2], y = st[3].getBoundingClientRect().top; s.click(); const t = s.querySelector('.bstip').getBoundingClientRect(), n = st[3].getBoundingClientRect(); const okk = t.height > 40 && n.top >= t.bottom && n.top > y; s.click(); return okk; }), tag + ': stat details push the other stats down');
   check(!s1.w[wk.slice(2)], tag + ': an unticked weapon stays out');
-  await pg.locator('#bFillUndo').scrollIntoViewIfNeeded(); if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `finished-${tag}.png`) });
+  await PB.tab(pg, 'b'); await pg.locator('#bFillUndo').scrollIntoViewIfNeeded(); if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `finished-${tag}.png`) });
   await pg.click('#bFillUndo'); await pg.waitForTimeout(300);
   check(JSON.stringify(await state()) === JSON.stringify(s0) && !!await pg.$('#bFill'), tag + ': Undo puts the build back');
   if (process.env.VSHOT) { await pg.locator('#bFill').scrollIntoViewIfNeeded(); await pg.screenshot({ path: path.join(process.env.VSHOT, `bar-${tag}.png`) }); }
