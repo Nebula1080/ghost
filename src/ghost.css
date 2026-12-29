@@ -502,10 +502,6 @@ a{color:var(--light)}
   header{transition:min-height var(--fold),padding var(--fold)}
   .pbtn,.mmenu{transition:min-height var(--fold),border-color .25s,background-color .25s,color .25s}
   header .brand .word{display:inline-block;overflow:hidden;white-space:nowrap;max-width:90px;transition:max-width var(--fold),opacity var(--fold)}
-  .compact header{min-height:38px}
-  .compact header .brand .word{max-width:0;opacity:0}
-  .compact .pbtn{min-height:30px}
-  .compact .mmenu{min-height:32px}
   /* Compare: each row's label sits on its own line above the values, so no item column can ever slide under it */
   .ctable{grid-template-columns:repeat(var(--n),calc((100vw - 34px) / var(--k,1)));scroll-padding-left:0}
   .ctable .cl{grid-column:1/-1;width:calc(100vw - 36px);border-right:0;padding:8px 10px 2px}

@@ -42,7 +42,7 @@ s = s.replace('/*__QR__*/', qr)
 
 # ---- Ghost design: stylesheet, embedded fonts (OFL, data/fonts), art next to the page ----
 assert '/*__GHOST_CSS__*/' in s and '/*__FONTS__*/' in s
-ghost_css = (root / 'src/ghost.css').read_text(encoding='utf-8')
+ghost_css = (root / 'src/ghost.css').read_text(encoding='utf-8') + (root / 'src/phone.css').read_text(encoding='utf-8')
 if TARGET == 'hosted': ghost_css += (root / 'src/lineage.css').read_text(encoding='utf-8')  # Data Lineage, owner only
 assert '</style' not in ghost_css.lower()
 s = s.replace('/*__GHOST_CSS__*/', ghost_css)

@@ -436,7 +436,7 @@ nav.views button.on{color:var(--text);border-bottom-color:var(--accent)}
 
 /* ===== phones & touch ===== */
 #paneChips{display:none}
-.msort,.mmenu,.qchips,.mtags,.grab,.hint-touch,.mup{display:none}
+.msort,.mmenu,.htitle,.hrefresh,.qfil,.qchips,.mtags,.grab,.hint-touch,.mup{display:none}
 .pane-head .row.qchips{display:none}
 nav.views svg{display:none}
 @media (pointer:coarse){.hint-touch{display:inline}.hint-desk{display:none}}
@@ -555,6 +555,9 @@ nav.views svg{display:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g-ghost" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="24" cy="24" r="21"/><path d="M24 8 39 34H9Z"/><path d="M24 17 31 30H17Z" opacity=".6"/><circle cx="24" cy="25.5" r="2.4" fill="currentColor"/></symbol></svg>
 <div id="app">
   <header>
+    <button class="btn mmenu" id="bMenu" aria-label="Menu"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mdot" id="mDot"></i></button>
+    <div class="htitle" id="hTitle">Vault</div>
+    <button class="btn hrefresh" id="hRefresh" type="button" aria-label="Refresh from Bungie" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5"/></svg></button>
     <div class="brand"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span class="word">GHOST</span></div>
     <button class="pbtn" id="bProf" title="Switch or manage profiles"><i></i><span>Profile</span><b><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b></button>
     <nav class="views"><button data-view="vault" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 4h16v16H4zM4 10h16M10 10v10M15 10v10"/></svg><span>Vault</span></button><button data-view="clean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 21 19H3Z"/><path d="M12 9v6M9 13h6"/></svg><span>Clean up</span></button><button data-view="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 20V9a4 4 0 0 1 8 0v11M13 20V9a4 4 0 0 1 8 0v11M2 20h20"/></svg><span>Compare <i id="cmpN"></i></span></button><button data-view="builds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 20 7v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7Z"/><path d="M8.5 12.5 11 15l4.5-5"/></svg><span>Builds</span></button><button data-view="subv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M12 5 18 16H6Z"/><circle cx="12" cy="13" r="1.4"/></svg><span>Subclasses</span></button></nav>
@@ -567,7 +570,6 @@ nav.views svg{display:none}
     <button class="btn" id="bHelp">Search help</button>
     <button class="btn" id="bRatings">Perk ratings</button>
     <button class="btn" id="bAbout">About &amp; privacy</button>
-    <button class="btn mmenu" id="bMenu" aria-label="Menu"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><i class="mdot" id="mDot"></i></button>
     <div class="rail-foot"><div class="wpick" id="wpick" role="group" aria-label="Colour theme"></div><div class="wrow"><span id="wname"></span><button id="bMotion" type="button"></button></div></div>
   </header>
   <div id="main">
@@ -660,7 +662,7 @@ function itemIcon(it, size = 48) {
 const GILT_EXOTICS = []; // item hashes; filled after the exotic review with the user
 const PANE_COLORS = ['#4da3ff','#f2a33a','#5bd17a','#e05fb7','#a67cff','#41d6c3','#e5624f','#d8d35a'];
 const TI = d => `<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const ICO = { plus: TI('M12 5v14M5 12h14'), check: TI('M5 12.5 10 17l9-10'), up: TI('M12 19V5M6 11l6-6 6 6'), down: TI('M12 5v14M6 13l6 6 6-6'), more: TI('M5 12h.01M12 12h.01M19 12h.01').replace('stroke-width="1.6"', 'stroke-width="3"'), chev: TI('M6 9l6 6 6-6'), prev: TI('M15 6l-6 6 6 6'), next: TI('M9 6l6 6-6 6'), lock: TI('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'), info: TI('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01'), power: TI('M12 4 20 12 12 20 4 12Z') };
+const ICO = { plus: TI('M12 5v14M5 12h14'), check: TI('M5 12.5 10 17l9-10'), up: TI('M12 19V5M6 11l6-6 6 6'), down: TI('M12 5v14M6 13l6 6 6-6'), more: TI('M5 12h.01M12 12h.01M19 12h.01').replace('stroke-width="1.6"', 'stroke-width="3"'), chev: TI('M6 9l6 6 6-6'), prev: TI('M15 6l-6 6 6 6'), next: TI('M9 6l6 6-6 6'), lock: TI('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'), info: TI('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01'), power: TI('M12 4 20 12 12 20 4 12Z'), filt: TI('M4 7h16M7 12h10M10 17h4'), x: TI('M6 6l12 12M18 6 6 18'), back: TI('M15 5l-7 7 7 7') };
 const TAGS = [['', 'None', TI('M8 12h8')], ['favorite', 'Favorite', TI('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z')], ['keep', 'Keep', TI('M5 12.5 10 17l9-10')], ['infuse', 'Infuse', TI('M12 3v14M6 11l6 6 6-6M5 21h14')], ['archive', 'Archive', TI('M3 5h18v4H3zM5 9v10h14V9M10 13h4')], ['junk', 'Junk', TI('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')]];
 const TAG_ICON = Object.fromEntries(TAGS.map(t => [t[0], t[2]]));
 const NOTE_MAX = 1024;
@@ -1033,7 +1035,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-rmode]'); if (!b || b.dataset.rmode === RMODE) return;
   RMODE = b.dataset.rmode; LS.set(PK('rateMode'), RMODE); applyRatings(); drawRateMode();
   if (VIEW === 'clean') renderClean(); else refreshBodies();
-  document.querySelector(`${VIEW === 'clean' ? '#clean' : '#vscene'} [data-rmode="${RMODE}"]`)?.focus({ preventScroll: true });
+  document.querySelector(`${$('#modal').classList.contains('open') ? '#modal' : VIEW === 'clean' ? '#clean' : '#vscene'} [data-rmode="${RMODE}"]`)?.focus({ preventScroll: true });
   toast(RMODE === 'both' ? 'Rating weapons for PvE and PvP together.' : `Rating weapons for ${RMODE_L[RMODE]} only.`);
 });
 
@@ -1142,7 +1144,7 @@ function bindBungieButtons(root) {
 }
 // desktop rail: its own Sign in / Refresh button, so sign-in isn't hidden inside the Load dialog (phones use the ⋯ menu)
 function renderBungieBtn() {
-  LIN?.gate();
+  LIN?.gate(); headBtns();
   const b = $('#bBungie'); if (!b) return;
   b.hidden = !bungieOn(); if (b.hidden) return;
   const inn = BG.signedIn();
@@ -1354,8 +1356,8 @@ const PRESETS = [
 ];
 function addPane(q = '', title = '') {
   S.panes.push({ id: uid(), title: title || 'New sort', q, sort: 'rating', dir: 'desc', group: '' });
-  savePanes(); renderPanes();
-  setTimeout(() => { const ins = document.querySelectorAll('.qin'); ins[ins.length - 1]?.focus(); }, 30);
+  PG.i = S.panes.length - 1; savePanes(); renderPanes();
+  if (!isMobile() || !q) setTimeout(() => { const ins = document.querySelectorAll('.qin'); ins[ins.length - 1]?.focus({ preventScroll: true }); }, 30);
 }
 // Options follow the pane's results: weapon-only keys appear when weapons match, armor-only keys when armor does,
 // and stat options list only stats the matching items have. The current choice always stays listed.
@@ -1417,7 +1419,7 @@ function renderPanes() {
       <p>Export your weapons and armor from DIM (Settings → Spreadsheets), drop the CSVs in here, then sort them with as many side-by-side searches as you like. Tags and notes you set here go back into DIM through its CSV import.</p>
       <button class="btn primary" id="welcomeLoad">Load DIM CSVs</button></div>`;
     $('#welcomeLoad').onclick = () => $('#bLoad').click();
-    return;
+    renderPaneChips(); pagerInit(); return;
   }
   root.innerHTML = '';
   S.panes.forEach((p, idx) => {
@@ -1436,7 +1438,7 @@ function renderPanes() {
             <button data-act="left">Move left</button><button data-act="right">Move right</button>
             <hr><button data-act="dup">Duplicate pane</button><button data-act="del">Remove pane</button>
           </div></div></div>
-        <div class="row"><input class="qin" spellcheck="false" placeholder="e.g. is:weapon perk:&quot;kill clip&quot; rating>=70" value="${esc(p.q)}"></div>
+        <div class="row"><input class="qin" spellcheck="false" placeholder="e.g. is:weapon perk:&quot;kill clip&quot; rating>=70" value="${esc(p.q)}"><button class="btn qfil" data-act="filt" type="button" aria-label="Filter and sort">${ICO.filt}</button></div>
         <div class="row qchips">${QUICK.map(([t, l]) => `<button class="qc${hasTok(p.q, t) ? ' on' : ''}" data-qt="${esc(t)}">${esc(l)}</button>`).join('')}</div>
         <div class="row ctl">
           <select class="s" data-k="sort" title="Sort by">${sortOptions(p.sort)}</select>
@@ -1449,11 +1451,11 @@ function renderPanes() {
   });
   renderPaneChips();
   const add = document.createElement('div'); add.className = 'addpane'; add.tabIndex = 0; add.setAttribute('aria-label', 'Add a sort');
-  add.innerHTML = `<div class="h">+ Add a sort</div><button class="preset" data-q=""><b>Blank search</b></button>` +
+  add.innerHTML = `<div class="h">${isMobile() ? 'Start a new search from' : '+ Add a sort'}</div><button class="preset" data-q=""><b>Blank search</b></button>` +
     PRESETS.map(([t, q]) => `<button class="preset" data-q="${esc(q)}" data-t="${esc(t)}"><b>${esc(t)}</b><small>${esc(q)}</small></button>`).join('');
   add.querySelectorAll('.preset').forEach(b => b.onclick = () => addPane(b.dataset.q, b.dataset.t));
   root.appendChild(add);
-  refreshBodies();
+  refreshBodies(); pagerInit();
 }
 
 // quick filter chips (mostly for phones): toggle a term in the pane's search
@@ -1461,21 +1463,100 @@ const QUICK = [['is:new', 'New'], ['is:weapon', 'Weapons'], ['is:armor', 'Armor'
 const toks = q => (q.match(/(?:[^\s"]+|"[^"]*")+/g) || []);
 const hasTok = (q, t) => toks(q).some(x => x.toLowerCase() === t);
 function toggleTok(q, t) { const list = toks(q); return (hasTok(q, t) ? list.filter(x => x.toLowerCase() !== t) : [...list, t]).join(' '); }
-// pane name chips: on phones one pane fills the screen, swipe or tap a chip to switch
+// ---------- phones: search cards and swiping (2026-12-29, user-approved layout) ----------
+// A strip of cards, one per search, above the search that is open; swipe either one to move. One position (PG.i)
+// drives both, written only as transforms: nothing scrolls sideways, so nothing can push back or drift.
+const PG = { i: 0, place: () => {}, size: () => {} };
+let VTILES = LS.get('vs:vtiles') === true;
+const paneSub = p => { const c = S.computed?.[p.id]; if (!c) return ''; const k = c.sortKey; return `${c.total} item${c.total === 1 ? '' : 's'}, by ${(SORT_LABELS[k] || k.replace(/^stat[:.]/, '')).toLowerCase().replace('pve', 'PvE').replace('pvp', 'PvP')}`; };
 function renderPaneChips() {
   const c = $('#paneChips'); if (!c) return;
   if (!S.items.length) { c.innerHTML = ''; return; }
-  c.innerHTML = S.panes.map((p, i) => `<button class="pchip" data-i="${i}" style="--pc:${PANE_COLORS[i % PANE_COLORS.length]}"><i></i>${esc(p.title)}<small>${S.computed?.[p.id]?.total ?? ''}</small></button>`).join('') + `<button class="pchip add" data-i="${S.panes.length}">+ Add</button>`;
-  c.querySelectorAll('.pchip').forEach(b => b.onclick = () => { const el = $('#panes').children[+b.dataset.i]; el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'start', block: 'nearest' }); });
-  markPaneChip();
+  c.innerHTML = `<div class="qtr">${S.panes.map((p, i) => `<div class="pcard" style="--pc:${PANE_COLORS[i % PANE_COLORS.length]}"><button class="pchip" type="button" data-i="${i}"><b>${esc(p.title)}</b><small>${esc(paneSub(p))}</small></button><button class="pmore" type="button" data-pm="${i}" aria-label="Options for ${esc(p.title)}">${ICO.more}</button></div>`).join('')}<div class="pcard"><button class="pchip add" type="button" data-i="${S.panes.length}"><b>+ New search</b><small>Add another card</small></button></div></div>`;
+  c.querySelectorAll('.pchip').forEach(b => b.onclick = () => pagerGo(+b.dataset.i));
+  c.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { pagerGo(+b.dataset.pm); paneSheet(S.panes[+b.dataset.pm]); });
 }
-function markPaneChip() {
-  const root = $('#panes'), c = $('#paneChips'); if (!root || !c) return;
-  const w = root.clientWidth || 1; const i = Math.round(root.scrollLeft / (root.firstElementChild?.offsetWidth + 8 || w));
-  c.querySelectorAll('.pchip').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
-  c.querySelector('.pchip.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+function pagerGo(i) {
+  if (!isMobile()) return;
+  PG.i = Math.max(0, Math.min(S.panes.length, i)); PG.place(PG.i, true); pagerMark();
 }
-$('#panes').addEventListener('scroll', () => { clearTimeout(markPaneChip.t); markPaneChip.t = setTimeout(markPaneChip, 80); }, { passive: true });
+function pagerMark() {
+  document.querySelectorAll('#paneChips .pcard').forEach((c, k) => { c.classList.toggle('on', k === PG.i); k === PG.i ? c.firstChild.setAttribute('aria-current', 'true') : c.firstChild.removeAttribute('aria-current'); });
+  [...$('#panes').children].forEach((x, k) => { x.inert = isMobile() && S.items.length > 0 && k !== PG.i; });
+  if (SUG.el) SUG.el.hidden = true;
+}
+function pagerInit() {
+  const P = $('#panes'), T = $('#paneChips').firstElementChild;
+  if (!isMobile() || !S.items.length || !T) { P.style.transform = ''; P.classList.remove('go'); PG.place = PG.size = () => {}; PG.i = 0; [...P.children].forEach(x => { x.inert = false; }); return; }
+  const cards = [...T.children]; let step = 1, w = 1;
+  PG.size = () => { w = P.clientWidth || innerWidth; step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : w; };
+  PG.unit = el => el === P ? w : step;
+  PG.place = (f, go) => { P.classList.toggle('go', !!go); T.classList.toggle('go', !!go); P.style.transform = `translate3d(${-f * w}px,0,0)`; T.style.transform = `translate3d(${-f * step}px,0,0)`; };
+  PG.i = Math.min(PG.i, S.panes.length); PG.size(); PG.place(PG.i); pagerMark();
+}
+addEventListener('resize', () => { PG.size(); PG.place(PG.i); });
+(() => {
+  let d = null, sup = -1e3;
+  const move = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y, n = S.panes.length;
+    if (!d.on) { if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return; if (Math.abs(dy) > Math.abs(dx)) { d = null; return; } d.on = true; d.x = e.clientX; try { d.el.setPointerCapture(e.pointerId); } catch {} return; }
+    let f = PG.i - dx / d.u; if (f < 0) f *= .3; if (f > n) f = n + (f - n) * .3;
+    d.f = f; const t = e.timeStamp; if (t > d.t) { d.v = .6 * d.v + .4 * ((e.clientX - d.lx) / (t - d.t)); d.t = t; d.lx = e.clientX; }
+    PG.place(f);
+  };
+  const up = e => {
+    if (!d || e.pointerId !== d.id) return; const k = d; d = null; if (!k.on) return; sup = e.timeStamp;
+    const f = k.f ?? PG.i; let to = Math.round(f); if (Math.abs(k.v) > .25 && e.timeStamp - k.t < 80) to = k.v < 0 ? Math.ceil(f) : Math.floor(f);
+    pagerGo(to);
+  };
+  for (const el of [$('#paneChips'), $('#panes')]) {
+    el.addEventListener('pointerdown', e => { if (e.button || !isMobile() || !S.items.length || e.target.closest('input,select,textarea')) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, t: e.timeStamp, v: 0, u: PG.unit(el) || 1, el }; });
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('click', e => { if (e.timeStamp - sup < 60) { e.stopPropagation(); e.preventDefault(); } }, true);
+    let wt = 0; el.addEventListener('wheel', e => { if (!isMobile() || !S.items.length || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); if (e.timeStamp - wt < 350 || Math.abs(e.deltaX) < 12) return; wt = e.timeStamp; pagerGo(PG.i + Math.sign(e.deltaX)); }, { passive: false });
+  }
+  $('#paneChips').addEventListener('keydown', e => { const v = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!v) return; e.preventDefault(); pagerGo(PG.i + v); document.querySelector('#paneChips .pcard.on .pchip')?.focus({ preventScroll: true }); });
+  // focus moving into something off screen must not scroll the clipped strips
+  $('#main').addEventListener('scroll', () => { if (isMobile()) { $('#main').scrollLeft = 0; $('#main').scrollTop = 0; } }, { passive: true });
+})();
+const phHead = (t, sub = '') => `<div class="shd"><div><h2>${esc(t)}</h2>${sub ? `<small>${sub}</small>` : ''}</div><button class="shx" type="button" data-close aria-label="Close">${ICO.x}</button></div>`;
+const optBtns = (list, sel, attr) => `<div class="popts">${list.map(([v, l]) => `<button type="button" ${attr}="${esc(v)}" class="${sel(v) ? 'on' : ''}" aria-pressed="${!!sel(v)}">${esc(l)}</button>`).join('')}</div>`;
+// one search: everything the desktop pane menu has, plus rename and list / tiles
+function paneSheet(p) {
+  const i = S.panes.indexOf(p);
+  modal(`${phHead(p.title, esc(paneSub(p)))}
+    <label class="plabel">Name<input id="pnName" value="${esc(p.title)}" maxlength="60"></label>
+    <div class="phl">${[['filt', 'Filter, sort and group'], ['tiles', VTILES ? 'Show items as a list' : 'Show items as tiles'], ['clean', 'Clean up these results'], ['tagall', 'Tag all results'], ['dimq', 'Copy as a DIM search'], ['dup', 'Copy this search'], i > 0 && ['left', 'Move left'], i < S.panes.length - 1 && ['right', 'Move right'], ['del', 'Close this search']].filter(Boolean).map(([k, l]) => `<button type="button" data-pa="${k}">${l}</button>`).join('')}</div>`);
+  $('#pnName').onchange = e => { p.title = e.target.value.trim() || p.title; savePanes(); renderPaneChips(); pagerInit(); };
+  document.querySelectorAll('#modalBox [data-pa]').forEach(b => b.onclick = () => {
+    const a = b.dataset.pa; if (a === 'filt') return filterSheet(p);
+    closeModal(); if (a === 'tiles') { VTILES = !VTILES; LS.set('vs:vtiles', VTILES); return refreshBodies(); }
+    paneAct(p, a);
+  });
+}
+function filterSheet(p) {
+  const el = document.querySelector(`.pane[data-id="${CSS.escape(p.id)}"]`);
+  const draw = () => {
+    const top = $('#modal').classList.contains('open') ? $('#modalBox').scrollTop : 0;
+    const items = [...(S.results[p.id]?.keys() || [])].map(id => S.byId.get(id)), so = sortChoices(items), st = so.filter(x => x[0].startsWith('stat:')), n = S.computed[p.id]?.total ?? 0;
+    const inQ = S.computed[p.id]?.parsed.sort;
+    modal(`${phHead('Filter and sort', esc(p.title))}
+      <h3>Show</h3>${optBtns(QUICK, t => hasTok(p.q, t), 'data-fq')}
+      <h3>Rate weapons for</h3>${optBtns([['pve', 'PvE'], ['pvp', 'PvP'], ['both', 'Average']], m => m === RMODE, 'data-rmode')}
+      <h3>Sort by</h3>${inQ ? `<p class="stat-pill">The search itself says sort:${esc(inQ)}, which goes first.</p>` : ''}${optBtns(so.filter(x => !x[0].startsWith('stat:')), k => k === (p.sort || 'rating'), 'data-fs')}
+      ${st.length ? `<select class="s" id="fsStat" aria-label="Sort by a stat"><option value="">Sort by a stat…</option>${st.map(([v, l]) => `<option value="${esc(v)}"${v === p.sort ? ' selected' : ''}>${esc(l.replace('Stat: ', ''))}</option>`).join('')}</select>` : ''}
+      <h3>Order</h3>${optBtns([['desc', 'Highest first'], ['asc', 'Lowest first']], k => k === (p.dir === 'asc' ? 'asc' : 'desc'), 'data-fd')}
+      <h3>Group by</h3>${optBtns(groupChoices(items), k => k === (p.group || ''), 'data-fg')}
+      <div class="pgo"><button class="btn primary" type="button" data-close>Show ${n} item${n === 1 ? '' : 's'}</button></div>`);
+    $('#modalBox').scrollTop = top;
+    const set = (k, v) => { if (k === 'q') { p.q = toggleTok(p.q, v); const q = el?.querySelector('.qin'); if (q) q.value = p.q; } else p[k] = v; S.limits[p.id] = 0; savePanes(); refreshBodies(); draw(); };
+    for (const [a, k] of [['fq', 'q'], ['fs', 'sort'], ['fd', 'dir'], ['fg', 'group']]) document.querySelectorAll(`#modalBox [data-${a}]`).forEach(b => b.onclick = () => set(k, b.dataset[a]));
+    const ss = $('#fsStat'); if (ss) ss.onchange = () => ss.value && set('sort', ss.value);
+    document.querySelectorAll('#modalBox [data-rmode]').forEach(b => b.addEventListener('click', () => setTimeout(draw, 0)));
+  };
+  draw();
+}
 // ---------- search suggestions (2026-11-28, user request): two or three completions for the word being typed ----------
 // Keys (perk:, type:…), is: flags and values from the open vault (perk, item, type, frame, set, source names). Tab or a
 // tap completes; ↑ ↓ pick, Enter takes a picked one, Esc closes. Everything shown goes through esc().
@@ -1550,6 +1631,17 @@ function attachSuggest(inp) {
   });
 }
 document.addEventListener('scroll', () => { if (SUG.el && !SUG.el.hidden && SUG.inp) sugShow(SUG.inp); }, { capture: true, passive: true });
+function paneAct(p, act) {
+  const i = S.panes.indexOf(p);
+  if (act === 'del') { S.panes.splice(i, 1); savePanes(); renderPanes(); }
+  if (act === 'dup') { S.panes.splice(i + 1, 0, { ...p, id: uid(), title: p.title + ' (copy)' }); PG.i = i + 1; savePanes(); renderPanes(); }
+  if (act === 'wide') { p.wide = !p.wide; savePanes(); renderPanes(); }
+  if (act === 'left' && i > 0) { [S.panes[i - 1], S.panes[i]] = [S.panes[i], S.panes[i - 1]]; PG.i = i - 1; savePanes(); renderPanes(); }
+  if (act === 'right' && i < S.panes.length - 1) { [S.panes[i + 1], S.panes[i]] = [S.panes[i], S.panes[i + 1]]; PG.i = i + 1; savePanes(); renderPanes(); }
+  if (act === 'dimq') copyDimQuery(p);
+  if (act === 'tagall') tagAll(p);
+  if (act === 'clean') { CL.setup.filter = p.q; CL.gi = 0; CL.step = 'groups'; saveClean(); setView('clean'); }
+}
 function bindPane(el, p) {
   const qin = el.querySelector('.qin'); let t; attachSuggest(qin);
   el.querySelector('.msort').onclick = () => el.classList.toggle('ctl-open');
@@ -1562,17 +1654,9 @@ function bindPane(el, p) {
   menu.onclick = e => {
     const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
     if (act === 'menu') { document.querySelectorAll('.menu.open').forEach(m => m !== menu && m.classList.remove('open')); menu.classList.toggle('open'); fitMenu(menu); return; }
-    menu.classList.remove('open');
-    const i = S.panes.indexOf(p);
-    if (act === 'del') { S.panes.splice(i, 1); savePanes(); renderPanes(); }
-    if (act === 'dup') { S.panes.splice(i + 1, 0, { ...p, id: uid(), title: p.title + ' (copy)' }); savePanes(); renderPanes(); }
-    if (act === 'wide') { p.wide = !p.wide; savePanes(); renderPanes(); }
-    if (act === 'left' && i > 0) { [S.panes[i - 1], S.panes[i]] = [S.panes[i], S.panes[i - 1]]; savePanes(); renderPanes(); }
-    if (act === 'right' && i < S.panes.length - 1) { [S.panes[i + 1], S.panes[i]] = [S.panes[i], S.panes[i + 1]]; savePanes(); renderPanes(); }
-    if (act === 'dimq') copyDimQuery(p);
-    if (act === 'tagall') tagAll(p);
-    if (act === 'clean') { CL.setup.filter = p.q; CL.gi = 0; CL.step = 'groups'; saveClean(); setView('clean'); }
+    menu.classList.remove('open'); paneAct(p, act);
   };
+  el.querySelector('.qfil').onclick = () => filterSheet(p);
   el.querySelector('.pane-body').onclick = e => {
     const c = e.target.closest('.card'); if (c) return openItem(c.dataset.id, p.id, e.target.closest('[data-pk]')?.dataset.pk);
     if (e.target.closest('[data-act]')?.dataset.act === 'more') { S.limits[p.id] = (S.limits[p.id] || PAGE()) + PAGE(); refreshBody(el, p); }
@@ -1587,7 +1671,7 @@ function refreshBodies() {
   S.panes.forEach(p => { S.computed[p.id] = computePane(p); });
   document.querySelectorAll('.pane').forEach(el => { const p = S.panes.find(x => x.id === el.dataset.id); if (p) refreshBody(el, p); });
   renderHeader();
-  document.querySelectorAll('#paneChips .pchip small').forEach((s, i) => { const p = S.panes[i]; if (p) s.textContent = S.computed[p.id]?.total ?? ''; });
+  document.querySelectorAll('#paneChips .pchip small').forEach((s, i) => { const p = S.panes[i]; if (p) s.textContent = paneSub(p); });
 }
 // where the rating stands in this vault: a number alone says little when most rolls are good
 function rankLine(it) { const R = Core.ratingRanks(S.items), r = R.rank(it); if (r == null || S.items.filter(x => x.kind === 'weapon' && x.rarity === it.rarity).length < 10) return ''; return `<div class="stat-pill">Rated higher than ${Math.floor(r)}% of your ${esc(it.rarity.toLowerCase())} weapons${R.outclassed(it) ? ' · you own a better-rated copy' : ''}</div>`; }
@@ -1610,7 +1694,7 @@ function refreshBody(el, p) {
   // a term that can't match anything says so, with the closest real one a tap away
   const iss = S.items.length ? queryIssueHtml(c.parsed) : '';
   if (iss !== (el.querySelector('.qissue')?.outerHTML || '')) { el.querySelector('.qissue')?.remove(); if (iss) { body.insertAdjacentHTML('beforebegin', iss); el.querySelectorAll('.qissue [data-fix]').forEach(b => b.onclick = () => { qin.value = replaceTerm(qin.value, b.dataset.term, b.dataset.fix); qin.dispatchEvent(new Event('input', { bubbles: true })); }); } }
-  if (!c.total) { body.innerHTML = `<div class="empty"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><b>Nothing matches this search</b><span>${S.items.length ? 'Remove a term from the search above, or pick a ready-made sort from the + Add a sort column.' : 'Load your DIM spreadsheets first.'}</span></div>`; return; }
+  if (!c.total) { body.innerHTML = `<div class="empty"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><b>Nothing matches this search</b><span>${S.items.length ? isMobile() ? 'Remove a term from the search above, or swipe to the last card for a new one.' : 'Remove a term from the search above, or pick a ready-made sort from the + Add a sort column.' : 'Load your DIM spreadsheets first.'}</span></div>`; return; }
   const limit = S.limits[p.id] || PAGE(); let shown = 0; const out = [];
   const paneIdx = S.panes.indexOf(p);
   for (const [g, list] of c.groups) {
@@ -1622,7 +1706,7 @@ function refreshBody(el, p) {
   body.innerHTML = out.join('');
   // load the next page automatically when the "Show more" button scrolls into view
   const more = body.querySelector('[data-act=more]');
-  if (more && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); more.click(); } }, { root: isMobile() ? null : body, rootMargin: '300px' }); io.observe(more); }
+  if (more && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); more.click(); } }, { root: body, rootMargin: '300px' }); io.observe(more); }
 }
 
 // Armor 3.0 stat effects at a total (0-200). Numbers from the Destiny Data Compendium (Game Mechanics); below 100 the
@@ -1727,6 +1811,7 @@ const TAG_LABEL = Object.fromEntries(TAGS.map(t => [t[0], t[1]]));
 // or it's the pane's sort key.
 function cardHtml(it, hits, paneIdx, sortKey) {
   hits = hits || new Set();
+  if (isMobile()) return VTILES ? tileHtml(it) : rowHtml(it, hits, sortKey);
   const H = k => hits.has(k) ? ' hit' : '';
   const F = (k, html) => `<span class="f cfield${H(k)}">${html}</span>`;
   const others = S.panes.map((p, i) => (i !== paneIdx && S.results[p.id]?.has(it.id)) ? `<i title="Also in: ${esc(p.title)}" style="background:${PANE_COLORS[i % PANE_COLORS.length]}"></i>` : '').join('');
@@ -1751,8 +1836,8 @@ function cardHtml(it, hits, paneIdx, sortKey) {
   { const c = Core.catalyst(it, D); if (c && c.state !== 'none') sub.push(F('catalyst', `<span class="catc ${c.state}" title="${esc(c.name)}${c.d ? ': ' + esc(c.d) : ''}">◆ ${c.state === 'has' ? 'Catalyst' : c.got == null ? 'No catalyst yet' : c.got ? 'Catalyst not active' : 'Catalyst not obtained'}</span>`)); }
   if (it.crafted) sub.push(F('crafted', `${CRAFTED_SVG} Crafted${it.level != null ? ' · Lv ' + it.level : ''}`));
   // fields outside the preview, shown when searched (highlighted) or sorted by
-  const extra = { source: Core.sourceName(it.source), owner: it.owner, season: it.season != null ? 'Season ' + it.season : '', locked: it.locked ? 'Locked' : 'Unlocked', holofoil: 'Holofoil', featured: 'Featured', mw: it.mwType ? `MW ${it.mwType} ${it.mwTier ?? ''}` : '', event: it.event, foundry: it.foundry, kills: it.kills != null ? it.kills + ' kills' : '', energy: it.energy != null ? 'Energy ' + it.energy : '', set: it.kind === 'armor' ? '' : (it.set ? '◈ ' + it.set : ''), equippable: it.equippable, tertiary: it.kind === 'armor' ? '' : (it.tertiary ? '3rd: ' + it.tertiary : ''), tuning: it.tuning ? 'Tuned: ' + it.tuning : '', name: '', notes: '', element: it.kind === 'armor' ? it.element : '', level: '' };
-  const sortField = { set: 'set', class: 'equippable', source: 'source', season: 'season', kills: 'kills', type: 'type' }[sortKey];
+  const extra = extraFields(it);
+  const sortField = SORT_FIELD[sortKey];
   for (const [k, v] of Object.entries(extra)) if (v && (hits.has(k) || k === sortField)) sub.push(F(k, esc(v)));
   // intrinsic (and exotic perks) always; other perks / mods only when the search hit them
   const parts = [];
@@ -1765,7 +1850,7 @@ function cardHtml(it, hits, paneIdx, sortKey) {
   if (sortKey === 'total' && 'Total' in it.stats) statKeys.add('Total');
   const statHtml = [...statKeys].filter(k => k in it.stats).map(k => `<span class="f${H('stat:' + k)}">${esc(k)} <b>${it.stats[k]}</b>${it.base[k] != null && it.base[k] !== it.stats[k] ? ` <small style="color:var(--faint)">(base ${it.base[k]})</small>` : ''}</span>`).join('');
   const showRating = it.kind === 'weapon' && (hits.has('rating') || ['rating', 'pve', 'pvp'].includes(sortKey));
-  const rating = showRating ? `<span class="rate f${H('rating')}"${rbdAttr(it)} title="${it.rating == null ? 'Not rated: no perk ratings, wish-list rolls or Aegis tier for this weapon' : `${rmodeName()} ${it.rating}/100 · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${it.why.aegis.tier} in Aegis’s Endgame Analysis` : ''}`} · click for the breakdown">${RMODE === 'both' ? '' : `<small class="rmk">${RMODE_L[RMODE]}</small>`}${it.rating ?? '–'}<span class="rbar" style="--v:${it.rating ?? 0}%;--mc:${rateColor(it.rating)}"><i></i></span></span>` : '';
+  const rating = showRating ? `<span class="rate f${H('rating')}"${rbdAttr(it)} title="${rateTitle(it)}">${RMODE === 'both' ? '' : `<small class="rmk">${RMODE_L[RMODE]}</small>`}${it.rating ?? '–'}<span class="rbar" style="--v:${it.rating ?? 0}%;--mc:${rateColor(it.rating)}"><i></i></span></span>` : '';
   // identity strip: intrinsic + every equipped perk as icons; search hits light up in the pane colour
   const strip = [...sk.intrinsic, ...sk.exotic].map(p => ({ ...p, s: 1, sq: 1 })).concat(sk.cols.flatMap(c => c.perks.filter(p => p.s)));
   const stripHtml = strip.length ? `<div class="pstrip">${strip.map(p => `<span class="${hits.has('perk:' + p.n) ? 'on' : ''}" data-pk="${esc(p.n)}" title="${esc(p.n)}">${plugIcon(p.n, p.sq ? 'sq' : '', pIdx(p.n, it.kind))}</span>`).join('')}</div>` : '';
@@ -1783,6 +1868,33 @@ function cardHtml(it, hits, paneIdx, sortKey) {
     ${it.kind === 'weapon' ? socketsCard(it, hits) : ''}
   </div>`;
 }
+
+// every field outside the preview, as text
+const extraFields = it => ({ source: Core.sourceName(it.source), owner: it.owner, season: it.season != null ? 'Season ' + it.season : '', locked: it.locked ? 'Locked' : 'Unlocked', holofoil: 'Holofoil', featured: 'Featured', mw: it.mwType ? `MW ${it.mwType} ${it.mwTier ?? ''}` : '', event: it.event, foundry: it.foundry, kills: it.kills != null ? it.kills + ' kills' : '', energy: it.energy != null ? 'Energy ' + it.energy : '', set: it.kind === 'armor' ? '' : (it.set ? '◈ ' + it.set : ''), equippable: it.equippable, tertiary: it.kind === 'armor' ? '' : (it.tertiary ? '3rd: ' + it.tertiary : ''), tuning: it.tuning ? 'Tuned: ' + it.tuning : '', name: '', notes: '', element: it.kind === 'armor' ? it.element : '', level: '' });
+const SORT_FIELD = { set: 'set', class: 'equippable', source: 'source', season: 'season', kills: 'kills', type: 'type' };
+const rateTitle = it => it.rating == null ? 'Not rated: no perk ratings, wish-list rolls or Aegis tier for this weapon' : `${rmodeName()} ${it.rating}/100 · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${it.why.aegis.tier} in Aegis’s Endgame Analysis` : ''} · click for the breakdown`;
+// phones: one short row per item. What the search matched outside the row (perks, stats, source, notes…) goes on its own line.
+function rowHtml(it, hits, sortKey) {
+  const H = k => hits.has(k) ? ' hit' : '', wp = it.kind === 'weapon', why = [], sf = SORT_FIELD[sortKey];
+  const sk = sortKey?.startsWith('stat:') ? Core.findStat(it.stats, sortKey.slice(5))[0] : null, tot = Core.findStat(it.stats, 'total')[1];
+  for (const h of hits) { if (h.startsWith('perk:')) why.push(h.slice(5)); else if (h.startsWith('stat:') && h !== 'stat:Total' && h !== 'stat:' + sk && h.slice(5) in it.stats) why.push(`${h.slice(5)} ${it.stats[h.slice(5)]}`); }
+  if (sk) why.push(`${sk} ${it.stats[sk]}`);
+  for (const [k, v] of Object.entries(extraFields(it))) if (v && k !== 'type' && (hits.has(k) || k === sf)) why.push(k === 'set' ? it.set : v);
+  if (hits.has('catalyst')) { const c = Core.catalyst(it, D); if (c && c.state !== 'none') why.push('Catalyst: ' + Core.catalystText(c)[0].toLowerCase()); }
+  if (hits.has('crafted') && it.level != null) why.push('Level ' + it.level);
+  if (hits.has('notes') && it.notes) why.push('“' + it.notes + '”');
+  const lim = why.slice(0, 5), sc = wp ? (['pve', 'pvp'].includes(sortKey) ? it[sortKey] : it.rating) : tot;
+  return `<div class="card vrow" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}">${S.edits[it.id] ? '<span class="pend" title="Changed here, not yet imported into DIM"></span>' : ''}
+    ${itemIcon(it, 52)}
+    <div class="cmain"><div class="nm${H('name')}" ${KB}><span>${esc(it.name)}</span>${it.crafted ? CRAFTED_SVG : ''}${it.isNew ? '<i class="newb">New</i>' : ''}</div>
+      ${wp ? `<div class="pm">${it.element ? `<span class="pmi${H('element')}">${elIcon(it.element)}</span>` : ''}${it.ammo ? `<span class="pmi${H('ammo')}">${ammoIcon(it.ammo)}</span>` : ''}${Core.anyBreaker(it) ? `<span class="pmi${H('breaker')}">${breakerIcon(it.breaker)}</span>` : ''}<span class="${H('type')}">${esc(it.type)}</span></div><div class="pm"><span class="${H('frame')}">${esc(it.frame)}</span></div>`
+        : `<div class="pm"><span class="${H('rarity')}">${esc(it.rarity)}</span>${it.tier != null ? `<span class="${H('tier')}">Tier ${esc(it.tier)}</span>` : ''}${it.tertiary ? `<span class="${H('tertiary')}">Tertiary ${esc(it.tertiary)}</span>` : ''}</div><div class="pm"><span class="${H(it.set ? 'set' : 'frame')}">${esc(it.set || it.frame || it.type)}</span></div>`}
+      ${why.length ? `<div class="pwhy">${lim.map(esc).join(', ')}${why.length > 5 ? ` and ${why.length - 5} more` : ''}</div>` : ''}</div>
+    <div class="pr">${wp ? `<span class="rate"${rbdAttr(it)} style="color:${rateColor(sc)}" title="${rateTitle(it)}">${sc ?? '–'}</span>` : `<span class="rate">${sc ?? ''}</span>`}
+      <small><span class="${H('power')}">${it.power != null ? ICO.power + esc(it.power) : ''}</span>${wp && it.tier != null ? `<span class="${H('tier')}">T${esc(it.tier)}</span>` : ''}</small>${it.tag ? `<small class="ptag${H('tag')}">${esc(TAG_LABEL[it.tag] || it.tag)}</small>` : ''}</div>
+  </div>`;
+}
+const tileHtml = it => `<div class="card ptl" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}" aria-label="${esc(it.name)}" ${KB}>${itemIcon(it, 58)}<div class="pf">${it.kind === 'weapon' ? `${it.element ? elIcon(it.element) : ''}<b>${it.rating ?? '–'}</b>` : `T${esc(it.tier ?? '–')}<b>${esc(Core.findStat(it.stats, 'total')[1] ?? '')}</b>`}</div></div>`;
 
 // ---------- item drawer ----------
 let drawerItem = null;
@@ -1879,7 +1991,7 @@ function openItem(id, paneId, focusPerk) {
   if (first) { showPerk(first); setTimeout(() => $('#pdet')?.scrollIntoView({ block: 'center' }), 260); }
   d.insertAdjacentHTML('afterbegin', '<div class="grab"><i aria-hidden="true"></i><button class="gx" type="button" aria-label="Close item panel">×</button></div>');
   d.querySelector('.gx').onclick = closeDrawer; sheetDrag(d);
-  d.classList.add('open'); $('#scrim').classList.add('open'); if (isMobile()) setCompact(true);
+  d.classList.add('open'); $('#scrim').classList.add('open');
   if (fresh && !first) for (const el of [d, d.querySelector('.d-scroll'), d.querySelector('.d-body')]) if (el) el.scrollTop = 0;
   function showPerk(b) {
     const det = $('#pdet'); if (!det) return;
@@ -2314,7 +2426,7 @@ async function xferReceive(code) {
   };
 }
 
-function closeDrawer() { const dr = $('#drawer'); const back = KEYNAV && drawerItem?.id; if (dr.classList.contains('open') && !isMobile() && motionOK()) { dr.classList.add('closing'); setTimeout(() => dr.classList.remove('closing'), 230); } dr.classList.remove('open'); $('#scrim').classList.remove('open'); if (drawerItem) { drawerItem = null; if (VIEW === 'clean') renderClean(); else if (VIEW === 'compare') renderCompare(); else if (VIEW !== 'builds') refreshBodies(); } if (back) focusItem(back); syncCompact(); }
+function closeDrawer() { const dr = $('#drawer'); const back = KEYNAV && drawerItem?.id; if (dr.classList.contains('open') && !isMobile() && motionOK()) { dr.classList.add('closing'); setTimeout(() => dr.classList.remove('closing'), 230); } dr.classList.remove('open'); $('#scrim').classList.remove('open'); if (drawerItem) { drawerItem = null; if (VIEW === 'clean') renderClean(); else if (VIEW === 'compare') renderCompare(); else if (VIEW !== 'builds') refreshBodies(); } if (back) focusItem(back); }
 $('#scrim').onclick = closeDrawer;
 // in-game style tooltip on item rows (desktop pointer only)
 (() => {
@@ -2364,7 +2476,7 @@ async function copyDimQuery(p) {
 }
 
 // ---------- modal / help ----------
-function modal(html) { MUP = null; $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box'); if (!$('#modal').classList.contains('open')) MBACK = document.activeElement;
+function modal(html) { MUP = null; $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box', 'side-box'); if (!$('#modal').classList.contains('open')) MBACK = document.activeElement;
   $('#modalBox').innerHTML = html; $('#modal').classList.add('open'); $('#modalBox').setAttribute('aria-label', $('#modalBox').querySelector('h2,h3')?.textContent || 'Details'); if (KEYNAV) $('#modalBox').focus({ preventScroll: true }); $('#modalBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
 function closeModal() { if (MUP) { const up = MUP; MUP = null; return up(); } const was = $('#modal').classList.contains('open'); $('#modal').classList.remove('open'); if (was && KEYNAV && MBACK) (MBACK.isConnected ? MBACK : MBACK.id ? document.getElementById(MBACK.id) : null)?.focus(); MBACK = null; }
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
@@ -4458,28 +4570,13 @@ function fitMenu(menu, again = true) {
   const pane = menu.closest('.pane')?.getBoundingClientRect().bottom ?? innerHeight;
   l.style.maxHeight = Math.max(120, Math.min(bar, pane, innerHeight) - l.getBoundingClientRect().top - 8) + 'px';
 }
-// phone: the top bar is full size only while the page is at its very top (and no item panel is open); any scroll
-// down slims it with a slow transition (ghost.css). The pages themselves scroll as one, so content moves 1:1. Only lists with
-// enough to scroll collapse, so the list growing taller can never clamp it back to the top and flip-flop.
-const COMPACT = { el: null };
-const setCompact = on => document.body.classList.toggle('compact', !!on);
-function syncCompact(el = COMPACT.el) {
-  if (!isMobile()) return setCompact(false);
-  if ($('#drawer').classList.contains('open')) return setCompact(true);
-  if (!el || !el.isConnected) return setCompact(false);
-  const on = document.body.classList.contains('compact');
-  setCompact(el.scrollTop > 4 && (on || el.scrollHeight - el.clientHeight > 320));
-}
-document.addEventListener('scroll', e => {
-  const el = e.target;
-  if (!isMobile() || !(el instanceof Element) || el.closest('#drawer,#modal,.menu-list')) return;
-  if (el.id === 'panes' || el.id === 'paneChips' || el.closest('.qchips,.ctable,.tabs')) return; // sideways scrolling
-  COMPACT.el = el; syncCompact(el);
-}, { capture: true, passive: true });
+const VIEW_L = { vault: 'Vault', clean: 'Clean up', compare: 'Compare', builds: 'Builds', subv: 'Subclasses', ratings: 'Perk ratings', lineage: 'Data Lineage' };
+function headBtns() { const b = $('#hRefresh'); if (b) b.hidden = VIEW !== 'vault' || !bungieOn() || !BG.signedIn(); }
+$('#hRefresh').onclick = () => loadFromBungie();
 const VIEW_IDS = ['subv', 'clean', 'compare', 'builds', 'ratings', 'lineage'];
 function setView(v) {
   if (v === 'lineage' && !LIN?.allowed()) v = 'vault';
-  VIEW = v; COMPACT.el = v === 'vault' ? $('#main') : null; syncCompact();
+  VIEW = v; document.body.dataset.view = v; $('#hTitle').textContent = VIEW_L[v] || 'Ghost'; headBtns();
   document.querySelectorAll('nav.views button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   placeViews();
   for (const id of VIEW_IDS) $('#' + id).classList.toggle('open', v === id);
@@ -4978,20 +5075,23 @@ function renderHeader() {
 // "What should I do next?" in the Vault header: new drops neither opened nor tagged (saying how many have
 // waited a week; how old the vault is doesn't matter, user rule 2026-12-22), groups Clean up would thin out, and tags and
 // notes DIM doesn't have yet. Counted a moment after a change, never while the page is busy drawing.
-let nextT;
+let nextT, NEXT = '';
 function renderNext() {
   clearTimeout(nextT); nextT = setTimeout(() => {
-    const el = $('#vnext'); if (!el) return; if (!S.items.length) { el.innerHTML = ''; return; }
+    const el = $('#vnext'); if (!el) return; if (!S.items.length) { el.innerHTML = NEXT = ''; return; }
     const n = pendingIds().length, groups = ['weapon', 'armor'].map(k => [k, cleanGroups(k).groups.length]).filter(x => x[1]);
     const fresh = S.items.filter(it => it.isNew && !it.tag), late = fresh.filter(it => it.newAt && Date.now() - it.newAt >= 7 * 864e5).length, pl = (x, one, many) => `<b>${x}</b> ${x === 1 ? one : many}`;
     const L = [fresh.length && ['new', pl(fresh.length, 'new drop to judge', 'new drops to judge') + (!late ? '' : late === fresh.length ? ', waiting over a week' : `, <b>${late}</b> waiting over a week`)], ...groups.map(([k, x]) => ['clean:' + k, `${pl(x, 'group', 'groups')} of ${k === 'weapon' ? 'weapons' : 'armor'} to thin out`]),
       n && ['send', pl(n, 'change to send to DIM', 'changes to send to DIM')]].filter(Boolean);
-    el.innerHTML = `<span class="vml">Next</span>${L.length ? L.map(([k, t]) => `<button type="button" class="nxt" data-next="${k}"${k === 'send' ? ' data-pending' : ''}><span>${t}</span></button>`).join('') : '<span class="nxt0">Nothing waiting: no new drops, groups to thin out or unsent tags.</span>'}`;
+    NEXT = L.length ? L.map(([k, t]) => `<button type="button" class="nxt" data-next="${k}"${k === 'send' ? ' data-pending' : ''}><span>${t}</span></button>`).join('') : '';
+    el.innerHTML = `<span class="vml">Next</span>${NEXT || '<span class="nxt0">Nothing waiting: no new drops, groups to thin out or unsent tags.</span>'}`;
   }, 250);
 }
 document.addEventListener('click', e => {
   const k = e.target.closest('[data-next]')?.dataset.next; if (!k || k === 'send') return;
+  if ($('#modal').classList.contains('open')) closeModal(); if (VIEW !== 'vault') setView('vault');
   if (k === 'new') { let i = S.panes.findIndex(p => p.q.trim() === 'is:new tag:none'); if (i < 0) { S.panes.push({ id: uid(), title: 'New drops', q: 'is:new tag:none', sort: 'rating', dir: 'desc', group: '' }); savePanes(); renderPanes(); i = S.panes.length - 1; }
+    if (isMobile()) return pagerGo(i);
     requestAnimationFrame(() => document.querySelectorAll('.pane')[i]?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: motionOK() ? 'smooth' : 'auto' })); return; }
   CL.setup.kind = k.slice(6); CL.step = 'groups'; CL.gi = 0; saveClean(); setView('clean');
 });
@@ -5002,25 +5102,21 @@ $('#bExport').onclick = exportCsv;
 $('#bHelp').onclick = openHelp;
 $('#bAbout').onclick = openAbout;
 $('#bRatings').onclick = openRatings;
-// phone ⋯ menu: everything the desktop header shows
+// phone menu, a panel from the left: everything the desktop rail shows
 let installPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
 $('#bMenu').onclick = () => {
-  const n = pendingIds().length;
-  modal(`<h2>Ghost</h2><p class="stat-pill">${esc($('#summary').textContent)}</p>
-    <div class="wrow" style="margin:10px 0 4px"><span>Theme · <b data-wname>${esc((WORLDS.find(w => w[0] === UI.theme) || WORLDS[0])[1])}</b></span><button type="button" data-motion-toggle aria-pressed="${UI.motion}">${UI.motion ? 'Motion on' : 'Motion off'}</button></div><div class="wpick" style="margin-bottom:6px">${worldButtons()}</div>
-    <div class="msheet">
-      <button class="btn" id="mProf">Profile: ${esc(activeProfile().name)} ${ICO.chev}</button>
-      ${bungieOn() ? `<button class="btn" id="mBungie">${BG.signedIn() ? 'Refresh from Bungie' : 'Sign in with Bungie'}</button>` : ''}
-      <button class="btn" id="mLoad">Load DIM CSVs</button>
-      ${n ? `<button class="btn" id="mPending">Review ${n} change${n > 1 ? 's' : ''} not yet in DIM</button><button class="btn warn" id="mExport">Export ${n} change${n > 1 ? 's' : ''} to DIM</button>` : ''}
-      <button class="btn" id="mHelp">Search help</button>
-      <button class="btn" id="mRatings">Perk ratings</button>
-      <button class="btn" id="mSend">Send to another device</button>
-      <button class="btn" id="mAbout">About &amp; privacy</button>
-      ${installPrompt ? '<button class="btn" id="mInstall">Install app on this phone</button>' : ''}
-      <button class="btn" data-close>Close</button></div>
-    ${!installPrompt && !matchMedia('(display-mode: standalone)').matches ? '<p class="stat-pill">To add it to your home screen: iPhone Safari → Share → Add to Home Screen; Android Chrome → ⋮ → Install app. Works for a hosted copy of the app, not inside claude.ai.</p>' : ''}`);
+  const n = pendingIds().length, row = (id, l, cls = '') => `<button type="button" id="${id}"${cls ? ` class="${cls}"` : ''}>${l}</button>`;
+  modal(`${phHead('Ghost', esc(activeProfile().name))}<p class="stat-pill">${esc($('#summary').textContent)}</p>
+    ${NEXT ? `<h3>Next</h3><div class="phl nextl">${NEXT}</div>` : ''}
+    <h3>Your vault</h3><div class="phl">${n ? row('mExport', `Export ${n} change${n > 1 ? 's' : ''} to DIM`, 'hot') + row('mPending', `Review ${n} change${n > 1 ? 's' : ''} not yet in DIM`) : ''}
+      ${bungieOn() ? row('mBungie', BG.signedIn() ? 'Refresh from Bungie' : 'Sign in with Bungie') : ''}${row('mLoad', 'Load DIM CSVs')}${row('mProf', 'Profiles')}${row('mSend', 'Send to another device')}</div>
+    <h3>Tools</h3><div class="phl">${row('mRatings', 'Perk ratings')}${row('mHelp', 'Search help')}</div>
+    <h3>Ghost</h3><div class="phl">${row('mAbout', 'About &amp; privacy')}${installPrompt ? row('mInstall', 'Install app on this phone') : ''}</div>
+    <h3>Theme: <b data-wname>${esc((WORLDS.find(w => w[0] === UI.theme) || WORLDS[0])[1])}</b></h3><div class="wpick">${worldButtons()}</div>
+    <div class="wrow"><button type="button" class="btn small" data-motion-toggle aria-pressed="${UI.motion}">${UI.motion ? 'Motion on' : 'Motion off'}</button></div>
+    ${!installPrompt && !matchMedia('(display-mode: standalone)').matches ? '<p class="stat-pill">To add Ghost to your home screen: iPhone Safari, Share, Add to Home Screen. Android Chrome, menu, Install app. Works for a hosted copy, not inside claude.ai.</p>' : ''}`);
+  $('#modalBox').classList.add('side-box'); $('#modalBox').scrollTop = 0;
   $('#mLoad').onclick = () => { closeModal(); openLoad(); };
   $('#mProf').onclick = () => openProfiles();
   $('#mHelp').onclick = () => { closeModal(); openHelp(); };
@@ -5047,7 +5143,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 // re-layout when crossing the phone breakpoint (rotation, resizing)
-matchMedia('(max-width: 760px)').addEventListener?.('change', () => { if (VIEW === 'vault') renderPanes(); else setView(VIEW); });
+matchMedia('(max-width: 760px)').addEventListener?.('change', () => { renderPanes(); if (VIEW !== 'vault') setView(VIEW); });
 
 // Data Lineage: hosted build only (src/lineage-core.js, src/lineage.js). LIN stays null everywhere else.
 /*__LINEAGE__*/
