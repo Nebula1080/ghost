@@ -226,6 +226,20 @@ t('artifact perks, set bonuses, natural states and damage-source rules', () => {
   const r = C.ixEval([{ g: 'subclass', slot: 'aspects', n: 'Howl' }, { g: 'mod', n: 'Y' }], ix2, D, 'stasis');
   assert.strictEqual(r.links.length, 1); assert.strictEqual(r.unmatched.length, 0);
 });
+t('exotic class items only count the Spirits this copy rolled (real data)', () => {
+  const ix = { t: JSON.parse(fs.readFileSync(__dirname + '/../data/interactions/glossary.json', 'utf8')).terms, p: {} };
+  for (const c of ['hunter', 'titan', 'warlock']) for (const r of JSON.parse(fs.readFileSync(`${__dirname}/../data/interactions/pieces/exotic-armor-${c}.json`, 'utf8'))) ix.p[r.id] = r.fx;
+  const item = (name, ...sp) => ({ g: 'armor', slot: 'class', n: name, it: { name, kind: 'armor', rarity: 'Exotic', perks: sp.map(([n, s = 1]) => ({ n: 'Spirit of ' + n, s })) } });
+  const run = pc => { const ev = C.ixEval([pc], ix, D, 'prism'); return { perks: [...new Set(ev.fx.map(f => f.e.perk))].sort(), gaps: ev.gaps.map(g => g.e.t) }; };
+  // Taro's report: a Necrotic + Claw Solipsism listed the Swarm's Tangle under Missing
+  assert.deepStrictEqual(run(item('Solipsism', ['the Necrotic'], ['the Claw'])), { perks: ['Spirit of the Necrotic'], gaps: [] });
+  assert.deepStrictEqual(run(item('Solipsism', ['the Necrotic'], ['the Swarm'])), { perks: ['Spirit of the Necrotic', 'Spirit of the Swarm'], gaps: ['tangle'] });
+  assert.deepStrictEqual(run(item('Solipsism', ['the Claw'], ['the Swarm', 0])).perks, [], 'a Spirit that is not on the copy does not count');
+  assert.deepStrictEqual(run(item('Stoicism', ['Contact'], ['the Bear'])).perks, ['Spirit of Contact']);
+  assert.deepStrictEqual(run(item('Relativism', ['the Dragon'], ['the Coyote'])).perks, ['Spirit of the Dragon']);
+  // every effect of the three class items names a Spirit the game has, or it could never count
+  for (const id of ['xa:solipsism', 'xa:stoicism', 'xa:relativism']) for (const e of ix.p[id]) assert.ok(/^Spirit of /.test(e.perk) && D.pi[C.norm(e.perk)], `${id}: ${e.perk}`);
+});
 t('healing yourself vs healing allies (real data): Devour does not feed Speaker\'s Sight, a Healing Grenade does', () => {
   const R = require('../tools/interactions/check.js'); const fs2 = require('fs'), path2 = require('path');
   const dir = path2.join(__dirname, '../data/interactions'); const ix = { t: {}, p: {} };
