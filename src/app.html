@@ -1882,23 +1882,28 @@ const SORT_FIELD = { set: 'set', class: 'equippable', source: 'source', season: 
 const rateTitle = it => it.rating == null ? 'Not rated: no perk ratings, wish-list rolls or Aegis tier for this weapon' : `${rmodeName()} ${it.rating}/100 · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${it.why.aegis.tier} in Aegis’s Endgame Analysis` : ''} · click for the breakdown`;
 // phones: one short row per item. What the search matched outside the row (perks, stats, source, notes…) goes on its own line.
 function rowHtml(it, hits, sortKey, paneIdx) {
-  const H = k => hits.has(k) ? ' hit' : '', wp = it.kind === 'weapon', why = [], sf = SORT_FIELD[sortKey];
+  // why = [text, matched by the search (else it's what the list is sorted by), perk name for its icon]
+  const wp = it.kind === 'weapon', why = [], sf = SORT_FIELD[sortKey], fr = Core.norm(it.frame), frOn = !!fr && (wp || !it.set);
+  const H = k => hits.has(k) || (k === 'frame' && [...hits].some(h => h.startsWith('perk:') && Core.norm(h.slice(5)) === fr)) ? ' hit' : '';
   const sk = sortKey?.startsWith('stat:') ? Core.findStat(it.stats, sortKey.slice(5))[0] : null, tot = Core.findStat(it.stats, 'total')[1];
-  for (const h of hits) { if (h.startsWith('perk:')) why.push(h.slice(5)); else if (h.startsWith('stat:') && h !== 'stat:Total' && h !== 'stat:' + sk && h.slice(5) in it.stats) why.push(`${h.slice(5)} ${it.stats[h.slice(5)]}`); }
-  if (sk) why.push(`${sk} ${it.stats[sk]}`);
-  for (const [k, v] of Object.entries(extraFields(it))) if (v && k !== 'type' && (hits.has(k) || k === sf)) why.push(k === 'set' ? it.set : v);
-  if (hits.has('catalyst')) { const c = Core.catalyst(it, D); if (c && c.state !== 'none') why.push('Catalyst: ' + Core.catalystText(c)[0].toLowerCase()); }
-  if (hits.has('crafted') && it.level != null) why.push('Level ' + it.level);
-  if (hits.has('notes') && it.notes) why.push('“' + it.notes + '”');
+  for (const h of hits) { if (h.startsWith('perk:')) { if (!frOn || Core.norm(h.slice(5)) !== fr) why.push([h.slice(5), 1, h.slice(5)]); } else if (h.startsWith('stat:') && h !== 'stat:Total' && h !== 'stat:' + sk && h.slice(5) in it.stats) why.push([`${h.slice(5)} ${it.stats[h.slice(5)]}`, 1]); }
+  if (sk) why.push([`${sk} ${it.stats[sk]}`, hits.has('stat:' + sk)]);
+  if (wp && hits.has('rarity')) why.push([it.rarity, 1]);
+  if (!wp && it.set && hits.has('frame')) why.push([it.frame, 1]);
+  if (!wp && (it.set || it.frame) && hits.has('type')) why.push([it.type, 1]);
+  for (const [k, v] of Object.entries(extraFields(it))) if (v && k !== 'type' && (hits.has(k) || k === sf)) why.push([k === 'set' ? it.set : v, hits.has(k)]);
+  if (hits.has('catalyst')) { const c = Core.catalyst(it, D); if (c && c.state !== 'none') why.push(['Catalyst: ' + Core.catalystText(c)[0].toLowerCase(), 1]); }
+  if (hits.has('crafted')) why.push(['Crafted' + (it.level != null ? ', level ' + it.level : ''), 1]);
+  if (hits.has('notes') && it.notes) why.push(['“' + it.notes + '”', 1]);
   const lim = why.slice(0, 5), sc = wp ? (['pve', 'pvp'].includes(sortKey) ? it[sortKey] : it.rating) : tot;
   return `<div class="card vrow" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}">${S.edits[it.id] ? '<span class="pend" title="Changed here, not yet imported into DIM"></span>' : ''}
     ${itemIcon(it, 52)}
-    <div class="cmain"><div class="nm${H('name')}" ${KB}><span>${esc(it.name)}</span>${it.crafted ? CRAFTED_SVG : ''}${it.isNew ? '<i class="newb">New</i>' : ''}${othersDots(it, paneIdx)}</div>
+    <div class="cmain"><div class="nm" ${KB}><span class="${H('name')}">${esc(it.name)}</span>${it.crafted ? CRAFTED_SVG : ''}${it.isNew ? '<i class="newb">New</i>' : ''}${othersDots(it, paneIdx)}</div>
       ${wp ? `<div class="pm">${it.element ? `<span class="pmi${H('element')}">${elIcon(it.element)}</span>` : ''}${it.ammo ? `<span class="pmi${H('ammo')}">${ammoIcon(it.ammo)}</span>` : ''}${Core.anyBreaker(it) ? `<span class="pmi${H('breaker')}">${breakerIcon(it.breaker)}</span>` : ''}<span class="${H('type')}">${esc(it.type)}</span></div><div class="pm"><span class="${H('frame')}">${esc(it.frame)}</span></div>`
         : `<div class="pm"><span class="${H('rarity')}">${esc(it.rarity)}</span>${it.tier != null ? `<span class="${H('tier')}">Tier ${esc(it.tier)}</span>` : ''}${it.tertiary ? `<span class="${H('tertiary')}">Tertiary ${esc(it.tertiary)}</span>` : ''}</div><div class="pm"><span class="${H(it.set ? 'set' : 'frame')}">${esc(it.set || it.frame || it.type)}</span></div>`}
-      ${why.length ? `<div class="pwhy">${lim.map(esc).join(', ')}${why.length > 5 ? ` and ${why.length - 5} more` : ''}</div>` : ''}</div>
+      ${why.length ? `<div class="pwhy">${lim.map(([t, on, pk]) => `<span class="${pk ? 'pkh' : on ? 'hit' : ''}">${pk ? plugIcon(pk, '', pIdx(pk, it.kind)) : ''}<span>${esc(t)}</span></span>`).join('')}${why.length > 5 ? `<span>${why.length - 5} more</span>` : ''}</div>` : ''}</div>
     <div class="pr">${wp ? `<span class="rate${H('rating')}"${rbdAttr(it)} style="color:${rateColor(sc)}" title="${rateTitle(it)}">${sc ?? '–'}</span>` : `<span class="rate${H('stat:Total')}">${sc ?? ''}</span>`}
-      <small><span class="${H('power')}">${it.power != null ? ICO.power + esc(it.power) : ''}</span>${wp && it.tier != null ? `<span class="${H('tier')}">T${esc(it.tier)}</span>` : ''}</small>${it.tag ? `<small class="ptag${H('tag')}">${esc(TAG_LABEL[it.tag] || it.tag)}</small>` : ''}</div>
+      <small><span class="${H('power')}">${it.power != null ? ICO.power + esc(it.power) : ''}</span>${wp && it.tier != null ? `<span class="${H('tier')}">T${esc(it.tier)}</span>` : ''}</small>${it.tag ? `<small class="ptag"><span class="${H('tag')}">${esc(TAG_LABEL[it.tag] || it.tag)}</span></small>` : ''}</div>
   </div>`;
 }
 const tileHtml = (it, paneIdx) => `<div class="card ptl" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}" aria-label="${esc(it.name)}" ${KB}>${itemIcon(it, 58)}${othersDots(it, paneIdx)}<div class="pf">${it.kind === 'weapon' ? `${it.element ? elIcon(it.element) : ''}<b>${it.rating ?? '–'}</b>` : `T${esc(it.tier ?? '–')}<b>${esc(Core.findStat(it.stats, 'total')[1] ?? '')}</b>`}</div></div>`;
@@ -1915,10 +1920,10 @@ function phItemHtml(it, hits, x) {
   const empty = label => `<div class="phr"><span class="phe">+</span><span><b class="dim">Empty</b><small>${esc(label)}</small></span></div>`;
   const pic = (n, i) => plugIcon(n, 'sq', i ?? pIdx(n, it.kind)), also = x.ctx ? [] : othersIn(it, x.pIdx);
   const r = wp ? (x.ctx ? Core.buildRating(it) : it.rating) : Core.findStat(it.stats, 'total')[1];
-  const top = `<div class="phtop">${itemIcon(it, 64)}<div class="pht"><b>${esc(it.rarity)} ${esc(it.type)}</b>${it.crafted ? `<small>${CRAFTED_SVG} Crafted${it.level != null ? ', level ' + esc(it.level) : ''}</small>` : ''}
+  const top = `<div class="phtop">${itemIcon(it, 64)}<div class="pht"><b><span class="${H('rarity')}">${esc(it.rarity)}</span> <span class="${H('type')}">${esc(it.type)}</span></b>${it.crafted ? `<small>${CRAFTED_SVG}<span class="${H('crafted')}">Crafted${it.level != null ? ', level ' + esc(it.level) : ''}</span></small>` : ''}
       ${wp ? `${it.element || it.ammo ? `<small>${it.element ? elIcon(it.element) + `<span class="${H('element')}">${esc(it.element)}</span>` : ''}${it.ammo ? ammoIcon(it.ammo) + `<span class="${H('ammo')}">${esc(it.ammo)}</span>` : ''}</small>` : ''}${Core.anyBreaker(it) ? `<small>${breakerIcon(it.breaker)}<span class="${H('breaker')}">${esc(it.breaker)}</span></small>` : ''}`
-        : `<small><span class="${H('frame')}">${esc(it.frame || 'No archetype')}</span>${it.tertiary ? `<span class="${H('tertiary')}">Tertiary ${esc(it.tertiary)}</span>` : ''}</small>${it.set ? `<small class="${H('set')}">${esc(it.set)}</small>` : ''}`}</div>
-    <div class="phn">${wp ? `<button type="button" class="rate"${rbdAttr(it)} style="color:${rateColor(r)}">${r ?? '–'}</button><small>${x.ctx ? 'PvE' : RMODE === 'both' ? 'Average' : RMODE_L[RMODE]}</small>` : `<span class="rate">${r ?? '–'}</span><small>Total</small>`}<small>${it.power != null ? ICO.power + esc(it.power) : ''}${it.tier != null ? ` · T${esc(it.tier)}` : ''}</small></div></div>${also.length ? `<div class="phalso"><span>${x.pIdx < 0 ? 'In your searches' : 'Also in'}</span>${also.map(([p, i]) => `<button type="button" data-topane="${i}"><i style="background:${paneColor(i)}"></i>${esc(p.title)}</button>`).join('')}</div>` : ''}${equipRowHtml(it)}`;
+        : `<small><span class="${H('frame')}">${esc(it.frame || 'No archetype')}</span>${it.tertiary ? `<span class="${H('tertiary')}">Tertiary ${esc(it.tertiary)}</span>` : ''}</small>${it.set ? `<small><span class="${H('set')}">${esc(it.set)}</span></small>` : ''}`}</div>
+    <div class="phn">${wp ? `<button type="button" class="rate${H('rating')}"${rbdAttr(it)} style="color:${rateColor(r)}">${r ?? '–'}</button><small>${x.ctx ? 'PvE' : RMODE === 'both' ? 'Average' : RMODE_L[RMODE]}</small>` : `<span class="rate${H('stat:Total')}">${r ?? '–'}</span><small>Total</small>`}<small><span class="${H('power')}">${it.power != null ? ICO.power + esc(it.power) : ''}</span>${it.tier != null ? ` · <span class="${H('tier')}">T${esc(it.tier)}</span>` : ''}</small></div></div>${also.length ? `<div class="phalso"><span>${x.pIdx < 0 ? 'In your searches' : 'Also in'}</span>${also.map(([p, i]) => `<button type="button" data-topane="${i}"><i style="background:${paneColor(i)}"></i>${esc(p.title)}</button>`).join('')}</div>` : ''}${equipRowHtml(it)}`;
   let mid = '';
   const intrRow = p => `<button type="button" class="phr dsk" data-pk="${esc(p.n)}" data-kind="${wp ? 'Intrinsic' : 'Archetype'}" data-sq="1">${pic(p.n)}<span><b class="f${H('perk:' + p.n)}">${esc(p.n)}</b><small>${wp ? (ex ? 'Exotic intrinsic' : 'Intrinsic') : 'Archetype'}</small></span>${ICO.info}</button>`;
   if (wp) {
@@ -1939,7 +1944,7 @@ function phItemHtml(it, hits, x) {
     mid += s.intrinsic.length ? sec('Archetype', s.intrinsic.map(intrRow).join('')) : '';
   }
   const why = wp ? ratingWhyHtml(it) : '', aa = !wp && Core.isExoticArmor(it) ? aegisArmorHtml(it.name) : '';
-  return `<div class="grab phbar"><button class="gx" type="button" aria-label="Close item panel">${ICO.back}</button><div class="phname">${esc(it.name)}</div><button class="gx gm" type="button" id="phMore" aria-label="Item options">${ICO.more}</button></div>
+  return `<div class="grab phbar"><button class="gx" type="button" aria-label="Close item panel">${ICO.back}</button><div class="phname"><span class="${H('name')}">${esc(it.name)}</span></div><button class="gx gm" type="button" id="phMore" aria-label="Item options">${ICO.more}</button></div>
     <div class="d-scroll"><div class="d-body">${top}${mid}<div class="pdet" id="pdet" hidden></div>
       ${sec('Stats', x.stats ? x.legend + `<div class="phst">${x.stats}</div>` : '')}
       ${fold('Why this rating', it.rating == null ? 'Not rated yet' : `PvE ${it.pve ?? '–'}, PvP ${it.pvp ?? '–'}${it.why?.aegis ? `, Aegis tier ${esc(it.why.aegis.tier)}` : ''}`, why ? rankLine(it) + why : '')}
