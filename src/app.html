@@ -1623,6 +1623,7 @@ function attachSuggest(inp) {
   inp.addEventListener('input', () => sugShow(inp)); inp.addEventListener('focus', () => sugShow(inp));
   inp.addEventListener('blur', () => setTimeout(() => { if (SUG.inp === inp && SUG.el) SUG.el.hidden = true; }, 150));
   inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && isMobile() && !(SUG.i >= 0 && SUG.inp === inp && !SUG.el?.hidden)) return inp.blur(); // closes the keyboard and the list
     if (!SUG.el || SUG.el.hidden || SUG.inp !== inp) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); SUG.i = (SUG.i + (e.key === 'ArrowDown' ? 1 : SUG.list.length - 1)) % SUG.list.length; SUG.el.querySelectorAll('.sgi').forEach((x, k) => x.classList.toggle('on', k === SUG.i)); }
     else if (e.key === 'Tab') { e.preventDefault(); sugPick(SUG.i < 0 ? 0 : SUG.i); }
@@ -1897,8 +1898,61 @@ function rowHtml(it, hits, sortKey) {
 const tileHtml = it => `<div class="card ptl" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}" aria-label="${esc(it.name)}" ${KB}>${itemIcon(it, 58)}<div class="pf">${it.kind === 'weapon' ? `${it.element ? elIcon(it.element) : ''}<b>${it.rating ?? '–'}</b>` : `T${esc(it.tier ?? '–')}<b>${esc(Core.findStat(it.stats, 'total')[1] ?? '')}</b>`}</div></div>`;
 
 // ---------- item drawer ----------
+// ---------- phones: the item panel as one full page (2026-12-29, user-approved layout) ----------
+// Same hooks as the desktop panel ([data-pk], [data-setp], #pdet, .tagbtn, textarea.notes, details.tri), so every action works the same.
+// ctx = opened from a build: {remove, change} take the place of the tag buttons, and the rating shown is PvE.
+function phItemHtml(it, hits, x) {
+  const s = Core.sockets(it, D), wp = it.kind === 'weapon', ex = Core.norm(it.rarity) === 'exotic', H = k => hits.has(k) ? ' hit' : '';
+  const sec = (t, h, sub = '') => h ? `<div class="sec phs"><div class="h">${t}${sub ? `<small>${sub}</small>` : ''}</div>${h}</div>` : '';
+  const fold = (t, sub, h, cls = '') => h ? `<details class="phd ${cls}"><summary><span><b>${t}</b><small>${sub}</small></span>${ICO.next}</summary><div>${h}</div></details>` : '';
+  const mrow = (n, label, icon, kind, o = {}) => `<button type="button" class="phr dsk${o.cls ? ' ' + o.cls : ''}" data-pk="${esc(n)}" data-kind="${esc(kind)}" data-sq="1">${icon}<span><b class="f${H('perk:' + n)}">${esc(n)}</b><small>${label}</small></span>${ICO.info}</button>`;
+  const empty = label => `<div class="phr"><span class="phe">+</span><span><b class="dim">Empty</b><small>${esc(label)}</small></span></div>`;
+  const pic = (n, i) => plugIcon(n, 'sq', i ?? pIdx(n, it.kind));
+  const r = wp ? (x.ctx ? Core.buildRating(it) : it.rating) : Core.findStat(it.stats, 'total')[1];
+  const top = `<div class="phtop">${itemIcon(it, 64)}<div class="pht"><b>${esc(it.rarity)} ${esc(it.type)}</b>${it.crafted ? `<small>${CRAFTED_SVG} Crafted${it.level != null ? ', level ' + esc(it.level) : ''}</small>` : ''}
+      ${wp ? `${it.element || it.ammo ? `<small>${it.element ? elIcon(it.element) + `<span class="${H('element')}">${esc(it.element)}</span>` : ''}${it.ammo ? ammoIcon(it.ammo) + `<span class="${H('ammo')}">${esc(it.ammo)}</span>` : ''}</small>` : ''}${Core.anyBreaker(it) ? `<small>${breakerIcon(it.breaker)}<span class="${H('breaker')}">${esc(it.breaker)}</span></small>` : ''}`
+        : `<small><span class="${H('frame')}">${esc(it.frame || 'No archetype')}</span>${it.tertiary ? `<span class="${H('tertiary')}">Tertiary ${esc(it.tertiary)}</span>` : ''}</small>${it.set ? `<small class="${H('set')}">${esc(it.set)}</small>` : ''}`}</div>
+    <div class="phn">${wp ? `<button type="button" class="rate"${rbdAttr(it)} style="color:${rateColor(r)}">${r ?? '–'}</button><small>${x.ctx ? 'PvE' : RMODE === 'both' ? 'Average' : RMODE_L[RMODE]}</small>` : `<span class="rate">${r ?? '–'}</span><small>Total</small>`}<small>${it.power != null ? ICO.power + esc(it.power) : ''}${it.tier != null ? ` · T${esc(it.tier)}` : ''}</small></div></div>${equipRowHtml(it)}`;
+  let mid = '';
+  const intrRow = p => `<button type="button" class="phr dsk" data-pk="${esc(p.n)}" data-kind="${wp ? 'Intrinsic' : 'Archetype'}" data-sq="1">${pic(p.n)}<span><b class="f${H('perk:' + p.n)}">${esc(p.n)}</b><small>${wp ? (ex ? 'Exotic intrinsic' : 'Intrinsic') : 'Archetype'}</small></span>${ICO.info}</button>`;
+  if (wp) {
+    const labs = colLabels(s.cols), n = s.cols.length, cols = s.cols.length ? `<div class="dcols phc${n > 4 ? ' w3' : ''}" style="--n:${n > 4 ? 3 : n}">${s.cols.map((c, i) => `<div class="dcol"><div class="t">${labs[i]}</div>${[...c.perks.filter(p => p.s), ...c.perks.filter(p => !p.s)].map(p => { const rel = it.perkRel?.[p.n]; return `<button type="button" class="dsk${p.s ? ' sel' : ' opt'}${/^enhanced\s/i.test(p.n) ? ' enh' : ''}" data-pk="${esc(p.n)}" data-kind="${esc(TYPE_LABEL[c.ty] || 'Perk')}" data-sq="0">${plugIcon(p.n, 'lg', pIdx(p.n, 'weapon'))}<span class="nm2 f${H('perk:' + p.n)}">${esc(p.n)}</span>${rel ? `<span class="pct">${esc(rel.e || '–')}/${esc(rel.p || '–')}</span>` : ''}</button>`; }).join('')}</div>`).join('')}</div>` : '';
+    mid += sec('Perks', cols + [...s.intrinsic, ...s.exotic].map(intrRow).join('') || '<span class="stat-pill">None listed</span>', cols ? 'Orange is equipped, PvE/PvP grade below' : '');
+    mid += s.cfg.length ? sec('Exotic configuration', s.cfg.map(c => c.perks.map(p => mrow(p.n, `${esc(c.label)}${p.s ? ', equipped' : ''}`, pic(p.n), c.label, { cls: p.s ? 'sel' : '' })).join('')).join(''), 'Swap these in game') : '';
+    const cat = catalystSlot(it).replace(/^<div class="t stat-pill"[^>]*>Catalyst<\/div>/, ''), mw = s.mw.map(p => mrow(p.n, `Masterwork${it.mwType ? ', ' + esc(it.mwType) : ''}${it.mwTier != null ? ' tier ' + esc(it.mwTier) : ''}`, pic(p.n), 'Masterwork')).join('') || (it.mwType ? `<div class="phr">${pic(it.mwType)}<span><b>${esc(it.mwType)} masterwork</b><small>${it.mwTier != null ? 'Tier ' + esc(it.mwTier) : ''}</small></span></div>` : '');
+    const noCat = Core.catalyst(it, D) == null ? s.catalyst.map(p => mrow(p.n, 'Catalyst', pic(p.n), 'Catalyst')).join('') : '';
+    const mods = s.mods.map(p => mrow(p.n, 'Weapon mod', pic(p.n), 'Weapon mod')).join('') || (ex ? '' : empty('Weapon mod'));
+    mid += sec(`${cat || noCat ? 'Catalyst' : 'Mod'} and masterwork`, cat + noCat + mods + mw);
+  } else {
+    mid += sec(s.exotic.length > 1 ? 'Exotic perks' : 'Exotic perk', s.exotic.map(p => `<button type="button" class="phr phx dsk" data-pk="${esc(p.n)}" data-kind="Exotic perk" data-sq="1">${pic(p.n)}<span><b class="f${H('perk:' + p.n)}">${esc(p.n)}</b><small>${esc(Core.plugOf(p.n, D, 'armor')?.[2] || '')}</small></span>${ICO.info}</button>`).join(''));
+    const slot = Core.armorSlot(it), ap = Core.armorParts(it, D, slot), left = s.mods.map(p => p.n); let used = 0;
+    const rows = (ap?.lay || []).map(([, c], i) => { const n = ap.inserted[i], l = Core.modSockLabel(c, A_LABEL[slot]); if (!n) return empty(l); const k = left.indexOf(n); if (k >= 0) left.splice(k, 1); const cost = Core.modCost(n, slot, D) || 0; used += cost; return mrow(n, `${esc(l)}${cost ? `, ${cost} energy` : ''}`, pic(n), 'Armor mod'); });
+    mid += sec('Mods', rows.join('') + left.map(n => mrow(n, TYPE_LABEL[Core.plugOf(n, D, 'armor')?.[1]] || 'Mod', pic(n), 'Armor mod')).join(''), it.energy != null ? `${used ? `${used} of ` : ''}${esc(it.energy)} energy` : '');
+    const si = D?.as?.[it.hash], set = si != null ? D.sets[si] : null;
+    if (set) mid += sec(`${esc(set.n)} set`, set.p.map((sp, i) => `<button type="button" class="phr phx dsk" data-setp="${si}:${i}">${plugIcon(sp.n, 'sq', sp.i)}<span><small class="lt">${sp.c} pieces</small><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></span>${ICO.info}</button>`).join(''));
+    mid += s.intrinsic.length ? sec('Archetype', s.intrinsic.map(intrRow).join('')) : '';
+  }
+  const why = wp ? ratingWhyHtml(it) : '', aa = !wp && Core.isExoticArmor(it) ? aegisArmorHtml(it.name) : '';
+  return `<div class="grab phbar"><button class="gx" type="button" aria-label="Close item panel">${ICO.back}</button><div class="phname">${esc(it.name)}</div><button class="gx gm" type="button" id="phMore" aria-label="Item options">${ICO.more}</button></div>
+    <div class="d-scroll"><div class="d-body">${top}${mid}<div class="pdet" id="pdet" hidden></div>
+      ${sec('Stats', x.stats ? x.legend + `<div class="phst">${x.stats}</div>` : '')}
+      ${fold('Why this rating', it.rating == null ? 'Not rated yet' : `PvE ${it.pve ?? '–'}, PvP ${it.pvp ?? '–'}${it.why?.aegis ? `, Aegis tier ${esc(it.why.aegis.tier)}` : ''}`, why ? rankLine(it) + why : '')}
+      ${fold('Aegis’s notes', 'From his Endgame Analysis', aa)}
+      ${fold('Data Compendium', 'Tested numbers for this exotic', x.ex ? `<div class="dctx">${SH(x.ex)}</div>` : '')}
+      <details class="phd phnote"${x.noteOpen ? ' open' : ''}><summary><span><b>Notes</b><small class="phnl${H('notes')}">${esc(it.notes) || 'None yet. They go to DIM with your tags.'}</small></span>${ICO.next}</summary><div><textarea class="notes" maxlength="${NOTE_MAX}" aria-label="Notes" placeholder="Notes show up on this item in DIM after you import.">${esc(it.notes)}</textarea></div></details>
+      <div class="nstate"><span class="stat-pill" id="dState">${S.edits[it.id] ? 'Changed here, not yet in DIM' : 'Matches DIM'}</span><button class="btn small mrevert" data-revert ${S.edits[it.id] ? '' : 'disabled'}>Revert to DIM</button></div>
+      ${triageHtml(it)}
+      ${fold('Details', 'Source, season, location and more', `<div class="kv">${x.kv}</div><p class="stat-pill">Item ID ${esc(it.id)} · Hash ${esc(it.hash)}</p>`)}
+    </div></div>
+    <div class="d-foot">${x.ctx ? '<div class="phact"><button class="btn" type="button" id="phRemove">Remove</button><button class="btn primary" type="button" id="phChange">Change</button></div>' : `<div class="mtags">${TAGS.map(([v, l, i]) => `<button class="tagbtn${(it.tag || '') === v ? ' on' : ''}" data-tag="${v}" aria-pressed="${(it.tag || '') === v}">${i}<small>${l}</small></button>`).join('')}</div>`}<button id="dClose" hidden></button></div>`;
+}
+function phItemMenu(it) {
+  modal(`${phHead(it.name, `${esc(it.rarity)} ${esc(it.type)}`)}<div class="phl"><button type="button" id="phCmp">Add to Compare</button><a href="https://www.light.gg/db/items/${esc(it.hash)}/" target="_blank" rel="noopener noreferrer">Open on light.gg</a>${S.edits[it.id] ? '<button type="button" id="phRev">Revert tag and notes to DIM</button>' : ''}</div>`);
+  $('#phCmp').onclick = () => { closeModal(); addToCompare(it.id); };
+  const rv = $('#phRev'); if (rv) rv.onclick = () => { closeModal(); $('#drawer [data-revert]')?.click(); };
+}
 let drawerItem = null;
-function openItem(id, paneId, focusPerk) {
+function openItem(id, paneId, focusPerk, ctx) {
   const it = S.byId.get(id); if (!it) return;
   // a different item (or the panel was closed) opens fresh: at the top, with every dropdown closed.
   // Re-rendering the same open item (after a tag change or revert) keeps its place.
@@ -1939,7 +1993,9 @@ function openItem(id, paneId, focusPerk) {
   // compact header: slides in at the panel top once the name and facts scroll away (icon, name, element, ammo,
   // breaker, power, rating); a click on it scrolls back up. aria-hidden: it repeats what the full header says.
   const mini = `<div class="d-mini" aria-hidden="true"><div>${itemIcon(it, 36)}<span class="mn">${esc(it.name)}</span><span class="mf">${it.element ? elIcon(it.element) : ''}${it.ammo ? ammoIcon(it.ammo) : ''}${Core.anyBreaker(it) ? breakerIcon(it.breaker) : ''}${it.power != null ? `<span>${esc(it.power)}</span>` : ''}</span>${it.kind === 'weapon' ? `<svg class="ring mring" viewBox="0 0 66 66" style="--d:${rv == null ? 0 : (rv / 100 * 182).toFixed(0)};--mc:${rateColor(rv)}"><circle class="tr" cx="33" cy="33" r="29"/><circle class="vl" cx="33" cy="33" r="29" transform="rotate(-90 33 33)"/><text x="33" y="40">${rv ?? '–'}</text></svg>` : ''}</div></div>`;
-  d.innerHTML = `<div class="d-scroll">${mini}<div class="hero">${art?.shot ? `<img class="shot" src="${esc(art.shot)}" alt="" decoding="async">` : ''}
+  const ph = isMobile(), noteOpen = !fresh && !!d.querySelector('.phnote[open]'), keepTop = !fresh && ph ? d.querySelector('.d-scroll')?.scrollTop || 0 : 0; d.classList.toggle('ph', ph);
+  if (ph) d.innerHTML = phItemHtml(it, hits, { stats: statRows, legend: statLegend, kv, ex, ctx, noteOpen });
+  else d.innerHTML = `<div class="d-scroll">${mini}<div class="hero">${art?.shot ? `<img class="shot" src="${esc(art.shot)}" alt="" decoding="async">` : ''}
       <div class="hin">${itemIcon(it, 64)}<div style="flex:1"></div>
       ${it.kind === 'weapon' ? `<svg class="ring rbd-ring"${rbdAttr(it)} viewBox="0 0 66 66" style="--d:${rv == null ? 0 : (rv / 100 * 182).toFixed(0)};--mc:${rateColor(rv)}" ><title>Rating ${rv ?? 'not rated'}: show the breakdown</title><circle class="tr" cx="33" cy="33" r="29"/><circle class="vl" cx="33" cy="33" r="29" transform="rotate(-90 33 33)"/><text x="33" y="40">${rv ?? '–'}</text></svg>` : ''}</div></div>
     <div class="d-head" style="--rc:${rarityColor(it.rarity)}">
@@ -1963,7 +2019,8 @@ function openItem(id, paneId, focusPerk) {
       <div class="sec stat-pill">Item ID ${esc(it.id)} · Hash ${esc(it.hash)}</div>
     </div></div>
     <div class="d-foot"><div class="mtags">${TAGS.map(([v, l, i]) => `<button class="tagbtn${(it.tag || '') === v ? ' on' : ''}" data-tag="${v}" title="${l}">${i}<small>${l}</small></button>`).join('')}</div><button class="btn" id="dRevert" ${S.edits[it.id] ? '' : 'disabled'}>Revert to DIM</button><span class="grow"></span><button class="btn primary" id="dClose">Done</button></div>`;
-  {
+  d.classList.remove('mini');
+  if (!ph) {
     const sc = d.querySelector('.d-scroll'), facts = d.querySelector('.d-head .facts'), hero = d.querySelector('.hero');
     let lim = 1e9, raf = 0;
     const measure = () => { lim = facts ? facts.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop - 52 : 160; };
@@ -1974,24 +2031,28 @@ function openItem(id, paneId, focusPerk) {
     d.querySelector('.d-mini > div').onclick = () => sc.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   d.querySelectorAll('.tagbtn').forEach(b => b.onclick = () => {
-    setItemEdit(it, { tag: b.dataset.tag }); d.querySelectorAll('.tagbtn').forEach(x => x.classList.toggle('on', x.dataset.tag === b.dataset.tag)); afterEdit();
+    setItemEdit(it, { tag: b.dataset.tag }); d.querySelectorAll('.tagbtn').forEach(x => { x.classList.toggle('on', x.dataset.tag === b.dataset.tag); if (ph) x.setAttribute('aria-pressed', x.dataset.tag === b.dataset.tag); }); afterEdit();
   });
   const ta = d.querySelector('textarea'); let nt;
-  ta.oninput = () => { clearTimeout(nt); nt = setTimeout(() => { setItemEdit(it, { notes: ta.value.slice(0, NOTE_MAX) }); afterEdit(); }, 500); };
-  d.querySelectorAll('#dRevert,[data-revert]').forEach(b => b.onclick = () => { delete S.edits[it.id]; it.tag = effTag(it); it.notes = effNotes(it); saveEdit(it.id); afterEdit(); openItem(id, paneId); });
+  ta.oninput = () => { clearTimeout(nt); nt = setTimeout(() => { setItemEdit(it, { notes: ta.value.slice(0, NOTE_MAX) }); const nl = d.querySelector('.phnl'); if (nl) nl.textContent = ta.value || 'None yet. They go to DIM with your tags.'; afterEdit(); }, 500); };
+  d.querySelectorAll('#dRevert,[data-revert]').forEach(b => b.onclick = () => { delete S.edits[it.id]; it.tag = effTag(it); it.notes = effNotes(it); saveEdit(it.id); afterEdit(); openItem(id, paneId, null, ctx); });
   $('#dClose').onclick = closeDrawer;
   // socket clicks -> detail panel
   d.querySelectorAll('[data-pk],[data-setp]').forEach(b => { kb(b); b.onclick = () => showPerk(b); });
   d.addEventListener('click', e => { if (e.target.closest('[data-open-ratings]')) openRatings(); });
   bindTriage(it);
   // after a Bungie action: redraw this panel and whatever view is behind it
-  const reopenItem = () => { if (VIEW === 'builds') renderBuilds(); else if (VIEW === 'vault') refreshBodies(); openItem(id, paneId); };
+  const reopenItem = () => { if (VIEW === 'builds') renderBuilds(); else if (VIEW === 'vault') refreshBodies(); openItem(id, paneId, null, ctx); };
   bindEquip(it, d, reopenItem);
   const first = focusPerk ? [...d.querySelectorAll('[data-pk]')].find(b => b.dataset.pk === focusPerk) : null;
   if (first) { showPerk(first); setTimeout(() => $('#pdet')?.scrollIntoView({ block: 'center' }), 260); }
-  d.insertAdjacentHTML('afterbegin', '<div class="grab"><i aria-hidden="true"></i><button class="gx" type="button" aria-label="Close item panel">×</button></div>');
+  if (ph) {
+    $('#phMore').onclick = () => phItemMenu(it);
+    if (ctx) { $('#phRemove').onclick = () => { closeDrawer(); ctx.remove(); }; $('#phChange').onclick = () => { closeDrawer(); ctx.change(); }; }
+  } else d.insertAdjacentHTML('afterbegin', '<div class="grab"><i aria-hidden="true"></i><button class="gx" type="button" aria-label="Close item panel">×</button></div>');
   d.querySelector('.gx').onclick = closeDrawer; sheetDrag(d);
   d.classList.add('open'); $('#scrim').classList.add('open');
+  if (keepTop) d.querySelector('.d-scroll').scrollTop = keepTop;
   if (fresh && !first) for (const el of [d, d.querySelector('.d-scroll'), d.querySelector('.d-body')]) if (el) el.scrollTop = 0;
   function showPerk(b) {
     const det = $('#pdet'); if (!det) return;
