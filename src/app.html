@@ -2559,7 +2559,7 @@ function renderKit(body) {
   const match = a => !q || (a.n + ' ' + a.d + ' ' + perkInfoText(a.n)).toLowerCase().includes(q);
   const secs = SV_SECS.map(([k, l]) => { const list = (sc?.s?.[k] || []).filter(match); return list.length ? `<div class="sv-sec"><div class="h">${l} · ${list.length}</div><div class="sv-grid">${list.map(a => `<div class="sv-tile${SV.sel === a.h ? ' on' : ''}" data-h="${a.h}" title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}<span>${esc(a.n)}</span>${k === 'transcendence' ? '' : pinBtn(pinIdOf(a), a.n)}</div>`).join('')}</div></div>` : ''; }).join('');
   body.innerHTML = `<div class="sv-main">${secs || '<div class="empty">Nothing matches.</div>'}</div><div class="sv-det" id="svdet"></div>`;
-  body.querySelectorAll('.sv-tile').forEach(t => t.onclick = () => { const h = +t.dataset.h; body.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); if (SV.sel === h) SV.sel = null; else { SV.sel = h; t.classList.add('on'); } showSubDetail(); });
+  body.querySelectorAll('.sv-tile').forEach(t => t.onclick = () => { const h = +t.dataset.h; body.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); if (SV.sel === h) SV.sel = null; else { SV.sel = h; if (!isMobile()) t.classList.add('on'); } showSubDetail(true); });
   bindPins(body); showSubDetail();
 }
 // a piece row: icon, name, what it does with the keywords in view, owned count
@@ -2706,14 +2706,16 @@ function svWeapons(name) {
     if (k[0] === 'a' && k.length === 2) f.ammo = f.ammo === +k[1] ? 0 : +k[1]; else f[k] = !f[k];
     svWeapons(name); });
 }
-function showSubDetail() {
+// On phones the details are a sheet that only a tap opens (tap = true). Nothing stays selected behind it, or coming back to
+// Kit would open it again.
+function showSubDetail(tap) {
   const det = $('#svdet'); if (!det) return;
   const sc = D.sub[SV.cls]?.[SV.el]; let a = null, sec = '';
   for (const [k, l] of SV_SECS) { const f = (sc?.s?.[k] || []).find(x => x.h === SV.sel); if (f) { a = f; sec = l; } }
   const pin = a && sec !== 'Transcendence' ? pinBtn(pinIdOf(a), a.n, true) + followBtn(pinIdOf(a)) : '';
   if (isMobile() && a) {
-    modal(`<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div><div class="msheet">${pin}<button class="btn" data-close>Close</button></div>`); bindPins($('#modalBox')); bindFollow($('#modalBox'));
-    const prevClose = $('#modalBox').querySelector('[data-close]'); prevClose.onclick = () => { closeModal(); SV.sel = null; document.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); };
+    SV.sel = null; if (!tap) return document.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on'));
+    modal(`<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div><div class="msheet">${pin}<button class="btn" data-close>Close</button></div>`); bindPins($('#modalBox')); bindFollow($('#modalBox')); return;
   }
   det.innerHTML = a ? `${pin ? `<div class="sv-pinrow">${pin}</div>` : ''}<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div>`
     : `<div class="stat-pill">Pick an ability, aspect or fragment to read Bungie’s description, Clarity’s tested numbers and the Data Compendium notes. light.gg links open each item’s page there. The other tabs index every exotic, weapon perk, mod and artifact perk that works with this subclass’s keywords. Use + to pin pieces to a draft and send them to a build, or follow a piece’s chain to see what it feeds.</div>`;

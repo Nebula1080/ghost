@@ -23,6 +23,11 @@ async function flow(b, width) {
       return { over: v.scrollWidth - v.clientWidth, left: v.scrollLeft, gap: Math.round(nav - last), pin: Math.round(pin) }; });
     check(m.over <= 0 && m.left === 0, `${tag} ${t}: no sideways scroll ${JSON.stringify(m)}`); check(m.gap >= 8 && m.gap < 80, `${tag} ${t}: the last row clears the bottom bar`); check(m.pin === 0, `${tag} ${t}: tabs stay pinned`);
   }
+  // the detail sheet opens on a tap only: not when coming back to Kit, however it was closed
+  const sheet = () => pg.evaluate(() => document.querySelector('#modal').classList.contains('open')), tile = '.sv-tile[title="Daybreak"]';
+  await pg.click('[data-svtab=kit]'); await pg.tap(tile); check(await sheet(), tag + ': a tap opens the details'); await pg.keyboard.press('Escape'); if (await sheet()) await pg.touchscreen.tap(width / 2, 12);
+  check(!await sheet(), tag + ': the sheet closes'); await pg.click('[data-svtab=kw]'); await pg.click('[data-svtab=kit]'); await pg.waitForTimeout(200); check(!await sheet(), tag + ': coming back to Kit opens nothing');
+  await pg.tap(tile); check(await sheet(), tag + ': one tap opens the same piece again'); await pg.click('#modalBox [data-close]'); await pg.click('[data-svtab=kw]'); await pg.click('[data-svtab=kit]'); check(!await sheet(), tag + ': nor after Close');
   const top = () => pg.evaluate(() => { const v = document.querySelector('#subv').getBoundingClientRect(), r = s => { const e = document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top - v.top) : null; }; return { tabs: r('.sx-tabs'), bar: r('.sx-kwbar'), main: r('.sx-main'), aside: r('.sx-aside') }; });
   await pg.click('[data-svtab=kw]'); await pg.waitForTimeout(300); let p = await top();
   check(p.tabs === 0 && p.main !== null && p.main < 120 && p.aside === null, tag + ': switching keeps the header away and shows results at once ' + JSON.stringify(p)); await shot('kw');
