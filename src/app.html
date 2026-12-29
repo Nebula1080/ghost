@@ -555,8 +555,9 @@ nav.views svg{display:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g-ghost" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="24" cy="24" r="21"/><path d="M24 8 39 34H9Z"/><path d="M24 17 31 30H17Z" opacity=".6"/><circle cx="24" cy="25.5" r="2.4" fill="currentColor"/></symbol></svg>
 <div id="app">
   <header>
-    <button class="btn mmenu" id="bMenu" aria-label="Menu"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mdot" id="mDot"></i></button>
+    <button class="btn mmenu" id="bMenu" aria-label="Menu"><svg class="ti bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mdot" id="mDot"></i></button>
     <div class="htitle" id="hTitle">Vault</div>
+    <button class="btn hrefresh" id="hMore" type="button" hidden></button>
     <button class="btn hrefresh" id="hRefresh" type="button" aria-label="Refresh from Bungie" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5"/></svg></button>
     <div class="brand"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span class="word">GHOST</span></div>
     <button class="pbtn" id="bProf" title="Switch or manage profiles"><i></i><span>Profile</span><b><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b></button>
@@ -2974,7 +2975,7 @@ function openDraft() {
     $('#dSend').onclick = () => {
       const own = BLD.list.find(b => b.id === base.id), nb = validBuild(chain && $('#dLoop').checked ? { ...r.b, loop: chain } : r.b); if (!nb) return;
       if (own) Object.assign(own, nb); else BLD.list.push(nb);
-      BLD.cur = nb.id; BVIEW = 'edit'; FOLD.id = null; saveBuilds(); closeModal(); setDraft([]); setView('builds'); $('#builds').scrollTop = 0;
+      BLD.cur = nb.id; BVIEW = 'edit'; BSEEN = null; saveBuilds(); closeModal(); setDraft([]); setView('builds'); $('#builds').scrollTop = 0;
       toast(`“${nb.name}”: ${[nPut ? `${nPut} added` : '', nWant ? `${nWant} on the Wanted list` : ''].filter(Boolean).join(', ') || 'it had all of them already'}.`, 4000);
     };
   };
@@ -3294,9 +3295,10 @@ const brkGroup = list => { const m = new Map(); for (const x of list) { const y 
 const brkStrip = bk => `<span class="lbrk">${[1, 2, 3].map(k => `<span class="lbk${bk[k].length ? ' on' : ''}" title="${esc(brkTitle(k, bk[k]))}">${breakerIcon(Core.BREAKER_NAMES[k], 'ico')}<small>${CHAMP[k][0]}</small>${bk[k].length ? `<b>${bk[k].length}</b>` : ''}</span>`).join('')}</span>`;
 const STAT_AB = { Health: 'HP', Melee: 'MEL', Grenade: 'GRN', Super: 'SUP', Class: 'CLS', Weapons: 'WPN' };
 function renderBuildList(v) {
+  if (isMobile()) return phBuildList(v);
   const rows = BLD.list.map(b => {
     const sc = scAll(b); const pieces = Core.buildPieces(b, D, S.byId); const syn = IX ? Core.synergy(pieces, IX, D, b.el) : { links: [] };
-    const st = Core.buildStats(b, D, S.byId); const open = BOPEN === b.id || isMobile();   // phones: every loadout shown in full, like DIM
+    const st = Core.buildStats(b, D, S.byId); const open = BOPEN === b.id;
     const ws = Core.W_SLOTS.map(s => S.byId.get(b.w?.[s]?.id)); const as = Core.A_SLOTS.map(s => S.byId.get(b.a?.[s]?.id));
     const pic = (it, n) => it ? `<span class="lpic" title="${esc(it.name)}">${iIcon(it, n)}${it.power != null ? `<b>${it.power}</b>` : ''}</span>` : `<span class="lpic none" style="--is:${n}px"></span>`;
     const loop = typeof shareLoopOf === 'function' && IX ? shareLoopOf(b, pieces, syn) : [];
@@ -3329,12 +3331,12 @@ function renderBuildList(v) {
     </div>`;
     return `<div class="lwrap open">${head}${body}</div>`;
   }).join('');
-  v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Loadouts</h1><p>${BLD.list.length} build${BLD.list.length === 1 ? '' : 's'}. ${isMobile() ? 'Edit opens the build maker.' : 'Tap one to unfold it; Edit opens the build maker.'}</p></div>
+  v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Loadouts</h1><p>${BLD.list.length} build${BLD.list.length === 1 ? '' : 's'}. Tap one to unfold it; Edit opens the build maker.</p></div>
       <div class="band-actions"><button class="btn primary" id="bNew">+ New build</button><button class="btn" id="bImp">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng">Bungie loadouts</button>' : ''}</div></div></div>
     <div class="llist">${rows}</div>`;
   bindBuildList(v);
   const bb = v.querySelector('#bBng'); if (bb) bb.onclick = openBungieLoadouts;
-  v.querySelectorAll('[data-lopen]').forEach(r => { const go = e => { if (e.target.closest('[data-lact]') || isMobile()) return; BOPEN = BOPEN === r.dataset.lopen ? null : r.dataset.lopen; renderBuilds(); };
+  v.querySelectorAll('[data-lopen]').forEach(r => { const go = e => { if (e.target.closest('[data-lact]')) return; BOPEN = BOPEN === r.dataset.lopen ? null : r.dataset.lopen; renderBuilds(); };
     r.onclick = go; r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; });
   v.querySelectorAll('[data-lit]').forEach(x => x.onclick = e => { e.stopPropagation(); openItem(x.dataset.lit); });
   v.querySelectorAll('[data-lmi]').forEach(x => x.onclick = e => { e.stopPropagation(); const n = x.dataset.lmi; pieceInfo(n, { ikind: 'armor', sq: true, kind: Core.modLocked(n, D) ? 'Armor mod · locked' : 'Armor mod' }, 'mod:' + Core.norm(n)); });
@@ -3342,13 +3344,163 @@ function renderBuildList(v) {
     if (a) pieceInfo(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${scAll(b)?.n || ''} · ${SUB_L[sec] || ''}` }, 'sub:' + Core.norm(a.n)); });
   v.querySelectorAll('[data-lap]').forEach(x => x.onclick = e => { e.stopPropagation(); const [id, h] = x.dataset.lap.split('|'); const b = BLD.list.find(y => y.id === id); const a = b && Core.artOf(b, D); const p = a?.p.find(y => y[0] === +h);
     if (p) pieceInfo(p[1], { bd: p[3], icon: p[4], sq: true, kind: `${a.n} · tier ${p[2]}` }, 'art:' + Core.norm(p[1])); });
-  v.querySelectorAll('[data-lact]').forEach(x => x.onclick = e => { e.stopPropagation(); const b = BLD.list.find(y => y.id === x.dataset.lb); if (!b) return; const a = x.dataset.lact;
-    if (a === 'dim') return openDimLink(b); if (a === 'share') return openShareImage(b); if (a === 'equip') return equipBuild(b);
-    BLD.cur = b.id; BVIEW = 'edit'; SYNOPEN = a === 'syn'; saveBuilds(); renderBuilds(); window.scrollTo?.(0, 0); });
+  v.querySelectorAll('[data-lact]').forEach(x => x.onclick = e => { e.stopPropagation(); const b = BLD.list.find(y => y.id === x.dataset.lb); if (!b) return; buildAct(b, x.dataset.lact); });
 }
+// ---------- Builds on phones: a list of cards, and a build in three tabs with its actions fixed at the bottom ----------
+let BTAB = 'b', BSEEN = null;
+const inBuild = () => VIEW === 'builds' && isMobile() && BVIEW === 'edit' && !!D?.sub && !!curBuild();
+const backToList = b => { BVIEW = 'list'; BOPEN = b?.id || null; SYNOPEN = false; renderBuilds(); window.scrollTo?.(0, 0); };
+const canEquip = b => !!(BG?.signedIn?.() && buildChar(b).length);
+const pieceOpen = b => Core.fillOpen(b, D).some(k => k !== 'mods' && k !== 'art');
+const subInfo = (b, sec, a, back, up) => { pieceInfo(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${scAll(b)?.n || ''} · ${SUB_L[sec] || 'Transcendence'}`, back }, 'sub:' + Core.norm(a.n)); if (up) MUP = up; };
+function buildAct(b, a) {
+  if (a === 'dim') return openDimLink(b); if (a === 'share') return openShareImage(b); if (a === 'equip') return equipBuild(b);
+  if (a === 'ren') return renameBuild(b); if (a === 'dup') return newBuild(b); if (a === 'del') return deleteBuild(b);
+  if (a === 'prem') return openPremades(b); if (a === 'fill') return openFill(b);
+  BLD.cur = b.id; BVIEW = 'edit'; SYNOPEN = a === 'syn'; BSEEN = b.id; BTAB = a === 'syn' && isMobile() ? 'p' : 'b'; saveBuilds(); renderBuilds(); window.scrollTo?.(0, 0);
+}
+const phMenu = (title, sub, rows) => { modal(`${phHead(title, sub)}<div class="phl">${rows.filter(Boolean).map(([k, l, c]) => `<button type="button" data-pm="${k}"${c ? ` class="${c}"` : ''}>${esc(l)}</button>`).join('')}</div>`);
+  const by = new Map(rows.filter(Boolean).map(r => [r[0], r[3]])); $('#modalBox').querySelectorAll('[data-pm]').forEach(x => x.onclick = () => { closeModal(); by.get(x.dataset.pm)?.(); }); };
+// the ⋯ of a build, in the list and in its header
+function phBuildMenu(b, list) {
+  const act = (k, l, c) => [k, l, c, () => buildAct(b, k)];
+  phMenu(b.name, esc(subTitle(b)), [list && act('syn', 'How it plays'), !list && canEquip(b) && act('equip', 'Equip'), !list && IX?.ph && S.items.length && Core.fillOpen(b, D).length && act('fill', 'Finish this build'), !list && premadesFor(b).length && act('prem', 'Premade builds'),
+    act('dim', 'Send to DIM'), act('share', 'Share image'), act('ren', 'Rename'), act('dup', 'Duplicate'), act('del', 'Delete', 'danger')]);
+}
+const phNewBuild = () => phMenu('Add a build', '', [['new', 'New build', '', () => newBuild()], ['imp', 'Import from DIM', '', importDimBuild], BG?.signedIn?.() && ['bng', 'Bungie loadouts', '', openBungieLoadouts]]);
+function phBuildList(v) {
+  const px = Math.floor((innerWidth - 60) / 8), it = x => x ? iIcon(x, px) : `<span class="itm ph0" style="--is:${px}px"></span>`;
+  v.innerHTML = `<div class="phb-list">${BLD.list.map(b => { const sc = scAll(b), st = Core.buildStats(b, D, S.byId), sync = bungieMatch(b), id = esc(b.id);
+    const subs = [...['super', 'classAbility', 'movement', 'melee', 'grenade'].map(k => subPick(b, k, b.sub?.[k])), ...(b.sub?.aspects || []).map(h => subPick(b, 'aspects', h)), ...(b.sub?.fragments || []).map(h => subPick(b, 'fragments', h))].filter(Boolean);
+    return `<article class="phb" style="--ec:${EL_COL[b.el] || 'var(--accent)'}"><button type="button" class="phb-o" data-lact="edit" data-lb="${id}"><span class="phb-h">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}<span><b>${esc(b.name)}</b><small><em>${esc(sc?.n || '')}</em> · ${esc(purposeOf(b.role)?.l || 'General')} · ${st.total} stats</small>${sync ? `<small class="lsync">${esc(sync.label)}</small>` : ''}</span></span>
+      <span class="phb-r">${Core.W_SLOTS.map(s => it(S.byId.get(b.w?.[s]?.id))).join('')}${Core.A_SLOTS.map(s => it(S.byId.get(b.a?.[s]?.id))).join('')}</span>
+      ${subs.length ? `<span class="phb-r">${subs.map(a => plugIcon(a.n, 'sq', a.i)).join('')}</span>` : ''}</button>
+      <div class="phb-a">${canEquip(b) ? `<button class="btn" data-lact="equip" data-lb="${id}">Equip</button>` : `<button class="btn" data-lact="dim" data-lb="${id}">Send to DIM</button>`}<button class="btn" data-lact="edit" data-lb="${id}">Edit</button><button class="btn sq" data-lmenu="${id}" aria-label="More for ${esc(b.name)}">${ICO.more}</button></div></article>`; }).join('')}</div>`;
+  v.querySelectorAll('[data-lact]').forEach(x => x.onclick = () => { const b = BLD.list.find(y => y.id === x.dataset.lb); if (b) buildAct(b, x.dataset.lact); });
+  v.querySelectorAll('[data-lmenu]').forEach(x => x.onclick = () => { const b = BLD.list.find(y => y.id === x.dataset.lmenu); if (b) phBuildMenu(b, true); });
+}
+// class, subclass, purpose and team in one sheet; the build behind it follows each choice
+function phSetup(b) {
+  const draw = () => {
+    const role = purposeOf(b.role), sizes = IX?.ph?.fights?.sizes;
+    modal(`${phHead('Set up this build', esc(b.name))}<h3>Class</h3>${optBtns(B_CLASSES.filter(([c]) => D.sub[c]), c => c === b.cls, 'data-cls')}
+      <h3>Subclass</h3><div class="popts phels">${SV_ELS.filter(([e]) => D.sub[b.cls]?.[e]).map(([e]) => { const s = D.sub[b.cls][e]; return `<button type="button" data-el="${e}" class="${e === b.el ? 'on' : ''}" aria-pressed="${e === b.el}" style="--ec:${EL_COL[e]}">${plugIcon(s.n, 'sq', s.i)}${esc(s.n)}</button>`; }).join('')}</div>
+      ${IX?.ph ? `<h3>Purpose</h3>${optBtns([['', 'General'], ...IX.ph.purposes.map(p => [p.id, p.l])], r => r === (b.role || ''), 'data-role')}<p class="phsum">${esc(role ? role.d : 'Suggestions rank strong all-round pieces first.')}</p>` : ''}
+      ${sizes ? `<h3>Team</h3>${optBtns(sizes.map(z => [z.id, z.l]), z => z === (b.size || ''), 'data-size')}` : ''}<div class="pgo"><button class="btn primary" type="button" data-close>Done</button></div>`);
+    const on = (at, f) => $('#modalBox').querySelectorAll(`[${at}]`).forEach(x => x.onclick = () => { const val = x.getAttribute(at), y = $('#modalBox').scrollTop; f(val); draw(); $('#modalBox').scrollTop = y; $('#modalBox').querySelector(`[${at}="${val}"]`)?.focus({ preventScroll: true }); });
+    on('data-cls', c => setBuildCls(b, c)); on('data-el', e => setBuildEl(b, e)); on('data-role', r => setBuildRole(b, r)); on('data-size', z => setBuildSize(b, z));
+  };
+  draw();
+}
+// a change that replaces several pieces at once can be put back from the line at the top of the build
+function phReplace(b, f, msg) {
+  const before = prePart(b); if (f() === false) return; Core.normBuild(b, D);
+  FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) }; saveBuilds(); renderBuilds(); toast(msg);
+}
+const equippedFor = (b, g) => { const cls = B_CLASSES.find(c => c[0] === b.cls)?.[1] || '', out = {};
+  for (const it of g === 'w' ? S.weapons : S.armor) if (it.equipped && (g === 'w' ? String(it.owner || '').toLowerCase().startsWith(cls.toLowerCase()) : it.equippable === cls)) out[g === 'w' ? Core.weaponSlot(it) : Core.armorSlot(it)] ||= itemRef(it);
+  delete out.undefined; delete out['']; return out; };
+function equippedSub(b) {
+  const ids = new Set(buildChar(b).map(c => c.id));
+  for (const x of bctx()?.subs || []) { if (!x.eq || !ids.has(x.cid)) continue; const e = Object.entries(D.sub[b.cls] || {}).find(([, s]) => s.h === x.hash); if (!e) continue;
+    const sc = e[1], has = sec => Core.subList(sc, sec).filter(a => x.plugs.includes(a.h)).map(a => a.h), sub = { aspects: has('aspects'), fragments: has('fragments') };
+    for (const k of ['super', 'classAbility', 'movement', 'melee', 'grenade']) { const h = has(k)[0]; if (h) sub[k] = h; } return { el: e[0], sub }; }
+  return null;
+}
+function phSection(b, k) {
+  const nm = { sub: 'Subclass', w: 'Weapons', a: 'Armor and mods', art: 'Artifact' }[k], eqS = k === 'sub' && equippedSub(b), eqI = /^[wa]$/.test(k) && equippedFor(b, k), n = eqI ? Object.keys(eqI).length : 0;
+  const open = IX?.ph && S.items.length && Core.fillOpen(b, D).length;
+  phMenu(nm, esc(b.name), [
+    k === 'sub' && ['list', 'What each piece does', '', () => phSubList(b)],
+    k === 'a' && ['opt', 'Find armor for target stats', '', () => openOptimizer(b)],
+    k === 'art' && ['pick', 'Change artifact or perks', '', () => pickArtifact(b)],
+    (eqS || n) && ['eq', 'Use what I have equipped', '', () => phReplace(b, () => { if (eqS) { if (eqS.el !== b.el) { b.subMem[`${b.cls}.${b.el}`] = b.sub; b.el = eqS.el; } b.sub = eqS.sub; } else if (k === 'w') b.w = eqI; else { b.a = eqI; b.mods = {}; } }, `${nm} taken from your equipped gear.`)],
+    open && ['fill', 'Fill empty slots from my vault', '', () => openFill(b)],
+    ['clr', `Clear ${nm.toLowerCase()}`, 'danger', () => phReplace(b, () => { if (k === 'sub') b.sub = { aspects: [], fragments: [] }; else if (k === 'w') b.w = {}; else if (k === 'a') { b.a = {}; b.mods = {}; } else { b.artA = 0; b.art = []; } }, `${nm} cleared.`)]]);
+}
+const subChosen = b => [...['super', 'classAbility', 'movement', 'melee', 'grenade'].map(k => [k, 0, subPick(b, k, b.sub[k])]), ...[0, 1].map(i => ['aspects', i, subPick(b, 'aspects', b.sub.aspects[i])]), ...Array.from({ length: Core.fragSlots(b, D) }, (_, i) => ['fragments', i, subPick(b, 'fragments', b.sub.fragments[i])]), ...Core.subList(scAll(b), 'transcendence').map(a => ['transcendence', 0, a])];
+function phSubList(b, top = 0) {
+  const l = subChosen(b).filter(x => x[2]); modal(`${phHead(scAll(b)?.n || 'Subclass', 'Tap one to read what it does')}${l.map(([k, , a], i) => `<button type="button" class="phr" data-i="${i}">${plugIcon(a.n, 'sq', a.i)}<span><b>${esc(a.n)}</b><small>${esc(SUB_L[k] || 'Transcendence')}</small></span>${ICO.info}</button>`).join('') || '<p class="phsum">Nothing chosen yet.</p>'}`);
+  $('#modalBox').scrollTop = top;
+  $('#modalBox').querySelectorAll('[data-i]').forEach(x => x.onclick = () => { const [k, , a] = l[+x.dataset.i], y = $('#modalBox').scrollTop; subInfo(b, k, a, 'Back to the list', () => phSubList(b, y)); });
+}
+// one armor piece's mods: every socket with its mod, (i) for the text, tap to change it
+function phMods(b, s) {
+  const ref = b.a[s], it = ref && S.byId.get(ref.id); if (!it) return pickItem(b, 'a', s, Core.buildPieces(b, D, S.byId));
+  const lay = Core.modLayout(ref.hash, D, Core.tuneTier(it)), ms = b.mods[s] || [], ins = Core.armorParts(it, D, s)?.inserted || [], at = i => ms[i] === Core.MOD_NONE ? null : ms[i] || ins[i] || null;
+  const used = lay.reduce((n, _, i) => n + (at(i) ? Core.modCost(at(i), s, D) : 0), 0), cap = it.energy, warn = Core.modWarnings(b, D, S.byId, IX).filter(w => w.slot === s);
+  modal(`${phHead(`${A_LABEL[s]} mods`, `${esc(it.name)} · <span class="${cap != null && used > cap ? 'warn' : ''}">${used}${cap != null ? ' of ' + cap : ''} energy</span>`)}${lay.map(([, c], i) => { const m = at(i), sl = Core.modSockLabel(c, A_LABEL[s]), lk = m && Core.modLocked(m, D);
+    return `<div class="phrw"><button type="button" class="phr" data-mod="${s}" data-mi="${i}">${m ? plugIcon(m, 'sq', pIdx(m, 'armor')) : '<span class="phe">+</span>'}<span><b${m ? '' : ' class="dim"'}>${esc(m || (ins[i] ? 'Planned empty' : 'Empty'))}</b><small>${esc(sl)}${m ? ` · ${Core.modCost(m, s, D)} energy` : ins[i] ? ` · ${esc(ins[i])} is on the armor` : ''}${lk ? ' · <span class="warn">locked</span>' : ''}</small></span></button>${m ? `<button type="button" class="phi" data-minfo="${esc(m)}" aria-label="Show ${esc(m)} details">${ICO.info}</button>` : ''}</div>`; }).join('')}
+    ${warn.map(w => `<p class="bmwarn"><b>${w.count}× ${esc(w.n)}:</b> ${esc(w.why)}.</p>`).join('')}<div class="pgo"><button class="btn primary" type="button" data-close>Done</button></div>`);
+  $('#modalBox').querySelectorAll('[data-mod]').forEach(x => x.onclick = () => { pickMod(b, s, +x.dataset.mi, Core.buildPieces(b, D, S.byId)); MUP = () => setTimeout(() => phMods(b, s)); });
+  $('#modalBox').querySelectorAll('[data-minfo]').forEach(x => x.onclick = () => { const n = x.dataset.minfo; pieceInfo(n, { ikind: 'armor', sq: true, kind: 'Armor mod', back: 'Back to mods' }, 'mod:' + Core.norm(n)); MUP = () => phMods(b, s); });
+}
+// x: what renderBuilds has worked out already
+function phBuild(v, b, x) {
+  const { sc, st, pieces, syn, want } = x;
+  if (BSEEN !== b.id) { BSEEN = b.id; BTAB = SYNOPEN ? 'p' : 'b'; } SYNOPEN = false;
+  const top = v.dataset.at === b.id + BTAB ? v.querySelector('.phm')?.scrollTop || 0 : 0; v.dataset.at = b.id + BTAB;
+  const fold = (l, small, html) => `<details class="phd" data-fk="${esc(l)}"${PHFOLD.has(l) ? ' open' : ''}><summary><span><b>${esc(l)}</b>${small ? `<small>${esc(small)}</small>` : ''}</span>${ICO.next}</summary><div>${html}</div></details>`;
+  const sec = (k, t, link, html) => `<section class="phs phbs" id="${{ sub: 'bSub', w: 'bWep', a: 'bArm', art: 'bArtSec' }[k]}"><div class="h"><h2>${t}</h2>${link}<button type="button" class="phi" data-sec="${k}" aria-label="More for ${t.toLowerCase()}">${ICO.more}</button></div>${html}</section>`;
+  const pre = preOf(b), orig = pre ? Object.fromEntries(Core.premadePieces(pre, new Map()).map(y => [y.g + y.s, y.n])) : {};
+  const undone = PREUNDO?.id === b.id && JSON.stringify(prePart(b)) === PREUNDO.after, undo = fillSame(b) ? '<div class="phundo"><span>Ghost finished this build.</span><button class="btn" id="bFillUndo">Undo</button></div>' : undone ? '<div class="phundo"><span>Several pieces changed at once.</span><button class="btn" id="bPreUndo">Undo</button></div>' : '';
+  let html;
+  if (BTAB === 's') html = `<section class="phs phbst" id="bStats"><div class="h"><h2>${st.total} total</h2><small>Tap a stat for what it does</small></div>${x.statHtml}</section>${x.plan}
+    ${fold('Damage resistance', Object.keys(syn.dr || {}).length ? '' : 'None in this build', x.drHtml)}
+    <p class="snote">Each piece counts with its base roll, masterwork, tuning and mods, plus your fragments. Stats run to 200; past 100 a stat adds its ↑ bonus. Numbers come from Clarity, which marks some as placeholders until tested, and the Data Compendium.</p>`;
+  else if (BTAB === 'p') {
+    const loop = IX ? shareLoopOf(b, pieces, syn) : [];
+    html = `${pre ? `<p class="phcred"><b>${esc(pre.n)}</b><small>${preCredit(pre)}.</small></p>` : ''}
+      ${loop.length >= 2 ? `<section class="phs"><div class="h"><h2>The loop</h2></div><ol class="phloop">${loop.map(s => `<li>${pieceIcon(pieces.find(p => p.n === s.n) || { n: s.n }, b)}<span><b>${esc(s.n)}</b>${IX.t[s.t]?.l ? `<small>gives ${esc(IX.t[s.t].l)}</small>` : ''}</span></li>`).join('')}</ol></section>` : ''}
+      ${pieces.length ? '' : '<p class="phsum">Choose some pieces on the Build tab first. This tab then explains how they work together.</p>'}
+      ${x.fightHtml ? fold('Boss damage', x.fightLine, x.fightHtml) : ''}${x.jobsHtml ? fold('Jobs', x.jobLine, x.jobsHtml.replace(/ open>/, '>').replace('<details class="bjobs"', '<details open class="bjobs"')) : ''}
+      ${fold('Synergies', `${x.nLinks} interaction${x.nLinks === 1 ? '' : 's'}`, `<div class="syn" id="bSyn">${x.synHtml}</div>`)}${x.artNote ? fold('Artifact perks', '', x.artNote) : ''}
+      ${x.tips ? fold('Tips', '', x.tips) : ''}
+      <section class="phs phnote"><div class="h"><h2>Your notes</h2></div><textarea class="notes" id="bNotes" maxlength="1024" aria-label="Your own notes" placeholder="How to play it, what to swap…">${esc(b.notes)}</textarea></section>`;
+  } else {
+    const subs = subChosen(b), tile = ([k, i, a]) => `<button type="button" class="phst1${a ? '' : ' none'}" ${k === 'transcendence' ? `data-sinfo="transcendence|${a.h}"` : `data-sub="${k}" data-i="${i}"`} aria-label="${esc(a ? `${SUB_L[k] || 'Transcendence'}: ${a.n}` : `Choose ${SUB_L[k].toLowerCase()}`)}">${a ? plugIcon(a.n, 'sq', a.i) : '<span class="phe">+</span>'}</button>`;
+    const one = subs.filter(y => !/aspects|fragments/.test(y[0])), many = subs.filter(y => /aspects|fragments/.test(y[0]));
+    const gone = (g, s, l) => (g === 'w' ? b.w : b.a)[s] ? `<b>${esc((g === 'w' ? b.w : b.a)[s].name)}</b><small class="warn">Not in this vault any more</small>` : `<b class="dim">Choose ${/^[aeiou]/.test(l) ? 'an' : 'a'} ${l} weapon</b>${orig[g + s] ? `<small>The original uses ${esc(orig[g + s])}</small>` : ''}`;
+    const wep = Core.W_SLOTS.map(s => { const it = S.byId.get(b.w[s]?.id), l = W_LABEL[s].toLowerCase(); if (!it) return `<button type="button" class="phr phw" data-w="${s}"><span class="phe">+</span><span>${gone('w', s, l)}</span>${ICO.next}</button>`;
+      const sk = Core.sockets(it, D), pk = [...sk.exotic, ...sk.cols.flatMap(c => c.perks.filter(p => p.s))].filter((p, i, a) => a.findIndex(q => q.n === p.n) === i), show = pk.length > 4 ? [...pk.filter(p => p.ty !== 'b' && p.ty !== 'm'), ...pk.filter(p => p.ty === 'b' || p.ty === 'm')].slice(0, 4).sort((p, q) => pk.indexOf(p) - pk.indexOf(q)) : pk;
+      return `<button type="button" class="phr phw" data-open="w|${s}">${iIcon(it, 46)}<span><b><span>${esc(it.name)}</span>${it.crafted ? CRAFTED_SVG : ''}</b><small>${it.element ? elIcon(it.element) : ''}${it.ammo ? ammoIcon(it.ammo) : ''}${it.breaker ? breakerIcon(it.breaker) : ''}<span>${esc(it.type)}</span></small></span><span class="phpk">${show.map(p => `<span title="${esc(p.n)}">${plugIcon(p.n, 'sm', pIdx(p.n, it.kind))}</span>`).join('')}</span></button>`; }).join('');
+    const warns = Core.modWarnings(b, D, S.byId, IX);
+    const arm = Core.A_SLOTS.map(s => { const ref = b.a[s], it = ref && S.byId.get(ref.id), l = A_LABEL[s]; if (!it) return `<div class="pha"><button type="button" class="none" data-a="${s}" aria-label="Choose ${l.toLowerCase()}${orig['a' + s] ? `, the original uses ${esc(orig['a' + s])}` : ''}"><span class="phe">${ref ? '!' : '+'}</span></button><small>${esc(l.split(' ')[0])}</small></div>`;
+      const lay = Core.modLayout(ref.hash, D, Core.tuneTier(it)), ms = b.mods[s] || [], ins = Core.armorParts(it, D, s)?.inserted || [], mods = lay.map((_, i) => ms[i] === Core.MOD_NONE ? null : ms[i] || ins[i] || null), used = mods.reduce((n, m) => n + (m ? Core.modCost(m, s, D) : 0), 0), bad = it.energy != null && used > it.energy || warns.some(w => w.slot === s);
+      return `<div class="pha"><button type="button" data-open="a|${s}" aria-label="${esc(`${l}: ${it.name}`)}">${iIcon(it, Math.floor((innerWidth - 56) / 5))}</button><button type="button" class="phm2${bad ? ' bad' : ''}" data-mods="${s}" aria-label="${esc(l)} mods: ${mods.filter(Boolean).length} of ${mods.length}${bad ? ', needs a look' : ''}">${mods.map(m => m ? plugIcon(m, 'sq', pIdx(m, 'armor')) : '<span class="phe"></span>').join('')}</button></div>`; }).join('');
+    const lost = Core.A_SLOTS.filter(s => b.a[s] && !S.byId.get(b.a[s].id)).map(s => b.a[s].name), over = [...new Set([...warns.map(w => A_LABEL[w.slot].toLowerCase()), ...Core.A_SLOTS.filter(s => v && x.over(s)).map(s => A_LABEL[s].toLowerCase())])], mwu = pre ? upsOf(b) : [];
+    const notes = [lost.length && `Not in this vault any more: ${lost.join(', ')}.`, over.length && `Check the mods on your ${over.join(' and ')}.`, mwu.length && `Masterwork ${mwu.map(u => u.n).join(', ')} to reach the build’s stats.`].filter(Boolean);
+    const sets = pieces.filter(p => p.slot === 'set'), art = Core.artOf(b, D), nArt = (b.art || []).length;
+    const slots = art ? Core.artSlots(b.art, art).flat() : [];
+    html = `<button type="button" class="phli phset" id="bSetup" style="--ec:${EL_COL[b.el]}">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}<span><b>${esc(sc?.n || '')} <i>${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')}</i></b><small>${esc([purposeOf(b.role)?.l || 'General', (IX?.ph?.fights?.sizes || []).find(z => z.id === (b.size || ''))?.l].filter(Boolean).join(' · '))}</small></span>${ICO.next}</button>${undo}
+      ${preUsed(b) ? '' : premadeBar(b)}${wantHtml(b, want, pieces)}
+      ${sec('sub', 'Subclass', '', `<div class="phsg" style="--n:${Math.max(5, one.length)}">${one.map(tile).join('')}</div><div class="phsg" style="--n:${Math.max(5, many.length)}">${many.map(tile).join('')}</div>${Core.fragSlots(b, D) ? '' : '<p class="snote">Aspects open the fragment slots.</p>'}`)}
+      ${sec('w', 'Weapons', '', wep)}
+      ${sec('a', 'Armor and mods', S.items.length ? '<button type="button" class="linkbtn" id="bOpt">Find armor</button>' : '', `<div class="phag">${arm}</div>${notes.map(n => `<p class="bmwarn">${esc(n)}</p>`).join('')}
+        ${sets.map(p => { const sp = setPerk(p.n); return `<button type="button" class="phr phsb" data-setb="${esc(p.n)}">${plugIcon(p.n, 'sq', sp?.i)}<span><b>${esc(p.n)}</b><small>${esc(p.label)}</small></span>${ICO.info}</button>`; }).join('')}
+        <button type="button" class="phsl" data-btab="s" aria-label="Stats, ${st.total} total">${Core.STAT_ORDER.map(k => `<span><small>${esc(k)}</small><b>${st.stats[k].total}</b></span>`).join('')}</button>`)}
+      ${D?.artp?.length ? sec('art', 'Artifact', `<button type="button" class="linkbtn" id="bArt">${art ? 'Change' : 'Choose'}</button>`, art ? `<p class="snote">${esc(art.n)}, ${nArt} of ${Core.ART_MAX} perks</p><div class="phsg pharts" style="--n:${Core.ART_MAX}">${slots.map(p => p ? `<button type="button" class="phst1" data-artinfo="${p[0]}" aria-label="${esc(p[1])}">${plugIcon(p[1], 'sq', p[4])}</button>` : '<button type="button" class="phst1 none" data-artadd aria-label="Add an artifact perk"><span class="phe">+</span></button>').join('')}</div>` : '<p class="snote">No artifact chosen yet.</p>') : ''}`;
+  }
+  const eq = canEquip(b), fin = IX?.ph && S.items.length && !fillSame(b) && (pieceOpen(b) || (!eq && Core.fillOpen(b, D).length));
+  v.innerHTML = `<div class="phpage"><div class="phtabs" role="tablist">${[['b', 'Build'], ['s', 'Stats'], ['p', 'How it plays']].map(([k, l]) => `<button type="button" role="tab" data-btab="${k}" aria-selected="${k === BTAB}">${l}</button>`).join('')}</div>
+    <div class="phm">${html}</div><div class="phact"><button class="btn${eq || fin ? '' : ' primary'}" id="bDim">Send to DIM</button>${fin ? `<button class="btn primary" id="bFill">${pre && Core.fillOpen(b, D).some(k => /^[wa]:/.test(k)) ? 'Find stand-ins' : 'Finish this build'}</button>` : eq ? '<button class="btn primary" id="bEquip">Equip</button>' : ''}</div></div>`;
+  const m = v.querySelector('.phm'); m.scrollTop = top;
+  v.querySelectorAll('[data-btab]').forEach(y => y.onclick = () => { BTAB = y.dataset.btab; renderBuilds(); v.querySelector(`[role=tab][data-btab="${BTAB}"]`)?.focus({ preventScroll: true }); });
+  v.querySelectorAll('[data-fk]').forEach(y => y.addEventListener('toggle', e => { if (e.target === y) PHFOLD[y.open ? 'add' : 'delete'](y.dataset.fk); }));
+  v.querySelectorAll('[data-sec]').forEach(y => y.onclick = () => phSection(b, y.dataset.sec));
+  v.querySelectorAll('[data-mods]').forEach(y => y.onclick = () => phMods(b, y.dataset.mods));
+  v.querySelectorAll('[data-artadd]').forEach(y => y.onclick = () => pickArtifact(b));
+  v.querySelectorAll('[data-open]').forEach(y => y.onclick = () => { const [g, s] = y.dataset.open.split('|'), refs = g === 'w' ? b.w : b.a; if (!refs[s]) return;
+    openItem(refs[s].id, null, null, { remove: () => { delete refs[s]; saveBuilds(); renderBuilds(); }, change: () => pickItem(b, g, s, Core.buildPieces(b, D, S.byId)) }); });
+  const su = v.querySelector('#bSetup'); if (su) su.onclick = () => phSetup(b);
+}
+const PHFOLD = new Set(['Boss damage']);
 // in-game loadouts (Bungie sign-in) that match a build exactly: same subclass choices, the same items and the same mods
 function bungieMatch(b) { return typeof bngMatchOf === 'function' ? bngMatchOf(b) : null; }
 function renderBuilds() {
+  drawBuilds(); headBtns();
+}
+function drawBuilds() {
   const v = $('#builds');
   const list = `<div class="blist" role="tablist">${BLD.list.map(x => `<button class="tab${x.id === BLD.cur ? ' on' : ''}" data-bid="${esc(x.id)}" role="tab">${esc(x.name)}</button>`).join('')}<button class="tab add" id="bNew">+ New build</button><button class="tab add" id="bImp" title="Import a loadout from DIM">Import from DIM</button></div>`;
   if (!D?.sub) { v.innerHTML = `<div class="band slim"><div class="eyebrow">Builds</div><h1>Builds</h1><p>Subclass data isn’t in this build of Ghost.</p></div>`; return; }
@@ -3470,9 +3622,10 @@ function renderBuilds() {
     for (const [p, what, slot, v] of s.src) { if (p === 'armor') continue; const key = p + '|' + what + '|' + Math.sign(v); const e = g.get(key) || { p, what, v: 0, at: [] }; e.v += v; if (slot) e.at.push(A_LABEL[slot] || slot); g.set(key, e); }
     const armor = s.src.filter(x => x[0] === 'armor');
     return `<span class="sarm" title="${esc(armor.map(([, n, sl, v]) => `${A_LABEL[sl] || sl}: ${n} ${v}`).join('\n'))}">${s.armor} armor</span>` + [...g.values()].map(e => `<span class="${e.v > 0 ? 'up ' + (SRC_CLS[e.p] || 'b-mod') : 'dn'}" title="${esc(e.at.length ? e.at.join(', ') : e.what)}">${e.v > 0 ? '+' : ''}${e.v} ${esc(e.what)}${e.at.length > 1 ? ` ×${e.at.length}` : e.at.length ? ` <i>${esc(e.at[0])}</i>` : ''}</span>`).join(''); };
+  const tgt = Object.fromEntries((preOf(b) && Core.statPlan(preOf(b).st)?.want || []).map(x => [x.k, x.t]));
   const statHtml = Core.STAT_ORDER.map(k => { const s = st.stats[k]; const w = x => Math.max(0, Math.min(100, x / 2)); const v = Math.max(0, Math.min(200, s.total));
     const { lines: fx, tip } = statLines(k, v, b, pieces);
-    return `<div class="bstat" tabindex="0" data-stip${tip ? ' role="button" aria-expanded="false"' : ''}><span class="sn">${esc(k)}${tip ? ' <i class="sinfo">i</i>' : ''}</span><b class="${s.total > 200 ? 'over' : ''}">${s.total}${statDelta(b, k, s.total)}</b><span class="tr" title="${PARTS.map(([p, l]) => `${l} ${s[p]}`).join(', ')}">${PARTS.map(([p]) => s[p] > 0 ? `<i class="p-${p}" style="width:${w(s[p])}%"></i>` : '').join('')}<i class="t100"></i></span>
+    return `<div class="bstat" tabindex="0" data-stip${tip ? ' role="button" aria-expanded="false"' : ''}><span class="sn">${esc(k)}${tip ? ' <i class="sinfo">i</i>' : ''}</span><b class="${s.total > 200 ? 'over' : ''}">${s.total}${statDelta(b, k, s.total)}</b><span class="tr" title="${PARTS.map(([p, l]) => `${l} ${s[p]}`).join(', ')}">${PARTS.map(([p]) => s[p] > 0 ? `<i class="p-${p}" style="width:${w(s[p])}%"></i>` : '').join('')}<i class="t100"></i>${isMobile() && tgt[k] ? `<i class="tgt" style="left:${w(tgt[k])}%"></i>` : ''}</span>
       <small class="bsrc">${statSrcHtml(s)}${s.total > 200 ? ' <span class="dn">over the 200 cap</span>' : ''}</small>
       <div class="bfx">${fx.map(t => `<span class="${/^↑/.test(t) ? 'enh' : ''}">${esc(t)}</span>`).join('')}</div>${tip ? `<div class="bstip"><b>${esc(k)} ${v}</b>${esc(tip).replace(/\n/g, '<br>')}<small>Clarity Character Stats v2 · Clarity marks these values as placeholders until tested</small></div>` : ''}</div>`; }).join('');
   const subName = sc?.n || '';
@@ -3503,9 +3656,11 @@ function renderBuilds() {
     ${fLegend ? `<ul class="flegend">${fLegend}</ul>` : ''}
     ${fGroup('Watch out', fg.groups.warn, 'fwarn')}<p class="snote">A guide from tested damage setups. It doesn’t include surges or your team’s buffs.</p></div>`;
   const roleHtml = IX?.ph ? `<section class="bsec" id="bRole"><h2 class="bh">Purpose</h2><div class="seg broles" role="group" aria-label="What this build is for">${[{ id: '', l: 'General' }, ...IX.ph.purposes].map(p => `<button data-role="${esc(p.id)}" class="${p.id === (b.role || '') ? 'on' : ''}" aria-pressed="${p.id === (b.role || '')}">${esc(p.l)}</button>`).join('')}</div><p class="snote">${esc(role ? role.d : 'Suggestions rank strong all-round pieces first. Choose what the build is for to rank them for that job.')}</p>${IX.ph.fights?.sizes ? `<div class="bteam"><span class="blab" id="bTeamL">Team</span><div class="seg bsizes" role="group" aria-labelledby="bTeamL">${IX.ph.fights.sizes.map(z => `<button data-size="${esc(z.id)}" class="${z.id === (b.size || '') ? 'on' : ''}" aria-pressed="${z.id === (b.size || '')}">${esc(z.l)}</button>`).join('')}</div></div>` : ''}${fightHtml}${jobsHtml}</section>` : '';
-  v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1><span id="bName" class="bname" tabindex="0" title="Rename">${esc(b.name)}</span></h1><p class="sum"><b style="color:${EL_COL[b.el]}">${esc(subName)}</b> · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · <button class="linkbtn" id="bJump">${nLinks} interaction${nLinks === 1 ? '' : 's'}</button> · ${st.total} stat total</p></div>
+  if (isMobile()) {
+    phBuild(v, b, { sc, st, pieces, syn, want, nLinks, statHtml, drHtml, synHtml, fightHtml: fightHtml.replace('<h3>Boss damage check</h3>', ''), fightLine: fg ? fDmg ? Core.fightLine(fg, IX.ph.fights) : 'Add a Super and weapons to see it' : '', jobsHtml, jobLine: jb ? `${jobNeed.filter(j => j.state === 'have').length} of ${jobNeed.length} covered` : '',
+      plan: planBox(b, st), artNote: artBox(b, artA), tips: tipsHtml(tipsOf(b, pieces, syn)), over: s => { const it = S.byId.get(b.a[s]?.id); if (it?.energy == null) return false; const ms = b.mods[s] || [], ins = Core.armorParts(it, D, s)?.inserted || []; return Core.modLayout(b.a[s].hash, D, Core.tuneTier(it)).reduce((n, _, i) => { const m = ms[i] === Core.MOD_NONE ? null : ms[i] || ins[i]; return n + (m ? Core.modCost(m, s, D) : 0); }, 0) > it.energy; } });
+  } else v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1><span id="bName" class="bname" tabindex="0" title="Rename">${esc(b.name)}</span></h1><p class="sum"><b style="color:${EL_COL[b.el]}">${esc(subName)}</b> · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · <button class="linkbtn" id="bJump">${nLinks} interaction${nLinks === 1 ? '' : 's'}</button> · ${st.total} stat total</p></div>
       <div class="band-actions"><button class="btn" id="bBack">← Loadouts</button><button class="btn primary" id="bSynBtn" aria-expanded="${SYNOPEN}">Synergies</button>${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
-    <nav class="bjump" aria-label="Build sections">${[[want.length && 'bWant', 'Wanted'], [IX?.ph && 'bRole', 'Purpose'], ['bSub', 'Subclass'], ['bWep', 'Weapons'], ['bArm', 'Armor'], ['bArtSec', 'Artifact'], ['bNoteSec', 'Notes'], ['bStats', 'Stats']].filter(x => x[0]).map(([k, l]) => `<button type="button" data-jump="${k}">${l}</button>`).join('')}</nav>
     <div class="bld-body"><div class="bld-main">
       ${preUsed(b) ? '' : premadeBar(b)}
       ${wantHtml(b, want, pieces)}
@@ -3524,7 +3679,7 @@ function renderBuilds() {
       <section class="bsec syn" id="bSyn"><h2 class="bh">Interactions <small>${nLinks}</small></h2>${synHtml}</section>
       <section class="bsec" id="bDR"><h2 class="bh">Damage resistance</h2>${drHtml}<p class="snote">From Clarity / Data Compendium numbers on each reviewed piece. Different sources stack multiplicatively (two 15% sources = 27.75%); a source counts once. The “Resist x1–x4” buff is the exception: however many pieces grant it, only the highest counts.</p></section>
     </aside>`;
-  bindBuildList(v); bindBuild(v, b, pieces, syn); foldBuild(v, b); bindJump(v);
+  bindBuildList(v); bindBuild(v, b, pieces, syn);
   v.querySelectorAll('[data-wgo]').forEach(x => x.onclick = () => wantStep(b, want[+x.dataset.wgo], pieces).go?.());
   v.querySelectorAll('[data-wx]').forEach(x => x.onclick = () => { const p = want[+x.dataset.wx]; b.want = b.want.filter(id => id !== p.id); saveBuilds(); renderBuilds(); toast(`${p.n} is off the Wanted list.`); });
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
@@ -3539,45 +3694,6 @@ function renderBuilds() {
 // The search runs in small steps so the page stays responsive, and stops when the sheet closes. Nothing in the build
 // changes until "Use these picks"; the bar then offers Undo until the build is edited again.
 let FILLED = null, FILLRUN = null, PREUNDO = null;
-// phones: every section folds from its heading. Finished ones start folded with a line saying what is in them; that is
-// decided when a build is opened (or Ghost fills it), so a section never folds away under the player's hands.
-// One that Ghost folded opens again when it stops being finished (Undo, another class).
-const FOLD = { id: null, shut: new Set(), auto: new Set() };
-function foldBuild(v, b) {
-  if (!isMobile()) return;
-  const open = Core.fillOpen(b, D), has = r => open.some(k => r.test(k)), nm = l => l.filter(Boolean).join(' · ');
-  const exo = Core.A_SLOTS.map(s => b.a[s]).find(x => x && /exotic/i.test(S.byId.get(x.id)?.rarity || '')), nA = Core.A_SLOTS.filter(s => b.a[s]).length;
-  const INFO = {
-    bSub: [!has(/^sub:/), nm([subPick(b, 'super', b.sub.super)?.n, ...b.sub.aspects.map(h => subPick(b, 'aspects', h)?.n), b.sub.fragments.length ? `${b.sub.fragments.length} fragments` : ''])],
-    bWep: [!has(/^w:/), nm(Core.W_SLOTS.map(s => b.w[s]?.name))],
-    bArm: [!has(/^(a:|mods$)/), nm([exo?.name, `${nA} of ${Core.A_SLOTS.length} pieces`])],
-    bSets: [!has(/^(a:|mods$)/), [...new Set([...v.querySelectorAll('#bSets .bsets b')].map(x => x.textContent))].join(' · ')],
-    bArtSec: [!has(/^art$/), nm([Core.artOf(b, D)?.n, `${(b.art || []).length} perks`])],
-    bNoteSec: [false, 'Ghost’s tips and your own notes'], bStats: [false, `${Core.buildStats(b, D, S.byId).total} total`], bRole: [false, purposeOf(b.role)?.l || 'General'] };
-  if (FOLD.id !== b.id) { FOLD.id = b.id; FOLD.auto = new Set(Object.keys(INFO).filter(k => INFO[k][0])); FOLD.shut = new Set(FOLD.auto); }
-  for (const k of FOLD.auto) if (!INFO[k][0]) { FOLD.auto.delete(k); FOLD.shut.delete(k); }
-  for (const [k, [, sum]] of Object.entries(INFO)) {
-    const sec = v.querySelector('#' + k), h = sec?.querySelector('.bh'); if (!h) continue;
-    h.innerHTML = `<button type="button" class="bfold">${h.innerHTML}${ICO.chev}</button>`; const x = h.firstChild;
-    const p = document.createElement('p'); p.className = 'bsum'; p.textContent = sum; (h.closest('.bh-row') || h).after(p); p.onclick = () => x.click();
-    const set = () => { const shut = FOLD.shut.has(k); sec.classList.toggle('folded', shut); x.setAttribute('aria-expanded', String(!shut)); };
-    x.onclick = () => { FOLD.shut.has(k) ? FOLD.shut.delete(k) : FOLD.shut.add(k); set(); }; set();
-  }
-}
-// phones: the pinned row that jumps between a build's sections and marks the one on screen
-function bindJump(v) {
-  const nav = v.querySelector('.bjump'); if (!nav) return;
-  const bs = [...nav.querySelectorAll('[data-jump]')], to = b => v.querySelector('#' + b.dataset.jump);
-  const mark = () => {
-    if (!nav.isConnected || !nav.offsetHeight) return;
-    const line = nav.getBoundingClientRect().bottom + 24, end = v.scrollTop + v.clientHeight >= v.scrollHeight - 2;
-    const on = end ? bs[bs.length - 1] : bs.filter(b => to(b).getBoundingClientRect().top <= line).pop();
-    for (const b of bs) { if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
-    if (on) { const l = on.offsetLeft - 16, r = on.offsetLeft + on.offsetWidth + 16 - nav.clientWidth; if (nav.scrollLeft > l) nav.scrollLeft = l; else if (nav.scrollLeft < r) nav.scrollLeft = r; }
-  };
-  for (const b of bs) b.onclick = () => { if (to(b).classList.contains('folded')) to(b).querySelector('.bfold')?.click(); to(b).scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }); };
-  let raf = 0; v.onscroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark(); }); }; mark();
-}
 // premade builds: chosen for the class and subclass picked in the build; Ghost adds what the vault has, the rest stays open
 const PRE_KEYS = ['cls', 'el', 'name', 'role', 'size', 'pre', 'sub', 'w', 'a', 'mods', 'artA', 'art'];
 const prePart = b => Object.fromEntries(PRE_KEYS.map(k => [k, structuredClone(b[k])]));
@@ -3664,7 +3780,7 @@ function usePremade(b, p) {
   Object.assign(b, r.b, { cls: p.cls, el: p.el, role: Core.roleOf(p.role, IX), size: p.size, pre: p.id });
   if (/^Build \d+$/.test(b.name) || PREM.b.some(x => x.n === b.name)) b.name = p.n;
   Core.normBuild(b, D); FILLED = null; PREUNDO = { id: b.id, before, after: JSON.stringify(prePart(b)) };
-  FOLD.id = null; saveBuilds(); closeModal(); renderBuilds();
+  saveBuilds(); closeModal(); renderBuilds();
   const m = S.items.length ? r.missing.length : 0, u = upsOf(b).length;
   toast(`“${p.n}” added${m ? `; ${m} piece${m === 1 ? ' isn’t' : 's aren’t'} in your vault. “Find stand-ins” fills the gaps` : ''}${u ? `. Masterwork ${u} armor piece${u === 1 ? '' : 's'} to reach its stats; they’re marked below` : ''}.`, m || u ? 5000 : 2600);
 }
@@ -3753,7 +3869,7 @@ function reviewFill(b, res, head) {
     for (const s of Core.A_SLOTS) { const had = !!b.a[s]; if (!had && d.a[s] && yes('a:' + s)) b.a[s] = d.a[s]; if ((had || yes('a:' + s)) && yes('m:' + s)) b.mods[s] = d.mods[s]; }
     if (ap.length && yes('art')) { b.artA = d.artA; b.art = d.art; }
     Core.normBuild(b, D); FILLED = { id: b.id, before, after: JSON.stringify(fillPart(b)) };
-    FOLD.id = null; saveBuilds(); closeModal(); renderBuilds(); toast('Build finished. Undo is under Purpose.');
+    saveBuilds(); closeModal(); renderBuilds(); toast('Build finished. Undo is under Purpose.');
   };
 }
 // ---------- armor optimizer (Core.armorSearch; approach from D2ArmorPicker by Mijago, used with permission) ----------
@@ -3943,18 +4059,35 @@ function bindBuildList(v) {
   const nb = v.querySelector('#bNew'); if (nb) nb.onclick = () => newBuild();
   const ib = v.querySelector('#bImp'); if (ib) ib.onclick = importDimBuild;
 }
+function renameBuild(b) {
+  modal(`<h2>Rename build</h2><input class="qin" id="bNameIn" maxlength="60" aria-label="Build name" value="${esc(b.name)}"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn" id="bNameOk">Save</button></div>`);
+  const inp = $('#bNameIn'); inp.focus(); inp.select();
+  const ok = () => { b.name = inp.value.trim().slice(0, 60) || b.name; closeModal(); saveBuilds(); renderBuilds(); };
+  $('#bNameOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+}
+function deleteBuild(b) {
+  modal(`<h2>Delete “${esc(b.name)}”?</h2><p>This removes the build from Ghost. Your items aren’t touched.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn danger" id="bDelOk">Delete build</button></div>`);
+  $('#bDelOk').onclick = () => { BLD.list = BLD.list.filter(x => x.id !== b.id); if (BLD.cur === b.id) { BLD.cur = BLD.list[0]?.id || null; if (isMobile()) BVIEW = 'list'; } closeModal(); saveBuilds(); renderBuilds(); };
+}
+// class / element: switching remembers the old choices so switching back restores them
+function setBuildCls(b, cls) {
+  if (cls === b.cls || !D.sub[cls]) return;
+  b.subMem[`${b.cls}.${b.el}`] = b.sub; b.aMem[b.cls] = { a: b.a, mods: b.mods };
+  b.cls = cls; if (!D.sub[b.cls]?.[b.el]) b.el = Object.keys(D.sub[b.cls])[0];
+  b.sub = b.subMem[`${b.cls}.${b.el}`] || { aspects: [], fragments: [] }; ({ a: b.a, mods: b.mods } = b.aMem[b.cls] || { a: {}, mods: {} });
+  saveBuilds(); renderBuilds();
+}
+function setBuildEl(b, el) {
+  if (el === b.el || !D.sub[b.cls]?.[el]) return;
+  b.subMem[`${b.cls}.${b.el}`] = b.sub; b.el = el; b.sub = b.subMem[`${b.cls}.${b.el}`] || { aspects: [], fragments: [] };
+  saveBuilds(); renderBuilds();
+}
+const setBuildSize = (b, z) => { b.size = ['3', '1'].includes(z) ? z : ''; saveBuilds(); renderBuilds(); };
+const setBuildRole = (b, r) => { b.role = Core.roleOf(r, IX); saveBuilds(); renderBuilds(); };
 function bindBuild(v, b, pieces, syn) {
-  const rename = () => {
-    modal(`<h2>Rename build</h2><input class="qin" id="bNameIn" maxlength="60" aria-label="Build name" value="${esc(b.name)}"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn" id="bNameOk">Save</button></div>`);
-    const inp = $('#bNameIn'); inp.focus(); inp.select();
-    const ok = () => { b.name = inp.value.trim().slice(0, 60) || b.name; closeModal(); saveBuilds(); renderBuilds(); };
-    $('#bNameOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
-  };
-  $('#bRen').onclick = rename; $('#bName').onclick = rename; $('#bName').onkeydown = e => { if (e.key === 'Enter') rename(); };
-  $('#bDup').onclick = () => newBuild(b);
-  $('#bDim').onclick = () => openDimLink(b);
-  $('#bShare').onclick = () => openShareImage(b);
-  const eb = $('#bEquip'); if (eb) eb.onclick = () => equipBuild(b);
+  const on = (q, f) => { const x = v.querySelector(q); if (x) x.onclick = f; };
+  on('#bRen', () => renameBuild(b)); on('#bName', () => renameBuild(b)); const nm = v.querySelector('#bName'); if (nm) nm.onkeydown = e => { if (e.key === 'Enter') renameBuild(b); };
+  on('#bDup', () => newBuild(b)); on('#bDim', () => openDimLink(b)); on('#bShare', () => openShareImage(b)); on('#bEquip', () => equipBuild(b));
   v.querySelectorAll('[data-stip]').forEach(x => { x.onclick = e => { if (e.target.closest('.bstip')) return; const o = x.classList.contains('open'); v.querySelectorAll('[data-stip].open').forEach(y => { y.classList.remove('open'); y.setAttribute('aria-expanded', 'false'); }); x.classList.toggle('open', !o); x.setAttribute('aria-expanded', String(!o)); };
     x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); x.click(); } }; });
   // the Synergies drawer (interactions + damage resistance) slides in over the build; the state survives redraws
@@ -3962,29 +4095,14 @@ function bindBuild(v, b, pieces, syn) {
   // a click or tap outside the drawer closes it (sheets and the item panel opened from inside it don't count)
   if (!window.__synOut) { window.__synOut = true; document.addEventListener('pointerdown', e => { const d = document.querySelector('#bSynD.open'); if (!d || !SYNOPEN) return;
     if (e.target.closest('#bSynD, #bSynBtn, #bJump, #modal, #drawer, #scrim, #tip, #toast')) return; SYNOPEN = false; d.classList.remove('open'); document.querySelector('#bSynBtn')?.setAttribute('aria-expanded', 'false'); }, true); }
-  $('#bJump').onclick = () => synOpen(true); $('#bSynBtn').onclick = () => synOpen(!SYNOPEN); $('#bSynX').onclick = () => synOpen(false);
-  $('#bBack').onclick = () => { BVIEW = 'list'; BOPEN = b.id; SYNOPEN = false; renderBuilds(); window.scrollTo?.(0, 0); };
-  $('#bDel').onclick = () => {
-    modal(`<h2>Delete “${esc(b.name)}”?</h2><p>This removes the build from Ghost. Your items aren’t touched.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn danger" id="bDelOk">Delete build</button></div>`);
-    $('#bDelOk').onclick = () => { BLD.list = BLD.list.filter(x => x.id !== b.id); BLD.cur = BLD.list[0]?.id || null; closeModal(); saveBuilds(); renderBuilds(); };
-  };
-  const nt = $('#bNotes'); nt.oninput = () => { b.notes = nt.value.slice(0, 1024); saveBuilds(); };
-  // class / element: switching remembers the old choices so switching back restores them
+  on('#bJump', () => synOpen(true)); on('#bSynBtn', () => synOpen(!SYNOPEN)); on('#bSynX', () => synOpen(false));
+  on('#bBack', () => backToList(b)); on('#bDel', () => deleteBuild(b));
+  const nt = v.querySelector('#bNotes'); if (nt) nt.oninput = () => { b.notes = nt.value.slice(0, 1024); saveBuilds(); };
   v.querySelector('#bJobs')?.addEventListener('toggle', e => { JOBSOPEN = e.target.open; });
-  v.querySelectorAll('[data-size]').forEach(x => x.onclick = () => { b.size = ['3', '1'].includes(x.dataset.size) ? x.dataset.size : ''; saveBuilds(); renderBuilds(); $(`#bRole [data-size="${b.size}"]`)?.focus(); });
-  v.querySelectorAll('[data-role]').forEach(x => x.onclick = () => { b.role = Core.roleOf(x.dataset.role, IX); saveBuilds(); renderBuilds(); $(`#bRole [data-role="${b.role}"]`)?.focus(); });
-  v.querySelectorAll('[data-cls]').forEach(x => x.onclick = () => {
-    if (x.dataset.cls === b.cls) return;
-    b.subMem[`${b.cls}.${b.el}`] = b.sub; b.aMem[b.cls] = { a: b.a, mods: b.mods };
-    b.cls = x.dataset.cls; if (!D.sub[b.cls]?.[b.el]) b.el = Object.keys(D.sub[b.cls])[0];
-    b.sub = b.subMem[`${b.cls}.${b.el}`] || { aspects: [], fragments: [] }; ({ a: b.a, mods: b.mods } = b.aMem[b.cls] || { a: {}, mods: {} });
-    saveBuilds(); renderBuilds();
-  });
-  v.querySelectorAll('[data-el]').forEach(x => x.onclick = () => {
-    if (x.dataset.el === b.el) return;
-    b.subMem[`${b.cls}.${b.el}`] = b.sub; b.el = x.dataset.el; b.sub = b.subMem[`${b.cls}.${b.el}`] || { aspects: [], fragments: [] };
-    saveBuilds(); renderBuilds();
-  });
+  v.querySelectorAll('[data-size]').forEach(x => x.onclick = () => { setBuildSize(b, x.dataset.size); $(`#bRole [data-size="${b.size}"]`)?.focus(); });
+  v.querySelectorAll('[data-role]').forEach(x => x.onclick = () => { setBuildRole(b, x.dataset.role); $(`#bRole [data-role="${b.role}"]`)?.focus(); });
+  v.querySelectorAll('[data-cls]').forEach(x => x.onclick = () => setBuildCls(b, x.dataset.cls));
+  v.querySelectorAll('[data-el]').forEach(x => x.onclick = () => setBuildEl(b, x.dataset.el));
   v.querySelectorAll('[data-sub]').forEach(x => x.onclick = () => pickSub(b, x.dataset.sub, +x.dataset.i, pieces));
   v.querySelectorAll('[data-w]').forEach(x => x.onclick = () => pickItem(b, 'w', x.dataset.w, pieces));
   v.querySelectorAll('[data-a]').forEach(x => x.onclick = () => pickItem(b, 'a', x.dataset.a, pieces));
@@ -4431,9 +4549,9 @@ function fitLine(f) {
 }
 // picker sheet: a searchable list of choices, best fit first
 function openPicker(title, rows, onPick, opt = {}) {
-  modal(`<h2>${esc(title)}</h2>${opt.note ? `<p class="stat-pill">${opt.note}</p>` : ''}<input class="qin" id="pkq" type="search" placeholder="${esc(opt.placeholder || 'Search names and descriptions…')}" aria-label="Search choices" autocomplete="off" spellcheck="false">${opt.refine ? '<div class="prefine" id="pkr" role="group" aria-label="Narrow down"></div>' : ''}<div class="pkn" id="pkn" aria-live="polite"></div>
-    <div class="plist" id="plist">${opt.clear ? '<button class="prow none" data-k="">Empty this slot</button>' : ''}${rows.map(r => `<button class="prow${r.on ? ' on' : ''}${r.off ? ' off' : ''}${r.fluff ? ' fluff' : ''}${r.cls ? ' ' + r.cls : ''}" data-k="${esc(r.k)}" data-s="${esc(r.s.toLowerCase())}">${r.icon}<span class="pt"><b>${esc(r.n)}</b>${r.sub ? `<small>${r.sub}</small>` : ''}${r.perks ? `<span class="ppks">${r.perks}</span>` : ''}${fitLine(r.fit)}${r.why?.length ? `<span class="whys">${whyHtml(r.why)}</span>` : ''}</span>${r.side || ''}${r.score ? `<span class="pscore" title="Fit for this build: strength + purpose + links">${r.score}</span>` : ''}</button>`).join('') || '<div class="empty">Nothing to choose here.</div>'}</div>
-    <div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>`);
+  modal(`${isMobile() ? phHead(title) : `<h2>${esc(title)}</h2>`}${opt.note ? `<p class="stat-pill">${opt.note}</p>` : ''}<input class="qin" id="pkq" type="search" placeholder="${esc(opt.placeholder || 'Search names and descriptions…')}" aria-label="Search choices" autocomplete="off" spellcheck="false">${opt.refine ? '<div class="prefine" id="pkr" role="group" aria-label="Narrow down"></div>' : ''}<div class="pkn" id="pkn" aria-live="polite"></div>
+    <div class="plist" id="plist">${opt.clear ? '<button class="prow none" data-k="">Empty this slot</button>' : ''}${rows.map(r => `${opt.info ? '<div class="prwi">' : ''}<button class="prow${r.on ? ' on' : ''}${r.off ? ' off' : ''}${r.fluff ? ' fluff' : ''}${r.cls ? ' ' + r.cls : ''}" data-k="${esc(r.k)}" data-s="${esc(r.s.toLowerCase())}">${r.icon}<span class="pt"><b>${esc(r.n)}</b>${r.sub ? `<small>${r.sub}</small>` : ''}${r.perks ? `<span class="ppks">${r.perks}</span>` : ''}${fitLine(r.fit)}${r.why?.length ? `<span class="whys">${whyHtml(r.why)}</span>` : ''}</span>${r.side || ''}${r.score ? `<span class="pscore" title="Fit for this build: strength + purpose + links">${r.score}</span>` : ''}</button>${opt.info && r.k && r.k !== Core.MOD_NONE ? `<button type="button" class="phi" data-pi="${esc(r.k)}" aria-label="Show ${esc(r.n)} details">${ICO.info}</button>` : ''}${opt.info ? '</div>' : ''}`).join('') || '<div class="empty">Nothing to choose here.</div>'}</div>
+    ${isMobile() ? '' : '<div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>'}`);
   // item pickers search with Ghost's query language (names, perks, descriptions, is:void, frame:…); others match text
   const q = $('#pkq'); let tq;
   const filter = () => {
@@ -4450,7 +4568,9 @@ function openPicker(title, rows, onPick, opt = {}) {
       rf.querySelectorAll('[data-term]').forEach(x => x.onclick = () => { q.value = (q.value.trim() + ' ' + x.dataset.term).trim(); filter(); if (!isMobile()) q.focus(); }); }
   };
   q.oninput = () => { clearTimeout(tq); tq = setTimeout(filter, 120); };
-  if (opt.refine) filter();
+  if (opt.at) { q.value = opt.at.q; filter(); $('#modalBox').scrollTop = opt.at.y; } else if (opt.refine) filter();
+  // (i): the full text; closing it comes back to the same search and place in the list
+  $('#plist').querySelectorAll('[data-pi]').forEach(x => x.onclick = () => { const at = { q: q.value, y: $('#modalBox').scrollTop }; const up = MUP; opt.info(x.dataset.pi); $('#modalBox').scrollTop = 0; MUP = () => { openPicker(title, rows, onPick, { ...opt, at }); MUP = up; }; });
   $('#plist').querySelectorAll('.prow').forEach(r => r.onclick = () => { if (r.classList.contains('off')) return toast(r.title || 'Already in this build.'); closeModal(); onPick(r.dataset.k); });
   if (!isMobile()) q.focus();
 }
@@ -4480,7 +4600,7 @@ function pickSub(b, sec, i, pieces) {
     if (many) { const arr = b.sub[sec]; if (h) arr[i] = h; else arr.splice(i, 1); b.sub[sec] = arr.filter(Boolean); }
     else if (h) b.sub[sec] = h; else delete b.sub[sec];
     saveBuilds(); renderBuilds();
-  }, { clear: cur != null });
+  }, { clear: cur != null, info: isMobile() && (k => { const a = list.find(y => y.h === +k); if (a) subInfo(b, sec, a, 'Back to the list'); }) });
 }
 // a piece's two highest stats (roll + masterwork, without the mods on it)
 function topStats(it, slot) {
@@ -4554,6 +4674,7 @@ function pickArtifact(b) {
     return [...by].slice(0, 2).map(([k, o]) => k + (o.length ? ` (${o.slice(0, 2).join(', ')}${o.length > 2 ? '…' : ''})` : '')).join(' · '); };
   const whyTxt = w => w.slice(0, 4).map(x => `${x.role === 'p' ? 'provides' : x.role === 'u' ? 'uses' : 'turns on'} ${x.l}${x.other ? ' · ' + x.other : ''}`).join('\n');
   const wantA = new Set((b.want || []).filter(id => id.startsWith('art:')));
+  let others = false;   // phones: the other artifacts open from one row, so the perks come first
   const draw = () => {
     const art = Core.artOf(b, D); const sel = new Set(b.art || []); const rows = Core.artSlots(b.art, art);
     const free = rows.map(r => r.filter(x => !x).length);
@@ -4562,8 +4683,9 @@ function pickArtifact(b) {
     const why = t => sel.size >= Core.ART_MAX ? 'All 7 slots are full' : `No free ${t === 3 ? 'Any tier' : t === 2 ? 'Tier I–II or Any tier' : ''} slot`;
     const top = $('#modal').classList.contains('open') && $('#modalBox').classList.contains('art-box') ? $('#modalBox').scrollTop : 0;
     const TIER_FIT = { 1: 'fits any slot', 2: 'fits Tier I–II and Any tier slots', 3: 'fits the 2 Any tier slots only' };
-    modal(`<div class="artsheet">${sheetHead(b, 'Build maker · Seasonal artifact', art ? art.n : 'Artifact', art ? `<b>${sel.size}</b> of ${Core.ART_MAX} perks slotted` : 'Choose this season’s artifact, then slot up to 7 perks.')}
-      ${sheetSec('Artifact')}
+    const ph = isMobile(), one = ph && art && !others;
+    modal(`<div class="artsheet${ph ? ' pha-s' : ''}${one ? ' one' : ''}">${ph ? phHead('Artifact', art ? `${sel.size} of ${Core.ART_MAX} perks` : 'Choose one, then slot up to 7 perks') : sheetHead(b, 'Build maker · Seasonal artifact', art ? art.n : 'Artifact', art ? `<b>${sel.size}</b> of ${Core.ART_MAX} perks slotted` : 'Choose this season’s artifact, then slot up to 7 perks.')}
+      ${one ? `<button type="button" class="phli" id="artOther">${plugIcon(art.n, 'sq', art.i)}<span><b>${esc(art.n)}</b><small>Tap to use another artifact</small></span>${ICO.next}</button>` : ph ? '' : sheetSec('Artifact')}
       <p class="snote artfor">Ranked for ${esc(purposeOf(b.role)?.l || 'General')} · ${esc((IX?.ph?.fights?.sizes || []).find(z => z.id === (b.size || ''))?.l || 'Raid · 6')}. Change the purpose or team in the build to rerank.</p>
       <div class="artpick">${arts.map(a => { const f = fit.get(a.h);
         return `<button class="artc${art?.h === a.h ? ' on' : ''}" data-aa="${a.h}" aria-pressed="${art?.h === a.h}" title="${f.score ? `Best ${f.picks.length} perks for this build: ${esc(f.picks.map(x => x.p[1]).join(', '))}` : 'No perk helps this build yet'}">${plugIcon(a.n, 'sq', a.i)}<span class="acn"><b>${esc(a.n)}</b><small>${a.h === topH ? 'Best fit · ' : ''}${f.picks.length ? `best: ${esc(f.picks[0].p[1])}` : 'nothing fits yet'}</small></span>${f.score ? `<span class="pscore" title="Fit for this build (best set of its perks)">${f.score}</span>` : ''}</button>`; }).join('')}</div>
@@ -4577,7 +4699,7 @@ function pickArtifact(b) {
         return `<div class="artpw"><button class="artp t${t}${on ? ' on' : ''}${best ? ' best' : ''}" data-ap="${p[0]}" ${ok ? '' : 'disabled'} aria-pressed="${on}" title="${esc(ok ? p[3] : why(t))}">${plugIcon(p[1], 'sq', p[4])}<span><b>${esc(p[1])}${aeChip(p[1])}</b>${wantA.has('art:' + Core.norm(p[1])) ? '<small class="pwant">Wanted</small>' : ''}<small>${esc(ok ? (p[3] || '') : why(t))}</small>${fitLine(sc?.fit)}${sc?.score && sc.why.length ? `<small class="awhy">${esc(whyLine(sc.why))}</small>` : ''}</span>${on ? '<em>Slotted</em>' : ''}${sc?.score ? `<span class="pscore" title="${esc(whyTxt(sc.why))}">${sc.score}</span>` : ''}</button><button class="binfo" data-api="${p[0]}" title="Details" aria-label="Show ${esc(p[1])} details">${ICO.info}</button></div>`; }).join('')}</div>`).join('')}` : '<div class="empty"><b>No artifact chosen</b><span>Pick one above to see its perks.</span></div>'}
       <div class="gfoot"><button class="btn" id="artClr">Clear</button><button class="btn primary" data-close>Done</button></div></div>`);
     $('#modalBox').classList.add('art-box'); $('#modalBox').scrollTop = top;
-    $('#modalBox').querySelectorAll('[data-aa]').forEach(x => x.onclick = () => { b.artA = +x.dataset.aa; b.art = Core.artValid(b.art, Core.artOf(b, D)); saveBuilds(); draw(); });
+    $('#modalBox').querySelectorAll('[data-aa]').forEach(x => x.onclick = () => { others = false; b.artA = +x.dataset.aa; b.art = Core.artValid(b.art, Core.artOf(b, D)); saveBuilds(); draw(); });
     $('#modalBox').querySelectorAll('[data-ap]').forEach(x => x.onclick = () => {
       const h = +x.dataset.ap; b.art = Core.artValid(sel.has(h) ? [...sel].filter(y => y !== h) : [...sel, h], art); saveBuilds(); draw(); });
     // (i): the perk's full text and data; closing it comes back here, same scroll and focus
@@ -4587,9 +4709,10 @@ function pickArtifact(b) {
       pieceInfo(p[1], { bd: p[3], icon: p[4], sq: true, kind: `${art.n} · tier ${p[2]}`, back: 'Back to perks',
         lead: IX ? `<span class="src2">In this build</span><div class="apfit"><b>Score ${sc?.score || 0}</b>${fitLine(sc?.fit)}${by.size ? `<ul class="pfx">${[...by].map(([k, o]) => `<li><b>${esc(k)}</b>${o.size ? ` <small>${esc([...o].join(', '))}</small>` : ''}</li>`).join('')}</ul>` : ''}</div>` : '' }, 'art:' + Core.norm(p[1]));
       $('#modalBox').scrollTop = 0; MUP = () => { draw(); $('#modalBox').scrollTop = at; if (KEYNAV) $(`#modalBox [data-api="${p[0]}"]`)?.focus({ preventScroll: true }); }; });
+    const ao = $('#artOther'); if (ao) ao.onclick = () => { others = true; draw(); };
     $('#artClr').onclick = () => { b.artA = 0; b.art = []; saveBuilds(); draw(); };
     const bb = $('#artBest'); if (bb) bb.onclick = () => { b.art = Core.artValid(fit.get(art.h).picks.map(x => x.p[0]), art); saveBuilds(); draw(); };
-    $('#modalBox').querySelector('[data-close]').onclick = () => { closeModal(); renderBuilds(); };
+    $('#modalBox').querySelectorAll('[data-close]').forEach(x => x.onclick = () => { closeModal(); renderBuilds(); });
   };
   draw();
 }
@@ -4616,7 +4739,7 @@ function pickMod(b, slot, i, pieces) {
   openPicker(`${A_LABEL[slot]} · ${sl} mod socket`, [...top.map(r => ({ ...r, cls: 'pin' })), ...rows], n => {
     const arr = lay.map((_, k) => ms[k] ?? null); arr[i] = n || null;
     b.mods[slot] = arr; saveBuilds(); renderBuilds();
-  }, { clear: false, note: code === 't' ? (Core.isExoticArmor(it) ? 'Exotic tuning: any +5 / −5 pair, or Balanced Tuning (+1 to its three lowest stats). Exotics aren’t limited to a Tuned stat.' : Core.tuneAny(it) ? 'This copy takes any tuning mod: any +5 / −5 pair, or Balanced Tuning (+1 to its three lowest stats). Bungie lists every pair for its tuning socket.' : `Tier 5 tuning: +5 to this piece's Tuned stat${it?.tuning ? ` (${esc(it.tuning)})` : ''} at -5 to another, or Balanced Tuning (+1 to its three lowest stats).`) : code === 's' ? `Only ${A_LABEL[slot].toLowerCase()} mods fit this socket.` : code === 'g' ? 'General mods (stat mods) fit any armor piece’s general socket.' : `Only ${sl.toLowerCase()} mods fit this socket.` });
+  }, { clear: false, info: isMobile() && (n => { if (Core.plugOf(n, D, 'armor')) pieceInfo(n, { ikind: 'armor', sq: true, kind: 'Armor mod', back: 'Back to the list' }, 'mod:' + Core.norm(n)); }), note: code === 't' ? (Core.isExoticArmor(it) ? 'Exotic tuning: any +5 / −5 pair, or Balanced Tuning (+1 to its three lowest stats). Exotics aren’t limited to a Tuned stat.' : Core.tuneAny(it) ? 'This copy takes any tuning mod: any +5 / −5 pair, or Balanced Tuning (+1 to its three lowest stats). Bungie lists every pair for its tuning socket.' : `Tier 5 tuning: +5 to this piece's Tuned stat${it?.tuning ? ` (${esc(it.tuning)})` : ''} at -5 to another, or Balanced Tuning (+1 to its three lowest stats).`) : code === 's' ? `Only ${A_LABEL[slot].toLowerCase()} mods fit this socket.` : code === 'g' ? 'General mods (stat mods) fit any armor piece’s general socket.' : `Only ${sl.toLowerCase()} mods fit this socket.` });
 }
 
 // ---------- views: Vault (panes) · Clean up · Subclasses ----------
@@ -4632,7 +4755,14 @@ function fitMenu(menu, again = true) {
   l.style.maxHeight = Math.max(120, Math.min(bar, pane, innerHeight) - l.getBoundingClientRect().top - 8) + 'px';
 }
 const VIEW_L = { vault: 'Vault', clean: 'Clean up', compare: 'Compare', builds: 'Builds', subv: 'Subclasses', ratings: 'Perk ratings', lineage: 'Data Lineage' };
-function headBtns() { const b = $('#hRefresh'); if (b) b.hidden = VIEW !== 'vault' || !bungieOn() || !BG.signedIn(); }
+// phones: the header's buttons. Inside a build: back, its name and its menu; on the build list: +
+function headBtns() {
+  const b = $('#hRefresh'); if (b) b.hidden = VIEW !== 'vault' || !bungieOn() || !BG.signedIn();
+  const ed = inBuild(), li = VIEW === 'builds' && isMobile() && !ed, m = $('#hMore'); document.body.classList.toggle('inbuild', ed);
+  $('#bMenu').setAttribute('aria-label', ed ? 'Back to your builds' : 'Menu');
+  $('#hTitle').textContent = ed ? curBuild().name : VIEW_L[VIEW] || 'Ghost';
+  m.hidden = !(ed || li); m.innerHTML = ed ? ICO.more : ICO.plus; m.setAttribute('aria-label', ed ? 'More for this build' : 'Add a build'); m.onclick = ed ? () => phBuildMenu(curBuild()) : phNewBuild;
+}
 $('#hRefresh').onclick = () => loadFromBungie();
 const VIEW_IDS = ['subv', 'clean', 'compare', 'builds', 'ratings', 'lineage'];
 function setView(v) {
@@ -5206,6 +5336,7 @@ $('#bRatings').onclick = openRatings;
 let installPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
 $('#bMenu').onclick = () => {
+  if (inBuild()) return backToList(curBuild());
   const n = pendingIds().length, row = (id, l, cls = '') => `<button type="button" id="${id}"${cls ? ` class="${cls}"` : ''}>${l}</button>`;
   modal(`${phHead('Ghost', esc(activeProfile().name))}<p class="stat-pill">${esc($('#summary').textContent)}</p>
     ${NEXT ? `<h3>Next</h3><div class="phl nextl">${NEXT}</div>` : ''}
