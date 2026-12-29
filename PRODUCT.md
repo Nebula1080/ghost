@@ -11,33 +11,38 @@ The owner and a few friends: Destiny 2 players who already use DIM (Destiny Item
 
 ## Product Purpose
 Ghost is meant to be the ideal place to sort and organize a Destiny 2 vault. The core loop: load the vault, then view it through several side-by-side searches. Compare similar items, then use Clean up to decide what to keep and what to trash, and free vault space. The decisions go back to DIM as tags and notes. Success means a leaner vault, with confidence that the right rolls were kept.
-Planned later: a **builds** feature for making loadouts/builds for in-game use (not designed yet; don't fabricate it).
+Ghost also has a **Builds** view for making loadouts for in-game use from the player's own vault: subclass, weapons, armor, mods and artifact, with help from premade builds, *Finish this build* and an armor optimizer. A finished build goes to DIM as a loadout link or, on the hosted copy with Bungie sign-in, straight onto a character.
 
 ## Positioning
 Ghost is the thinking and deciding layer on top of DIM:
 - several queries side by side, each highlighting *why* an item matched
-- light.gg popularity-based perk ratings
+- Ghost's own PvE and PvP weapon ratings, scored on the best roll each copy's perks allow, from perk and combo ratings the player can adjust, the DIM community wish list and Aegis's Endgame Analysis (light.gg is only linked to, never a rating source)
 - Bungie, Clarity and Data Compendium text next to every perk
 - Compare for up to 10 items with aligned perk rows
 - a group-by-group Clean up workflow
+- a build maker that shows how the chosen pieces work together, from curated data only
 
-DIM stays the source of truth and the only write path (CSV tags/notes import).
+DIM stays the source of truth for tags and notes, and its CSV import is the only way they get there. In-game changes (equip, move, switch perks, mods and artifact perks) go through Bungie sign-in on the hosted copy only, each after a confirmation.
 
 ## Operating Context
 - **Input:**
   - DIM spreadsheet CSV exports (weapons, armor)
-  - later, Bungie sign-in on the hosted copy
-- **Output:** a DIM tags/notes CSV with changed rows only.
+  - Bungie sign-in on the hosted copy, which loads the vault directly; DIM CSVs then only add tags and notes
+- **Output:**
+  - a DIM tags/notes CSV with changed rows only
+  - DIM loadout links for builds
+  - on the hosted copy, confirmed equip, move and socket changes through Bungie
+  - a link or QR code that sends a profile's builds, tags and notes to another device
 - **Builds:**
   - a claude.ai artifact (owner's copy; CSP blocks external hosts)
   - a GitHub Pages copy for friends (strict CSP, no third-party fonts/scripts)
 - **Profiles:** one per player.
-- **Views:** Vault (query panes), Clean up, Compare, Subclasses (Warlock first).
+- **Views:** Vault (query panes), Clean up, Compare, Builds, Subclasses (Warlock first). Perk ratings opens from the desktop rail or the phone menu.
 - **Phones:** handled by a dedicated phone layer: bottom tabs, bottom sheets, swipe keep/trash.
 
 ## Capabilities and Constraints
 - **Data volume:** ~640 weapons and ~320 armor per player. Cards render 40 at a time on phones and 150 on desktop.
-- **Packaging:** single self-contained HTML file. Everything is inlined at build time; there are no runtime CDNs. The icon sprite ships alongside.
+- **Packaging:** single self-contained HTML file. Everything is inlined at build time; there are no runtime CDNs. The icon sprites and backdrop art ship alongside, and the hosted copy loads item images from bungie.net.
 - **Security:** GHOST_PLAN.md's Security section is a release blocker for every change. That includes the strict CSP, no inline handlers, and sanitized reference HTML.
 - **Terminology:**
   - perk, trait, origin trait, intrinsic/frame/archetype
@@ -45,7 +50,6 @@ DIM stays the source of truth and the only write path (CSV tags/notes import).
   - tag (favorite, keep, junk, infuse, archive), notes
   - pane, Clean up, Compare, profile
 - **Undecided:**
-  - the builds feature
   - which exotics get the gilt frame (`GILT_EXOTICS`, reviewed later with the user)
 
 ## Brand Commitments
@@ -76,4 +80,4 @@ DIM stays the source of truth and the only write path (CSV tags/notes import).
 5. Private and safe by default: no tracking, local data, strict security gates.
 
 ## Accessibility & Inclusion
-Defaults (confirmed): WCAG AA contrast in both themes, full keyboard use, `prefers-reduced-motion` plus an in-app motion toggle, 44px touch targets.
+Defaults (confirmed): WCAG AA contrast in all six themes, full keyboard use, `prefers-reduced-motion` plus an in-app motion toggle, 44px touch targets.
