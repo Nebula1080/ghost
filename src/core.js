@@ -3137,7 +3137,130 @@ const Core = (() => {
     return { b, rows: P.map(p => rows.get(p.id)), lost };
   }
 
-  return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  // ---------- chain explorer: what a piece feeds, and what feeds it ----------
+  // A chain is [{ id, t }]: pieces in playing order, t = the keyword the step before gives it (none on the first).
+  // Only checked causes count: `via` on a curated effect names which of the piece's needs lead to it. An ability's own
+  // energy is a cause of everything it does, and using the ability is something it gives.
+  const CHAIN_MAX = 6;   // a build's gameplay loop holds six steps
+  const CH_MAKE = new Set(['creates', 'applies', 'grants']), CH_NEED = new Set(['uses', 'consumes', 'modifies']);
+  const CH_USE = { super: 'super', classAbility: 'classability', melee: 'melee', grenade: 'grenade' }, CH_EN = { super: 'superenergy', classAbility: 'classenergy', melee: 'meleeenergy', grenade: 'grenadeenergy' };
+  const CH_ORDER = ['melee', 'grenade', 'aspects', 'fragments', 'classAbility', 'super', 'movement', 'transcendence', 'xa', 'xw', 'wl', 'wo', 'mod', 'set', 'art'];
+  function chainGraph(ix, wix, cls, el, defs) {
+    const P = Object.create(null), makers = Object.create(null), users = Object.create(null), X = subIndex(ix, wix, cls, el), sc = defs?.sub?.[cls]?.[el];
+    // damage types and states (airborne, sliding…) are too common to say anything about a loop
+    const skip = t => { const k = ix.t[t]; return !k || k.kind === 'damage' || k.kind === 'state' || t === 'stun' || t === 'weapon'; };
+    const byName = new Map(); for (const [id, m] of Object.entries(ix?.m || {})) { if (!byName.has(m[0])) byName.set(m[0], []); byName.get(m[0]).push(id); }
+    const here = id => id.startsWith('sub:') ? !!pinOf(id, cls, el, defs, ix) : idxFits(id, ix.m[id], cls, el);
+    const elName = el === 'prism' ? 'prismatic' : el;
+    // a condition in words; '' = always true on this subclass; null = can't be met on it
+    const say = c => {
+      if (c.any) { const l = c.any.map(say); if (l.includes('')) return ''; const ok = [...new Set(l.filter(x => x !== null))]; return ok.length ? ok.join(' or ') : null; }
+      if (c.subclass) return (c.subclass === 'prism' ? 'prismatic' : c.subclass) === elName ? '' : null;
+      if (c.superEl) return el === 'prism' ? `a ${c.superEl} Super` : c.superEl === el ? '' : null;
+      if (c.slot) { const all = subList(sc, c.slot).map(a => a.n), l = (c.is || []).filter(n => all.includes(n)); return !l.length ? null : l.length === all.length ? '' : l.join(' or '); }
+      if (c.piece) { const ids = byName.get(c.piece); return ids && !ids.some(here) ? null : c.piece; }
+      if (c.item) { const ids = byName.get(c.item); return ids && !ids.some(here) ? null : c.item; }
+      if (c.weapon) return CH_USE[c.weapon] || c.weapon === 'melee' ? `your ${c.weapon}` : `a ${c.weapon} ${c.ty ? c.ty.toLowerCase() : 'weapon'}`;
+      return c.has ? ix.t[c.has]?.l || c.has : c.catalyst ? `${c.catalyst} applied` : '';
+    };
+    const cond = l => { const w = (l || []).map(say); return w.includes(null) ? null : [...new Set(w.filter(Boolean))].join(', '); };
+    for (const p of Object.values(X.pieces)) {
+      if (p.src === 'wx') continue;   // an exotic weapon's perks belong to the weapon's own record
+      const sec = p.src === 'kit' ? pinOf(p.id, cls, el, defs, ix)?.sec : p.src; if (!sec) continue;
+      const ins = [], outs = [], en = CH_EN[sec];
+      const need = (t, on, c) => { const x = ins.find(x => x.t === t); if (!x) ins.push({ t, on, if: c }); else if (x.if && !c) Object.assign(x, { on, if: '' }); };
+      const give = (t, on, via, c) => { if (!outs.some(x => x.t === t && x.if === c && x.via.join() === via.join())) outs.push({ t, on, via, if: c }); };
+      for (const f of ix.p[p.id]) {
+        if (skip(f.t) || !CH_NEED.has(f.do)) continue; const c = cond(f.if); if (c !== null) need(f.t, f.pay || f.on || '', c);
+      }
+      if (en) need(en, 'recharges it', '');
+      for (const f of ix.p[p.id]) {
+        if (skip(f.t) || !CH_MAKE.has(f.do)) continue; const c = cond(f.if); if (c === null) continue;
+        // a cause this subclass can't meet doesn't count; with no other cause the effect never happens here
+        const from = (f.via || []).filter(t => !skip(t)), met = from.filter(t => ins.some(x => x.t === t)); if (from.length && !met.length) continue;
+        const via = [...new Set([...met, ...(en ? [en] : [])])], tm = ix.t[f.t];
+        give(f.t, f.on || '', via, c);
+        for (const k of tm.pick || []) if (!skip(k)) give(k, `picking up a ${tm.l}`, via, c);
+        for (const l of tm.leads || []) if (!skip(l.t) && !(l.if || []).length) give(l.t, l.on || '', via, c);
+      }
+      if (en) { give(CH_USE[sec], 'using it', [en], ''); if (sec === 'melee' && ix.t.poweredmelee) give('poweredmelee', 'using it', [en], ''); }
+      if (!ins.length && !outs.length) continue;
+      P[p.id] = { id: p.id, n: p.n, src: p.src, sec, ins, outs };
+      for (const x of ins) (users[x.t] ||= []).push(p.id);
+      for (const t of new Set(outs.map(x => x.t))) (makers[t] ||= []).push(p.id);
+    }
+    return { P, makers, users };
+  }
+  // does keyword a lead piece `id` to give keyword b?
+  const chainCause = (g, id, a, b) => !!g.P[id]?.outs.some(x => x.t === b && x.via.includes(a));
+  // is every link inside the chain a real cause? (the first piece's own trigger is judged when the loop closes)
+  const chainSound = (g, tr) => tr.every((s, k) => !k || k === tr.length - 1 || chainCause(g, s.id, s.t, tr[k + 1].t));
+  // the keyword with which the last step feeds the first one again; '' = open
+  function chainLoop(g, tr) {
+    if (tr.length < 2 || !chainSound(g, tr)) return '';
+    const a = tr[0], z = tr[tr.length - 1];
+    return g.P[z.id].outs.find(x => x.via.includes(z.t) && chainCause(g, a.id, x.t, tr[1].t))?.t || '';
+  }
+  // what the last step would have to give for the loop to close
+  const chainNeeds = (g, tr) => tr.length < 2 ? [] : g.P[tr[0].id].ins.map(x => x.t).filter(t => chainCause(g, tr[0].id, t, tr[1].t));
+  // the piece of the chain that `id` can't share a build with
+  function chainClash(g, tr, id) {
+    const s = g.P[id].sec, l = tr.filter(x => x.id !== id && g.P[x.id].sec === s);
+    return PIN_ONE[s] || s === 'xa' || s === 'xw' ? l[0] || null : s === 'aspects' && new Set(l.map(x => x.id)).size > 1 ? l[0] : null;
+  }
+  // One side of step `at`. out: what it feeds (else what feeds it). -> { via, main, extra, groups: [{ t, on, if, own, rows: [{ id, here, prev, shuts, closes }] }] }
+  // main = groups that belong to this chain; own = the piece does this without the step before (or it doesn't lead to the
+  // next step), listed only with opt.extra or when there is nothing else. opt: fit, only (loops), q, extra, rank(id).
+  function chainSide(g, tr, at, out, opt = {}) {
+    const me = tr[at], P = g.P[me.id], pre = out ? me.t : tr[at + 1]?.t || '', q = String(opt.q || '').trim().toLowerCase(), ix = opt.ix;
+    const uniq = l => l.filter((x, k) => l.findIndex(y => y.t === x.t) === k);
+    const main = uniq((out ? P.outs : P.ins).filter(x => out ? !pre || x.via.includes(pre) : !pre || chainCause(g, me.id, x.t, pre)));
+    const pool = t => ((out ? g.users : g.makers)[t] || []).filter(id => id !== me.id);
+    const rest = uniq((out ? P.outs : P.ins).filter(x => !main.some(y => y.t === x.t))).filter(x => pool(x.t).length);
+    const kept = out ? tr.slice(0, at + 1) : tr.slice(at), first = kept[0], last = kept[kept.length - 1], ok = chainSound(g, kept);
+    const inTr = id => kept.some(s => s.id === id);
+    const rows = (x, own) => {
+      const sound = ok && !own, prev = !out && at > 0 && me.t === x.t ? tr[at - 1].id : '';
+      const closes = id => sound && !inTr(id) && (out ? g.P[id].outs.some(o => o.via.includes(x.t) && chainCause(g, first.id, o.t, kept[1] ? kept[1].t : x.t))
+        : g.P[id].ins.some(i => chainCause(g, id, i.t, x.t) && chainCause(g, last.id, kept[1] ? last.t : x.t, i.t)));
+      const shuts = id => { const k = kept.findIndex(s => s.id === id); return sound && k >= 0 && (out ? chainCause(g, id, x.t, kept[k + 1] ? kept[k + 1].t : x.t) : chainCause(g, id, kept[k].t || x.t, x.t)); };
+      let ids = pool(x.t); if (opt.fit) ids = ids.filter(id => inTr(id) || id === prev || !chainClash(g, kept, id));
+      const by = {}; for (const id of ids) if (!inTr(id) && id !== prev) (by[g.P[id].sec] ||= []).push({ id, closes: closes(id), r: opt.rank?.(id) || 0 });
+      for (const l of Object.values(by)) l.sort((a, b) => b.closes - a.closes || b.r - a.r || g.P[a.id].n.localeCompare(g.P[b.id].n));
+      // one of each kind in turn, so exotics and perks aren't buried under the kit; loops first
+      const mix = []; for (let k = 0, more = true; more; k++) { more = false; for (const s of CH_ORDER) if (by[s]?.[k]) { mix.push(by[s][k]); more = true; } }
+      let l = [...kept.map(s => s.id).filter((id, k, a) => ids.includes(id) && a.indexOf(id) === k).map(id => ({ id, here: true, shuts: shuts(id) })), ...(prev && ids.includes(prev) ? [{ id: prev, prev: true }] : []), ...mix.filter(r => r.closes), ...mix.filter(r => !r.closes)];
+      if (opt.only) l = l.filter(r => r.shuts || r.closes);
+      if (q && !String(ix?.t?.[x.t]?.l || x.t).toLowerCase().includes(q)) l = l.filter(r => g.P[r.id].n.toLowerCase().includes(q));
+      return l;
+    };
+    const w = x => (x.own ? -9 : 0) + (x.rows.some(r => r.shuts) ? 3 : 0) + (opt.mine?.(x.t) ? 2 : 0);
+    const mains = main.map(x => ({ t: x.t, on: x.on, if: x.if, own: false, rows: rows(x, false) })), noMain = !main.some(x => pool(x.t).length);
+    const groups = [...mains, ...(opt.extra || noMain || q ? rest.map(x => ({ t: x.t, on: x.on, if: x.if, own: true, rows: rows(x, true) })) : [])].filter(x => x.rows.length).sort((a, b) => w(b) - w(a));
+    return { pre, extra: noMain ? 0 : rest.length, groups };
+  }
+  // add a piece after (out) or before step `at`; what was on that side is replaced
+  function chainAdd(tr, at, out, id, t) {
+    if (out) { const l = [...tr.slice(0, at + 1), { id, t }]; return { tr: l, at: l.length - 1 }; }
+    return { tr: [{ id }, { ...tr[at], t }, ...tr.slice(at + 1)], at: 0 };
+  }
+  // take the first or the last step off
+  function chainCut(tr, k) { const l = (k === 0 ? tr.slice(1) : tr.slice(0, -1)).map((s, i) => i ? s : { id: s.id }); return l; }
+  // a stored chain: known pieces only, each link one the graph has
+  function chainClean(g, v) {
+    const l = Array.isArray(v?.tr) ? v.tr.slice(0, CHAIN_MAX) : [], tr = [];
+    for (const s of l) {
+      if (!s || typeof s.id !== 'string' || !g.P[s.id]) break;
+      if (!tr.length) { tr.push({ id: s.id }); continue; }
+      if (typeof s.t !== 'string' || !g.users[s.t]?.includes(s.id) || !g.makers[s.t]?.includes(tr[tr.length - 1].id) || tr.some(x => x.id === s.id)) break;
+      tr.push({ id: s.id, t: s.t });
+    }
+    return tr.length ? { tr, at: Number.isInteger(v.at) && v.at >= 0 && v.at < tr.length ? v.at : tr.length - 1 } : null;
+  }
+  // the chain as a build's gameplay loop: [{ n: piece, t: what it gives the next step }]
+  const chainSteps = (g, tr, ix) => { const lp = chainLoop(g, tr), l = t => ix.t[t]?.l || ''; return tr.map((s, k) => ({ n: g.P[s.id].n, t: l(tr[k + 1] ? tr[k + 1].t : lp).slice(0, 32) })); };
+
+  return { CHAIN_MAX, chainGraph, chainCause, chainLoop, chainNeeds, chainClash, chainSide, chainAdd, chainCut, chainClean, chainSteps, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();
