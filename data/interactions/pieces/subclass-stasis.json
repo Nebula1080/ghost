@@ -8,14 +8,16 @@
     "t": "freeze",
     "q": "Slam your gauntlet down to create a shockwave that freezes targets",
     "s": "bungie",
-    "note": "Compendium: Cryoclasm has no cooldown while in Super, and Howl of the Storm can be used during the super (15% super energy per uppercut)."
+    "note": "Compendium: Cryoclasm has no cooldown while in Super, and Howl of the Storm can be used during the super (15% super energy per uppercut).",
+    "via": []
    },
    {
     "do": "creates",
     "t": "stasiscrystal",
     "on": "heavy attack slam",
     "q": "sends out [Stasis] Stasis crystals to freeze additional ones",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -26,14 +28,16 @@
     ],
     "q": "sends out [Stasis] Stasis crystals to freeze additional ones",
     "s": "bungie",
-    "note": "Compendium: \"Glacial Quake Stasis Crystals deal up to 158 [?] Stasis Super Damage\"."
+    "note": "Compendium: \"Glacial Quake Stasis Crystals deal up to 158 [?] Stasis Super Damage\".",
+    "via": []
    },
    {
     "do": "applies",
     "t": "shatter",
     "on": "sprinting through crystals or frozen targets",
     "q": "Sprint through [Stasis] Stasis crystals or frozen targets to shatter them instantly.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasiscrystal", "freeze"]
    },
    {
     "do": "consumes",
@@ -54,28 +58,32 @@
     "t": "freeze",
     "on": "casting the super",
     "q": "On Super Cast: Freezes enemies within 8 [6] meters.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "applies",
     "t": "slow",
     "on": "light attack (super Shiver Strike)",
     "q": "Hits attach a delayed Stasis Explosive that deals up to 897 [?] explosive damage, and inflicts x100? [x?] Slow",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "creates",
     "t": "orbofpower",
     "on": "kills during the super",
     "q": "Scoring a kill through any means while Glacial Quake is active spawn an Orbs of Power",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "on": "super ends",
     "q": "On Super End: Grants 3 Melee Ability Charges.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "counts",
@@ -95,7 +103,8 @@
      "combatants"
     ],
     "q": "Damage Resistance: 90% [47%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -106,7 +115,8 @@
      "players"
     ],
     "q": "Damage Resistance: 90% [47%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -140,14 +150,16 @@
     "on": "super primary",
     "q": "Cast out a barrage of [Stasis] Stasis shards that freeze targets.",
     "s": "bungie",
-    "note": "The shards in the super primary are projectiles, not collectable Stasis shards. Compendium: frozen enemies take 90% less damage from the primary, so freeze then shatter with the shockwave."
+    "note": "The shards in the super primary are projectiles, not collectable Stasis shards. Compendium: frozen enemies take 90% less damage from the primary, so freeze then shatter with the shockwave.",
+    "via": []
    },
    {
     "do": "applies",
     "t": "shatter",
     "on": "super secondary shockwave",
     "q": "Cast out a shockwave that shatters all frozen targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze", "stasiscrystal"]
    },
    {
     "do": "uses",
@@ -172,7 +184,8 @@
      "combatants"
     ],
     "q": "Damage Resistance: 90% [51%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -183,7 +196,8 @@
      "players"
     ],
     "q": "Damage Resistance: 90% [51%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -207,20 +221,23 @@
     "do": "applies",
     "t": "slow",
     "q": "heavily [moderately] knocking enemies back and inflicting x50 [x40] Slow",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "applies",
     "t": "slow",
     "on": "delayed explosive",
     "q": "Hits attach a delayed Stasis Explosive that deals up to 219 [?] explosive damage and inflicting x100 [x40] Slow after 1 second",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "applies",
     "t": "shatter",
     "q": "Shiver Strike shatters Stasis Crystals on contact.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["stasiscrystal"]
    },
    {
     "do": "consumes",
@@ -234,7 +251,8 @@
     "t": "meleeenergy",
     "on": "missing the strike",
     "q": "Failing to score a hit will refund 80% [40%] Melee Ability Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -330,13 +348,15 @@
     "t": "freeze",
     "q": "Attaches to enemies, inflicting Freeze [x? Slow] on direct hits.",
     "s": "compendium",
-    "note": "Bungie text says sticky shrapnel grenade; only the Compendium says direct hits freeze (slow in PvP)."
+    "note": "Bungie text says sticky shrapnel grenade; only the Compendium says direct hits freeze (slow in PvP).",
+    "via": []
    },
    {
     "do": "applies",
     "t": "shatter",
     "q": "Hitting a frozen target shatters it instantly and deals bonus damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze"]
    },
    {
     "do": "uses",
@@ -372,7 +392,8 @@
     "t": "stasisturret",
     "on": "holding grenade",
     "q": "Hold to convert your grenade into a [Stasis] Stasis turret that fires slowing projectiles at nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -384,7 +405,8 @@
     ],
     "q": "Hold to convert your grenade into a [Stasis] Stasis turret that fires slowing projectiles at nearby targets.",
     "s": "bungie",
-    "note": "Compendium: \"Bleak Watcher damage counts as Stasis Grenade Ability Damage.\""
+    "note": "Compendium: \"Bleak Watcher damage counts as Stasis Grenade Ability Damage.\"",
+    "via": ["grenade"]
    },
    {
     "do": "counts",
@@ -405,7 +427,8 @@
     "on": "sliding",
     "q": "Sliding releases a wave that shatters [Stasis] Stasis crystals or frozen targets on contact, along with any other frozen targets nearby.",
     "s": "bungie",
-    "note": "Slide is not an ability slot. 2 s cooldown after an extended slide; Glacial Quake removes the cooldown during the super."
+    "note": "Slide is not an ability slot. 2 s cooldown after an extended slide; Glacial Quake removes the cooldown during the super.",
+    "via": ["freeze", "stasiscrystal", "sliding"]
    },
    {
     "do": "uses",
@@ -449,7 +472,8 @@
     "t": "diamondlance",
     "on": "Stasis ability/weapon or shatter kills",
     "q": "Shatter or defeat targets with [Stasis] Stasis abilities or weapons to create a Stasis lance.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["shatter"]
    },
    {
     "do": "applies",
@@ -460,7 +484,8 @@
     ],
     "q": "Throw the lance to freeze targets on impact.",
     "s": "bungie",
-    "note": "Compendium: \"Diamond Lance Damage is considered Generic Stasis Ability Damage. Not Grenade nor Melee Damage.\""
+    "note": "Compendium: \"Diamond Lance Damage is considered Generic Stasis Ability Damage. Not Grenade nor Melee Damage.\"",
+    "via": ["shatter"]
    },
    {
     "do": "applies",
@@ -470,7 +495,8 @@
      "stasisability"
     ],
     "q": "Slam the lance to the ground to freeze targets in a small area.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["shatter"]
    },
    {
     "do": "applies",
@@ -480,7 +506,8 @@
      "stasisability"
     ],
     "q": "Diamond Lances instantly shatter Stasis Crystals upon damaging them.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["stasiscrystal"]
    },
    {
     "do": "consumes",
@@ -497,7 +524,8 @@
     "who": "team",
     "on": "slamming the lance",
     "q": "Slamming the Diamond Lance grants you and allies within a ? meter radius x2 Frost Armor.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["shatter"]
    }
   ]
  },
@@ -519,14 +547,16 @@
     "t": "freeze",
     "on": "casting your rift",
     "q": "Casting your Rift generates a shockwave that freezes nearby targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
     "t": "frostarmor",
     "on": "the rift shockwave freezes a target",
     "q": "granting you Frost Armor when it does so",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "uses",
@@ -540,7 +570,8 @@
     "t": "classenergy",
     "on": "freezing any target",
     "q": "Freezing combatants generates class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze"]
    }
   ]
  },
@@ -562,35 +593,40 @@
     "by": "stasisshard",
     "on": "picking up a shard",
     "q": "Picking up [Stasis] Stasis shards grants stacks of Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasisshard"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "by": "stasisshard",
     "q": "Small Stasis Shards grant x1 Frost Armor, 10% Melee Ability Energy, and restore 10 HP.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["stasisshard", "shatter", "slow", "freeze"]
    },
    {
     "do": "grants",
     "t": "healing",
     "by": "stasisshard",
     "q": "Small Stasis Shards grant x1 Frost Armor, 10% Melee Ability Energy, and restore 10 HP.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["stasisshard", "shatter", "slow", "freeze"]
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "on": "shattering a frozen target or crystal",
     "q": "Shattering a Frozen target or Stasis Crystal",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["shatter"]
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "on": "defeating a slowed or frozen target",
     "q": "Defeating a Stasis-Debuffed (Slowed or Frozen) target",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["slow", "freeze"]
    },
    {
     "do": "uses",
@@ -644,7 +680,8 @@
     ],
     "on": "Stasis or Kinetic weapon kills (chance)",
     "q": "While you have Frost Armor, defeating combatants with Stasis or Kinetic weapons may cause them to shatter",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    },
    {
     "do": "grants",
@@ -656,7 +693,8 @@
     ],
     "on": "taking damage",
     "q": "Taking damage while you have Frost Armor generates grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    }
   ]
  },
@@ -678,35 +716,40 @@
     "by": "stasisshard",
     "on": "picking up a shard",
     "q": "Picking up [Stasis] Stasis shards grants stacks of Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasisshard"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "by": "stasisshard",
     "q": "Small Stasis Shards grant x1 Frost Armor, 10% Melee Ability Energy, and restore 10 HP.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["stasisshard", "shatter", "slow", "freeze"]
    },
    {
     "do": "grants",
     "t": "healing",
     "by": "stasisshard",
     "q": "Small Stasis Shards grant x1 Frost Armor, 10% Melee Ability Energy, and restore 10 HP.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["stasisshard", "shatter", "slow", "freeze"]
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "on": "shattering a frozen target or crystal",
     "q": "Shattering a Frozen target or Stasis Crystal",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["shatter"]
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "on": "defeating a slowed or frozen target",
     "q": "Defeating a Stasis-Debuffed (Slowed or Frozen) target",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["slow", "freeze"]
    },
    {
     "do": "uses",
@@ -760,7 +803,8 @@
     ],
     "on": "Stasis or Kinetic weapon kills (chance)",
     "q": "While you have Frost Armor, defeating combatants with Stasis or Kinetic weapons may cause them to shatter",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    },
    {
     "do": "grants",
@@ -772,7 +816,8 @@
     ],
     "on": "taking damage",
     "q": "Taking damage while you have Frost Armor generates class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    }
   ]
  },
@@ -794,35 +839,40 @@
     "by": "stasisshard",
     "on": "picking up a shard",
     "q": "Picking up [Stasis] Stasis shards grants stacks of Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasisshard"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "by": "stasisshard",
     "q": "Small Stasis Shards grant x1 Frost Armor, 10% Melee Ability Energy, and restore 10 HP.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["stasisshard", "shatter", "slow", "freeze"]
    },
    {
     "do": "grants",
     "t": "healing",
     "by": "stasisshard",
     "q": "Small Stasis Shards grant x1 Frost Armor, 10% Melee Ability Energy, and restore 10 HP.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["stasisshard", "shatter", "slow", "freeze"]
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "on": "shattering a frozen target or crystal",
     "q": "Shattering a Frozen target or Stasis Crystal",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["shatter"]
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "on": "defeating a slowed or frozen target",
     "q": "Defeating a Stasis-Debuffed (Slowed or Frozen) target",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["slow", "freeze"]
    },
    {
     "do": "uses",
@@ -876,7 +926,8 @@
     ],
     "on": "Stasis or Kinetic weapon kills (chance)",
     "q": "While you have Frost Armor, defeating combatants with Stasis or Kinetic weapons may cause them to shatter",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    },
    {
     "do": "grants",
@@ -888,7 +939,8 @@
     ],
     "on": "taking damage",
     "q": "Taking damage while you have Frost Armor generates melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    }
   ]
  },
@@ -930,28 +982,32 @@
     ],
     "q": "freezes enemy combatants, slows enemy players, and creates [Stasis] Stasis crystals",
     "s": "bungie",
-    "note": "Compendium: the uppercut deals Melee Damage and scales with Melee Stat and Melee Damage Buffs."
+    "note": "Compendium: the uppercut deals Melee Damage and scales with Melee Stat and Melee Damage Buffs.",
+    "via": ["melee", "sliding"]
    },
    {
     "do": "applies",
     "t": "slow",
     "on": "vs players only",
     "q": "freezes enemy combatants, slows enemy players, and creates [Stasis] Stasis crystals",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "sliding"]
    },
    {
     "do": "creates",
     "t": "stasiscrystal",
     "on": "sliding melee",
     "q": "freezes enemy combatants, slows enemy players, and creates [Stasis] Stasis crystals",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "sliding"]
    },
    {
     "do": "creates",
     "t": "howlcrystal",
     "on": "sliding melee",
     "q": "Howl of the Storm instantly spawns two lines of Stasis Crystals in a (V) Formation in front of you.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["melee", "sliding"]
    },
    {
     "do": "counts",
@@ -1017,7 +1073,8 @@
     "t": "freeze",
     "on": "seeker from a shattered frozen target",
     "q": "Shattering a frozen target spawns seekers that track and freeze other nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["shatter", "freeze"]
    }
   ]
  },
@@ -1047,7 +1104,8 @@
     "t": "shatter",
     "on": "diving (air move)",
     "q": "Activate while midair to quickly descend and shatter nearby targets on impact.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["movement", "airborne", "freeze", "stasiscrystal"]
    },
    {
     "do": "uses",
@@ -1070,7 +1128,8 @@
     "t": "frostarmor",
     "on": "shattering with the dive",
     "q": "Shattering targets grants you Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["movement", "airborne", "freeze", "stasiscrystal"]
    }
   ]
  },
@@ -1155,7 +1214,8 @@
      }
     ],
     "q": "Glacier Grenade: Adds a [Stasis] Stasis crystal and changes the formation.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "modifies",
@@ -1184,7 +1244,8 @@
      }
     ],
     "q": "Duskfield Grenade: Increases slow-field size and creates a small [Stasis] Stasis crystal on impact.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -1199,7 +1260,8 @@
     ],
     "on": "duplicated seekers",
     "q": "Coldsnap Grenade: Seekers duplicate after freezing a target and create a [Stasis] Stasis crystal on detonation.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "creates",
@@ -1213,7 +1275,8 @@
      }
     ],
     "q": "Coldsnap Grenade: Seekers duplicate after freezing a target and create a [Stasis] Stasis crystal on detonation.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1243,7 +1306,8 @@
     ],
     "on": "Shatter Grenade hits a frozen target",
     "q": "Hitting frozen targets with this grenade refunds some grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze"]
    }
   ]
  },
@@ -1264,7 +1328,8 @@
     "t": "slow",
     "on": "dodging",
     "q": "Dodging slows nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["dodge"]
    },
    {
     "do": "uses",
@@ -1278,7 +1343,8 @@
     "t": "classenergy",
     "on": "slowing any target",
     "q": "Slowing targets briefly increases your class ability regeneration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["slow"]
    },
    {
     "do": "grants",
@@ -1290,7 +1356,8 @@
     ],
     "q": "Grants 50% Damage Resistance against Combatants for 4 seconds after the dodge.",
     "s": "clarity",
-    "note": "4 seconds after the dodge (Compendium \"4?\")."
+    "note": "4 seconds after the dodge (Compendium \"4?\").",
+    "via": ["dodge"]
    }
   ]
  },
@@ -1311,7 +1378,8 @@
     "t": "orbofpower",
     "on": "defeating a frozen target",
     "q": "Defeating frozen targets generates an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze"]
    }
   ]
  },
@@ -1337,7 +1405,8 @@
     ],
     "on": "kills",
     "q": "Defeating targets while you have Frost Armor has a chance to create a [Stasis] Stasis shard.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    }
   ]
  },
@@ -1484,7 +1553,8 @@
     "t": "frostarmor",
     "on": "melee shatter of a frozen target",
     "q": "Shattering a frozen target with a melee attack grants a stack of Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "shatter", "freeze"]
    }
   ]
  },
@@ -1504,14 +1574,16 @@
     "t": "handling",
     "on": "freezing a target",
     "q": "Increases weapon handling and health after freezing a target with [Stasis] Stasis.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze"]
    },
    {
     "do": "grants",
     "t": "healthstat",
     "on": "freezing a target",
     "q": "30 Health stat",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["freeze"]
    }
   ]
  },
@@ -1553,14 +1625,16 @@
     "t": "reload",
     "on": "Stasis melee hit",
     "q": "Damaging targets with a [Stasis] Stasis melee reloads your weapons",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "grants",
     "t": "handling",
     "on": "Stasis melee hit",
     "q": "grants you a temporary boost to weapon ready speed",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    }
   ]
  },
@@ -1587,7 +1661,8 @@
     "t": "classenergy",
     "on": "defeating a slowed or frozen target",
     "q": "Defeating slowed or frozen targets grants you class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["slow", "freeze"]
    }
   ]
  },
@@ -1648,7 +1723,8 @@
     ],
     "on": "melee damage",
     "q": "While you have Frost Armor, melee damage slows your target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor", "melee"]
    },
    {
     "do": "uses",
@@ -1698,7 +1774,8 @@
     "t": "grenadeenergy",
     "on": "shattering a crystal",
     "q": "Shattering a [Stasis] Stasis crystal temporarily boosts your grenade recharge rate.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasiscrystal", "shatter"]
    }
   ]
  },
@@ -1712,7 +1789,8 @@
     "on": "taking damage",
     "q": "You gain grenade energy each time you take damage from targets.",
     "s": "bungie",
-    "note": "Clarity: 7%, 12% with Frost Armor, 1 s cooldown."
+    "note": "Clarity: 7%, 12% with Frost Armor, 1 s cooldown.",
+    "via": []
    },
    {
     "do": "uses",
@@ -1731,7 +1809,8 @@
     ],
     "on": "taking damage with Frost Armor",
     "q": "Having Frost Armor increases the amount of energy gained.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    }
   ]
  }

@@ -100,7 +100,8 @@
     "on": "3 rapid elemental kills or a Super kill",
     "q": "Elemental Pickups include Firesprites, Ionic Traces, Stasis Shards, Tangles, and Void Breaches.",
     "s": "clarity",
-    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count."
+    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count.",
+    "via": ["super"]
    },
    {
     "do": "creates",
@@ -108,7 +109,8 @@
     "on": "3 rapid elemental kills or a Super kill",
     "q": "Elemental Pickups include Firesprites, Ionic Traces, Stasis Shards, Tangles, and Void Breaches.",
     "s": "clarity",
-    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count."
+    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count.",
+    "via": ["super"]
    },
    {
     "do": "creates",
@@ -116,7 +118,8 @@
     "on": "3 rapid elemental kills or a Super kill",
     "q": "Elemental Pickups include Firesprites, Ionic Traces, Stasis Shards, Tangles, and Void Breaches.",
     "s": "clarity",
-    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count."
+    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count.",
+    "via": ["super"]
    },
    {
     "do": "creates",
@@ -124,7 +127,8 @@
     "on": "3 rapid elemental kills or a Super kill",
     "q": "Elemental Pickups include Firesprites, Ionic Traces, Stasis Shards, Tangles, and Void Breaches.",
     "s": "clarity",
-    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count."
+    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count.",
+    "via": ["super"]
    },
    {
     "do": "creates",
@@ -132,7 +136,8 @@
     "on": "3 rapid elemental kills or a Super kill",
     "q": "Elemental Pickups include Firesprites, Ionic Traces, Stasis Shards, Tangles, and Void Breaches.",
     "s": "clarity",
-    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count."
+    "note": "The pickup matches the damage type of the final kill (Solar: Firesprite, Arc: Ionic Trace, Stasis: Stasis Shard, Strand: Tangle, Void: Void Breach). Kinetic kills don't count.",
+    "via": ["super"]
    },
    {
     "do": "uses",
@@ -152,7 +157,8 @@
     "t": "meleeenergy",
     "on": "3 rapid Light-damage kills",
     "q": "Rapidly defeating targets with Light damage grants melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["lightdamage"]
    },
    {
     "do": "uses",
@@ -166,7 +172,8 @@
     "t": "grenadeenergy",
     "on": "3 rapid Darkness-damage kills",
     "q": "Rapidly defeating targets with Darkness damage grants grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["darknessdamage"]
    },
    {
     "do": "uses",
@@ -187,7 +194,8 @@
     "on": "melee kill",
     "who": "self",
     "q": "Melee final blows start health regeneration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -206,7 +214,8 @@
      }
     ],
     "q": "While transcendent, melee final blows start health regeneration for you and nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "transcendence"]
    },
    {
     "do": "grants",
@@ -218,7 +227,8 @@
     ],
     "who": "allies",
     "q": "While transcendent, melee final blows start health regeneration for you and nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "transcendence"]
    },
    {
     "do": "uses",
@@ -243,7 +253,8 @@
      }
     ],
     "q": "Defeating targets with grenade final blows grants Volatile Rounds to your [Void] Void weapons.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "uses",
@@ -262,7 +273,8 @@
      }
     ],
     "q": "Defeating targets with powered melee final blows grants Unraveling Rounds to your [Strand] Strand weapons.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -299,21 +311,24 @@
     "on": "freezing or suppressing a target",
     "who": "self",
     "q": "Freezing or Suppressing an enemy refills your readied weapon's magazine from reserves",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["freeze", "suppress"]
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "on": "killing a frozen target",
     "q": "Killing Frozen or Suppressed Enemies spawns a Stasis Shard or Void Breach respectively.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["freeze"]
    },
    {
     "do": "creates",
     "t": "voidbreach",
     "on": "killing a suppressed target",
     "q": "Killing Frozen or Suppressed Enemies spawns a Stasis Shard or Void Breach respectively.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["suppress"]
    }
   ]
  },
@@ -395,7 +410,8 @@
     "on": "powered melee hit",
     "who": "self",
     "q": "Powered melee hits against targets makes you radiant.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "grants",
@@ -403,7 +419,8 @@
     "on": "powered melee kill",
     "who": "team",
     "q": "Powered melee final blows make you and nearby allies radiant.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -444,7 +461,8 @@
      }
     ],
     "q": "Arc: Jolt",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher"]
    },
    {
     "do": "applies",
@@ -466,7 +484,8 @@
      }
     ],
     "q": "Solar: x40 Scorch",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher"]
    },
    {
     "do": "applies",
@@ -489,7 +508,8 @@
      }
     ],
     "q": "Void: Volatile",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher"]
    },
    {
     "do": "applies",
@@ -506,7 +526,8 @@
      }
     ],
     "q": "Stasis: x? Slow for ? seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher"]
    },
    {
     "do": "applies",
@@ -523,7 +544,8 @@
      }
     ],
     "q": "Strand: Sever for ? seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher"]
    }
   ]
  },
@@ -537,7 +559,8 @@
     "on": "killing a Stasis- or Strand-debuffed target",
     "q": "Defeating targets afflicted with [Stasis] Stasis or [Strand] Strand debuffs grants bonus Light Transcendence energy.",
     "s": "bungie",
-    "note": "Light meter only: 1% minors, 3% elites, 5% minibosses+."
+    "note": "Light meter only: 1% minors, 3% elites, 5% minibosses+.",
+    "via": ["slow", "freeze", "sever", "suspend", "unravel"]
    },
    {
     "do": "uses",
@@ -668,7 +691,8 @@
     ],
     "q": "Defeating targets while transcendent creates Orbs of Power for your allies.",
     "s": "bungie",
-    "note": "Up to 4 orbs per Transcendence, by kill-point thresholds; orbs are for allies."
+    "note": "Up to 4 orbs per Transcendence, by kill-point thresholds; orbs are for allies.",
+    "via": ["transcendence"]
    },
    {
     "do": "uses",
@@ -683,7 +707,8 @@
     "by": "orbofpower",
     "who": "allies",
     "q": "Kills while Transcendent spawn up to 4 Orbs of Power for allies that grant 7.15?% Super Energy.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["transcendence"]
    }
   ]
  },
@@ -702,7 +727,8 @@
     ],
     "q": "Defeating targets with Kinetic weapons grants you bonus Transcendence energy.",
     "s": "bungie",
-    "note": "Both Light and Darkness meters."
+    "note": "Both Light and Darkness meters.",
+    "via": []
    },
    {
     "do": "grants",
@@ -710,7 +736,8 @@
     "on": "Super kill",
     "who": "team",
     "q": "Defeating targets with your Super grants you and nearby allies bonus Transcendence energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "uses",
@@ -730,7 +757,8 @@
     "t": "transcendenceenergy",
     "q": "Collecting an Elemental pickup or destroying a Tangle grants Transcendence energy of the same type.",
     "s": "bungie",
-    "note": "Firesprite/Ionic Trace/Void Breach: Light 7.5%; Stasis Shard: Darkness 5%; Tangle: Darkness 10%."
+    "note": "Firesprite/Ionic Trace/Void Breach: Light 7.5%; Stasis Shard: Darkness 5%; Tangle: Darkness 10%.",
+    "via": ["firesprite", "ionictrace", "voidbreach", "stasisshard", "tangle"]
    },
    {
     "do": "uses",
@@ -779,7 +807,8 @@
     "t": "classenergy",
     "q": "While you have an elemental buff, your class ability regenerates more quickly.",
     "s": "bungie",
-    "note": "+40% base class regen with 1 elemental buff, +60% with 2 or more."
+    "note": "+40% base class regen with 1 elemental buff, +60% with 2 or more.",
+    "via": ["amplified", "boltcharge", "radiant", "restoration", "devour", "invisibility", "overshield", "frostarmor", "wovenmail", "cure"]
    },
    {
     "do": "uses",
@@ -907,7 +936,8 @@
     "on": "grenade kill",
     "who": "self",
     "q": "Grenade final blows cure you.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade", "prismaticgrenade"]
    },
    {
     "do": "uses",
@@ -941,7 +971,8 @@
     ],
     "q": "Grants 15% [?%] Damage Resistance while within 15 meters of 3 enemies.",
     "s": "clarity",
-    "note": "PvP value unknown. Bungie says the effect grows while Transcendent; Clarity says it does not, it only stacks with Transcendence's 20%."
+    "note": "PvP value unknown. Bungie says the effect grows while Transcendent; Clarity says it does not, it only stacks with Transcendence's 20%.",
+    "via": []
    },
    {
     "do": "uses",
@@ -983,7 +1014,8 @@
      }
     ],
     "q": "Arc: 1 Bolt Charge Stack",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
@@ -1005,7 +1037,8 @@
      }
     ],
     "q": "Solar: Restoration x1 for 5 seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
@@ -1028,7 +1061,8 @@
      }
     ],
     "q": "Void: 22.5 HP Overshield for 5 seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
@@ -1045,7 +1079,8 @@
      }
     ],
     "q": "Stasis: 2 Frost Armor Stacks for 9 seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
@@ -1062,7 +1097,8 @@
      }
     ],
     "q": "Strand: Woven Mail for 5 seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -1110,7 +1146,8 @@
     "on": "ability kill",
     "q": "While you have an Arc, Solar, or Void buff, ability final blows grant bonus Darkness Transcendence energy.",
     "s": "bungie",
-    "note": "Darkness meter only, +1% per ability kill."
+    "note": "Darkness meter only, +1% per ability kill.",
+    "via": ["amplified", "boltcharge", "radiant", "restoration", "devour", "invisibility", "overshield", "cure", "grenade", "melee", "classability"]
    },
    {
     "do": "uses",
@@ -1198,7 +1235,8 @@
     "on": "rapid weapon precision hits",
     "q": "Landing rapid precision hits emits a severing blast from the target.",
     "s": "bungie",
-    "note": "Precision hits needed: 20% of magazine +1 (bows: 2); the next damage instance from any source triggers the burst."
+    "note": "Precision hits needed: 20% of magazine +1 (bows: 2); the next damage instance from any source triggers the burst.",
+    "via": []
    },
    {
     "do": "uses",
@@ -1218,7 +1256,8 @@
     "do": "grants",
     "t": "transcendence",
     "q": "Achieve harmony by dealing damage with Light and Dark damage types in equal measure or by applying subclass buffs to your allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["lightdamage", "darknessdamage", "transcendenceenergy"]
    },
    {
     "do": "uses",
@@ -1251,28 +1290,32 @@
     ],
     "q": "Kinetic damage generates both Light and Dark energy.",
     "s": "bungie",
-    "note": "At a 50% lower rate (Compendium)."
+    "note": "At a 50% lower rate (Compendium).",
+    "via": []
    },
    {
     "do": "grants",
     "t": "transcendenceenergy",
     "q": "Applying Elemental Effects, both buffs and debuffs, grant Transcendence Energy to their corresponding alignment.",
     "s": "compendium",
-    "note": "Any subclass buff or debuff fills its alignment's meter."
+    "note": "Any subclass buff or debuff fills its alignment's meter.",
+    "via": []
    },
    {
     "do": "grants",
     "t": "grenadeenergy",
     "on": "activating Transcendence",
     "q": "Instantly recharges 2 Grenade and Melee Ability Charges on activation.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["transcendenceenergy"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "on": "activating Transcendence",
     "q": "Instantly recharges 2 Grenade and Melee Ability Charges on activation.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["transcendenceenergy"]
    },
    {
     "do": "modifies",
@@ -1285,7 +1328,8 @@
     "do": "grants",
     "t": "prismaticgrenade",
     "q": "Replaces Grenade Ability with an unique class-specific Prismatic Grenade Ability with Light and Darkness damage types.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["transcendenceenergy"]
    },
    {
     "do": "counts",
@@ -1305,14 +1349,16 @@
     ],
     "q": "20% [5%] Damage Resist for 20 seconds",
     "s": "compendium",
-    "note": "Also +5% weapon damage and +10% grenade/melee regen."
+    "note": "Also +5% weapon damage and +10% grenade/melee regen.",
+    "via": ["transcendenceenergy"]
    },
    {
     "do": "grants",
     "t": "grenadeenergy",
     "on": "melee damage while Transcendent",
     "q": "Dealing Melee Ability Damage while Transcendent increases the Prismatic Grenade Regeneration Speed",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -1326,7 +1372,8 @@
     "t": "meleeenergy",
     "on": "grenade damage while Transcendent",
     "q": "Dealing Grenade Ability Damage while Transcendent increases the Melee Regeneration Speed",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["grenade"]
    },
    {
     "do": "uses",
@@ -1351,9 +1398,10 @@
      "players"
     ],
     "q": "20% [5%] Damage Resist for 20 seconds",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["transcendenceenergy"]
    },
-   {"do": "grants", "t": "weapondamage", "on": "while Transcendent", "q": "Grants 5% Increased Weapon Damage", "s": "compendium"}
+   {"do": "grants", "t": "weapondamage", "on": "while Transcendent", "q": "Grants 5% Increased Weapon Damage", "s": "compendium", "via": ["transcendenceenergy"]}
   ]
  }
 ]

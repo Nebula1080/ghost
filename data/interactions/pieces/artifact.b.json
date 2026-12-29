@@ -104,7 +104,8 @@
     "on": "Arc ability damage to a Champion",
     "q": "Damaging a Champion with an Arc ability causes the Champion to become jolted.",
     "s": "bungie",
-    "note": "Champions only"
+    "note": "Champions only",
+    "via": ["arcability"]
    }
   ]
  },
@@ -141,7 +142,8 @@
     "on": "combatants near a frozen target",
     "q": "Frozen combatants become surrounded by chilling fog, which slows combatants that aren't already.",
     "s": "bungie",
-    "note": "only targets without a Stasis debuff"
+    "note": "only targets without a Stasis debuff",
+    "via": ["freeze"]
    }
   ]
  },
@@ -259,7 +261,8 @@
     "t": "armorcharge",
     "on": "stunning a Champion",
     "q": "Gain a stack of Armor Charge when you stun a Champion.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stun"]
    }
   ]
  },
@@ -287,7 +290,8 @@
     "on": "Stasis final blows on slowed or frozen targets",
     "q": "Stasis final blows against slowed or frozen targets release a burst that slows combatants and grants Frost Armor to allies caught in the blast.",
     "s": "bungie",
-    "note": "Compendium: 6 m burst, x10 Slow"
+    "note": "Compendium: 6 m burst, x10 Slow",
+    "via": ["slow", "freeze"]
    },
    {
     "do": "grants",
@@ -296,7 +300,8 @@
     "on": "Stasis final blows on slowed or frozen targets",
     "q": "Stasis final blows against slowed or frozen targets release a burst that slows combatants and grants Frost Armor to allies caught in the blast.",
     "s": "bungie",
-    "note": "Compendium follows the Frost Armor line with \"Has no effect.\"; the grant may not work"
+    "note": "Compendium follows the Frost Armor line with \"Has no effect.\"; the grant may not work",
+    "via": ["slow", "freeze"]
    }
   ]
  },
@@ -321,7 +326,8 @@
     ],
     "on": "next Stasis weapon kill after using your class ability",
     "q": "your next [Stasis] Stasis weapon final blow creates a Stasis Shard",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "uses",
@@ -337,7 +343,8 @@
     "t": "stasiscrystal",
     "on": "powered Stasis melee hit with Crystalline Converter stacks",
     "q": "your next powered Stasis melee hit to create Stasis crystals",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasisshard"]
    }
   ]
  },
@@ -351,7 +358,8 @@
     "on": "first time you break a target's shield",
     "q": "The first time you break a target's shield or break the shield of a Guardian using their Super, you create an Orb of Power.",
     "s": "bungie",
-    "note": "Compendium: orb grants 7.15% Super energy"
+    "note": "Compendium: orb grants 7.15% Super energy",
+    "via": []
    },
    {
     "do": "uses",
@@ -386,7 +394,8 @@
     "t": "healing",
     "on": "collecting an Orb of Power or Elemental pickup, or destroying a Tangle",
     "q": "Restores 40 HP.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["orbofpower", "elementalpickup", "tangle"]
    }
   ]
  },
@@ -419,7 +428,8 @@
     "on": "finisher wave with an Arc Super",
     "q": "Arc, Void, and Stasis waves apply Blind, Weaken, and Slow respectively.",
     "s": "bungie",
-    "note": "needs an Arc Super equipped"
+    "note": "needs an Arc Super equipped",
+    "via": ["finisher"]
    },
    {
     "do": "applies",
@@ -439,7 +449,8 @@
     "on": "finisher wave with a Void Super",
     "q": "Arc, Void, and Stasis waves apply Blind, Weaken, and Slow respectively.",
     "s": "bungie",
-    "note": "needs a Void Super equipped"
+    "note": "needs a Void Super equipped",
+    "via": ["finisher"]
    },
    {
     "do": "applies",
@@ -459,7 +470,8 @@
     "on": "finisher wave with a Stasis Super",
     "q": "Arc, Void, and Stasis waves apply Blind, Weaken, and Slow respectively.",
     "s": "bungie",
-    "note": "needs a Stasis Super equipped"
+    "note": "needs a Stasis Super equipped",
+    "via": ["finisher"]
    }
   ]
  },
@@ -479,7 +491,8 @@
     "t": "boltcharge",
     "on": "stunning a Champion",
     "q": "Stunning a Champion grants maximum stacks of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stun"]
    },
    {
     "do": "modifies",
@@ -494,7 +507,8 @@
     "by": "boltcharge",
     "on": "Bolt Charge bolt damage",
     "q": "Damaging targets with Bolt Charge bolts jolts them",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stun"]
    },
    {
     "do": "grants",
@@ -503,7 +517,8 @@
     "on": "triggering a Bolt Discharge",
     "q": "Restores 50 HP.",
     "s": "compendium",
-    "note": "also starts health regeneration, not shields"
+    "note": "also starts health regeneration, not shields",
+    "via": ["stun"]
    }
   ]
  },
@@ -685,7 +700,8 @@
     "on": "stunning a Champion with a Arc weapon",
     "q": "Stunning a Champion with an elemental weapon creates an elementally aligned explosion, applying a matching elemental debuff to them and nearby targets.",
     "s": "bungie",
-    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever"
+    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever",
+    "via": ["stun"]
    },
    {
     "do": "applies",
@@ -698,7 +714,8 @@
     "on": "stunning a Champion with a Solar weapon",
     "q": "Stunning a Champion with an elemental weapon creates an elementally aligned explosion, applying a matching elemental debuff to them and nearby targets.",
     "s": "bungie",
-    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever"
+    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever",
+    "via": ["stun"]
    },
    {
     "do": "applies",
@@ -711,7 +728,8 @@
     "on": "stunning a Champion with a Void weapon",
     "q": "Stunning a Champion with an elemental weapon creates an elementally aligned explosion, applying a matching elemental debuff to them and nearby targets.",
     "s": "bungie",
-    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever"
+    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever",
+    "via": ["stun"]
    },
    {
     "do": "applies",
@@ -724,7 +742,8 @@
     "on": "stunning a Champion with a Stasis weapon",
     "q": "Stunning a Champion with an elemental weapon creates an elementally aligned explosion, applying a matching elemental debuff to them and nearby targets.",
     "s": "bungie",
-    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever"
+    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever",
+    "via": ["stun"]
    },
    {
     "do": "applies",
@@ -737,7 +756,8 @@
     "on": "stunning a Champion with a Strand weapon",
     "q": "Stunning a Champion with an elemental weapon creates an elementally aligned explosion, applying a matching elemental debuff to them and nearby targets.",
     "s": "bungie",
-    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever"
+    "note": "Compendium: Arc Jolt, Solar Ignition, Void Volatile, Stasis Freeze, Strand Sever",
+    "via": ["stun"]
    }
   ]
  },
@@ -765,7 +785,8 @@
     "on": "picking up an Elemental pickup or Tangle",
     "q": "22% [6%] increased Pickup-Matching Weapon Damage for 7 seconds.",
     "s": "compendium",
-    "note": "only weapons matching the pickup element; shows as Weapon Surge but stacks with it"
+    "note": "only weapons matching the pickup element; shows as Weapon Surge but stacks with it",
+    "via": ["elementalpickup", "tangle"]
    }
   ]
  },
@@ -801,7 +822,8 @@
     ],
     "on": "Super-matching weapon kills on exhausted or severed targets",
     "q": "Defeating exhausted or severed targets with weapons that match your Super element grants Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["exhaust", "sever"]
    }
   ]
  },
@@ -884,7 +906,8 @@
     "t": "amplified",
     "on": "reaching maximum Bolt Charge",
     "q": "When you gain maximum Bolt Charge, you also become amplified.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["boltcharge"]
    }
   ]
  },
@@ -913,7 +936,8 @@
     "on": "Stasis precision final blows while Frost Armor is active",
     "q": "Stasis precision final blows cause combatants to release a freezing burst",
     "s": "bungie",
-    "note": "Compendium: Stasis weapon precision kills, 7 m burst"
+    "note": "Compendium: Stasis weapon precision kills, 7 m burst",
+    "via": ["frostarmor"]
    }
   ]
  },
@@ -939,7 +963,8 @@
     "on": "your shield breaks while Frost Armor is active",
     "q": "While you have Frost Armor, taking critical damage releases a burst that freezes nearby combatants and grants Frost Armor to you and nearby allies.",
     "s": "bungie",
-    "note": "Compendium: 10 m burst"
+    "note": "Compendium: 10 m burst",
+    "via": ["frostarmor"]
    },
    {
     "do": "grants",
@@ -952,7 +977,8 @@
     ],
     "on": "your shield breaks while Frost Armor is active",
     "q": "While you have Frost Armor, taking critical damage releases a burst that freezes nearby combatants and grants Frost Armor to you and nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    }
   ]
  },

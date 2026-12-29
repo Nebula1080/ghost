@@ -49,7 +49,8 @@
     "on": "final blows",
     "perk": "Paracausal Imbuement",
     "q": "Final blows with this weapon grant Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -73,7 +74,8 @@
     "on": "final blows",
     "perk": "Microcosm Catalyst",
     "q": "Killing combatants with this weapon generates a small amount of Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -86,7 +88,8 @@
     "t": "meleeenergy",
     "perk": "Monte Carlo Method",
     "q": "Dealing damage with this weapon reduces your melee cooldown and grants a chance to fully charge your melee ability with each kill.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -107,7 +110,8 @@
     "perk": "Monte Carlo Catalyst",
     "q": "Landing a bayonet melee hit grants melee energy.",
     "s": "bungie",
-    "note": "catalyst: at 5 Markov Chain stacks the bayonet replaces your melee while Monte Carlo is held"
+    "note": "catalyst: at 5 Markov Chain stacks the bayonet replaces your melee while Monte Carlo is held",
+    "via": []
    }
   ]
  },
@@ -121,7 +125,8 @@
     "perk": "Cursebringer",
     "q": "Precision final blows with this weapon increase reload speed and trigger a Cursed Thrall explosion that inflicts corruption.",
     "s": "bungie",
-    "note": "Weapon of Sorrow; Necrotic Grip spreads corruption from its kills"
+    "note": "Weapon of Sorrow; Necrotic Grip spreads corruption from its kills",
+    "via": ["corruption"]
    },
    {
     "do": "uses",
@@ -188,7 +193,8 @@
     "perk": "Unforeseen Repercussions",
     "q": "This weapon's beam superheats its targets upon impact, causing delayed scorching explosions.",
     "s": "bungie",
-    "note": "Ember of Ashes increases the stacks"
+    "note": "Ember of Ashes increases the stacks",
+    "via": []
    },
    {
     "do": "modifies",
@@ -231,7 +237,7 @@
     "note": "Weapon of Sorrow; the poison counts as weapon damage; Necrotic Grip spreads it",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "uses",
@@ -252,7 +258,8 @@
     "t": "sivananite",
     "perk": "The Corruption Spreads",
     "q": "This weapon creates SIVA nanite swarms on rapid hits and precision kills.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -301,7 +308,8 @@
     ],
     "q": "Grants x1 Bolt Charge",
     "s": "clarity",
-    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect"
+    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -314,7 +322,8 @@
     ],
     "q": "35? Scorch (50? with Ember of Ashes)",
     "s": "clarity",
-    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect"
+    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -327,7 +336,8 @@
     ],
     "q": "Weakens for 6 seconds",
     "s": "clarity",
-    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect"
+    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -340,7 +350,8 @@
     ],
     "q": "50 Slow for 4 seconds (8 with Whisper of Durance)",
     "s": "clarity",
-    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect"
+    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -353,7 +364,8 @@
     ],
     "q": "Severs for 10 seconds (15 with Thread of Continuity)",
     "s": "clarity",
-    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect"
+    "note": "with Gyro Core equipped; thrown blade hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "consumes",
@@ -375,7 +387,8 @@
     ],
     "q": "Grants x1 Bolt Charge",
     "s": "clarity",
-    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect"
+    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -388,7 +401,8 @@
     ],
     "q": "10? Scorch (17? with Ember of Ashes)",
     "s": "clarity",
-    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect"
+    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -401,7 +415,8 @@
     ],
     "q": "Weakens for 6 seconds",
     "s": "clarity",
-    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect"
+    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -414,7 +429,8 @@
     ],
     "q": "20 Slow for 1? second (2? with Whisper of Durance)",
     "s": "clarity",
-    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect"
+    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -427,7 +443,8 @@
     ],
     "q": "Severs for 10 seconds (15 with Thread of Continuity)",
     "s": "clarity",
-    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect"
+    "note": "with Refraction Core equipped; reflected bolts apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "grants",
@@ -440,7 +457,8 @@
     ],
     "q": "Grants x1 Bolt Charge",
     "s": "clarity",
-    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect"
+    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -453,7 +471,8 @@
     ],
     "q": "25? Scorch (35? with Ember of Ashes)",
     "s": "clarity",
-    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect"
+    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -466,7 +485,8 @@
     ],
     "q": "Weakens for 6 seconds",
     "s": "clarity",
-    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect"
+    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -479,7 +499,8 @@
     ],
     "q": "40 Slow for 1? second (2? with Whisper of Durance)",
     "s": "clarity",
-    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect"
+    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "applies",
@@ -492,7 +513,8 @@
     ],
     "q": "Severs for 10 seconds (15 with Thread of Continuity)",
     "s": "clarity",
-    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect"
+    "note": "with Impact Core equipped; blade melee hits apply your subclass element's effect",
+    "via": []
    },
    {
     "do": "grants",
@@ -505,7 +527,8 @@
     "perk": "Cormorant Reversal",
     "note": "PvP value (~46%); in PvE blocking stops 100% of damage from the front",
     "q": "[Blocking] grants 100% [~46%] Damage Resist against all damage in a ?° cone.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -660,7 +683,8 @@
     "on": "while Arc Conductor is active (after taking Arc damage)",
     "perk": "Arc Conductor",
     "q": "While Arc Conductor is active, gain 50% [15%] Arc Damage Resistance.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["arcdamage"]
    },
    {
     "do": "grants",
@@ -673,7 +697,8 @@
     "perk": "Arc Conductor",
     "note": "PvP value; Arc damage only",
     "q": "While Arc Conductor is active, gain 50% [15%] Arc Damage Resistance.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["arcdamage"]
    }
   ]
  },
@@ -690,7 +715,7 @@
     "note": "Transmutation Sphere heavy attack",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "applies",
@@ -701,7 +726,7 @@
     "note": "Transmutation Sphere light attacks",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "applies",
@@ -713,7 +738,8 @@
     ],
     "q": "They are also able to inflict Volatile through Volatile Rounds.",
     "s": "compendium",
-    "note": "spheres count as Void weapons but do not trigger or benefit from melee or Void ability effects"
+    "note": "spheres count as Void weapons but do not trigger or benefit from melee or Void ability effects",
+    "via": ["volatilerounds"]
    },
    {
     "do": "uses",
@@ -732,7 +758,8 @@
     "on": "while guarding with a Transmutation sphere",
     "perk": "Evolution",
     "q": "grants 80% [50%] damage resistance along with knockback immunity",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
@@ -745,7 +772,8 @@
     "perk": "Evolution",
     "note": "PvP value",
     "q": "grants 80% [50%] damage resistance along with knockback immunity",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    }
   ]
  },
@@ -761,14 +789,15 @@
     "s": "bungie",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "applies",
     "t": "freeze",
     "perk": "Cryocannon",
     "q": "This weapon's charged projectiles create a pattern of Stasis crystals on impact and freeze nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -793,7 +822,8 @@
     "on": "shattering a Stasis crystal or killing a frozen target",
     "perk": "Salvation's Grip Catalyst",
     "q": "Destroying a Stasis crystal or defeating a frozen target with this weapon grants you Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasiscrystal", "freeze"]
    },
    {
     "do": "uses",
@@ -876,7 +906,8 @@
     "t": "scorch",
     "perk": "Slug Rifle",
     "q": "When you're firing from the hip, the explosion is larger and applies Scorch to the target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -887,7 +918,7 @@
     "note": "catalyst (Incandescent)",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "uses",
@@ -908,7 +939,8 @@
     "on": "Burning Ambition sustained damage on unscorched targets",
     "q": "Scorch applied by Burning Ambition to Unscorched targets counts as Weapon Damage.",
     "s": "clarity",
-    "note": "catalyst (Burning Ambition)"
+    "note": "catalyst (Burning Ambition)",
+    "via": []
    }
   ]
  },
@@ -922,7 +954,8 @@
     "perk": "Nightsworn Sight",
     "q": "submunitions weaken targets",
     "s": "bungie",
-    "note": "while Nightsworn Sight is active"
+    "note": "while Nightsworn Sight is active",
+    "via": ["voidbreach"]
    },
    {
     "do": "uses",
@@ -939,7 +972,8 @@
     "on": "killing a Void-debuffed target",
     "perk": "Repulsor Brace Refit",
     "q": "Defeating a Void-debuffed target grants an overshield.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weaken", "volatile", "suppress"]
    },
    {
     "do": "uses",
@@ -986,7 +1020,8 @@
     "perk": "Cayde's Retribution",
     "q": "Once full, [Alternate Weapon Action]  to fire Golden Gun shots.",
     "s": "bungie",
-    "note": "Cayde's Retribution does not count as a Super for Super-related effects or buffs (Clarity)"
+    "note": "Cayde's Retribution does not count as a Super for Super-related effects or buffs (Clarity)",
+    "via": ["orbofpower"]
    },
    {
     "do": "modifies",
@@ -1048,7 +1083,8 @@
     "t": "boltcharge",
     "perk": "Dynamic Charge",
     "q": "Charged Arc Seeker hits grant, and can spend, Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "consumes",
@@ -1132,7 +1168,8 @@
     "on": "while Ravenous Beast is active",
     "perk": "Ravenous Beast",
     "q": "50% [15%] Solar Damage Resistance",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["scorch"]
    },
    {
     "do": "grants",
@@ -1145,7 +1182,8 @@
     "perk": "Ravenous Beast",
     "note": "PvP value; Solar damage only",
     "q": "50% [15%] Solar Damage Resistance",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["scorch"]
    }
   ]
  },
@@ -1173,14 +1211,16 @@
     "t": "grenadeenergy",
     "perk": "Property: Undecidable",
     "q": "Final blows grant grenade and Transcendence energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "transcendenceenergy",
     "perk": "Property: Undecidable",
     "q": "Final blows grant grenade and Transcendence energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1235,7 +1275,8 @@
     "perk": "Tessellation Catalyst",
     "q": "Blind for 9 seconds",
     "s": "clarity",
-    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element"
+    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -1258,7 +1299,8 @@
     "perk": "Tessellation Catalyst",
     "q": "70 Scorch Stacks (80 with Ember of Ashes)",
     "s": "clarity",
-    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element"
+    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -1280,7 +1322,8 @@
     "perk": "Tessellation Catalyst",
     "q": "Weaken for 6 [2.5] seconds",
     "s": "clarity",
-    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element"
+    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -1299,7 +1342,8 @@
     "perk": "Tessellation Catalyst",
     "q": "80 Slow Stacks",
     "s": "clarity",
-    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element"
+    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -1318,7 +1362,8 @@
     "perk": "Tessellation Catalyst",
     "q": "Sever for 5 seconds (7.5 with Thread of Continuity)",
     "s": "clarity",
-    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element"
+    "note": "catalyst (Property: Unavoidable); the shot follows your grenade's element",
+    "via": ["grenade"]
    }
   ]
  },
@@ -1345,7 +1390,8 @@
     "t": "healing",
     "perk": "Revved Consumption",
     "q": "Damaging a combatant heals the wielder.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -1357,7 +1403,8 @@
     ],
     "q": "Dealing sustained damage scorches the target.",
     "s": "bungie",
-    "note": "catalyst (Burning Ambition); Clarity: this scorch counts as weapon damage and triggers Revved Consumption healing"
+    "note": "catalyst (Burning Ambition); Clarity: this scorch counts as weapon damage and triggers Revved Consumption healing",
+    "via": []
    },
    {
     "do": "uses",
@@ -1389,7 +1436,8 @@
     "perk": "The Manticore Catalyst",
     "q": "grant a Void overshield",
     "s": "bungie",
-    "note": "catalyst; only while airborne"
+    "note": "catalyst; only while airborne",
+    "via": ["airborne"]
    }
   ]
  },
@@ -1404,7 +1452,8 @@
     "perk": "Protective Weave",
     "q": "Firing this weapon at an ally grants Woven Mail to both the user and the target.",
     "s": "bungie",
-    "note": "you and the ally"
+    "note": "you and the ally",
+    "via": []
    },
    {
     "do": "uses",
@@ -1419,14 +1468,16 @@
     "t": "sever",
     "perk": "Weft Cutter",
     "q": "Dealing sustained damage severs the target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "wovenmail",
     "perk": "Weft Cutter",
     "q": "applies Sever for 10 seconds (15 seconds with Thread of Continuity) and grants you Woven Mail for 10 seconds.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "creates",
@@ -1434,7 +1485,8 @@
     "perk": "The Navigator Catalyst",
     "q": "Special reload and then fire to create a Grapple Tangle at the targeted point.",
     "s": "bungie",
-    "note": "catalyst; same grapple point as Widow's Silk; 30 s cooldown"
+    "note": "catalyst; same grapple point as Widow's Silk; 30 s cooldown",
+    "via": []
    }
   ]
  },
@@ -1609,21 +1661,24 @@
     "t": "meleeenergy",
     "perk": "Gathering Light",
     "q": "Consume stacks, granting melee, grenade, and class ability energy based on the number of stacks.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "grenadeenergy",
     "perk": "Gathering Light",
     "q": "Consume stacks, granting melee, grenade, and class ability energy based on the number of stacks.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "classenergy",
     "perk": "Gathering Light",
     "q": "Consume stacks, granting melee, grenade, and class ability energy based on the number of stacks.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1710,14 +1765,16 @@
     "t": "stasiscrystal",
     "perk": "Hail Storm",
     "q": "Stasis arrows that impact the environment create Stasis crystals.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
     "t": "freeze",
     "perk": "Hail Storm",
     "q": "Direct hits with Stasis arrows freeze combatants",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1781,7 +1838,8 @@
     "perk": "M1R Distribution Matrix",
     "q": "Blocking damage with your shield gradually bestows Void overshields to yourself and nearby allies.",
     "s": "bungie",
-    "note": "you and nearby allies; Echo of Persistence extends it"
+    "note": "you and nearby allies; Echo of Persistence extends it",
+    "via": []
    },
    {
     "do": "uses",
@@ -1803,7 +1861,8 @@
     "perk": "M1R Distribution Matrix",
     "note": "PvP only, against Primary and melee damage (other glaives: 30%)",
     "q": "In PvP, glaive shield uniquely provides 50% Damage Resistance against Primary and Melee Damage from other players",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    }
   ]
  },
@@ -1837,7 +1896,8 @@
     "t": "suppress",
     "perk": "Supercharged Battery",
     "q": "Sustained fire in this mode suppresses targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "creates",
@@ -1845,7 +1905,8 @@
     "on": "sustained damage",
     "perk": "Wavesplitter Catalyst",
     "q": "Dealing sustained damage creates an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -1880,14 +1941,16 @@
     "t": "slow",
     "perk": "Creeping Attrition",
     "q": "Rapidly landing precision hits causes targets to become slowed.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "creates",
     "t": "stasisshard",
     "perk": "Tithing Harvest",
     "q": "While Creeping Attrition is active, destroying Stasis crystals or landing precision final blows creates a Stasis shard.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasiscrystal"]
    },
    {
     "do": "uses",
@@ -1911,7 +1974,8 @@
     "on": "precision final blows",
     "perk": "Wicked Implement Catalyst",
     "q": "Precision final blows spawn a [Stasis] Stasis crystal at the victim's location.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1932,21 +1996,24 @@
     "t": "freeze",
     "perk": "Big Frigid Glaive",
     "q": "Fires a large ball of energy that locks onto nearby targets and freezes them.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
     "t": "slow",
     "perk": "Big Frigid Glaive",
     "q": "applying 60 Slow for 4 seconds (8 with Whisper of Durance).",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "applies",
     "t": "slow",
     "perk": "Weighted Edge",
     "q": "This weapon's melee attacks deal increased damage and slow targets when loaded with ammo.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -1954,7 +2021,8 @@
     "on": "shattering a Stasis crystal or killing a frozen target",
     "perk": "Winterbite Catalyst",
     "q": "Destroying a Stasis crystal or defeating a frozen target with this weapon grants you Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasiscrystal", "freeze"]
    },
    {
     "do": "uses",
@@ -1997,7 +2065,8 @@
     "perk": "Snareweaver",
     "q": "On impact, Snareweaver arrows create a pattern of traps that suspend nearby targets.",
     "s": "bungie",
-    "note": "Thread of Continuity extends it"
+    "note": "Thread of Continuity extends it",
+    "via": []
    },
    {
     "do": "uses",
@@ -2039,7 +2108,8 @@
     "t": "healing",
     "perk": "Resurgence Directive",
     "q": "spawn seeking Quicksilver nanites that heal the wielder upon attaching.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2061,7 +2131,8 @@
     "cat": "wolfsbanehandle",
     "note": "the value depends on the equipped handle; only one applies",
     "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 30% DR after 4 hits",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -2075,7 +2146,8 @@
     "cat": "wolfsbanehandle",
     "note": "the value depends on the equipped handle; only one applies",
     "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 30% DR after 4 hits",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -2089,7 +2161,8 @@
     "cat": "wolfsbanehandle",
     "note": "the value depends on the equipped handle; only one applies",
     "q": "Unyielding = 15% DR after 2 hits | Rampager's = 20% DR after 3 hits | Tenacious = 30% DR after 4 hits",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "creates",
@@ -2097,7 +2170,8 @@
     "on": "sustained damage",
     "perk": "Attrition Orbs Refit",
     "q": "Dealing sustained damage creates an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },

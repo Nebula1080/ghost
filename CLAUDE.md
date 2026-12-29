@@ -32,7 +32,7 @@ Help sort a Destiny 2 vault. Read all the information for each item, and tag and
 | `test/e2e.playwright.js` | Headless check: load the CSVs, query, tag, export. Uses `CHROME_PATH`, else local Chrome/Edge, else Playwright's Chromium. |
 | `test/security.test.js` | Security unit tests (part of `npm test`): sanitizer, CSV limits, ids, ratings validation, export guard, source checks, hosted CSP/SW checks. |
 | `test/ui.e2e.js` | UI regressions: perk description open/close (incl. rapid clicks), Clean up card opens the item panel, theme/motion persist, art ≥1920px. |
-| `data/interactions/`, `tools/interactions/` | Curated build interactions (README there), source packets, glossary, checker. |
+| `data/interactions/`, `tools/interactions/` | Curated build interactions (README there), source packets, glossary, checker. `via` on an effect names which of the piece's needs causes it (2026-12-29); the checker requires it. |
 | `test/builds.test.js`, `test/builds.e2e.js` | Build maker: keyword roles, interactions, limits, stats (unit); create/save/reopen on desktop, phone, landscape plus hostile stored builds (browser). |
 | `test/optimizer.test.js`, `test/optimizer.e2e.js` | Armor optimizer: mod table, solver, targets/maxima, exotic/lock/set rules, tuning, masterwork, brute-force cross-check (unit); search only on Find armor, results, sort, Use this armor, phone sheet (browser, synthetic armor CSV written to the temp folder). |
 | `src/vendor/qrcode.js`, `test/transfer.e2e.js` | qrcode-generator 2.0.4 (MIT, Kazuhiko Arase; vendored unchanged from npm, inlined at `/*__QR__*/`; credited on About) for the Send QR code; transfer test (PC → QR decoded with jsQR, dev-only → phone preview + merge, hostile / broken / oversized links). |

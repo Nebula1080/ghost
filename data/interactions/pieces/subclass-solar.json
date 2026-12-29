@@ -172,7 +172,8 @@
     "do": "applies",
     "t": "scorch",
     "q": "launch a wave of [Solar] Solar energy forward, damaging and scorching targets in front of you",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sliding", "melee"]
    },
    {
     "do": "uses",
@@ -186,7 +187,8 @@
     "t": "ignition",
     "on": "second (slam) wave hits a scorched target",
     "q": "If the wave hits a scorched target, they ignite.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["scorch"]
    },
    {
     "do": "uses",
@@ -205,7 +207,8 @@
     ],
     "on": "during the Consecration animation",
     "q": "grants 25% damage resistance against non-Melee Combatant damage during the animation",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["sliding", "melee"]
    }
   ]
  },
@@ -232,14 +235,16 @@
     "do": "applies",
     "t": "scorch",
     "q": "fire up to three scorching shots at combatants you've marked",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "grants",
     "t": "cure",
     "who": "self",
     "q": "Landing all three shots cures you.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "uses",
@@ -371,21 +376,24 @@
     "t": "grenadeenergy",
     "who": "self",
     "q": "grants increased grenade, melee, and class ability regeneration for a short duration",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["healallies", "radiant"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "who": "self",
     "q": "grants increased grenade, melee, and class ability regeneration for a short duration",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["healallies", "radiant"]
    },
    {
     "do": "grants",
     "t": "classenergy",
     "who": "self",
     "q": "grants increased grenade, melee, and class ability regeneration for a short duration",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["healallies", "radiant"]
    }
   ]
  },
@@ -405,7 +413,8 @@
     "t": "grenadeenergy",
     "on": "ignition kills",
     "q": "Defeating targets with Solar ignitions grants grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["ignition"]
    }
   ]
  },
@@ -426,7 +435,8 @@
     "by": "ignition",
     "q": "Your Solar ignitions spread scorch to affected targets.",
     "s": "bungie",
-    "note": "Not to the ignited target itself."
+    "note": "Not to the ignited target itself.",
+    "via": ["ignition"]
    }
   ]
  },
@@ -449,14 +459,16 @@
     "t": "ignition",
     "on": "Solar Super kills",
     "q": "Final blows with a Solar Super causes targets to ignite",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super", "weapon"]
    },
    {
     "do": "creates",
     "t": "firesprite",
     "on": "Solar Super kills",
     "q": "Final blows with a Solar Super causes targets to ignite and creates a Firesprite.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super", "weapon"]
    },
    {
     "do": "uses",
@@ -557,7 +569,8 @@
     "on": "reviving an ally",
     "who": "team",
     "q": "When you revive an ally, you and other nearby allies gain restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -565,7 +578,8 @@
     "on": "reviving an ally",
     "who": "allies",
     "q": "When you revive an ally, you and other nearby allies gain restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -579,7 +593,8 @@
     "t": "restoration",
     "by": "firesprite",
     "q": "Picking up a Firesprite grants restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["firesprite"]
    }
   ]
  },
@@ -603,7 +618,8 @@
     "on": "grenade kills",
     "who": "self",
     "q": "Solar grenade final blows cure you.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    }
   ]
  },
@@ -623,14 +639,16 @@
     "t": "meleeenergy",
     "on": "killing scorched targets",
     "q": "Defeating scorched targets grants melee energy",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["scorch"]
    },
    {
     "do": "creates",
     "t": "firesprite",
     "on": "killing scorched targets",
     "q": "Defeating scorched targets grants melee energy and creates a Firesprite.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["scorch"]
    }
   ]
  },
@@ -650,7 +668,8 @@
     "do": "grants",
     "t": "classenergy",
     "q": "Your class ability recharges faster when you scorch targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["scorch"]
    }
   ]
  },
@@ -688,7 +707,8 @@
      }
     ],
     "q": "Solar weapon final blows grant you and your allies increased health for a short duration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["solarweapon"]
    },
    {
     "do": "uses",
@@ -710,7 +730,8 @@
      }
     ],
     "q": "your Solar weapon final blows create a Firesprite",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["solarweapon"]
    }
   ]
  },
@@ -731,7 +752,8 @@
     "on": "powered melee hits",
     "who": "team",
     "q": "Powered melee attacks against combatants make you and nearby allies radiant.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    }
   ]
  },
@@ -751,7 +773,8 @@
     "t": "orbofpower",
     "on": "two quick ignition kills",
     "q": "Rapidly defeating multiple targets with Solar ignitions generates an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["ignition"]
    }
   ]
  },
@@ -764,21 +787,24 @@
     "t": "grenadeenergy",
     "who": "team",
     "q": "increases weapon damage and ability energy regeneration for those inside it",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "who": "team",
     "q": "increases weapon damage and ability energy regeneration for those inside it",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
     "t": "classenergy",
     "who": "team",
     "q": "increases weapon damage and ability energy regeneration for those inside it",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "uses",
@@ -795,7 +821,8 @@
     "who": "team",
     "on": "standing in the rift",
     "q": "Conjure a well of power that increases weapon damage",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
@@ -806,7 +833,8 @@
     ],
     "on": "during the rift cast animation",
     "q": "Grants 20% Damage Resistance during the cast animation.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["rift"]
    }
   ]
  },
@@ -855,7 +883,8 @@
     "do": "applies",
     "t": "scorch",
     "q": "scorches and disintegrates targets with Solar Light",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -874,14 +903,16 @@
     "do": "applies",
     "t": "scorch",
     "q": "scorches and disintegrates targets with Solar Light",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "creates",
     "t": "orbofpower",
     "on": "precision hits",
     "q": "creates Orbs of Power on precision hits",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -901,7 +932,8 @@
     "t": "improvisedexplosive",
     "on": "kills charge it up",
     "q": "Defeat targets to charge up an improvised Solar explosive.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["ignition"]
    },
    {
     "do": "modifies",
@@ -916,7 +948,8 @@
     "t": "ignition",
     "by": "improvisedexplosive",
     "q": "Throw a Solar explosive that can be shot in mid-air to cause an ignition.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["ignition"]
    },
    {
     "do": "uses",
@@ -986,14 +1019,16 @@
     "do": "applies",
     "t": "scorch",
     "q": "swing a blazing hammer that scorches your target",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting"]
    },
    {
     "do": "applies",
     "t": "ignition",
     "on": "Hammer Strike kills",
     "q": "If your target is defeated by Hammer Strike, they ignite.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting"]
    }
   ]
  },
@@ -1034,14 +1069,16 @@
     "t": "healing",
     "who": "allies",
     "q": "Conjure a well of power that continuously heals those inside it.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
     "t": "healallies",
     "who": "allies",
     "q": "Conjure a well of power that continuously heals those inside it.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
@@ -1049,7 +1086,8 @@
     "on": "while standing in the rift",
     "q": "Standing in a friendly Healing Rift makes the game count you as having an active Overshield at all times.",
     "s": "clarity",
-    "note": "A generic (non-Void) overshield; counts as having an overshield for perk interactions, not as a Void Overshield."
+    "note": "A generic (non-Void) overshield; counts as having an overshield for perk interactions, not as a Void Overshield.",
+    "via": ["rift"]
    },
    {
     "do": "grants",
@@ -1057,7 +1095,8 @@
     "on": "at full health inside the rift",
     "q": "If at full health, the Rift grants 3 HP of Overshield per second, up to a 15 HP Overshield.",
     "s": "clarity",
-    "note": "Not a Void Overshield: the Compendium says having a Void Overshield prevents it."
+    "note": "Not a Void Overshield: the Compendium says having a Void Overshield prevents it.",
+    "via": ["rift"]
    },
    {
     "do": "uses",
@@ -1075,7 +1114,8 @@
     ],
     "on": "during the rift cast animation",
     "q": "Grants 20% Damage Resistance during the cast animation.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["rift"]
    }
   ]
  },
@@ -1096,21 +1136,24 @@
     "t": "heatrises",
     "who": "self",
     "q": "Hold to consume your grenade, gaining Heat Rises",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
     "t": "cure",
     "who": "allies",
     "q": "releasing a burst of healing energy that cures nearby allies",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
     "t": "healallies",
     "who": "allies",
     "q": "releasing a burst of healing energy that cures nearby allies",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
@@ -1125,7 +1168,8 @@
     ],
     "q": "Consuming a Healing Grenade grants Cure x3.",
     "s": "clarity",
-    "note": "Stronger cure (x3 instead of x2)."
+    "note": "Stronger cure (x3 instead of x2).",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
@@ -1142,7 +1186,8 @@
      }
     ],
     "q": "Consuming a Healing Grenade grants Cure x3. If Touch of Flame is equipped, this also grants Restoration x1 for 4 seconds.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
@@ -1157,7 +1202,8 @@
     ],
     "q": "Consuming a Song of Flame Wisp grants Cure x3 and Restoration x2 for 4 seconds.",
     "s": "clarity",
-    "note": "Consuming the Song of Flame wisp grenade during the Super."
+    "note": "Consuming the Song of Flame wisp grenade during the Super.",
+    "via": []
    },
    {
     "do": "uses",
@@ -1171,7 +1217,8 @@
     "t": "meleeenergy",
     "on": "airborne kills",
     "q": "Final blows while airborne increase the duration of Heat Rises and grant melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["airborne"]
    },
    {
     "do": "modifies",
@@ -1199,7 +1246,8 @@
     "do": "creates",
     "t": "hellion",
     "q": "Activate your class ability to summon a [Solar] Solar mortar that lobs flaming projectiles at distant targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "applies",
@@ -1210,7 +1258,8 @@
      "solarability"
     ],
     "q": "Targets damaged by the mortar are scorched.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "counts",
@@ -1312,7 +1361,8 @@
     "on": "rapid airborne weapon or Super kills",
     "who": "self",
     "q": "While airborne, rapidly defeating targets with your Super or weapons cures you.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["airborne", "super", "weapon"]
    },
    {
     "do": "uses",
@@ -1394,7 +1444,8 @@
      }
     ],
     "q": "While radiant, final blows with your equipped Throwing Knife fully refund your melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["radiant"]
    },
    {
     "do": "modifies",
@@ -1447,7 +1498,8 @@
     "on": "casting your Super",
     "who": "self",
     "q": "Casting your super grants Cure x1.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["super"]
    },
    {
     "do": "uses",
@@ -1473,7 +1525,8 @@
      }
     ],
     "q": "Deadshot Golden Gun is granted 15% damage resistance",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["super"]
    }
   ]
  },
@@ -1509,7 +1562,8 @@
     "who": "self",
     "q": "Dodging automatically collects nearby ammo boxes and reloads all weapons.",
     "s": "bungie",
-    "note": "Counts as a manual reload for reload-triggered perks."
+    "note": "Counts as a manual reload for reload-triggered perks.",
+    "via": []
    }
   ]
  },
@@ -1522,7 +1576,8 @@
     "t": "reloadspeed",
     "who": "team",
     "q": "grants you and nearby allies increased reload speed and Weapons stat for a short duration",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "uses",
@@ -1537,7 +1592,8 @@
     "who": "self",
     "q": "Final blows while at ten stacks cure you.",
     "s": "bungie",
-    "note": "Clarity and the Compendium say Restoration x1 instead."
+    "note": "Clarity and the Compendium say Restoration x1 instead.",
+    "via": ["classability"]
    },
    {
     "do": "grants",
@@ -1545,7 +1601,8 @@
     "who": "self",
     "q": "At 10 stacks, kills grant Restoration x1 for 3 seconds (4.5 with Ember of Solace).",
     "s": "clarity",
-    "note": "Bungie text says cure; sources disagree."
+    "note": "Bungie text says cure; sources disagree.",
+    "via": ["classability"]
    }
   ]
  },
@@ -1566,14 +1623,16 @@
     "t": "cure",
     "who": "allies",
     "q": "Dive to the ground and create a burst of Solar Light that cures nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["airborne"]
    },
    {
     "do": "grants",
     "t": "healallies",
     "who": "allies",
     "q": "Dive to the ground and create a burst of Solar Light that cures nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["airborne"]
    },
    {
     "do": "uses",
@@ -1592,7 +1651,8 @@
      }
     ],
     "q": "While Heat Rises is active, you gain restoration while diving",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["heatrises"]
    },
    {
     "do": "applies",
@@ -1603,7 +1663,8 @@
      }
     ],
     "q": "While Heat Rises is active, you gain restoration while diving and scorch targets upon landing.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["heatrises"]
    }
   ]
  },
@@ -1622,7 +1683,8 @@
     "on": "standing behind it",
     "who": "allies",
     "q": "increases weapon reload speed, stability, and range",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "uses",
@@ -1643,7 +1705,8 @@
     "on": "during the barricade cast animation",
     "note": "Clarity says 20%.",
     "q": "Grants 80% [20%] Damage Resist while in the Barricade Placement animation.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["barricade"]
    },
    {
     "do": "grants",
@@ -1654,7 +1717,8 @@
     ],
     "on": "during the barricade cast animation",
     "q": "Grants 80% [20%] Damage Resist while in the Barricade Placement animation.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["barricade"]
    },
    {
     "do": "grants",
@@ -1665,7 +1729,8 @@
     ],
     "on": "standing behind the barricade",
     "q": "80% Damage Resist against Splash Damage from Combatants.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["barricade"]
    }
   ]
  },
@@ -1717,7 +1782,8 @@
     "on": "uncharged melee hits while active",
     "q": "While Roaring Flames is active, Unpowered Melee Hits apply 30 Scorch (40 with Ember of Ashes) and count as Powered Melee Hits.",
     "s": "clarity",
-    "note": "Uncharged melee hits also count as powered melee hits (e.g. for Ember of Torches)."
+    "note": "Uncharged melee hits also count as powered melee hits (e.g. for Ember of Torches).",
+    "via": ["solarability", "ignition"]
    },
    {
     "do": "counts",
@@ -1753,7 +1819,8 @@
     "do": "applies",
     "t": "scorch",
     "q": "activate your class ability again to remotely detonate it, scorching combatants caught in the detonation",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "grants",
@@ -1778,7 +1845,8 @@
      }
     ],
     "q": "Standing behind your barricade grants scorching rounds to your allies' Solar and Kinetic weapons.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "applies",
@@ -1793,7 +1861,8 @@
      }
     ],
     "q": "Enemies that come into contact with your barricade take a burst of damage and recieve 20 Scorch",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["barricade"]
    },
    {
     "do": "counts",
@@ -1831,7 +1900,8 @@
     "t": "sunspot",
     "on": "Solar ability kills or killing scorched targets",
     "q": "Solar ability final blows, Hammer of Sol impacts, and defeating scorched targets creates Sunspots.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["solarability", "scorch"]
    },
    {
     "do": "creates",
@@ -1846,14 +1916,16 @@
      }
     ],
     "q": "Solar ability final blows, Hammer of Sol impacts, and defeating scorched targets creates Sunspots.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["solarability", "scorch"]
    },
    {
     "do": "applies",
     "t": "scorch",
     "by": "sunspot",
     "q": "Sunspots apply scorch and deal damage to targets inside.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["solarability", "scorch"]
    },
    {
     "do": "grants",
@@ -1861,7 +1933,8 @@
     "by": "sunspot",
     "who": "self",
     "q": "Entering a Sunspot applies restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["solarability", "scorch"]
    },
    {
     "do": "grants",
@@ -1869,7 +1942,8 @@
     "by": "sunspot",
     "who": "self",
     "q": "Sol Invictus grants 100% Increased Base Grenade and Melee Regeneration Rate",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["solarability", "scorch"]
    },
    {
     "do": "grants",
@@ -1877,7 +1951,8 @@
     "by": "sunspot",
     "who": "self",
     "q": "Sol Invictus grants 100% Increased Base Grenade and Melee Regeneration Rate",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["solarability", "scorch"]
    },
    {
     "do": "modifies",
@@ -2289,7 +2364,8 @@
     "on": "during the barricade cast animation",
     "note": "Clarity says 20%.",
     "q": "Grants 80% [20%] Damage Resist while in the Barricade Placement animation.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["barricade"]
    },
    {
     "do": "grants",
@@ -2300,7 +2376,8 @@
     ],
     "on": "during the barricade cast animation",
     "q": "Grants 80% [20%] Damage Resist while in the Barricade Placement animation.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["barricade"]
    },
    {
     "do": "grants",
@@ -2312,7 +2389,8 @@
     "on": "standing behind the barricade",
     "note": "Clarity says 60% for Towering Barricade.",
     "q": "80% Damage Resist against Splash Damage from Combatants.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["barricade"]
    }
   ]
  },
@@ -2358,7 +2436,8 @@
     "t": "ignition",
     "on": "hitting a scorched target",
     "q": "causes scorched targets to ignite",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["scorch"]
    },
    {
     "do": "grants",
@@ -2366,7 +2445,8 @@
     "on": "precision kills",
     "who": "self",
     "q": "Precision final blows with this knife immediately recharge your class ability.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },

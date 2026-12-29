@@ -15,21 +15,24 @@
     "t": "grenadeenergy",
     "on": "picking up an Orb of Power",
     "q": "Grants 5%|7.5%|10% Grenade, Melee, and Class Ability Energy with 1|2|3 Mods equipped.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "on": "picking up an Orb of Power",
     "q": "Grants 5%|7.5%|10% Grenade, Melee, and Class Ability Energy with 1|2|3 Mods equipped.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
     "t": "classenergy",
     "on": "picking up an Orb of Power",
     "q": "Grants 5%|7.5%|10% Grenade, Melee, and Class Ability Energy with 1|2|3 Mods equipped.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -49,7 +52,8 @@
     "t": "grenadeenergy",
     "on": "picking up an Orb of Power",
     "q": "Grants 10%|13%|15% Grenade Ability Energy on Orb of Power Pickups",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -69,7 +73,8 @@
     "t": "meleeenergy",
     "on": "picking up an Orb of Power",
     "q": "Grants 10%|13%|15% Melee Ability Energy on Orb of Power Pickups",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -89,7 +94,8 @@
     "t": "classenergy",
     "on": "picking up an Orb of Power",
     "q": "Grants 4%|5%|6% Class Ability Energy on Orb of Power Pickups",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -110,7 +116,8 @@
     "on": "picking up an Orb of Power",
     "q": "Grants 10%|13%|15% Ability Energy to the least-charged Ability on Orb of Power pickups.",
     "s": "clarity",
-    "note": "only the least-charged ability gets the energy; multi-charge abilities get none while they have a charge ready"
+    "note": "only the least-charged ability gets the energy; multi-charge abilities get none while they have a charge ready",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
@@ -118,7 +125,8 @@
     "on": "picking up an Orb of Power",
     "q": "Grants 10%|13%|15% Ability Energy to the least-charged Ability on Orb of Power pickups.",
     "s": "clarity",
-    "note": "only the least-charged ability gets the energy; multi-charge abilities get none while they have a charge ready"
+    "note": "only the least-charged ability gets the energy; multi-charge abilities get none while they have a charge ready",
+    "via": ["orbofpower"]
    },
    {
     "do": "grants",
@@ -126,7 +134,8 @@
     "on": "picking up an Orb of Power",
     "q": "Grants 10%|13%|15% Ability Energy to the least-charged Ability on Orb of Power pickups.",
     "s": "clarity",
-    "note": "only the least-charged ability gets the energy; multi-charge abilities get none while they have a charge ready"
+    "note": "only the least-charged ability gets the energy; multi-charge abilities get none while they have a charge ready",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -147,7 +156,8 @@
     "on": "picking up an Orb of Power",
     "q": "Orb of Power Pickups immediately start Health Regeneration.",
     "s": "clarity",
-    "note": "extra copies give no benefit"
+    "note": "extra copies give no benefit",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -168,7 +178,8 @@
     "on": "picking up an Orb of Power",
     "q": "Orb of Power Pickups immediately restore 15|21|21 HP",
     "s": "clarity",
-    "note": "Compendium lists 16 | 21 | 21 Health"
+    "note": "Compendium lists 16 | 21 | 21 Health",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -189,7 +200,8 @@
     "on": "grenade final blows",
     "q": "Your grenade final blows create Orbs of Power.",
     "s": "bungie",
-    "note": "10|5|1 second cooldown with 1|2|3 copies (Clarity)"
+    "note": "10|5|1 second cooldown with 1|2|3 copies (Clarity)",
+    "via": ["grenade"]
    }
   ]
  },
@@ -210,7 +222,8 @@
     "on": "powered melee final blows",
     "q": "Your powered melee final blows create Orbs of Power.",
     "s": "bungie",
-    "note": "Clarity: Elemental Melee Kills; 10|5|1 second cooldown with 1|2|3 copies"
+    "note": "Clarity: Elemental Melee Kills; 10|5|1 second cooldown with 1|2|3 copies",
+    "via": ["poweredmelee"]
    }
   ]
  },
@@ -231,7 +244,8 @@
     "who": "allies",
     "on": "Super final blows",
     "q": "Your Super final blows create extra Orbs of Power for your allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    }
   ]
  },
@@ -251,7 +265,8 @@
     "t": "orbofpower",
     "on": "the next weapon final blow within 10 seconds of using your class ability",
     "q": "Shortly after using your class ability, your next weapon final blow spawns an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    }
   ]
  },
@@ -602,7 +617,8 @@
     "on": "dealing grenade damage",
     "q": "Grants Class Ability Energy upon dealing Grenade Ability Damage.",
     "s": "clarity",
-    "note": "12%|17%|20% with 1|2|3 copies; 7 second cooldown"
+    "note": "12%|17%|20% with 1|2|3 copies; 7 second cooldown",
+    "via": ["grenade"]
    }
   ]
  },
@@ -626,7 +642,8 @@
     "on": "dealing grenade damage",
     "q": "Grants Melee Ability Energy upon dealing Grenade Ability damage.",
     "s": "clarity",
-    "note": "Clarity: attaching with a Grapple triggers it, Grapple melees do not; 7 second cooldown"
+    "note": "Clarity: attaching with a Grapple triggers it, Grapple melees do not; 7 second cooldown",
+    "via": ["grenade"]
    }
   ]
  },
@@ -650,7 +667,8 @@
     "on": "dealing powered melee damage",
     "q": "Grants Class Ability Energy upon dealing Elemental Melee Damage.",
     "s": "clarity",
-    "note": "12%|17%|20% with 1|2|3 copies; 7 second cooldown"
+    "note": "12%|17%|20% with 1|2|3 copies; 7 second cooldown",
+    "via": ["poweredmelee"]
    }
   ]
  },
@@ -674,7 +692,8 @@
     "on": "dealing powered melee damage",
     "q": "Grants Grenade Ability Energy upon dealing Elemental Melee Damage.",
     "s": "clarity",
-    "note": "12%|17%|20% with 1|2|3 copies; 7 second cooldown"
+    "note": "12%|17%|20% with 1|2|3 copies; 7 second cooldown",
+    "via": ["poweredmelee"]
    }
   ]
  },
@@ -694,7 +713,8 @@
     "t": "grenadeenergy",
     "on": "using your class ability",
     "q": "Class Ability usage grants Grenade Energy.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability"]
    }
   ]
  },
@@ -714,7 +734,8 @@
     "t": "meleeenergy",
     "on": "using your class ability",
     "q": "Class Ability usage grants Melee Energy.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability"]
    }
   ]
  },
@@ -734,28 +755,32 @@
     "t": "grenadeenergy",
     "on": "using your class ability within 15 m of an enemy",
     "q": "Class Ability usage while within 15 meters of an enemy grants Grenade, Melee, Class Ability, and Super Energy.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "on": "using your class ability within 15 m of an enemy",
     "q": "Class Ability usage while within 15 meters of an enemy grants Grenade, Melee, Class Ability, and Super Energy.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability"]
    },
    {
     "do": "grants",
     "t": "classenergy",
     "on": "using your class ability within 15 m of an enemy",
     "q": "Class Ability usage while within 15 meters of an enemy grants Grenade, Melee, Class Ability, and Super Energy.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability"]
    },
    {
     "do": "grants",
     "t": "superenergy",
     "on": "using your class ability within 15 m of an enemy",
     "q": "Class Ability usage while within 15 meters of an enemy grants Grenade, Melee, Class Ability, and Super Energy.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability"]
    }
   ]
  },
@@ -776,7 +801,8 @@
     "on": "using your class ability within 15 m of an enemy",
     "q": "Class Ability usage while within 15 meters of an enemy grants Super Ability Energy.",
     "s": "clarity",
-    "note": "class multipliers: Hunter 1x, Titan 1.2x, Warlock 2x"
+    "note": "class multipliers: Hunter 1x, Titan 1.2x, Warlock 2x",
+    "via": ["classability"]
    }
   ]
  },
@@ -797,7 +823,8 @@
     "on": "grenade kills",
     "q": "Gain bonus Super energy on grenade kills.",
     "s": "bungie",
-    "note": "a kill triggers either Ashes to Assets or Hands-On, not both; Grapple melee kills give 50% less"
+    "note": "a kill triggers either Ashes to Assets or Hands-On, not both; Grapple melee kills give 50% less",
+    "via": ["grenade"]
    }
   ]
  },
@@ -818,7 +845,8 @@
     "on": "melee kills",
     "q": "Gain bonus Super energy on melee kills.",
     "s": "bungie",
-    "note": "Compendium: powered melee kills; a kill triggers either Hands-On or Ashes to Assets, not both"
+    "note": "Compendium: powered melee kills; a kill triggers either Hands-On or Ashes to Assets, not both",
+    "via": ["melee"]
    }
   ]
  },
@@ -961,7 +989,8 @@
     "t": "armorcharge",
     "on": "collecting elemental pickups or destroying Tangles",
     "q": "Collecting Elemental Pickups or destroying Tangles grants 1 Stack of Armor Charge upon reaching 100% Activation Progress.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["elementalpickup", "tangle", "firesprite", "voidbreach", "ionictrace", "stasisshard"]
    }
   ]
  },
@@ -995,7 +1024,8 @@
     "who": "allies",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes nearby allies with at least one Armor Charge to gain an additional one.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -1017,7 +1047,8 @@
     "on": "casting your Super",
     "q": "Casting your Super causes nearby allies with at least one Armor Charge to gain an additional one.",
     "s": "bungie",
-    "note": "allies on a different element get 2; you get 1 if already charged"
+    "note": "allies on a different element get 2; you get 1 if already charged",
+    "via": ["super"]
    }
   ]
  },
@@ -1038,7 +1069,8 @@
     "on": "while you have Armor Charge",
     "q": "You gain a bonus to your grenade stat while you have any Armor Charge.",
     "s": "bungie",
-    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s"
+    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1059,7 +1091,8 @@
     "on": "while you have Armor Charge",
     "q": "You gain a bonus to your weapons stat while you have any Armor Charge.",
     "s": "bungie",
-    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s"
+    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1079,7 +1112,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1094,7 +1128,8 @@
     "on": "while you have Armor Charge",
     "q": "Grants 20|40|50 Melee stat with 1|2|3 Mods equipped while you have active Armor Charges.",
     "s": "clarity",
-    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s"
+    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1114,7 +1149,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1129,7 +1165,8 @@
     "on": "while you have Armor Charge",
     "q": "Grants 20|40|50 Class stat with 1|2|3 Mods equipped while you have active Armor Charges.",
     "s": "clarity",
-    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s"
+    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1149,7 +1186,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1164,7 +1202,8 @@
     "on": "while you have Armor Charge",
     "q": "Grants 20|40|50 Super stat with 1|2|3 Mods equipped while you have active Armor Charges.",
     "s": "clarity",
-    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s"
+    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1184,7 +1223,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1199,7 +1239,8 @@
     "on": "while you have Armor Charge",
     "q": "Grants 20|40|50 Health stat with 1|2|3 Mods equipped while you have active Armor Charges.",
     "s": "clarity",
-    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s"
+    "note": "+20|+40|+50 with 1|2|3 copies; Armor Charge decays 1 stack every 10 s",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1219,7 +1260,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1239,7 +1281,8 @@
     ],
     "q": "Increases Arc Weapon damage while you have active Armor Charges",
     "s": "clarity",
-    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%"
+    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1259,7 +1302,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1279,7 +1323,8 @@
     ],
     "q": "Increases Kinetic Weapon damage while you have active Armor Charges",
     "s": "clarity",
-    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%"
+    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1299,7 +1344,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1319,7 +1365,8 @@
     ],
     "q": "Increases Void Weapon damage while you have active Armor Charges",
     "s": "clarity",
-    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%"
+    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1345,7 +1392,8 @@
     ],
     "q": "Your Solar weapons gain a small bonus to damage while you have any Armor Charge.",
     "s": "bungie",
-    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%"
+    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1371,7 +1419,8 @@
     ],
     "q": "Your Stasis weapons gain a small bonus to damage while you have any Armor Charge.",
     "s": "bungie",
-    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%"
+    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1397,7 +1446,8 @@
     ],
     "q": "Your Strand weapons gain a small bonus to damage while you have any Armor Charge.",
     "s": "bungie",
-    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%"
+    "note": "PvE +10%|17%|22%|25% (4th tier only via artifact/exotics), PvP +3%|4.5%|5.5%|6%",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -1426,7 +1476,8 @@
     "on": "per Armor Charge consumed",
     "q": "When your grenade energy is fully expended, your Armor Charge is consumed and you gain grenade energy for each Armor Charge used.",
     "s": "bungie",
-    "note": "each copy and each stack counts as a charge: PvE 16.2% (2) up to 45% (9)"
+    "note": "each copy and each stack counts as a charge: PvE 16.2% (2) up to 45% (9)",
+    "via": ["grenade", "armorcharge"]
    }
   ]
  },
@@ -1455,7 +1506,8 @@
     "on": "per Armor Charge consumed",
     "q": "When your melee energy is fully expended, your Armor Charge is consumed and you gain melee energy for each Armor Charge used.",
     "s": "bungie",
-    "note": "each copy and each stack counts as a charge: PvE 16.2% (2) up to 45% (9)"
+    "note": "each copy and each stack counts as a charge: PvE 16.2% (2) up to 45% (9)",
+    "via": ["melee", "armorcharge"]
    }
   ]
  },
@@ -1484,7 +1536,8 @@
     "on": "per Armor Charge consumed",
     "q": "When your class ability energy is fully expended, your Armor Charge is consumed and you gain class ability energy for each Armor Charge used.",
     "s": "bungie",
-    "note": "each copy and each stack counts as a charge: PvE 16.2% (2) up to 45% (9)"
+    "note": "each copy and each stack counts as a charge: PvE 16.2% (2) up to 45% (9)",
+    "via": ["classability", "armorcharge"]
    }
   ]
  },
@@ -1504,7 +1557,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1526,7 +1580,8 @@
     "who": "allies",
     "on": "finishers",
     "q": "Finishers consume 3 Stacks of Armor Charge and spawn an Orb of Power for your allies",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1546,7 +1601,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1568,7 +1624,8 @@
     "on": "finishers",
     "q": "Finishers consume 3 or more Stacks of Armor Charge and grant a 45 HP Void Overshield.",
     "s": "clarity",
-    "note": "lasts 8|10|12|14 s with 3|4|5|6 stacks consumed"
+    "note": "lasts 8|10|12|14 s with 3|4|5|6 stacks consumed",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1588,7 +1645,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1610,7 +1668,8 @@
     "on": "finishers",
     "q": "Finisher consume 3 or more Stacks of Armor Charge and grant Grenade Ability Energy.",
     "s": "clarity",
-    "note": "70|80|90|100% with 3|4|5|6 stacks consumed"
+    "note": "70|80|90|100% with 3|4|5|6 stacks consumed",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1630,7 +1689,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1652,7 +1712,8 @@
     "on": "finishers",
     "q": "Finishers consume 3 or more Stacks of Armor Charge and grant Melee Ability Energy.",
     "s": "clarity",
-    "note": "70|80|90|100% with 3|4|5|6 stacks consumed"
+    "note": "70|80|90|100% with 3|4|5|6 stacks consumed",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1672,7 +1733,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1694,7 +1756,8 @@
     "on": "finishers",
     "q": "Finisher consume 3 or more Stacks of Armor Charge and grant Class Ability Energy.",
     "s": "clarity",
-    "note": "70|80|90|100% with 3|4|5|6 stacks consumed"
+    "note": "70|80|90|100% with 3|4|5|6 stacks consumed",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1714,7 +1777,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1735,7 +1799,8 @@
     "t": "healing",
     "on": "finishers",
     "q": "Finishers consume 1 Stack of Armor Charge to fully restore Health and Shields.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1755,7 +1820,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1777,7 +1843,8 @@
     "on": "finishers",
     "q": "Finishers consume 2 Stacks of Armor Charge and grant 50% Ability Energy to your least-charged Ability.",
     "s": "clarity",
-    "note": "only the least-charged ability"
+    "note": "only the least-charged ability",
+    "via": ["finisher", "armorcharge"]
    },
    {
     "do": "grants",
@@ -1785,7 +1852,8 @@
     "on": "finishers",
     "q": "Finishers consume 2 Stacks of Armor Charge and grant 50% Ability Energy to your least-charged Ability.",
     "s": "clarity",
-    "note": "only the least-charged ability"
+    "note": "only the least-charged ability",
+    "via": ["finisher", "armorcharge"]
    },
    {
     "do": "grants",
@@ -1793,7 +1861,8 @@
     "on": "finishers",
     "q": "Finishers consume 2 Stacks of Armor Charge and grant 50% Ability Energy to your least-charged Ability.",
     "s": "clarity",
-    "note": "only the least-charged ability"
+    "note": "only the least-charged ability",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1813,7 +1882,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1847,7 +1917,8 @@
     "t": "armorcharge",
     "on": "picking up an Orb of Power",
     "q": "Collecting an Orb of Power causes you to gain 1 temporary Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    },
    {
     "do": "uses",
@@ -1869,7 +1940,8 @@
     "who": "team",
     "on": "finishers",
     "q": "Finishers consume 3 Stacks of Armor Charge and generate a Special Ammo Brick for you and allies.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["finisher", "armorcharge"]
    }
   ]
  },
@@ -1889,7 +1961,8 @@
     "t": "armorcharge",
     "on": "finisher final blows while you have no Armor Charge",
     "q": "Finisher final blows grant you 1 temporary Armor Charge when you have none.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["finisher"]
    }
   ]
  },
@@ -1910,7 +1983,8 @@
     "on": "while performing a finisher",
     "q": "Gain a powerful overshield while performing your finisher.",
     "s": "bungie",
-    "note": "200 HP overshield for the finisher animation (Clarity)"
+    "note": "200 HP overshield for the finisher animation (Clarity)",
+    "via": ["finisher"]
    }
   ]
  },
@@ -1944,7 +2018,8 @@
     "on": "on reaching critical health with 3+ Armor Charge",
     "q": "Grants 10% Damage Resist upon reaching Critical Health",
     "s": "clarity",
-    "note": "lasts 6|9|12|15 s with 3|4|5|6 stacks consumed"
+    "note": "lasts 6|9|12|15 s with 3|4|5|6 stacks consumed",
+    "via": ["criticalhealth", "armorcharge"]
    }
   ]
  },
