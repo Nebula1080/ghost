@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { parseSheetHtml } from './compendium-html.mjs';
+import { cut, shard, shardFile, maskOf, loadPieces, pieceEntries, termEntries, termSub } from './lineage/curated.mjs';
 
 const require = createRequire(import.meta.url);
 const Core = require('../src/core.js');
@@ -25,7 +26,6 @@ const OUT = path.join(ROOT, 'data/lineage');
 const readJson = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const raw = f => JSON.parse(fs.readFileSync(path.join(RAW, f), 'utf8'));
 const norm = Core.norm;
-const cut = (s, n = 500) => { s = String(s ?? '').replace(/\r/g, '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
 const REG = readJson('data/sources.json').sources;
 const D = readJson('data/defs.json');
@@ -258,15 +258,7 @@ for (const st of Object.values(ST.stats)) for (const [h, v] of Object.entries({ 
 for (const [k, v] of Object.entries(ST.ddc || {})) for (const t of named(k, t => !has(t, 'clarity-stats'))) if (/grenade|melee|class ability|super|jump/.test(t.kind)) add(t, { s: 'compendium', w: 'Base cooldown (fallback)', g: 'Builds, Stats panel', raw: { t: 'value', x: `Base cooldown ${v[0]} s` + (v[1] ? ` · chunk scalar ${v[1]}` : '') } });
 
 // ---------- Ghost's curated interactions (quotes highlighted in the source text they came from) ----------
-const L = IXC.load(); const flat = IXC.flat;
-const pieces = {}; const skipped = new Set(); // skipped = read and left out on purpose (weapon handling, plain stats…)
-for (const f of fs.readdirSync(path.join(ROOT, 'data/interactions/pieces')).filter(f => f.endsWith('.json'))) for (const r of readJson('data/interactions/pieces/' + f)) if (r.id === '_skipped') { for (const id of r.ids || []) skipped.add(id); } else pieces[r.id] = r;
-function findQuote(text, q) { // index in text of quote q, compared like check.js (case, quotes, dashes, spaces)
-  const ft = []; let s = '';
-  for (let i = 0; i < text.length; i++) { const c = flat(text[i]) || ' '; if (c === ' ' && s.endsWith(' ')) continue; s += c; ft.push(i); }
-  const at = s.indexOf(flat(q)); if (at < 0) return null;
-  return [ft[at], (ft[at + flat(q).length - 1] ?? text.length - 1) + 1];
-}
+const L = IXC.load(), skipped = new Set(), pieces = loadPieces(skipped); // skipped = read and left out on purpose
 const pieceFor = new Map(); // thing -> packet id
 const byHash = new Map(); for (const t of T.values()) for (const h of t.h) if (!byHash.has(h)) byHash.set(h, t);
 for (const rec of Object.values(L.src)) {
@@ -288,27 +280,13 @@ for (const [t, id] of pieceFor) {
   const rec = L.src[id]; const p = pieces[id];
   if (!p) { t.curated = skipped.has(id) ? 'skipped' : 'pending'; continue; }
   t.curated = 'done';
-  const bySrc = {};
-  for (const e of p.fx || []) { if (!e.q) continue; const k = (e.s || 'bungie') + '|' + (e.perk || ''); (bySrc[k] ||= []).push(e); }
-  for (const [k, list] of Object.entries(bySrc)) {
-    const [s, perk] = k.split('|');
-    const text = perk ? (rec.perks || []).find(x => x.n === perk)?.src?.[s] : rec.src?.[s];
-    if (!text) { for (const e of list) quoteFail.push([id, s, perk, cut(e.q, 200), 'source text missing']); continue; }
-    const x = cut(text, 4000); const hl = [];
-    for (const e of list) { const r = findQuote(x, e.q); if (r) hl.push(r); else quoteFail.push([id, s, perk, cut(e.q, 200), 'quote not found']); }
-    add(t, { s: 'ghost-curated', w: `${list.length} curated effect${list.length > 1 ? 's' : ''} from ${s}${perk ? ' (' + perk + ')' : ''}: ` + [...new Set(list.map(e => `${e.do} ${e.t}`))].slice(0, 8).join(', '), g: 'Builds, Interactions; Subclasses index', raw: { t: 'text', x, hl } });
-  }
+  for (const e of pieceEntries(rec, p, q => quoteFail.push(q))) add(t, e);
 }
 // keywords: Ghost's glossary terms, with the quote highlighted in its Compendium tab or piece text
 for (const [id, g] of Object.entries(L.terms)) {
-  const t = thing('k:' + id, g.l || id, 'keyword', [g.kind, g.el].filter(Boolean).join(' · '));
+  const t = thing('k:' + id, g.l || id, 'keyword', termSub(g));
   t.curated = 'done';
-  let x = '', hl = [];
-  const m = /^compendium:(.+)$/.exec(g.src || '');
-  const full = m ? L.gsrc[m[1]] : L.src[g.src]?.src && Object.values(L.src[g.src].src).join('\n');
-  if (full && g.q) { const r = findQuote(full, g.q); if (r) { const a = Math.max(0, r[0] - 400); x = full.slice(a, r[1] + 400); hl = [[r[0] - a, r[1] - a]]; } }
-  add(t, { s: m ? 'compendium' : 'ghost-curated', w: 'Keyword definition source', g: 'Builds and Subclasses keyword sheets', raw: x ? { t: 'text', x, hl } : { t: 'value', x: g.q || '' } });
-  add(t, { s: 'ghost-curated', w: 'Ghost definition', g: 'Keyword sheets', raw: { t: 'value', x: g.def || '' } });
+  for (const e of termEntries(g, L)) add(t, e);
 }
 
 // ---------- weapon index: which weapons roll each perk ----------
@@ -316,13 +294,12 @@ for (const [k, list] of Object.entries(WIX.p || {})) for (const t of named(k, t 
 
 // ---------- output ----------
 const SRC = Object.keys(REG);
-const mask = t => [...new Set(t.s.map(e => e.s))].reduce((m, s) => m | (1 << SRC.indexOf(s)), 0);
+const mask = t => maskOf(t.s, SRC);
 const ids = [...T.keys()].sort((a, b) => T.get(a).n.localeCompare(T.get(b).n));
-const shard = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 64; };
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, 'd'), { recursive: true });
 const shards = Array.from({ length: 64 }, () => ({}));
 for (const id of ids) { const t = T.get(id); shards[shard(id)][id] = { n: t.n, kind: t.kind, sub: t.sub, h: [...t.h].slice(0, 40), ...(t.curated ? { cur: t.curated } : {}), ...(t.rolls ? { rolls: t.rolls } : {}), s: t.s }; }
-shards.forEach((s, i) => fs.writeFileSync(path.join(OUT, 'd', String(i).padStart(2, '0') + '.json'), JSON.stringify(s)));
+shards.forEach((s, i) => fs.writeFileSync(path.join(OUT, 'd', shardFile(i)), JSON.stringify(s)));
 const index = {
   v: D.v, built: new Date().toISOString().slice(0, 10),
   src: Object.fromEntries(SRC.map(id => { const r = REG[id]; return [id, { n: r.n, by: r.by, kind: r.kind, status: r.status, url: r.url, license: r.license, credit: r.credit, supplies: r.supplies, ...(r.tabs ? { tabs: r.tabs } : {}), ...(r.tabUse ? { tabUse: r.tabUse } : {}), ...(r.planned ? { planned: r.planned } : {}), refresh: r.refresh, snap: r.snap || {} }]; })), srcOrder: SRC,
