@@ -5058,7 +5058,46 @@ function cleanWhy(G) {
   const why = [st.protectTags && [its.filter(i => i.tag === 'favorite' || i.tag === 'keep').length, 'tagged favorite or keep'], st.protectLocked && [its.filter(i => i.locked).length, 'locked'], st.protectCrafted && [its.filter(i => i.crafted).length, 'crafted']].filter(x => x && x[0]);
   return box('Your rules protect everything', `Of the ${its.length} items you could thin out, ${why.map(([n, l]) => `${n === its.length ? 'all' : n} ${n === 1 ? 'is' : 'are'} ${l}`).join(' and ')}. Untick a rule above to include them.`, st.onlyNeeded);
 }
+// phones: the setup as one short list. Each line says what is set; tapping it opens the choices in a sheet.
+const CLEAN_OPTS = [['exoticsByName', 'Exotics: compare copies of the same exotic only'], ['protectTags', 'Always keep items tagged favorite or keep'], ['protectLocked', 'Always keep locked items'], ['protectCrafted', 'Always keep crafted weapons'], ['onlyNew', 'Only groups with new items'], ['onlyNeeded', 'Skip groups where nothing would be trashed']];
+function phCleanSetup(v) {
+  const st = CL.setup, kind = st.kind, sel = st.keys[kind] || [], G = cleanGroups(), rank = st.rank[kind] || CLEAN_RANK[kind][0][0], lab = (l, k) => l.find(x => x[0] === k)?.[1] || k, top = v.querySelector('.phm')?.scrollTop || 0, nd = Object.keys(CL.dec).length;
+  const line = (id, t, b) => `<button type="button" class="phli" id="${id}"><span><small>${t}</small><b>${b}</b></span>${ICO.next}</button>`, n = G.groups.length;
+  v.innerHTML = `<div class="phpage"><div class="phm">
+      <div class="phseg" role="group" aria-label="Gear">${[['weapon', 'Weapons'], ['armor', 'Armor']].map(([k, l]) => `<button type="button" data-kind="${k}" class="${k === kind ? 'on' : ''}" aria-pressed="${k === kind}">${l}</button>`).join('')}</div>
+      ${line('clKeys', 'Compare items with the same', sel.map(k => lab(CLEAN_KEYS[kind], k)).join(', ') || lab(CLEAN_KEYS[kind], 'type'))}
+      ${line('clRank', 'Rank each group by', lab(CLEAN_RANK[kind], rank))}
+      ${rank === 'rating' ? `<div class="phseg inl" role="group" aria-label="Rating to rank by">${[['pve', 'PvE'], ['pvp', 'PvP'], ['both', 'Average']].map(([k, l]) => `<button type="button" data-rmode="${k}" class="${k === RMODE ? 'on' : ''}" aria-pressed="${k === RMODE}">${l}</button>`).join('')}</div>` : ''}
+      <div class="phli"><span><small>Keep in each group</small><b>${st.keep ? `Best ${st.keep}` : 'None'}</b></span><button type="button" class="btn" data-keep="-1" aria-label="Keep fewer" ${st.keep > 0 ? '' : 'disabled'}>−</button><button type="button" class="btn" data-keep="1" aria-label="Keep more" ${st.keep < 20 ? '' : 'disabled'}>+</button></div>
+      ${line('clRules', 'Rules', `${CLEAN_OPTS.filter(([k]) => st[k]).length} of ${CLEAN_OPTS.length} on`)}
+      ${line('clOnly', 'Only items matching', esc(st.filter.trim()) || 'Everything')}${st.filter.trim() ? queryIssueHtml(Core.parseQuery(st.filter)) : ''}
+      ${cleanWhy(G) || `<p class="phsum">${G.total} ${kind === 'weapon' ? 'weapons' : 'armor pieces'} make ${G.all.length} group${G.all.length === 1 ? '' : 's'}. ${n} ${n === 1 ? 'has' : 'have'} something to look at.${nd ? ` ${nd} choice${nd === 1 ? '' : 's'} saved.` : ''}</p>`}
+      ${nd ? '<button type="button" class="btn" id="clClear">Clear my choices</button>' : ''}</div>
+    <div class="phact"><button type="button" class="btn primary" id="clStart" ${n ? '' : 'disabled'}>${n ? `Review ${n} group${n === 1 ? '' : 's'}` : 'Nothing to review'}</button></div></div>`;
+  v.querySelector('.phm').scrollTop = top;
+  const redraw = () => { CL.gi = 0; saveClean(); renderClean(); };
+  // a sheet of choices that stays open while you tap; the page behind it follows
+  const pick = (title, sub, rows, on, tap, foot = '') => { const draw = () => {
+    modal(`${phHead(title, sub)}<div class="phl phchk">${rows().map(([k, l, off]) => { const x = on(k); return `<button type="button" data-ck="${k}" class="${x ? 'on' : ''}" aria-pressed="${!!x}"${off ? ' disabled' : ''}><span>${l}</span><i>${x ? (x === true ? ICO.check : x) : ''}</i></button>`; }).join('')}</div>${foot}<div class="pgo"><button class="btn primary" type="button" data-close>Done</button></div>`);
+    document.querySelectorAll('#modalBox [data-ck]').forEach(b => b.onclick = () => { const t = $('#modalBox').scrollTop; tap(b.dataset.ck); redraw(); draw(); $('#modalBox').scrollTop = t; }); }; draw(); };
+  v.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { st.kind = b.dataset.kind; redraw(); });
+  v.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => { st.keep = Math.max(0, Math.min(20, st.keep + +b.dataset.keep)); redraw(); document.querySelector(`#clean [data-keep="${b.dataset.keep}"]`)?.focus({ preventScroll: true }); });
+  $('#clKeys').onclick = () => pick('Compare items with the same', 'Groups split in the order you tap them', () => CLEAN_KEYS[kind], k => (st.keys[kind] || []).indexOf(k) + 1 || 0, k => { const a = st.keys[kind] || []; st.keys[kind] = a.includes(k) ? a.filter(x => x !== k) : [...a, k]; });
+  $('#clRank').onclick = () => pick('Rank each group by', 'The best ones are suggested to keep', () => CLEAN_RANK[kind], k => (st.rank[kind] || CLEAN_RANK[kind][0][0]) === k, k => { st.rank[kind] = k; });
+  $('#clRules').onclick = () => pick('Rules', '', () => CLEAN_OPTS.map(([k, l]) => k === 'onlyNew' ? [k, `${l}<small>${S.newCount ? `${S.newCount} new${S.newAt ? ' since ' + esc(new Date(S.newAt).toLocaleDateString()) : ''}` : 'None yet: new drops show up after your next vault load'}</small>`, !S.newCount && !st.onlyNew] : [k, l]), k => st[k] === true, k => { st[k] = !st[k]; });
+  $('#clOnly').onclick = () => {
+    const f0 = () => { const t = cleanGroups().total; return `${t} ${kind === 'weapon' ? (t === 1 ? 'weapon' : 'weapons') : (t === 1 ? 'armor piece' : 'armor pieces')} match`; };
+    modal(`${phHead('Only items matching', 'The same search as in Vault')}<input class="qin" id="clFilter" spellcheck="false" autocapitalize="off" aria-label="Only items matching" placeholder="e.g. -is:crafted season:<20" value="${esc(st.filter)}"><p class="phsum" id="clFn" role="status">${f0()}</p><div class="pgo"><button class="btn" type="button" id="clFx">Clear</button><button class="btn primary" type="button" data-close>Done</button></div>`);
+    const i = $('#clFilter'); attachSuggest(i); let ft; const go = () => { st.filter = i.value.slice(0, 500); redraw(); const o = $('#clFn'); if (o) o.textContent = f0(); };
+    i.oninput = () => { clearTimeout(ft); ft = setTimeout(go, 250); }; i.onchange = () => { clearTimeout(ft); go(); }; $('#clFx').onclick = () => { i.value = ''; go(); i.focus(); }; i.focus();
+  };
+  v.querySelectorAll('.qissue [data-fix]').forEach(b => b.onclick = () => { st.filter = replaceTerm(st.filter, b.dataset.term, b.dataset.fix); redraw(); });
+  const ca = $('#clAll'); if (ca) ca.onclick = () => { st.onlyNeeded = false; redraw(); };
+  $('#clStart').onclick = () => { CL.step = 'groups'; redraw(); };
+  const cc = $('#clClear'); if (cc) cc.onclick = () => { CL.dec = {}; redraw(); toast('Cleared your favorite / keep / infuse / trash choices.'); };
+}
 function renderCleanSetup(v) {
+  if (isMobile()) return phCleanSetup(v);
   const st = CL.setup, kind = st.kind;
   const sel = st.keys[kind] || [];
   const G = cleanGroups();
