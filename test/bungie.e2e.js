@@ -24,8 +24,11 @@ const profile = {
   profileInventory: { data: { items: [
     { itemHash: 437854388, itemInstanceId: '6917529000000000001', state: 1, bucketHash: 1498876634 },
     { itemHash: 341892117, itemInstanceId: '6917529000000000002', state: 0 },
+    { itemHash: 4017959782, itemInstanceId: '6917529000000000007', state: 0 },
     { itemHash: 437854388, itemInstanceId: '"><img src=x onerror=window.__x=1>' },
   ] } },
+  // Symmetry's catalyst triumph: found, 120 of 400 kills
+  profileRecords: { data: { records: { 3644944303: { state: 4, objectives: [{ progress: 120, completionValue: 400 }] } } } },
   characterEquipment: { data: { '2305843009300000001': { items: [{ itemHash: 437854388, itemInstanceId: '6917529000000000003' }] } } },
   // a Hunter helmet on the character with Heavy Ammo Finder in a head mod socket (index 1)
   // + Gunslinger (not equipped): Golden Gun: Deadshot, no aspects or fragments
@@ -102,6 +105,15 @@ srv.listen(8766, async () => {
   tok && !/secret/i.test(tok[3]) && /client_id=424242/.test(tok[3]) ? ok('token exchange sends client_id, no secret') : fail('token request body wrong');
   const reads = api.filter(([m]) => m === 'GET');
   reads.every(([, , h]) => h['x-api-key'] === FAKE_KEY && h.authorization === 'Bearer ' + TOKEN) ? ok('reads send X-API-Key + bearer token') : fail('read headers wrong');
+  // exotic catalyst: Ghost asks for triumphs and tells "obtained, not active" from "not obtained"
+  const q0 = await pg.inputValue('#panes .pane .qin'); await pg.fill('#panes .pane .qin', 'symmetry'); await pg.waitForTimeout(700);
+  await pg.evaluate(() => document.querySelector('#panes .card[data-id="6917529000000000007"]')?.click()); await pg.waitForTimeout(400);
+  const cat = await pg.evaluate(() => document.querySelector('#drawer .catslot')?.innerText || '');
+  /Symmetry Catalyst/.test(cat) && /Obtained, not active/.test(cat) && /120 of 400/.test(cat) ? ok('catalyst slot: obtained but not active, with its progress') : fail('catalyst slot: ' + JSON.stringify(cat));
+  await pg.click('#drawer .catslot', { timeout: 3000 }); await pg.waitForTimeout(200);
+  /reload speed and handling/i.test(await pg.evaluate(() => document.querySelector('#pdet')?.innerText || '')) ? ok('the catalyst opens its description') : fail('no catalyst description');
+  await pg.screenshot({ path: path.join(process.env.SHOTS || require('os').tmpdir(), 'catalyst.png') });
+  await pg.evaluate(() => document.querySelector('#dClose')?.click()); await pg.fill('#panes .pane .qin', q0); await pg.waitForTimeout(700);
   // ---- Bungie actions (approved 2026-11-17): every write only after the confirmation sheet ----
   const cid = '2305843009300000001', W = '6917529000000000001', H = '6917529000000000004';
   await pg.evaluate(id => { document.querySelector('#drawer.open') && document.querySelector('#dClose')?.click(); document.querySelector(`#panes .card[data-id="${id}"]`).click(); }, W); await pg.waitForTimeout(500);

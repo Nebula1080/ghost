@@ -206,6 +206,7 @@ defs_path = root / 'data/defs.json'
 assert '/*__DEFS__*/null' in s
 if defs_path.exists():
     d = json.loads(defs_path.read_text(encoding='utf-8'))
+    d['cr'] = json.loads((root / 'data/catalysts.json').read_text(encoding='utf-8'))['r']  # exotic catalysts' triumphs (tools/build-catalysts.mjs)
     # icons come from the sprite sheet (tools/fetch-icons.mjs + tools/build-sprite.py), never from bungie.net:
     # replace every icon path with its index in the sheet and ship the sheet next to the page.
     # Prefers the WebP sheet (Pillow); falls back to the PNG from tools/build-sprite.ps1.

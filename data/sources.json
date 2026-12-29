@@ -22,6 +22,7 @@
       "tools": [
         "tools/build-defs.mjs",
         "tools/build-api-defs.mjs",
+        "tools/build-catalysts.mjs",
         "tools/build-weapon-index.mjs",
         "tools/interactions/sources.mjs",
         "tools/fetch-icons.mjs",
@@ -30,6 +31,7 @@
       "out": [
         "data/defs.json",
         "data/api-defs.json",
+        "data/catalysts.json",
         "data/sockets.json",
         "data/weapon-index.json",
         "data/interactions/src",
@@ -38,7 +40,7 @@
         "data/sprite-index.json",
         "data/item-sprites/index.json"
       ],
-      "refresh": "After each game update: npm run defs, then node tools/build-api-defs.mjs, npm run weapons, node tools/interactions/sources.mjs, npm run icons.",
+      "refresh": "After each game update: npm run defs, then node tools/build-api-defs.mjs, node tools/build-catalysts.mjs, npm run weapons, node tools/interactions/sources.mjs, npm run icons.",
       "snap": {
         "version": "245114.26.10.13.2000-1-bnet.66137",
         "fetched": "2026-12-22",
