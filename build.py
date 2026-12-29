@@ -43,6 +43,7 @@ s = s.replace('/*__QR__*/', qr)
 # ---- Ghost design: stylesheet, embedded fonts (OFL, data/fonts), art next to the page ----
 assert '/*__GHOST_CSS__*/' in s and '/*__FONTS__*/' in s
 ghost_css = (root / 'src/ghost.css').read_text(encoding='utf-8')
+if TARGET == 'hosted': ghost_css += (root / 'src/lineage.css').read_text(encoding='utf-8')  # Data Lineage, owner only
 assert '</style' not in ghost_css.lower()
 s = s.replace('/*__GHOST_CSS__*/', ghost_css)
 fonts = []
@@ -83,6 +84,7 @@ def page_json(obj):
     j = json.dumps(obj, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/').replace('<!--', '<\\u0021--').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     assert '</' not in j and '<!--' not in j
     return j
+assert '/*__OWNER__*/null' in s and '/*__LINEAGE__*/' in s
 assert '/*__BUNGIE__*/' in s and '/*__APIDEFS__*/null' in s and '/*__BUNGIECFG__*/null' in s
 # Bungie's sockets (tools/build-api-defs.mjs): weapon perk columns and armor mod sockets, both targets
 assert '/*__SOCK__*/null' in s and '/*__STATS__*/null' in s
@@ -120,7 +122,24 @@ if TARGET == 'hosted':
         print(f'[{TARGET}] Bungie sign-in: configured')
     else:
         print(f'[{TARGET}] Bungie sign-in: not configured (no API key / client_id), the sign-in button stays hidden')
+    # ---- Data Lineage (src/lineage.js): shown only to the owner's Bungie account, on a PC ----
+    # GHOST_OWNER_ID (Actions secret, or ghostOwnerId in config/local.json) is the owner's bungie.net account id. Only a
+    # salted hash goes into the page, and the id is never printed. Without it the tool and its data files are left out.
+    owner = str(os.environ.get('GHOST_OWNER_ID') or local.get('ghostOwnerId') or '').strip()
+    shutil.rmtree(OUT / 'lineage', ignore_errors=True)
+    if owner and not re.fullmatch(r'\d{1,20}', owner):  # a wrong value must not stop a deploy
+        print('warning: GHOST_OWNER_ID is not a bungie.net account id (value not shown)'); owner = ''
+    if owner:
+        salt, rounds = os.urandom(16), 300_000
+        lock = {'s': salt.hex(), 'h': hashlib.pbkdf2_hmac('sha256', owner.encode(), salt, rounds).hex(), 'n': rounds}
+        s = s.replace('/*__OWNER__*/null', json.dumps(lock))
+        shutil.copytree(root / 'data/lineage', OUT / 'lineage')
+    print(f'[{TARGET}] Data Lineage: ' + ('locked to the owner' if owner else 'left out (no usable GHOST_OWNER_ID)'))
+    lin = '\n'.join((root / 'src' / f).read_text(encoding='utf-8') for f in ('lineage-core.js', 'lineage.js')).replace("if (typeof module !== 'undefined') module.exports = Lineage;", '')
+    assert '</script' not in lin.lower() and '<!--' not in lin and '-->' not in lin
+    s = s.replace('/*__LINEAGE__*/', lin)
 else:
+    s = s.replace('/*__LINEAGE__*/', 'const LIN = null;').replace('/*__OWNER__*/null', 'null')
     s = s.replace('/*__BUNGIE__*/', '').replace('/*__BUNGIECFG__*/null', 'null').replace('/*__APIDEFS__*/null', 'null')
 
 # curated build interactions (data/interactions, see its README): glossary terms + per-piece effects, plus the ids
