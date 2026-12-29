@@ -514,9 +514,7 @@
       "supplies": [
         "Nothing since 2026-11-17 (ratings moved to Ghost's own); item pages are linked from the Subclasses viewer"
       ],
-      "tools": [
-        "tools/lightgg-scraper.js"
-      ],
+      "tools": [],
       "out": [],
       "refresh": "None."
     },

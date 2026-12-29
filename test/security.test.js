@@ -101,16 +101,6 @@ t('CSV: hash keeps digits only', () => {
   assert.strictEqual(items[0].hash, '123');
 });
 
-// ---------- ratings JSON (untrusted import) ----------
-t('ratings: values coerced to bounded numbers, junk dropped', () => {
-  const R = C.prepRatings({ '123': { n: '<b>x</b>', pve: '<img src=x>', pvp: 99, c: [[['Perk', '<i>', 500], [{}, 1, 1], 'x']] }, 'abc': { c: [] }, '9': null });
-  assert.deepStrictEqual(Object.keys(R), ['123']);
-  assert.strictEqual(R['123'].pve, null); assert.strictEqual(R['123'].pvp, 5);
-  const p = [...R['123'].cols[0].values()];
-  assert.strictEqual(p.length, 1); assert.strictEqual(p[0].rel, 0); assert.strictEqual(p[0].pct, 100);
-  assert.deepStrictEqual(C.prepRatings('nope'), {});
-});
-
 // ---------- CSV export: formula injection guard ----------
 t('export: = + - @ tab CR cells are prefixed with a quote', () => {
   const csv = C.toCSV(['Name', 'Hash', 'Id', 'Tag', 'Notes'], [

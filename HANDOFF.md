@@ -1,6 +1,6 @@
 # Handoff: Ghost
 
-Updated 2026-12-28. `CLAUDE.md` describes how everything works; this file is only the current state, what is open and what is already decided. Earlier progress notes are in this file's git history.
+Updated 2026-12-29. `CLAUDE.md` describes how everything works; this file is only the current state, what is open and what is already decided. Earlier progress notes are in this file's git history.
 
 ## Status
 - **Live:** https://nebula1080.github.io/ghost/ (GitHub Pages, from `main` of github.com/Nebula1080/ghost). A merged pull request deploys by itself in about 10 minutes.
@@ -17,7 +17,7 @@ Own worktree and branch → `npm run gates` → pull request → green checks �
 3. `GILT_EXOTICS`: which exotics get the gilt arch, chosen with the user.
 
 ## Not tested
-- A real Bungie sign-in in automated tests (they use a fake bungie.net). The user ran sign-in, search, equip from the vault and Equip build with its artifact by hand on a physical iPhone on 2026-12-28: all passed.
+- A real Bungie sign-in in automated tests (they use a fake bungie.net). The user ran sign-in, search, equip from the vault and Equip build with its artifact by hand on a physical iPhone on 2026-12-28, and confirmed in-game loadouts bring the right artifact perks on 2026-12-29: all passed.
 
 ## Decided (don't reopen without the user)
 - DIM's CSV round trip is the only way tags and notes reach DIM (there is no DIM Sync API for outside apps). Export only changed rows: DIM clears tags and notes for rows given with empty values.

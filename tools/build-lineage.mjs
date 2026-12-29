@@ -259,8 +259,8 @@ for (const [k, v] of Object.entries(ST.ddc || {})) for (const t of named(k, t =>
 
 // ---------- Ghost's curated interactions (quotes highlighted in the source text they came from) ----------
 const L = IXC.load(); const flat = IXC.flat;
-const pieces = {};
-for (const f of fs.readdirSync(path.join(ROOT, 'data/interactions/pieces')).filter(f => f.endsWith('.json'))) for (const r of readJson('data/interactions/pieces/' + f)) if (r.id !== '_skipped') pieces[r.id] = r;
+const pieces = {}; const skipped = new Set(); // skipped = read and left out on purpose (weapon handling, plain stats…)
+for (const f of fs.readdirSync(path.join(ROOT, 'data/interactions/pieces')).filter(f => f.endsWith('.json'))) for (const r of readJson('data/interactions/pieces/' + f)) if (r.id === '_skipped') { for (const id of r.ids || []) skipped.add(id); } else pieces[r.id] = r;
 function findQuote(text, q) { // index in text of quote q, compared like check.js (case, quotes, dashes, spaces)
   const ft = []; let s = '';
   for (let i = 0; i < text.length; i++) { const c = flat(text[i]) || ' '; if (c === ' ' && s.endsWith(' ')) continue; s += c; ft.push(i); }
@@ -286,7 +286,7 @@ for (const [t, id] of pieceFor) {
 const quoteFail = [];
 for (const [t, id] of pieceFor) {
   const rec = L.src[id]; const p = pieces[id];
-  if (!p) { t.curated = 'pending'; continue; }
+  if (!p) { t.curated = skipped.has(id) ? 'skipped' : 'pending'; continue; }
   t.curated = 'done';
   const bySrc = {};
   for (const e of p.fx || []) { if (!e.q) continue; const k = (e.s || 'bungie') + '|' + (e.perk || ''); (bySrc[k] ||= []).push(e); }
@@ -343,6 +343,7 @@ const health = {
     noCuration: gap((t, id) => /exotic|aspect|fragment|super|grenade|melee|class ability|set bonus|artifact perk/.test(t.kind) && !t.curated && !id.startsWith('k:'), 'No source packet (never offered for curation)'),
     weaponNoRating: gap(t => (t.kind === 'weapon' || t.kind === 'exotic weapon') && !has(t, 'dim-wishlist') && !has(t, 'aegis-endgame'), 'Weapon with no wish list rolls and no Aegis tier'),
   },
+  skipped: gap(t => t.curated === 'skipped', 'Read and left out on purpose: nothing in it creates or pays off a keyword'),
   quotes: quoteFail,
   check: (() => { const r = IXC.check(); return { errors: r.errors.slice(0, 500), warnings: r.warnings.slice(0, 200), covered: r.covered, total: r.total }; })(),
 };
