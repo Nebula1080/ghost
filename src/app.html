@@ -5028,15 +5028,16 @@ const CLEAN_KEYS = {
   armor: [['class', 'Class'], ['type', 'Armor slot'], ['frame', 'Archetype'], ['set', 'Armor set'], ['tertiary', 'Tertiary stat'], ['rarity', 'Rarity'], ['name', 'Same armor (name)']],
 };
 const CLEAN_RANK = { weapon: [['rating', 'Rating'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season'], ['kills', 'Kills']], armor: [['total', 'Stat total'], ['tier', 'Gear tier'], ['power', 'Power'], ['season', 'Newest season']] };
+// a fresh copy each time, never read back from the live setup
+const cleanDefaults = () => ({ kind: 'weapon', keys: { weapon: ['type', 'frame', 'element'], armor: ['class', 'type', 'frame'] }, rank: { weapon: 'rating', armor: 'total' }, keep: 1, filter: '', exoticsByName: true, protectTags: true, protectLocked: true, protectCrafted: false, onlyNew: false, onlyNeeded: true });
 const CL = {
-  setup: { kind: 'weapon', keys: { weapon: ['type', 'frame', 'element'], armor: ['class', 'type', 'frame'] }, rank: { weapon: 'rating', armor: 'total' }, keep: 1, filter: '', exoticsByName: true, protectTags: true, protectLocked: true, protectCrafted: false, onlyNew: false, onlyNeeded: true },
+  setup: cleanDefaults(),
   dec: {},        // itemId -> 'favorite' | 'keep' | 'infuse' | 'trash' (explicit choices; otherwise the suggestion applies)
   gi: 0, step: 'setup',
 };
-const CL_DEFAULT = JSON.stringify(CL.setup);
 // saved setup comes back from localStorage / the cloud: keep only known values, since parts of it are rendered as HTML
 function applyCleanSaved(v) {
-  const d = JSON.parse(CL_DEFAULT), s = v.setup && typeof v.setup === 'object' ? v.setup : {}, out = { ...d };
+  const d = cleanDefaults(), s = v.setup && typeof v.setup === 'object' ? v.setup : {}, out = { ...d };
   for (const k of Object.keys(d)) if (typeof d[k] === 'boolean' && typeof s[k] === 'boolean') out[k] = s[k];
   if (typeof s.filter === 'string') out.filter = s.filter.slice(0, 500);
   if (s.kind === 'weapon' || s.kind === 'armor') out.kind = s.kind;
@@ -5051,7 +5052,7 @@ function applyCleanSaved(v) {
   CL.step = ['setup', 'groups', 'review'].includes(v.step) ? v.step : 'setup';
 }
 function loadCleanState() {
-  CL.setup = JSON.parse(CL_DEFAULT); CL.dec = {}; CL.gi = 0; CL.step = 'setup';
+  CL.setup = cleanDefaults(); CL.dec = {}; CL.gi = 0; CL.step = 'setup';
   const v = LS.get(PK('clean')); if (v) applyCleanSaved(v);
 }
 let cleanSaveT;
