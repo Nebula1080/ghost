@@ -5191,7 +5191,7 @@ function cleanWhy(G) {
 // phones: the setup as one short list. Each line says what is set; tapping it opens the choices in a sheet.
 const CLEAN_OPTS = [['exoticsByName', 'Exotics: compare copies of the same exotic only'], ['protectTags', 'Always keep items tagged favorite or keep'], ['protectLocked', 'Always keep locked items'], ['protectCrafted', 'Always keep crafted weapons'], ['onlyNew', 'Only groups with new items'], ['onlyNeeded', 'Skip groups where nothing would be trashed']];
 function phCleanSetup(v) {
-  const st = CL.setup, kind = st.kind, sel = st.keys[kind] || [], G = cleanGroups(), rank = st.rank[kind] || CLEAN_RANK[kind][0][0], lab = (l, k) => l.find(x => x[0] === k)?.[1] || k, top = v.querySelector('.phm')?.scrollTop || 0, nd = Object.keys(CL.dec).length;
+  const st = CL.setup, kind = st.kind, sel = st.keys[kind] || [], G = cleanGroups(), rank = st.rank[kind] || CLEAN_RANK[kind][0][0], lab = (l, k) => l.find(x => x[0] === k)?.[1] || '', top = v.querySelector('.phm')?.scrollTop || 0, nd = Object.keys(CL.dec).length;
   const line = (id, t, b) => `<button type="button" class="phli" id="${id}"><span><small>${t}</small><b>${b}</b></span>${ICO.next}</button>`, n = G.groups.length;
   v.innerHTML = `<div class="phpage"><div class="phm">
       <div class="phseg" role="group" aria-label="Gear">${[['weapon', 'Weapons'], ['armor', 'Armor']].map(([k, l]) => `<button type="button" data-kind="${k}" class="${k === kind ? 'on' : ''}" aria-pressed="${k === kind}">${l}</button>`).join('')}</div>
@@ -5209,8 +5209,8 @@ function phCleanSetup(v) {
   // a sheet of choices that stays open while you tap; the page behind it follows
   const pick = (title, sub, rows, on, tap, foot = '') => { const draw = () => {
     modal(`${phHead(title, sub)}<div class="phl phchk">${rows().map(([k, l, off]) => { const x = on(k); return `<button type="button" data-ck="${k}" class="${x ? 'on' : ''}" aria-pressed="${!!x}"${off ? ' disabled' : ''}><span>${l}</span><i>${x ? (x === true ? ICO.check : x) : ''}</i></button>`; }).join('')}</div>${foot}<div class="pgo"><button class="btn primary" type="button" data-close>Done</button></div>`);
-    document.querySelectorAll('#modalBox [data-ck]').forEach(b => b.onclick = () => { const t = $('#modalBox').scrollTop; tap(b.dataset.ck); redraw(); draw(); $('#modalBox').scrollTop = t; }); }; draw(); };
-  v.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { st.kind = b.dataset.kind; redraw(); });
+    document.querySelectorAll('#modalBox [data-ck]').forEach(b => b.onclick = () => { const t = $('#modalBox').scrollTop; const k = rows().find(r => r[0] === b.dataset.ck)?.[0]; if (k) tap(k); redraw(); draw(); $('#modalBox').scrollTop = t; }); }; draw(); };
+  v.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { st.kind = b.dataset.kind === 'armor' ? 'armor' : 'weapon'; redraw(); });
   v.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => { st.keep = Math.max(0, Math.min(20, st.keep + +b.dataset.keep)); redraw(); document.querySelector(`#clean [data-keep="${b.dataset.keep}"]`)?.focus({ preventScroll: true }); });
   $('#clKeys').onclick = () => pick('Compare items with the same', 'Groups split in the order you tap them', () => CLEAN_KEYS[kind], k => (st.keys[kind] || []).indexOf(k) + 1 || 0, k => { const a = st.keys[kind] || []; st.keys[kind] = a.includes(k) ? a.filter(x => x !== k) : [...a, k]; });
   $('#clRank').onclick = () => pick('Rank each group by', 'The best ones are suggested to keep', () => CLEAN_RANK[kind], k => (st.rank[kind] || CLEAN_RANK[kind][0][0]) === k, k => { st.rank[kind] = k; });
