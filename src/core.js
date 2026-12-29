@@ -990,6 +990,15 @@ const Core = (() => {
   }
   const cmp = (a, op, b) => a !== null && a !== undefined && (op === '>=' ? a >= b : op === '<=' ? a <= b : op === '>' ? a > b : op === '<' ? a < b : a === b);
   const has = (hay, needle) => norm(hay).includes(norm(needle));
+  // has() for names and other running text: spaces are ignored only between whole words, so "item" isn't found across
+  // the gap in "Finite Maybe", while "finitemaybe", "bxr55" and "dead man" still find their items
+  const wordsOf = s => String(s ?? '').toLowerCase().replace(/^enhanced\s+/, '').split(/\s+/).map(w => w.replace(/[^a-z0-9]/g, '')).filter(Boolean);
+  function hasWords(hay, needle) {
+    if (!has(hay, needle)) return false;
+    const n = norm(needle), ws = wordsOf(hay); if (!n || ws.some(w => w.includes(n))) return true;
+    const nw = wordsOf(needle); if (nw.length > 1 && ws.join(' ').includes(nw.join(' '))) return true;
+    return ws.some((_, i) => { let s = ''; for (let k = i; k < ws.length && s.length < n.length; k++) s += ws[k]; return s === n; });
+  }
   const ELEMENTS = ['kinetic', 'arc', 'solar', 'void', 'stasis', 'strand', 'prismatic'];
   const RARITIES = ['exotic', 'legendary', 'rare', 'uncommon', 'common'];
   function findStat(obj, name) {
@@ -1044,8 +1053,8 @@ const Core = (() => {
       }
       case 'notes': case 'note':
         if (v === 'none') return !it.notes ? ['notes'] : null;
-        return has(it.notes, v) || it.notes.toLowerCase().includes(v) ? ['notes'] : null;
-      case 'name': return has(it.name, v) ? ['name'] : null;
+        return hasWords(it.notes, v) || it.notes.toLowerCase().includes(v) ? ['notes'] : null;
+      case 'name': return hasWords(it.name, v) ? ['name'] : null;
       // exact-match variants (used by the triage buttons so "Fusion Rifle" doesn't also match "Linear Fusion Rifle")
       case 'exactname': return norm(it.name) === norm(v) ? ['name'] : null;
       case 'exacttype': return norm(it.type) === norm(v) ? ['type'] : null;
@@ -1056,7 +1065,7 @@ const Core = (() => {
       case 'element': case 'damage': case 'dmg': return has(it.element, v) ? ['element'] : null;
       case 'type': case 'weapontype': return has(it.type, v) ? ['type'] : null;
       case 'archetype': case 'frame': case 'intrinsic': return has(it.frame, v) ? ['frame'] : null;
-      case 'source': return has(it.source, v) ? ['source'] : null;
+      case 'source': return hasWords(it.source, v) ? ['source'] : null;
       case 'ammo': return has(it.ammo, v) ? ['ammo'] : null;
       case 'breaker': case 'champion': {
         if (v === 'none') return !anyBreaker(it) && it.kind === 'weapon' ? ['breaker'] : null;
@@ -1067,7 +1076,7 @@ const Core = (() => {
       case 'set': case 'armorset': {
         if (v === 'none') return it.kind === 'armor' && !it.set ? ['set'] : null;
         if (v === 'any') return it.set ? ['set'] : null;
-        return it.set && has(it.set, v) ? ['set'] : null;
+        return it.set && hasWords(it.set, v) ? ['set'] : null;
       }
       case 'desc': case 'perkdesc': case 'clarity': {
         // search the Clarity / Data Compendium text of the item's perks
@@ -1085,7 +1094,7 @@ const Core = (() => {
       case 'foundry': return has(it.foundry, v) ? ['foundry'] : null;
       case 'perk': case 'exactperk': case 'perksel': case 'perkname': {
         const exact = t.key === 'exactperk';
-        const hits = it.perks.filter(p => (t.key !== 'perksel' || p.s) && (exact ? norm(p.n) === norm(v) : has(p.n, v))).map(p => 'perk:' + p.n);
+        const hits = it.perks.filter(p => (t.key !== 'perksel' || p.s) && (exact ? norm(p.n) === norm(v) : hasWords(p.n, v))).map(p => 'perk:' + p.n);
         if (!hits.length && (exact ? norm(it.frame) === norm(v) : has(it.frame, v)) && v) return ['frame'];
         return hits.length ? hits : null;
       }
@@ -1120,14 +1129,14 @@ const Core = (() => {
           if (w === 'new' && it.isNew) return ['new'];
           if (/^(exotic|legendary|rare|uncommon|common)$/.test(w) && norm(it.rarity) === w) return ['rarity'];
         }
-        if (has(it.name, needle)) return ['name'];
+        if (hasWords(it.name, needle)) return ['name'];
         if (has(it.type, needle)) return ['type'];
         if (has(it.frame, needle)) return ['frame'];
-        const ph = it.perks.filter(p => has(p.n, needle)).map(p => 'perk:' + p.n);
+        const ph = it.perks.filter(p => hasWords(p.n, needle)).map(p => 'perk:' + p.n);
         if (ph.length) return ph;
         if (it.notes.toLowerCase().includes(needle)) return ['notes'];
-        if (has(it.source, needle)) return ['source'];
-        if (has(it.set, needle)) return ['set'];
+        if (hasWords(it.source, needle)) return ['source'];
+        if (hasWords(it.set, needle)) return ['set'];
         if ([it.breaker, it.abreaker].some(b => b && has(b, needle))) return ['breaker'];
         // keywords inside perk / mod / set bonus / exotic descriptions (ignition, freeze, suppress…)
         const dh = descHits(it, ctx.kw(needle), ctx.defs);
@@ -2005,7 +2014,8 @@ const Core = (() => {
     return out;
   }
   // one in-game loadout as a Ghost build: the subclass item's plugs become its choices, items match by instance id,
-  // each armor piece's plugs become its mods per socket (plugItemHashes are indexed by socket index)
+  // each armor piece's plugs become its mods per socket (plugItemHashes are indexed by socket index), and the artifact
+  // (saved in loadouts since Monument of Triumph) is the item none of those match whose plugs are one artifact's perks
   function fromBungieLoadout(lo, subs, chars, defs, items) {
     const CLS = { Titan: 'titan', Hunter: 'hunter', Warlock: 'warlock' }; const cls = CLS[(chars || []).find(c => c.id === lo.cid)?.cls] || 'warlock';
     const byId = new Map((items || []).map(i => [String(i.id), i]));
@@ -2019,22 +2029,29 @@ const Core = (() => {
         for (const h of x.plugs) { if (!h) continue; const k = SUB_SINGLE.find(k => findSub(sc, k, h)); if (k) b.sub[k] = h; else if (findSub(sc, 'aspects', h)) b.sub.aspects.push(h); else if (findSub(sc, 'fragments', h)) b.sub.fragments.push(h); }
         continue;
       }
-      const it = byId.get(x.id); if (!it) continue; const ref = { id: String(it.id), hash: String(it.hash || ''), name: it.name };
+      const it = byId.get(x.id);
+      if (!it) {
+        let best = null; for (const a of defs?.artp || []) { const ps = x.plugs.filter(h => h && a.p.some(p => p[0] === h)); if (ps.length > (best?.ps.length || 0)) best = { h: a.h, ps }; }
+        if (best) { b.artA = best.h; b.art = artValid(best.ps, artOf({ artA: best.h }, defs)); }
+        continue;
+      }
+      const ref = { id: String(it.id), hash: String(it.hash || ''), name: it.name };
       if (it.kind === 'weapon') { const s = weaponSlot(it); if (s) b.w[s] = ref; }
       else if (it.kind === 'armor') { const s = armorSlot(it); if (!s) continue; b.a[s] = ref; b.mods[s] = modLayout(it.hash, defs, tuneTier(it)).map(([si]) => si >= 0 ? modName.get(x.plugs[si]) || null : null); }
     }
     return b;
   }
   // what makes two builds the same loadout: class, subclass and its choices, the items, and the mods each armor piece
-  // ends up with (the build's mod, else the one on the piece). The jump is compared only when the build sets one.
-  function loadoutSig(b, defs, byId, withJump = true) {
+  // ends up with (the build's mod, else the one on the piece). The jump is compared only when the build sets one, the
+  // artifact and its perks only when the in-game loadout has them.
+  function loadoutSig(b, defs, byId, withJump = true, withArt = false) {
     const subs = [...SUB_SINGLE.filter(k => withJump || k !== 'movement').map(k => b?.sub?.[k] || 0), ...[...(b?.sub?.aspects || [])].sort(), '|', ...[...(b?.sub?.fragments || [])].sort()];
     const ids = [...W_SLOTS.map(s => b?.w?.[s]?.id || ''), ...A_SLOTS.map(s => b?.a?.[s]?.id || '')];
     const mods = A_SLOTS.map(s => { const it = byId?.get(b?.a?.[s]?.id); const ap = it ? armorParts(it, defs, s) : null; const lay = modLayout(b?.a?.[s]?.hash, defs, tuneTier(it));
       return lay.map((_, i) => { const n = b?.mods?.[s]?.[i]; return n === MOD_NONE ? '' : (n || ap?.inserted?.[i] || ''); }).filter(Boolean).sort().join(','); });
-    return JSON.stringify([b?.cls, subOf(b, defs)?.h || 0, subs, ids, mods]);
+    return JSON.stringify([b?.cls, subOf(b, defs)?.h || 0, subs, ids, mods, withArt ? [b?.artA || 0, ...[...(b?.art || [])].sort()] : 0]);
   }
-  const sameLoadout = (ghost, game, defs, byId) => { const j = !!ghost?.sub?.movement; return loadoutSig(ghost, defs, byId, j) === loadoutSig(game, defs, byId, j); };
+  const sameLoadout = (ghost, game, defs, byId) => { const j = !!ghost?.sub?.movement, a = !!game?.art?.length; return loadoutSig(ghost, defs, byId, j, a) === loadoutSig(game, defs, byId, j, a); };
   // ---------- champion breakers per build ----------
   // 1 Shield Piercing (Barrier), 2 Disruption (Overload), 3 Stagger (Unstoppable). Sources: every weapon's intrinsic
   // breaker; debuffs the build applies whose glossary term says they stun a champion (Compendium: Jolt, Slow and

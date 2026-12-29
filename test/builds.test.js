@@ -500,6 +500,23 @@ t('in-game loadouts (Bungie): parsed, turned into a build, and matched exactly a
   assert.ok(C.sameLoadout(mine, g, DS, by), 'same choices, items and mods match');
   const other = structuredClone(mine); other.mods.head = other.mods.head.map(n => n === 'Super Mod' ? 'Grenade Mod' : n);
   assert.ok(!C.sameLoadout(other, g, DS, by), 'one different mod is not a match');
+  // the artifact is an item of the loadout too: its perks come over, and a build without them is not the same loadout
+  DS.artp = JSON.parse(fs.readFileSync(__dirname + '/../data/interactions/artifacts.json', 'utf8'));
+  const art = DS.artp[0], ps = [...art.p.filter(p => p[2] === 1).slice(0, 2), ...art.p.filter(p => p[2] === 3).slice(0, 1)].map(p => p[0]);
+  const lo2 = { ...lo[0], items: [...lo[0].items, { id: '6917529000000000032', plugs: [0, ps[0], ps[1], 2166136261, ps[2]] }, { id: '6917529000000000033', plugs: [1, 2] }] };
+  const g2 = C.normBuild(C.fromBungieLoadout(lo2, subs, chars, DS, [helm]), DS);
+  assert.strictEqual(g2.artA, art.h); assert.deepStrictEqual(g2.art, ps, 'artifact perks from the loadout');
+  assert.ok(!C.sameLoadout(mine, g2, DS, by), 'a build without the artifact does not match');
+  assert.ok(C.sameLoadout({ ...mine, artA: art.h, art: [...ps].reverse() }, g2, DS, by), 'the same artifact perks in any order match');
+  assert.ok(C.sameLoadout({ ...mine, artA: art.h, art: ps }, g, DS, by), 'a loadout without an artifact does not compare it');
+});
+t('name search ignores spaces only between whole words', () => {
+  const it = ['Action Item', 'Finite Maybe', "Dead Man's Tale", 'The Messenger', 'BxR-55 Battler'].map(name => ({ id: name, name, kind: 'weapon', perks: [], stats: {} }));
+  const q = s => [...C.runQuery(C.parseQuery(`name:"${s}"`), it).keys()];
+  assert.deepStrictEqual(q('item'), ['Action Item']); assert.deepStrictEqual(q('them'), []);
+  for (const s of ['dead man', 'deadmanstale', 'dead man’s ta']) assert.deepStrictEqual(q(s), ["Dead Man's Tale"], s);
+  for (const s of ['bxr 55', 'bxr5', 'bxr-55 batt']) assert.deepStrictEqual(q(s), ['BxR-55 Battler'], s);
+  assert.deepStrictEqual(q('finitemaybe'), ['Finite Maybe']); assert.deepStrictEqual(q('the mess'), ['The Messenger']);
 });
 t('pickups: a created Firesprite gives grenade energy to the grenade (glossary pick)', () => {
   const ix = { t: { firesprite: { l: 'Firesprite', kind: 'object', pick: ['grenadeenergy'], def: 'x', q: 'q', src: 'compendium:solar' }, grenadeenergy: { l: 'Grenade energy', kind: 'energy' }, scorch: { l: 'Scorch', kind: 'debuff' } },
