@@ -1468,7 +1468,7 @@ function toggleTok(q, t) { const list = toks(q); return (hasTok(q, t) ? list.fil
 // A strip of cards, one per search, above the search that is open; swipe either one to move. One position (PG.i)
 // drives both, written only as transforms: nothing scrolls sideways, so nothing can push back or drift.
 const PG = { i: 0, place: () => {}, size: () => {} };
-let VTILES = LS.get('vs:vtiles') === true;
+let VTILES = LS.get('vtiles') === true;
 const paneSub = p => { const c = S.computed?.[p.id]; if (!c) return ''; const k = c.sortKey; return `${c.total} item${c.total === 1 ? '' : 's'}, by ${(SORT_LABELS[k] || k.replace(/^stat[:.]/, '')).toLowerCase().replace('pve', 'PvE').replace('pvp', 'PvP')}`; };
 function renderPaneChips() {
   const c = $('#paneChips'); if (!c) return;
@@ -1532,7 +1532,7 @@ function paneSheet(p) {
   $('#pnName').onchange = e => { p.title = e.target.value.trim() || p.title; savePanes(); renderPaneChips(); pagerInit(); };
   document.querySelectorAll('#modalBox [data-pa]').forEach(b => b.onclick = () => {
     const a = b.dataset.pa; if (a === 'filt') return filterSheet(p);
-    closeModal(); if (a === 'tiles') { VTILES = !VTILES; LS.set('vs:vtiles', VTILES); return refreshBodies(); }
+    closeModal(); if (a === 'tiles') { VTILES = !VTILES; LS.set('vtiles', VTILES); return refreshBodies(); }
     paneAct(p, a);
   });
 }
@@ -1811,12 +1811,17 @@ const TAG_LABEL = Object.fromEntries(TAGS.map(t => [t[0], t[1]]));
 // Card preview shows: name, rarity, tier, power, element, ammo, armor type, archetype/frame, intrinsic,
 // breaker, crafted, tag and notes. Anything else appears only when the pane's search matched it (highlighted)
 // or it's the pane's sort key.
+// the other searches an item also shows up in, one dot each in that search's colour
+const paneColor = i => PANE_COLORS[i % PANE_COLORS.length];
+const othersIn = (it, paneIdx) => S.panes.map((p, i) => [p, i]).filter(([p, i]) => i !== paneIdx && S.results[p.id]?.has(it.id));
+const othersHtml = (it, paneIdx) => othersIn(it, paneIdx).map(([p, i]) => `<i title="Also in: ${esc(p.title)}" style="background:${paneColor(i)}"></i>`).join('');
+const othersDots = (it, paneIdx) => { const o = othersIn(it, paneIdx); return o.length ? `<span class="others" role="img" aria-label="Also in ${esc(o.map(([p]) => p.title).join(', '))}">${othersHtml(it, paneIdx)}</span>` : ''; };
 function cardHtml(it, hits, paneIdx, sortKey) {
   hits = hits || new Set();
-  if (isMobile()) return VTILES ? tileHtml(it) : rowHtml(it, hits, sortKey);
+  if (isMobile()) return VTILES ? tileHtml(it, paneIdx) : rowHtml(it, hits, sortKey, paneIdx);
   const H = k => hits.has(k) ? ' hit' : '';
   const F = (k, html) => `<span class="f cfield${H(k)}">${html}</span>`;
-  const others = S.panes.map((p, i) => (i !== paneIdx && S.results[p.id]?.has(it.id)) ? `<i title="Also in: ${esc(p.title)}" style="background:${PANE_COLORS[i % PANE_COLORS.length]}"></i>` : '').join('');
+  const others = othersHtml(it, paneIdx);
   const sk = Core.sockets(it, D);
   const sub = [];
   if (it.rarity) sub.push(F('rarity', `<span style="color:${rarityColor(it.rarity)}">${esc(it.rarity)}</span>`));
@@ -1876,7 +1881,7 @@ const extraFields = it => ({ source: Core.sourceName(it.source), owner: it.owner
 const SORT_FIELD = { set: 'set', class: 'equippable', source: 'source', season: 'season', kills: 'kills', type: 'type' };
 const rateTitle = it => it.rating == null ? 'Not rated: no perk ratings, wish-list rolls or Aegis tier for this weapon' : `${rmodeName()} ${it.rating}/100 · PvE ${it.pve ?? '–'} · PvP ${it.pvp ?? '–'}${it.why?.aegis ? ` · Tier ${it.why.aegis.tier} in Aegis’s Endgame Analysis` : ''} · click for the breakdown`;
 // phones: one short row per item. What the search matched outside the row (perks, stats, source, notes…) goes on its own line.
-function rowHtml(it, hits, sortKey) {
+function rowHtml(it, hits, sortKey, paneIdx) {
   const H = k => hits.has(k) ? ' hit' : '', wp = it.kind === 'weapon', why = [], sf = SORT_FIELD[sortKey];
   const sk = sortKey?.startsWith('stat:') ? Core.findStat(it.stats, sortKey.slice(5))[0] : null, tot = Core.findStat(it.stats, 'total')[1];
   for (const h of hits) { if (h.startsWith('perk:')) why.push(h.slice(5)); else if (h.startsWith('stat:') && h !== 'stat:Total' && h !== 'stat:' + sk && h.slice(5) in it.stats) why.push(`${h.slice(5)} ${it.stats[h.slice(5)]}`); }
@@ -1888,15 +1893,15 @@ function rowHtml(it, hits, sortKey) {
   const lim = why.slice(0, 5), sc = wp ? (['pve', 'pvp'].includes(sortKey) ? it[sortKey] : it.rating) : tot;
   return `<div class="card vrow" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}">${S.edits[it.id] ? '<span class="pend" title="Changed here, not yet imported into DIM"></span>' : ''}
     ${itemIcon(it, 52)}
-    <div class="cmain"><div class="nm${H('name')}" ${KB}><span>${esc(it.name)}</span>${it.crafted ? CRAFTED_SVG : ''}${it.isNew ? '<i class="newb">New</i>' : ''}</div>
+    <div class="cmain"><div class="nm${H('name')}" ${KB}><span>${esc(it.name)}</span>${it.crafted ? CRAFTED_SVG : ''}${it.isNew ? '<i class="newb">New</i>' : ''}${othersDots(it, paneIdx)}</div>
       ${wp ? `<div class="pm">${it.element ? `<span class="pmi${H('element')}">${elIcon(it.element)}</span>` : ''}${it.ammo ? `<span class="pmi${H('ammo')}">${ammoIcon(it.ammo)}</span>` : ''}${Core.anyBreaker(it) ? `<span class="pmi${H('breaker')}">${breakerIcon(it.breaker)}</span>` : ''}<span class="${H('type')}">${esc(it.type)}</span></div><div class="pm"><span class="${H('frame')}">${esc(it.frame)}</span></div>`
         : `<div class="pm"><span class="${H('rarity')}">${esc(it.rarity)}</span>${it.tier != null ? `<span class="${H('tier')}">Tier ${esc(it.tier)}</span>` : ''}${it.tertiary ? `<span class="${H('tertiary')}">Tertiary ${esc(it.tertiary)}</span>` : ''}</div><div class="pm"><span class="${H(it.set ? 'set' : 'frame')}">${esc(it.set || it.frame || it.type)}</span></div>`}
       ${why.length ? `<div class="pwhy">${lim.map(esc).join(', ')}${why.length > 5 ? ` and ${why.length - 5} more` : ''}</div>` : ''}</div>
-    <div class="pr">${wp ? `<span class="rate"${rbdAttr(it)} style="color:${rateColor(sc)}" title="${rateTitle(it)}">${sc ?? '–'}</span>` : `<span class="rate">${sc ?? ''}</span>`}
+    <div class="pr">${wp ? `<span class="rate${H('rating')}"${rbdAttr(it)} style="color:${rateColor(sc)}" title="${rateTitle(it)}">${sc ?? '–'}</span>` : `<span class="rate${H('stat:Total')}">${sc ?? ''}</span>`}
       <small><span class="${H('power')}">${it.power != null ? ICO.power + esc(it.power) : ''}</span>${wp && it.tier != null ? `<span class="${H('tier')}">T${esc(it.tier)}</span>` : ''}</small>${it.tag ? `<small class="ptag${H('tag')}">${esc(TAG_LABEL[it.tag] || it.tag)}</small>` : ''}</div>
   </div>`;
 }
-const tileHtml = it => `<div class="card ptl" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}" aria-label="${esc(it.name)}" ${KB}>${itemIcon(it, 58)}<div class="pf">${it.kind === 'weapon' ? `${it.element ? elIcon(it.element) : ''}<b>${it.rating ?? '–'}</b>` : `T${esc(it.tier ?? '–')}<b>${esc(Core.findStat(it.stats, 'total')[1] ?? '')}</b>`}</div></div>`;
+const tileHtml = (it, paneIdx) => `<div class="card ptl" data-id="${esc(it.id)}" style="--rc:${rarityColor(it.rarity)}" aria-label="${esc(it.name)}" ${KB}>${itemIcon(it, 58)}${othersDots(it, paneIdx)}<div class="pf">${it.kind === 'weapon' ? `${it.element ? elIcon(it.element) : ''}<b>${it.rating ?? '–'}</b>` : `T${esc(it.tier ?? '–')}<b>${esc(Core.findStat(it.stats, 'total')[1] ?? '')}</b>`}</div></div>`;
 
 // ---------- item drawer ----------
 // ---------- phones: the item panel as one full page (2026-12-29, user-approved layout) ----------
@@ -1908,12 +1913,12 @@ function phItemHtml(it, hits, x) {
   const fold = (t, sub, h, cls = '') => h ? `<details class="phd ${cls}"><summary><span><b>${t}</b><small>${sub}</small></span>${ICO.next}</summary><div>${h}</div></details>` : '';
   const mrow = (n, label, icon, kind, o = {}) => `<button type="button" class="phr dsk${o.cls ? ' ' + o.cls : ''}" data-pk="${esc(n)}" data-kind="${esc(kind)}" data-sq="1">${icon}<span><b class="f${H('perk:' + n)}">${esc(n)}</b><small>${label}</small></span>${ICO.info}</button>`;
   const empty = label => `<div class="phr"><span class="phe">+</span><span><b class="dim">Empty</b><small>${esc(label)}</small></span></div>`;
-  const pic = (n, i) => plugIcon(n, 'sq', i ?? pIdx(n, it.kind));
+  const pic = (n, i) => plugIcon(n, 'sq', i ?? pIdx(n, it.kind)), also = x.ctx ? [] : othersIn(it, x.pIdx);
   const r = wp ? (x.ctx ? Core.buildRating(it) : it.rating) : Core.findStat(it.stats, 'total')[1];
   const top = `<div class="phtop">${itemIcon(it, 64)}<div class="pht"><b>${esc(it.rarity)} ${esc(it.type)}</b>${it.crafted ? `<small>${CRAFTED_SVG} Crafted${it.level != null ? ', level ' + esc(it.level) : ''}</small>` : ''}
       ${wp ? `${it.element || it.ammo ? `<small>${it.element ? elIcon(it.element) + `<span class="${H('element')}">${esc(it.element)}</span>` : ''}${it.ammo ? ammoIcon(it.ammo) + `<span class="${H('ammo')}">${esc(it.ammo)}</span>` : ''}</small>` : ''}${Core.anyBreaker(it) ? `<small>${breakerIcon(it.breaker)}<span class="${H('breaker')}">${esc(it.breaker)}</span></small>` : ''}`
         : `<small><span class="${H('frame')}">${esc(it.frame || 'No archetype')}</span>${it.tertiary ? `<span class="${H('tertiary')}">Tertiary ${esc(it.tertiary)}</span>` : ''}</small>${it.set ? `<small class="${H('set')}">${esc(it.set)}</small>` : ''}`}</div>
-    <div class="phn">${wp ? `<button type="button" class="rate"${rbdAttr(it)} style="color:${rateColor(r)}">${r ?? '–'}</button><small>${x.ctx ? 'PvE' : RMODE === 'both' ? 'Average' : RMODE_L[RMODE]}</small>` : `<span class="rate">${r ?? '–'}</span><small>Total</small>`}<small>${it.power != null ? ICO.power + esc(it.power) : ''}${it.tier != null ? ` · T${esc(it.tier)}` : ''}</small></div></div>${equipRowHtml(it)}`;
+    <div class="phn">${wp ? `<button type="button" class="rate"${rbdAttr(it)} style="color:${rateColor(r)}">${r ?? '–'}</button><small>${x.ctx ? 'PvE' : RMODE === 'both' ? 'Average' : RMODE_L[RMODE]}</small>` : `<span class="rate">${r ?? '–'}</span><small>Total</small>`}<small>${it.power != null ? ICO.power + esc(it.power) : ''}${it.tier != null ? ` · T${esc(it.tier)}` : ''}</small></div></div>${also.length ? `<div class="phalso"><span>${x.pIdx < 0 ? 'In your searches' : 'Also in'}</span>${also.map(([p, i]) => `<button type="button" data-topane="${i}"><i style="background:${paneColor(i)}"></i>${esc(p.title)}</button>`).join('')}</div>` : ''}${equipRowHtml(it)}`;
   let mid = '';
   const intrRow = p => `<button type="button" class="phr dsk" data-pk="${esc(p.n)}" data-kind="${wp ? 'Intrinsic' : 'Archetype'}" data-sq="1">${pic(p.n)}<span><b class="f${H('perk:' + p.n)}">${esc(p.n)}</b><small>${wp ? (ex ? 'Exotic intrinsic' : 'Intrinsic') : 'Archetype'}</small></span>${ICO.info}</button>`;
   if (wp) {
@@ -1995,7 +2000,7 @@ function openItem(id, paneId, focusPerk, ctx) {
   // breaker, power, rating); a click on it scrolls back up. aria-hidden: it repeats what the full header says.
   const mini = `<div class="d-mini" aria-hidden="true"><div>${itemIcon(it, 36)}<span class="mn">${esc(it.name)}</span><span class="mf">${it.element ? elIcon(it.element) : ''}${it.ammo ? ammoIcon(it.ammo) : ''}${Core.anyBreaker(it) ? breakerIcon(it.breaker) : ''}${it.power != null ? `<span>${esc(it.power)}</span>` : ''}</span>${it.kind === 'weapon' ? `<svg class="ring mring" viewBox="0 0 66 66" style="--d:${rv == null ? 0 : (rv / 100 * 182).toFixed(0)};--mc:${rateColor(rv)}"><circle class="tr" cx="33" cy="33" r="29"/><circle class="vl" cx="33" cy="33" r="29" transform="rotate(-90 33 33)"/><text x="33" y="40">${rv ?? '–'}</text></svg>` : ''}</div></div>`;
   const ph = isMobile(), noteOpen = !fresh && !!d.querySelector('.phnote[open]'), keepTop = !fresh && ph ? d.querySelector('.d-scroll')?.scrollTop || 0 : 0; d.classList.toggle('ph', ph);
-  if (ph) d.innerHTML = phItemHtml(it, hits, { stats: statRows, legend: statLegend, kv, ex, ctx, noteOpen });
+  if (ph) { d.innerHTML = phItemHtml(it, hits, { stats: statRows, legend: statLegend, kv, ex, ctx, noteOpen, pIdx }); d.querySelectorAll('[data-topane]').forEach(b => b.onclick = () => { closeDrawer(); if (VIEW !== 'vault') setView('vault'); pagerGo(+b.dataset.topane); }); }
   else d.innerHTML = `<div class="d-scroll">${mini}<div class="hero">${art?.shot ? `<img class="shot" src="${esc(art.shot)}" alt="" decoding="async">` : ''}
       <div class="hin">${itemIcon(it, 64)}<div style="flex:1"></div>
       ${it.kind === 'weapon' ? `<svg class="ring rbd-ring"${rbdAttr(it)} viewBox="0 0 66 66" style="--d:${rv == null ? 0 : (rv / 100 * 182).toFixed(0)};--mc:${rateColor(rv)}" ><title>Rating ${rv ?? 'not rated'}: show the breakdown</title><circle class="tr" cx="33" cy="33" r="29"/><circle class="vl" cx="33" cy="33" r="29" transform="rotate(-90 33 33)"/><text x="33" y="40">${rv ?? '–'}</text></svg>` : ''}</div></div>
