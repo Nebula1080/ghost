@@ -260,7 +260,10 @@ a{color:var(--light)}
 /* catalyst chip on exotic weapon cards */
 .catc{display:inline-flex;align-items:center;gap:4px}
 .catc.has{color:var(--exotic)}
-.catc.missing{color:var(--faint)}
+.catc.missing{color:var(--faint)}.catc.missing.got{color:var(--dim)}
+/* the catalyst slot in the item panel (catalystSlot): active, obtained but not active, not obtained */
+.catslot{align-items:flex-start}.catslot b{display:block}.cats{display:flex;align-items:center;gap:5px;font-weight:600;margin:1px 0 2px;color:var(--dim)}.cats .ti{width:15px;height:15px;flex:none}
+.catslot.has .cats{color:var(--good)}.catslot.got .cats{color:var(--mid)}.catslot.no>:first-child{filter:grayscale(1);opacity:.5}.catslot .catd{white-space:pre-line}
 .tagbtn{position:relative;overflow:hidden}
 .burst{position:absolute;left:var(--bx);top:var(--by);width:8px;height:8px;margin:-4px;border-radius:50%;border:1px solid var(--light);animation:burst .55s var(--ease) forwards;pointer-events:none}
 @keyframes burst{to{transform:scale(16);opacity:0}}

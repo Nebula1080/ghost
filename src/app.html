@@ -666,6 +666,7 @@ const TAG_ICON = Object.fromEntries(TAGS.map(t => [t[0], t[2]]));
 const NOTE_MAX = 1024;
 const D = window.VS_DEFS || null;
 if (D && window.VS_SOCK) D.sock = window.VS_SOCK;
+if (D && window.VS_APIDEFS) window.VS_APIDEFS.cr = D.cr;   // which triumph tracks each exotic's catalyst (Core.apiToItems)
 if (D && window.VS_STATS) D.stats = window.VS_STATS;   // character stat effects + ability cooldowns (Clarity Character Stats v2)   // Bungie's weapon perk columns + armor mod sockets (Core.sockets, build maker)   // reference data: icons, breakers, Clarity + Data Compendium text
 const ICON_BASE = 'https://www.bungie.net/common/destiny2_content/icons/';
 const CRAFTED_SVG = '<svg class="crafted" viewBox="0 0 16 16" aria-label="Crafted"><title>Crafted</title><path d="M8 1 15 8 8 15 1 8Z" fill="#d4522f"/><path d="M8 4.2 11.8 8 8 11.8 4.2 8Z" fill="none" stroke="#ffd2c2" stroke-width="1.3"/><circle cx="8" cy="8" r="1.4" fill="#ffd2c2"/></svg>';
@@ -1127,7 +1128,7 @@ const bungieOn = () => !!BG && !!window.VS_APIDEFS;
 function bungieLoadHtml() {
   const inn = BG.signedIn();
   return `<h2>Load from Bungie</h2>
-    <p class="stat-pill">Reads your weapons and armor straight from your Bungie account. Ghost changes items only when you ask it to (equip an item, switch a perk, change a mod or equip a build), and only after you confirm each change. DIM tags and notes still come from DIM's CSVs; drop them below and they merge onto these items.</p>
+    <p class="stat-pill">Reads your weapons, armor and which exotic catalysts you have found straight from your Bungie account. Ghost changes items only when you ask it to (equip an item, switch a perk, change a mod or equip a build), and only after you confirm each change. DIM tags and notes still come from DIM's CSVs; drop them below and they merge onto these items.</p>
     <div class="msheet bsign">${inn ? `<button class="btn primary" data-bg="load">Refresh from Bungie</button><button class="btn" data-bg="out">Sign out of Bungie</button>`
       : `<button class="btn primary" data-bg="in">Sign in with Bungie</button>`}</div>`;
 }
@@ -1747,7 +1748,7 @@ function cardHtml(it, hits, paneIdx, sortKey) {
   }
   if (Core.anyBreaker(it)) sub.push(F('breaker', breakerChips(it)));
   // exotic catalyst: applied or still to unlock (exotics without a catalyst show nothing)
-  { const c = Core.catalyst(it, D); if (c && c.state !== 'none') sub.push(F('catalyst', `<span class="catc ${c.state}" title="${esc(c.name)}${c.d ? ': ' + esc(c.d) : ''}">◆ ${c.state === 'has' ? 'Catalyst' : 'No catalyst yet'}</span>`)); }
+  { const c = Core.catalyst(it, D); if (c && c.state !== 'none') sub.push(F('catalyst', `<span class="catc ${c.state}" title="${esc(c.name)}${c.d ? ': ' + esc(c.d) : ''}">◆ ${c.state === 'has' ? 'Catalyst' : c.got == null ? 'No catalyst yet' : c.got ? 'Catalyst not active' : 'Catalyst not obtained'}</span>`)); }
   if (it.crafted) sub.push(F('crafted', `${CRAFTED_SVG} Crafted${it.level != null ? ' · Lv ' + it.level : ''}`));
   // fields outside the preview, shown when searched (highlighted) or sorted by
   const extra = { source: Core.sourceName(it.source), owner: it.owner, season: it.season != null ? 'Season ' + it.season : '', locked: it.locked ? 'Locked' : 'Unlocked', holofoil: 'Holofoil', featured: 'Featured', mw: it.mwType ? `MW ${it.mwType} ${it.mwTier ?? ''}` : '', event: it.event, foundry: it.foundry, kills: it.kills != null ? it.kills + ' kills' : '', energy: it.energy != null ? 'Energy ' + it.energy : '', set: it.kind === 'armor' ? '' : (it.set ? '◈ ' + it.set : ''), equippable: it.equippable, tertiary: it.kind === 'armor' ? '' : (it.tertiary ? '3rd: ' + it.tertiary : ''), tuning: it.tuning ? 'Tuned: ' + it.tuning : '', name: '', notes: '', element: it.kind === 'armor' ? it.element : '', level: '' };
@@ -1797,7 +1798,7 @@ function openItem(id, paneId, focusPerk) {
   const hits = S.results[paneId]?.get(id) || new Set();
   const d = $('#drawer'); d.style.setProperty('--pc', PANE_COLORS[(pIdx < 0 ? 0 : pIdx) % PANE_COLORS.length]);
   const H = k => hits.has(k) ? ' hit' : '';
-  const kv = [['Type', it.type, 'type'], ['Frame / archetype', it.frame, 'frame'], ['Element', it.element, 'element', elIcon(it.element)], ['Rarity', it.rarity, 'rarity'], ['Gear tier', it.tier, 'tier'], ['Power', it.power, 'power'], ['Source', Core.sourceName(it.source), 'source'], ['Season', it.season != null ? `${it.season} (Year ${it.year ?? '?'})` : '', 'season'], ['Ammo', it.ammo, 'ammo', ammoIcon(it.ammo)], ['Intrinsic breaker', it.breaker ? `${it.breaker}${it.breakerSrc === 'rule' ? ' (from the 9.7.0 archetype table)' : ''}` : '', 'breaker', breakerIcon(it.breaker)], ['Armor set', it.set, 'set', '◈ '], ['Class', it.equippable, 'equippable'], ['Tertiary stat', it.tertiary, 'tertiary'], ['Tuning stat', it.tuning, 'tuning'], ['Masterwork', it.mwType ? `${it.mwType} ${it.mwTier ?? ''}` : '', 'mw'], ['Exotic catalyst', (() => { const c = Core.catalyst(it, D); return !c ? '' : c.state === 'has' ? `Applied · ${c.name}` : c.state === 'missing' ? `Not applied yet${c.name ? ' · ' + c.name : ''}` : 'None for this weapon'; })(), 'catalyst'], ['Location', it.owner, 'owner'], ['Crafted', it.crafted ? `Yes, level ${it.level ?? '?'}` : '', 'crafted', CRAFTED_SVG + ' '], ['Kills', it.kills, 'kills'], ['Foundry', it.foundry, 'foundry'], ['Event', it.event, 'event'], ['In loadouts', it.loadouts, '']]
+  const kv = [['Type', it.type, 'type'], ['Frame / archetype', it.frame, 'frame'], ['Element', it.element, 'element', elIcon(it.element)], ['Rarity', it.rarity, 'rarity'], ['Gear tier', it.tier, 'tier'], ['Power', it.power, 'power'], ['Source', Core.sourceName(it.source), 'source'], ['Season', it.season != null ? `${it.season} (Year ${it.year ?? '?'})` : '', 'season'], ['Ammo', it.ammo, 'ammo', ammoIcon(it.ammo)], ['Intrinsic breaker', it.breaker ? `${it.breaker}${it.breakerSrc === 'rule' ? ' (from the 9.7.0 archetype table)' : ''}` : '', 'breaker', breakerIcon(it.breaker)], ['Armor set', it.set, 'set', '◈ '], ['Class', it.equippable, 'equippable'], ['Tertiary stat', it.tertiary, 'tertiary'], ['Tuning stat', it.tuning, 'tuning'], ['Masterwork', it.mwType ? `${it.mwType} ${it.mwTier ?? ''}` : '', 'mw'], ['Exotic catalyst', (() => { const c = Core.catalyst(it, D); return !c ? '' : c.state === 'none' ? 'None for this weapon' : `${Core.catalystText(c)[0]} · ${c.name}`; })(), 'catalyst'], ['Location', it.owner, 'owner'], ['Crafted', it.crafted ? `Yes, level ${it.level ?? '?'}` : '', 'crafted', CRAFTED_SVG + ' '], ['Kills', it.kills, 'kills'], ['Foundry', it.foundry, 'foundry'], ['Event', it.event, 'event'], ['In loadouts', it.loadouts, '']]
     .filter(r => r[1] !== '' && r[1] != null).map(([k, v, h, ic]) => `<div>${k}</div><div><span class="f${H(h)}">${ic || ''}${esc(v)}</span></div>`).join('');
   // base stat (gray) vs what mods / masterwork / tuning add (blue); DIM exports both as "Stat" and "Stat (Base)"
   const hasBase = Object.keys(it.base).length > 0;
@@ -1891,7 +1892,7 @@ function openItem(id, paneId, focusPerk) {
       det.innerHTML = infoHtml(sp.n, { kind: `${set.n} · ${sp.c}-piece bonus`, bd: sp.d, icon: sp.i, sq: true, extra: dch && !Core.perkInfo(sp.n, D)?.dc ? `<span class="src2">Data Compendium · ${esc(set.n)}</span><div class="dctx">${SH(dch)}</div>` : '' });
     } else {
       const n = b.dataset.pk; const rel = it.perkRel?.[n];
-      det.innerHTML = infoHtml(n, { kind: b.dataset.kind, ikind: it.kind, ph: Core.intrinsicHash(it, n, D), sq: b.dataset.sq === '1', seen: exSeen(), extra: `<span class="src2">Ghost rating</span><div class="btxt">PvE ${tierBadge(Core.perkTier(n, 'e', RT, UR))} · PvP ${tierBadge(Core.perkTier(n, 'p', RT, UR))} <button class="linkbtn" type="button" data-open-ratings>Change</button></div>` });
+      det.innerHTML = infoHtml(n, { kind: b.dataset.kind, ikind: it.kind, bd: b.classList.contains('catslot') && !/can be inserted into this socket/i.test(D.cata?.[Core.norm(n)]?.d || '') ? D.cata?.[Core.norm(n)]?.d : undefined, icon: b.classList.contains('catslot') ? catIcon(n) : undefined, ph: Core.intrinsicHash(it, n, D), sq: b.dataset.sq === '1', seen: exSeen(), extra: `<span class="src2">Ghost rating</span><div class="btxt">PvE ${tierBadge(Core.perkTier(n, 'e', RT, UR))} · PvP ${tierBadge(Core.perkTier(n, 'p', RT, UR))} <button class="linkbtn" type="button" data-open-ratings>Change</button></div>` });
       det.insertAdjacentHTML('beforeend', perkActHtml(it, n) + modActHtml(it, n)); bindPerkAct(it, det, reopenItem); bindModAct(it, det, reopenItem);
     }
     // place the description directly under the clicked row: after the intrinsic / set / mods block,
@@ -1931,10 +1932,22 @@ function socketsDrawer(it, hits) {
   // configurable exotic sockets (Praxic Blade's Form, Blade Focus, Power Core, Crystal; Vexcalibur's Authorization mod):
   // one column each with every option, the equipped one first
   if (s.cfg.length) out.push(`<div class="t stat-pill" style="margin:6px 0 4px">Exotic configuration <small>you can swap these on the weapon in game</small></div><div class="dcols dcfg" style="grid-template-columns:repeat(${Math.min(s.cfg.length, 5)},minmax(0,1fr))">${s.cfg.map(c => `<div class="dcol"><div class="t">${esc(c.label)}<small class="dcc">${c.perks.length > 1 ? `${c.perks.length} options` : ''}</small></div>${c.perks.map(p => dsk(p, { sq: true, kind: c.label })).join('')}</div>`).join('')}</div>`);
+  out.push(catalystSlot(it));
   out.push(grp('Mods', s.mods));
   out.push(grp(it.mwType ? `Masterwork · ${esc(it.mwType)}${it.mwTier != null ? ' tier ' + it.mwTier : ''}` : 'Masterwork', s.mw, 'Masterwork'));
-  out.push(grp('Catalyst', s.catalyst, 'Catalyst'));
+  if (Core.catalyst(it, D) == null) out.push(grp('Catalyst', s.catalyst, 'Catalyst'));
   return out.join('');
+}
+// exotic weapons: the catalyst where other weapons have their mod slot: active, obtained but not active, or not obtained
+// (a CSV vault can't tell the last two apart). Unobtained ones say where the catalyst comes from.
+const CAT_ICON = { has: TI('M5 12.5 10 17l9-10'), got: TI('M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16'), no: TI('M6 11h12v8H6zM8.500 11V8.500a3.500 3.500 0 0 1 7 0V11') };
+const catIcon = n => pIdx(n, 'weapon') ?? pIdx('Skyburner Catalyst', 'weapon');   // no icon of its own: Bungie's empty catalyst socket
+function catalystSlot(it) {
+  const c = Core.catalyst(it, D); if (!c || c.state === 'none') return '';
+  const [label, more] = Core.catalystText(c), k = c.state === 'has' ? 'has' : c.got ? 'got' : 'no';
+  const gain = [c.d, Object.entries(c.bonus || {}).map(([s, v]) => `${v > 0 ? '+' : ''}${v} ${s}`).join(', ')].filter(x => x && !/can be inserted into this socket/i.test(x)).join('\n');
+  const pi = catIcon(c.name);
+  return `<div class="t stat-pill" style="margin:2px 0 4px">Catalyst</div><div class="dintr catslot ${k}" data-pk="${esc(c.name)}" data-kind="Exotic catalyst" data-sq="1">${plugIcon(c.name, 'sq xl', pi)}<div style="min-width:0"><b>${esc(c.name)}</b><div class="cats">${CAT_ICON[k]}${esc(label)}</div>${more ? `<div class="stat-pill">${esc(more)}</div>` : ''}${gain ? `<div class="stat-pill catd">${esc(gain)}</div>` : ''}</div></div>`;
 }
 // ---------- triage: identifier buttons -> search -> compare / new pane ----------
 const TRI = { sel: null, forId: null };
@@ -2078,7 +2091,7 @@ function renderCompare() {
   }
   // exotic catalyst state per weapon (applied / not yet / none), not just the inserted plug
   const catS = cols.map(c => Core.catalyst(c.it, D));
-  if (catS.some(Boolean)) row('Catalyst', catS.map((c, i) => !c ? '<span class="faint">–</span>' : c.state === 'has' ? `${cols[i].sk.catalyst.map(p => sqpk(p, false)).join('') || `<span class="catc has">◆ ${esc(c.name)}</span>`}` : c.state === 'missing' ? `<span class="catc missing">◆ Not applied yet</span>` : '<span class="faint">None</span>'), catS.map(c => c?.state || ''));
+  if (catS.some(Boolean)) row('Catalyst', catS.map((c, i) => !c ? '<span class="faint">–</span>' : c.state === 'has' ? `${cols[i].sk.catalyst.map(p => sqpk(p, false)).join('') || `<span class="catc has">◆ ${esc(c.name)}</span>`}` : c.state === 'missing' ? `<span class="catc missing${c.got ? ' got' : ''}">◆ ${esc(Core.catalystText(c)[0])}</span>` : '<span class="faint">None</span>'), catS.map(c => Core.catalystText(c)[0]));
   for (const [key, label] of [['mods', 'Mods'], ['mw', 'Masterwork']]) {
     const lists = cols.map(c => c.sk[key]);
     if (!lists.some(l => l.length)) continue;
@@ -3208,7 +3221,7 @@ function renderBuilds() {
       const mw = g === 'w' ? Core.masterwork(it, D) : null; const cat = g === 'w' ? Core.catalyst(it, D) : null;
       const add = k => /^(ROF|Mag|Charge Time|Draw Time)$/.test(k) ? '' : [[mw?.bonus?.[k], 'MW'], [cat?.state === 'has' ? cat.bonus?.[k] : 0, 'catalyst']].filter(([v]) => v).map(([v, l]) => `<i class="bwb ${l === 'MW' ? 'b-mw' : 'b-cat'}">${v > 0 ? '+' : ''}${v} ${l}</i>`).join('');
       const ws = g === 'w' ? STAT_SHOW_W.filter(k => it.stats[k] != null).slice(0, 4).map(k => `<span>${esc(k)} <b>${it.stats[k]}</b>${add(k)}</span>`).join('') : '';
-      const mwc = g === 'w' ? [mw?.name ? `<span class="bwm">Masterwork: ${esc(mw.name)}</span>` : '', cat && cat.state !== 'none' ? `<span class="bwm bwc ${cat.state}" data-pk="${esc(cat.name)}">${cat.state === 'has' ? '◆ Catalyst applied' : '◇ Catalyst not applied'}: ${esc(cat.name)}</span>` : ''].join('') : '';
+      const mwc = g === 'w' ? [mw?.name ? `<span class="bwm">Masterwork: ${esc(mw.name)}</span>` : '', cat && cat.state !== 'none' ? `<span class="bwm bwc ${cat.state}" data-pk="${esc(cat.name)}">${cat.state === 'has' ? '◆' : '◇'} Catalyst ${esc(Core.catalystText(cat)[0].toLowerCase())}: ${esc(cat.name)}</span>` : ''].join('') : '';
       body = `${iIcon(it, 48)}<span class="bit"><b style="color:${rarityColor(it.rarity)}">${esc(it.name)}</b><small>${sub.filter(Boolean).map(esc).join(' · ')}${g === 'w' && it.breaker ? ` <span class="bbrk" title="Intrinsic breaker: ${esc(it.breaker)} (stuns ${esc(CHAMP[Core.breakerId(it.breaker)]?.[0] || '')} champions)">${breakerIcon(it.breaker, 'ico')}${esc(it.breaker)}</span>` : ''}</small>${perks.length ? `<small class="bpk">${perks.map(p => `<span data-pk="${esc(p.n)}">${plugIcon(p.n, 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('')}</small>` : ''}${mwc ? `<small class="bwms">${mwc}</small>` : ''}${a3.length ? `<small class="bwms">${a3.map(x => `<span class="bwm">${esc(x)}</span>`).join('')}</small>` : ''}${ws ? `<small class="bws">${ws}</small>` : ''}${g === 'a' && Core.isExoticArmor(it) ? xLabels(it.name).map(x => `<small class="bwms"><span class="xlab x-${esc(x.k)}">${esc(x.l)}</span><span class="bwm">${esc(x.d)}</span></small>`).join('') : ''}</span>`;
     } else if (ref) body = `<span class="itm ph0" style="--is:48px"></span><span class="bit"><b>${esc(ref.name)}</b><small class="warn">Not in this vault any more. Pick again.</small></span>`;
     else body = `<span class="itm ph0" style="--is:48px">+</span><span class="bit"><b class="faint">Choose ${label.toLowerCase()}</b><small>${S.items.length ? 'From your vault, best fit first' : 'Load your vault to pick items'}</small></span>`;

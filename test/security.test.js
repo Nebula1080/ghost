@@ -287,6 +287,25 @@ at('bungie: Bungie error messages are not echoed (they could carry a token or ma
   const e = await b.memberships().catch(x => x);
   assert.ok(e instanceof Error && !e.message.includes(TOKEN) && !/onerror|<img/.test(e.message));
 });
+t('catalysts: the triumph says active / obtained / not obtained; a CSV vault or hostile data never claims more', () => {
+  const D = JSON.parse(fs.readFileSync(path.join(root, 'data/defs.json'), 'utf8')), CR = JSON.parse(fs.readFileSync(path.join(root, 'data/catalysts.json'), 'utf8'));
+  assert.deepStrictEqual(Object.keys(D.wc).filter(h => !CR.r[h]), [], 'every exotic with a catalyst has its triumph');
+  assert.strictEqual(CR.v, D.v, 'catalysts.json is for the same game version as defs.json: run node tools/build-catalysts.mjs');
+  D.cr = CR.r;
+  const W = '4017959782', rec = CR.r[W][0], ad = { i: { [W]: ['Symmetry', 'w', 'Scout Rifle', 'Exotic', 1, 2465295065, 3, []] }, p: { 9: ['Symmetry Catalyst', 'c'] }, s: {}, cr: CR.r };
+  const load = (records, opt = {}) => C.apiToItems({ profileInventory: { data: { items: [{ itemHash: +W, itemInstanceId: '1' }] } }, ...(opt.char ? { characterRecords: { data: opt.char } } : { profileRecords: { data: { records } } }),
+    itemComponents: { sockets: { data: { 1: { sockets: opt.on ? [{ plugHash: 9 }] : [] } } } } }, ad).weapons[0];
+  const say = it => C.catalystText(C.catalyst(it, D));
+  assert.deepStrictEqual(say(load({ [rec]: { state: 12, objectives: [{ progress: 0, completionValue: 400 }] } })), ['Not obtained', CR.r[W][1]]);
+  assert.deepStrictEqual(say(load({ [rec]: { state: 4, objectives: [{ progress: 1250, completionValue: 4000 }] } })), ['Obtained, not active', 'Objective 1,250 of 4,000']);
+  assert.match(say(load({ [rec]: { state: 0, objectives: [{ progress: 400, completionValue: 400 }] } }))[1], /apply it/);
+  assert.deepStrictEqual(say(load({ [rec]: { state: 67 } }, { on: true })), ['Active', '']);
+  assert.deepStrictEqual(say(load({})), ['Not active', ''], 'no triumph sent: unknown, not "not obtained"');
+  assert.deepStrictEqual(say(load({ [rec]: { state: '<img>', objectives: 'x' } })), ['Not active', '']);
+  assert.strictEqual(say(load(null, { char: { 1: { records: { [rec]: { state: 12 } } }, 2: { records: { [rec]: { state: 4 } } } } }))[0], 'Obtained, not active', 'found on any character');
+  assert.deepStrictEqual(say({ kind: 'weapon', rarity: 'Exotic', hash: W, perks: [] }), ['Not active', ''], 'CSV vault');
+  assert.deepStrictEqual(say({ kind: 'weapon', rarity: 'Exotic', hash: W, perks: [], catr: [1, '<b>', '9'] })[1], 'Objective 0 of 9', 'stored values become numbers');
+});
 t('apiToItems: maps a Bungie profile to the CSV item shape; hostile values are dropped or coerced', () => {
   const ad = require('../data/api-defs.json');
   const byName = n => Object.keys(ad.p).find(h => ad.p[h][0] === n);

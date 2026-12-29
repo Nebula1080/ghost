@@ -182,6 +182,19 @@ const Core = (() => {
     const plugName = h => ad.p?.[String(h)]?.[0] || '';
     const plugCat = h => ad.p?.[String(h)]?.[1] || '';
     const raw = [];
+    // catalyst triumphs (component 900): [obtained?, progress, goal], or null when Bungie sent nothing for it. A triumph
+    // still "obscured" (state bit 8) isn't found yet. One is counted per character: the furthest one speaks for all.
+    const recs = [resp.profileRecords?.data?.records, ...Object.values(resp.characterRecords?.data || {}).map(c => c?.records)].filter(r => r && typeof r === 'object');
+    const catRec = h => {
+      const rec = ad.cr?.[h]; if (!rec) return null; let best = null;
+      for (const r of recs) {
+        const x = r[rec[0]]; const s = n(x?.state); if (s == null) continue;
+        const o = (Array.isArray(x.objectives) ? x.objectives : []).find(q => n(q?.completionValue) > 0);
+        const got = s & 8 ? 0 : 1, goal = o ? Math.round(o.completionValue) : 0, done = !(s & 4) ? goal : o ? Math.max(0, Math.min(goal, Math.round(n(o.progress) || 0))) : 0;
+        if (!best || got > best[0] || got === best[0] && done > best[1]) best = [got, done, goal];
+      }
+      return best;
+    };
     for (const it of resp.profileInventory?.data?.items || []) raw.push([it, 'Vault', false, '']);
     for (const [cid, inv] of Object.entries(resp.characterInventories?.data || {})) for (const it of inv?.items || []) raw.push([it, clsOf(cid), false, cid]);
     for (const [cid, inv] of Object.entries(resp.characterEquipment?.data || {})) for (const it of inv?.items || []) raw.push([it, clsOf(cid), true, cid]);
@@ -247,6 +260,7 @@ const Core = (() => {
         year: null, season: null, event: '', crafted: !!(state & 8), level: null, kills: null, foundry: '', loadouts: '',
         stats, base: Object.keys(aBase).length ? Object.fromEntries(ARMOR_STATS.map(k => [k, aBase[k] || 0])) : {}, perks, src: 'api', cid: ID_RE.test(String(cid0)) ? String(cid0) : '', bucket: Number(bucket) || 0,
       };
+      if (kind === 'weapon') { const cr = catRec(hash); if (cr) item.catr = cr; }
       (kind === 'weapon' ? weapons : armor).push(item);
     }
     // the account's characters (id + class), for equip / transfer actions
@@ -322,6 +336,8 @@ const Core = (() => {
   }
   // Exotic catalyst: 'has' (inserted, with its stat bonus and effect), 'missing' (the weapon has one but it isn't
   // inserted / unlocked yet) or 'none' (no catalyst exists for this weapon). defs.cata / defs.wc, tools/build-defs.mjs.
+  // A missing one also says whether the player has found it: got true / false, or null when unknown (a DIM CSV doesn't
+  // say; a Bungie load does, from the catalyst's triumph), its progress [done, goal] and how to get it (defs.cr).
   function catalyst(it, defs) {
     if (it?.kind !== 'weapon' || !/exotic/i.test(it.rarity || '')) return null;
     const ins = it.perks.find(p => p.s !== 0 && defs?.cata?.[norm(p.n)]);
@@ -329,9 +345,19 @@ const Core = (() => {
     const avail = defs?.wc?.[it.hash];
     if (avail || it.perks.some(p => /^empty catalyst socket$/i.test(p.n))) {
       const c = avail && defs.cata?.[norm(avail)];
-      return { state: 'missing', name: avail || 'Catalyst', bonus: Object.fromEntries(c?.st || []), d: c?.d || '' };
+      const r = Array.isArray(it.catr) ? it.catr.map(Number) : null, got = r ? r[0] === 1 : null;
+      return { state: 'missing', name: avail || 'Catalyst', bonus: Object.fromEntries(c?.st || []), d: c?.d || '', got,
+        prog: got && r[2] > 0 ? [Math.min(r[1] || 0, r[2]), r[2]] : null, how: got === false ? defs?.cr?.[it.hash]?.[1] || '' : '' };
     }
     return { state: 'none', name: '', bonus: {}, d: '' };
+  }
+  // the state in words, the same everywhere: [label, detail]
+  function catalystText(c) {
+    if (!c || c.state === 'none') return ['', ''];
+    if (c.state === 'has') return ['Active', ''];
+    if (c.got == null) return ['Not active', ''];
+    if (!c.got) return ['Not obtained', c.how || ''];
+    return ['Obtained, not active', c.prog ? (c.prog[0] >= c.prog[1] ? 'Objective done: apply it on the weapon in game' : `Objective ${c.prog[0].toLocaleString('en-US')} of ${c.prog[1].toLocaleString('en-US')}`) : ''];
   }
   // Intrinsics repeat names across weapon types with different effects ("Aggressive Frame" on swords, fusion
   // rifles, pulse rifles…), so a weapon's own intrinsic is looked up by its plug hash (defs.wi / defs.ih,
@@ -3271,7 +3297,7 @@ const Core = (() => {
   // the chain as a build's gameplay loop: [{ n: piece, t: what it gives the next step }]
   const chainSteps = (g, tr, ix) => { const lp = chainLoop(g, tr), l = t => ix.t[t]?.l || ''; return tr.map((s, k) => ({ n: g.P[s.id].n, t: l(tr[k + 1] ? tr[k + 1].t : lp).slice(0, 32) })); };
 
-  return { CHAIN_MAX, chainGraph, chainCause, chainLoop, chainNeeds, chainClash, chainSide, chainAdd, chainCut, chainClean, chainSteps, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  return { catalystText, CHAIN_MAX, chainGraph, chainCause, chainLoop, chainNeeds, chainClash, chainSide, chainAdd, chainCut, chainClean, chainSteps, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();
