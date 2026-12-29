@@ -103,6 +103,7 @@ const Bungie = (() => {
       return null;
     }
     const signedIn = () => !!session();
+    const memberId = () => session()?.mid || ''; // bungie.net account id of the signed-in player
     const signOut = () => { store.removeItem(K_TOKEN); store.removeItem(K_STATE); };
 
     async function get(path, query = '') {
@@ -167,7 +168,7 @@ const Bungie = (() => {
       throw new BungieError(WRITE_ERR[st] || `Bungie refused the change (${/^[A-Za-z]{1,80}$/.test(st) ? st : 'HTTP ' + res.status}).`, 'write');
     }
 
-    return { available: ok, authorizeUrl, handleCallback, signedIn, signOut, memberships, profile, act };
+    return { available: ok, authorizeUrl, handleCallback, signedIn, memberId, signOut, memberships, profile, act };
   }
   return { create, allowed, writeBody, BungieError, TOKEN_PATH, READ_PATHS, WRITES, WRITE_PATHS, PROFILE_COMPONENTS, K_STATE, K_TOKEN };
 })();

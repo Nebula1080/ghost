@@ -1,5 +1,6 @@
 // Exact-value secret check (complements gitleaks): fails if the real Bungie API key or client_id from
-// config/local.json (gitignored) or from the BUNGIE_API_KEY / BUNGIE_CLIENT_ID environment variables
+// config/local.json (gitignored) or from the BUNGIE_API_KEY / BUNGIE_CLIENT_ID environment variables, or the owner's
+// Bungie account id (GHOST_OWNER_ID, the Data Lineage lock)
 // appears in any file that git would commit. Never prints the values.
 //   node tools/check-secrets.mjs            -> checks staged files (pre-commit)
 //   node tools/check-secrets.mjs --all      -> checks every tracked + untracked, not-ignored file
@@ -15,12 +16,15 @@ try {
     const c = JSON.parse(readFileSync('config/local.json', 'utf8'));
     for (const k of ['bungieApiKey', 'apiKey', 'BUNGIE_API_KEY']) if (typeof c[k] === 'string' && c[k].length >= 16) secrets.push(['API key', c[k]]);
     for (const k of ['bungieClientId', 'clientId', 'BUNGIE_CLIENT_ID']) if (c[k] != null && String(c[k]).length >= 4) secrets.push(['client_id', String(c[k])]);
+    if (c.ghostOwnerId != null && String(c.ghostOwnerId).length >= 4) secrets.push(['owner id', String(c.ghostOwnerId)]);
   }
 } catch { console.error('check-secrets: config/local.json is not valid JSON'); process.exit(1); }
 if (process.env.BUNGIE_API_KEY) secrets.push(['API key', process.env.BUNGIE_API_KEY]);
 // client_id is not a secret in a public OAuth client (it appears in the sign-in URL), but it must still not be
 // committed: it is injected at build time like the key. It is short, so match it only as a whole token.
 if (process.env.BUNGIE_CLIENT_ID) secrets.push(['client_id', process.env.BUNGIE_CLIENT_ID]);
+// the owner's account id: the page only ever gets a salted hash of it
+if (process.env.GHOST_OWNER_ID) secrets.push(['owner id', process.env.GHOST_OWNER_ID.trim()]);
 if (!secrets.length) { console.log('check-secrets: no local key configured, nothing to compare (gitleaks still runs)'); process.exit(0); }
 
 const git = a => execFileSync('git', a, { encoding: 'utf8' }).split('\n').filter(Boolean);

@@ -3,9 +3,11 @@
 //   - every source id a build tool asks for exists; every tool and output it names exists
 //   - every committed data/*.json is produced by some registered source (no unaccounted data)
 //   - data/lineage matches the registry and data/defs.json (else: rebuild with tools/build-lineage.mjs)
+//   - the curated effects and keywords in it match data/interactions (else: node tools/lineage/curated.mjs)
 //   - lineage records are plain data of the expected shapes (the page renders them as text)
 import fs from 'node:fs';
 import path from 'node:path';
+import { refresh } from './curated.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -85,6 +87,7 @@ else {
   const h = rd('data/lineage/health.json');
   const CATS = new Set(['old', 'basic', 'expected', 'gap']);
   for (const [k, g] of Object.entries(h.gaps || {})) if (!Array.isArray(g.ids) || g.ids.some(id => !ids.has(id)) || g.n !== g.ids.length || !Array.isArray(g.cat) || g.cat.length !== g.n || g.cat.some(c => !CATS.has(c))) err('health gap ' + k + ' lists unknown things or categories');
+  const stale = refresh(); if (stale.length) err(`${stale.length} curated lineage entries are out of date (${stale.slice(0, 8).join(', ')}): run node tools/lineage/curated.mjs`);
   let size = 0; const walkSize = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walkSize(p); else size += fs.statSync(p).size; } };
   walkSize(LD);
   if (size > 20 * 1024 * 1024) err(`data/lineage is ${(size / 1048576).toFixed(1)} MB (cap 20 MB)`);

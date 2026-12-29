@@ -45,14 +45,21 @@ jobs:
         env:
           BUNGIE_API_KEY: ${{ secrets.BUNGIE_API_KEY }}
           BUNGIE_CLIENT_ID: ${{ secrets.BUNGIE_CLIENT_ID }}
+          # the owner's bungie.net account id: only a salted hash of it goes into the page (Data Lineage lock)
+          GHOST_OWNER_ID: ${{ secrets.GHOST_OWNER_ID }}
         run: |
           python build.py --target hosted
+          grep -q 'VS_OWNER = {' dist-hosted/index.html || echo "::warning::GHOST_OWNER_ID is missing or not an account id, so the Data Lineage page is left out"
           grep -q 'VS_BUNGIE_CFG = {' dist-hosted/index.html || { echo "Bungie sign-in is not configured (missing secrets)"; exit 1; }
       - name: Artifact build never contains the real key or client_id
         env:
           BUNGIE_API_KEY: ${{ secrets.BUNGIE_API_KEY }}
           BUNGIE_CLIENT_ID: ${{ secrets.BUNGIE_CLIENT_ID }}
         run: node tools/check-secrets.mjs --dir dist
+      - name: The owner's account id is never in the hosted build
+        env:
+          GHOST_OWNER_ID: ${{ secrets.GHOST_OWNER_ID }}
+        run: node tools/check-secrets.mjs --dir dist-hosted
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

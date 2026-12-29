@@ -584,6 +584,7 @@ nav.views svg{display:none}
 <div id="compare" class="view"></div>
 <div id="builds" class="view"></div>
 <div id="ratings" class="view"></div>
+<div id="lineage" class="view"></div>
 <div id="modal"><div class="box" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="toast"></div>
 <div id="say" class="sr" role="status" aria-live="polite"></div>
@@ -592,7 +593,7 @@ nav.views svg{display:none}
 <div id="intro" aria-hidden="true"><svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-ghost"/></svg><span>GHOST</span></div>
 <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 
-<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_PREM = /*__PREM__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;window.VS_AE = /*__AE__*/null;</script>
+<script>window.VS_DEFS = /*__DEFS__*/null;window.VS_ART = /*__ART__*/null;window.VS_ISPR = /*__ISPR__*/null;window.VS_APIDEFS = /*__APIDEFS__*/null;window.VS_BUNGIE_CFG = /*__BUNGIECFG__*/null;window.VS_OWNER = /*__OWNER__*/null;window.VS_IX = /*__IX__*/null;window.VS_SOCK = /*__SOCK__*/null;window.VS_WIX = /*__WIX__*/null;window.VS_PREM = /*__PREM__*/null;window.VS_STATS = /*__STATS__*/null;window.VS_RATE = /*__RATE__*/null;window.VS_AE = /*__AE__*/null;</script>
 <script>
 /*__CORE__*/
 /*__QR__*/
@@ -1140,6 +1141,7 @@ function bindBungieButtons(root) {
 }
 // desktop rail: its own Sign in / Refresh button, so sign-in isn't hidden inside the Load dialog (phones use the ⋯ menu)
 function renderBungieBtn() {
+  LIN?.gate();
   const b = $('#bBungie'); if (!b) return;
   b.hidden = !bungieOn(); if (b.hidden) return;
   const inn = BG.signedIn();
@@ -4230,23 +4232,26 @@ document.addEventListener('scroll', e => {
   if (el.id === 'panes' || el.id === 'paneChips' || el.closest('.qchips,.ctable,.tabs')) return; // sideways scrolling
   COMPACT.el = el; syncCompact(el);
 }, { capture: true, passive: true });
+const VIEW_IDS = ['subv', 'clean', 'compare', 'builds', 'ratings', 'lineage'];
 function setView(v) {
+  if (v === 'lineage' && !LIN?.allowed()) v = 'vault';
   VIEW = v; COMPACT.el = v === 'vault' ? $('#main') : null; syncCompact();
   document.querySelectorAll('nav.views button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   placeViews();
-  for (const id of ['subv', 'clean', 'compare', 'builds', 'ratings']) $('#' + id).classList.toggle('open', v === id);
-  $('#bRatings')?.classList.toggle('on', v === 'ratings');
+  for (const id of VIEW_IDS) $('#' + id).classList.toggle('open', v === id);
+  $('#bRatings')?.classList.toggle('on', v === 'ratings'); $('#bLineage')?.classList.toggle('on', v === 'lineage');
   lightWrite(document.querySelector(v === 'vault' ? '#vscene .title' : `#${v} .band h1, #${v} .svt`));
   if (v === 'subv') openSubclasses();
   if (v === 'clean') renderClean();
   if (v === 'builds') renderBuilds();
   if (v === 'compare') renderCompare();
   if (v === 'ratings') renderRatings();
+  if (v === 'lineage') LIN.render(); else LIN?.leave();
   if (v === 'vault') refreshBodies();
 }
 document.querySelectorAll('nav.views button').forEach(b => b.onclick = () => setView(b.dataset.view));
 // keep the views just below the header even when it wraps or the banner appears
-const placeViews = () => { const hh = isMobile() ? document.querySelector('header').offsetHeight + ($('#banner').offsetHeight || 0) : ($('#banner').offsetHeight || 0); for (const id of ['subv', 'clean', 'compare', 'builds', 'ratings']) $('#' + id).style.top = hh + 'px'; };
+const placeViews = () => { const hh = isMobile() ? document.querySelector('header').offsetHeight + ($('#banner').offsetHeight || 0) : ($('#banner').offsetHeight || 0); for (const id of VIEW_IDS) $('#' + id).style.top = hh + 'px'; };
 try { const ro = new ResizeObserver(placeViews); ro.observe(document.querySelector('header')); ro.observe($('#banner')); } catch { window.addEventListener('resize', placeViews); }
 
 // ---------- Ratings (CLAUDE.md -> Ratings): Ghost's own weapon scores ----------
@@ -4799,6 +4804,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // re-layout when crossing the phone breakpoint (rotation, resizing)
 matchMedia('(max-width: 760px)').addEventListener?.('change', () => { if (VIEW === 'vault') renderPanes(); else setView(VIEW); });
+
+// Data Lineage: hosted build only (src/lineage-core.js, src/lineage.js). LIN stays null everywhere else.
+/*__LINEAGE__*/
 
 renderAll();
 $('#boot')?.remove(); // the page is drawn long before this script has arrived on a slow connection; from here buttons work

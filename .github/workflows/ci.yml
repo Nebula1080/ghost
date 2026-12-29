@@ -36,6 +36,7 @@ jobs:
         env:
           BUNGIE_API_KEY: ${{ secrets.BUNGIE_API_KEY }}
           BUNGIE_CLIENT_ID: ${{ secrets.BUNGIE_CLIENT_ID }}
+          GHOST_OWNER_ID: ${{ secrets.GHOST_OWNER_ID }}
         run: node tools/check-secrets.mjs --all
 
   test:
