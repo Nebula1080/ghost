@@ -479,44 +479,6 @@ const Core = (() => {
     return out;
   }
 
-  // ---------- ratings ----------
-  // ratings: { [hash]: { n, pve, pvp, c: [[ [perkName, relPct, pct], ...], ...] } }
-  const COL_W = [1, 1, 2, 2, 0.5, 0.5, 0.5];
-  function prepRatings(raw) {
-    const out = {};
-    // ratings JSON is untrusted: keep only digit hashes, numbers in range and string perk names
-    const fin = (v, lo, hi) => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null; };
-    if (!raw || typeof raw !== 'object') return out;
-    for (const [h, r] of Object.entries(raw)) {
-      if (!/^\d{1,12}$/.test(h) || !r || typeof r !== 'object') continue;
-      const cols = Array.isArray(r.c) ? r.c.slice(0, 12) : [];
-      out[h] = {
-        n: typeof r.n === 'string' ? r.n.slice(0, 200) : '', pve: fin(r.pve, 0, 5), pvp: fin(r.pvp, 0, 5),
-        cols: cols.map(col => { const m = new Map(); (Array.isArray(col) ? col.slice(0, 40) : []).forEach(x => { if (!Array.isArray(x) || typeof x[0] !== 'string') return; const n = x[0].slice(0, 200); m.set(norm(n), { n, rel: fin(x[1], 0, 100) ?? 0, pct: fin(x[2], 0, 100) ?? 0 }); }); return m; }),
-      };
-    }
-    return out;
-  }
-  function rateItem(it, R) {
-    const r = R[it.hash];
-    it.rating = null; it.pve = null; it.pvp = null; it.perkRel = {};
-    if (!r) return;
-    it.pve = r.pve ?? null; it.pvp = r.pvp ?? null;
-    let sum = 0, w = 0;
-    r.cols.forEach((m, ci) => {
-      let best = null;
-      for (const p of it.perks) {
-        const hit = m.get(norm(p.n));
-        if (hit) { it.perkRel[p.n] = hit; if (best === null || hit.rel > best) best = hit.rel; }
-      }
-      // light.gg lists only the top ~9 perks per column: a roll whose perk isn't listed
-      // in a barrel/mag/trait column sits below the list, so score it at half the lowest listed.
-      if (best === null && ci < 4 && m.size >= 5) best = Math.round(Math.min(...[...m.values()].map(x => x.rel)) / 2);
-      if (best !== null) { const wt = COL_W[ci] ?? 0.5; sum += best * wt; w += wt; }
-    });
-    it.rating = w ? Math.round(sum / w) : null;
-  }
-
   // ---------- Ghost ratings: DIM wish lists + Aegis's Endgame Analysis + perk ratings ----------
   // Each weapon gets a PvE and a PvP score (0–100) from three parts, mixed by user-adjustable weights:
   //   perks – Ghost's perk / combo ratings (defaults shipped in data/ratings.json, personal overrides per profile)
@@ -3054,7 +3016,7 @@ const Core = (() => {
     return { kind: e[0], now: e[1].map(row).filter(Boolean), old: e[2].map(row).filter(Boolean) };
   }
 
-  return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, prepRatings, rateItem, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();

@@ -839,7 +839,7 @@ const LS = {
 // ---------- profiles: one vault (and its tags, notes, panes, clean-up and compare state) per player ----------
 // The first profile, "main", keeps the original storage paths, so existing data needs no migration.
 // Other profiles prefix every path: db collection "edits" -> "p_<id>_edits", localStorage "vs:vault" -> "vs:p:<id>:vault".
-// Shared by all profiles: light.gg ratings and the game data.
+// Shared by all profiles: the ratings tables and the game data.
 const PROF = { list: [], active: 'main' };
 const PROF_COLORS = ['#f0c27b', '#4da3ff', '#5bd17a', '#e05fb7', '#a67cff', '#41d6c3', '#e5624f', '#d8d35a'];
 const ppath = (pid, path) => pid === 'main' ? path : `p_${pid}_${path}`;

@@ -4,8 +4,7 @@ const {kind,items}=C.parseDimCsv(fs.readFileSync(__dirname+'/fixtures/sample-wea
 C.applyDefs(items, defs);
 console.log(kind, items.length, items[1].id, items[1].perks.map(p=>p.n+(p.s?'*':'')).join('|'), items[0].stats, items[0].notes);
 console.log('breakers', items.map(i=>[i.name,i.breaker||'-',i.ammo,i.crafted]));
-const R=C.prepRatings({"1399243961":{n:"Reed",pve:4.8,pvp:3.7,c:[[["Arrowhead Brake",100,20.6],["Corkscrew Rifling",60,12.5]],[["Accelerated Coils",100,30],["Liquid Coils",40,12]],[["Triple Tap",100,39.6],["Surplus",26,10.2]],[["Firing Line",100,40],["Precision Instrument",50,20]]]}});
-items.forEach(i=>C.rateItem(i,R));
+items.forEach((i,k)=>{ i.rating=[82,64,null][k%3]; i.pve=i.rating; i.pvp=null; i.perkRel={}; });
 console.log(items.map(i=>[i.name,i.rating,i.pve]));
 const ctx=C.buildCtx(items,null,defs);
 for (const q of ['is:dupe','perk:"triple tap" or perk:vorpal','stat:range>=55 -tag:junk','tier>=3','rating<70','frame:precision is:stasis','tag:none','notes:pvp','is:exotic power:>=555','handcannon','sort:power is:weapon','stat:rpm:=120',

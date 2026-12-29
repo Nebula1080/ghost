@@ -161,7 +161,7 @@ components:
 
 Ghost is a Ghost shell throwing Destiny's Light across a dark vault. The screen reads as a projected dossier: ruled sheets on a dusk ground, Cinzel inscriptions carved across the top of each view, and thin warm light that picks out whatever matters. The Light has two jobs and only two: it marks what the user is touching (hover, focus, the active nav row) and it marks *why* something matched (each search pane owns a colour, and every field, perk cell and icon it hit glows in that colour). Everything else stays quiet, dim and square.
 
-The world is dense but legible. Desktop is the Vanguard Dossier: a 232px left rail, a scene header where relevant Bungie art sits behind the title band only, and search panes laid side by side as ruled sheets. Phone is Leaded Light: one pane per screen, items as framed cards whose perks sit in leaded-glass cells, bottom tabs, a bottom-sheet item panel. Seven colour worlds share one structure; Dusk is the default,  is the light world.
+The world is dense but legible. Desktop is the Vanguard Dossier: a 232px left rail, a scene header where relevant Bungie art sits behind the title band only, and search panes laid side by side as ruled sheets. Phone is Leaded Light: one pane per screen, items as framed cards whose perks sit in leaded-glass cells, bottom tabs, a bottom-sheet item panel. Six colour worlds share one structure, all of them dark; Dusk is the default.
 
 It refuses the generic dark-blue dashboard: no rounded card grids, no blue-grey chrome, no gradient KPI tiles. Depth comes from light and hairlines, not from lifted boxes.
 
@@ -175,7 +175,7 @@ It refuses the generic dark-blue dashboard: no rounded card grids, no blue-grey 
 
 ## Colors
 
-Each world is a near-black tinted ground with one warm Light and one accent; meaning colours (elements, rarity, keep/trash, pane colours) sit on top and never change role. The frontmatter records Dusk, the default world; the other six worlds redefine the same token slots (see the sidecar).
+Each world is a near-black tinted ground with one warm Light and one accent; meaning colours (elements, rarity, keep/trash, pane colours) sit on top and never change role. The frontmatter records Dusk, the default world; the other five worlds redefine the same token slots (see the sidecar).
 
 ### Primary
 - **Peach Light** (`peach-light`): the Light itself. Hover borders, focus rings (1.5px outline, 2px offset), active nav text and its 2px left bar, links, the drawn sigil, emphasised numbers in the scene summary, progress fills, burst rings.
@@ -202,7 +202,7 @@ Each world is a near-black tinted ground with one warm Light and one accent; mea
 
 **The Matched Colour Rule.** A pane colour appears only where that pane's search matched, plus the pane's own top rule and chip. If a highlight cannot say which search lit it, it is wrong.
 
-**The Six Worlds Rule.** Every surface uses theme tokens (`--bg`, `--panel`, `--line`, `--light`, `--accent`...), never literal hexes, so all six worlds (and the  light world, which also darkens the element and keep/trash colours) work unchanged.
+**The Six Worlds Rule.** Every surface uses theme tokens (`--bg`, `--panel`, `--line`, `--light`, `--accent`...), never literal hexes, so all six worlds work unchanged.
 
 ## Typography
 
