@@ -1164,11 +1164,23 @@ async function loadFromBungie(pick) {
       m = list[0];
     }
     const resp = await BG.profile(m.type, m.id);
-    const { weapons, armor, chars, subs, arts } = Core.apiToItems(resp, window.VS_APIDEFS);
-    LS.set(BCTX_KEY, { type: Number(m.type), id: String(m.id), chars, subs, arts, lo: Core.apiLoadouts(resp) }); BNG_CACHE = null;
+    const got = Core.apiToItems(resp, window.VS_APIDEFS), { weapons, armor } = got;
+    saveBctx(m, got, resp);
     if (!weapons.length && !armor.length) { toast('Bungie returned no weapons or armor for this account.', 6000); return; }
     routeParsed([{ kind: 'weapon', items: weapons }, { kind: 'armor', items: armor }], [`From Bungie: ${weapons.length} weapons, ${armor.length} armor`]);
   } catch (e) { toast(e?.message || 'Couldn’t load your vault from Bungie.', 7000); }
+}
+function saveBctx(m, { chars, subs, arts }, resp) { LS.set(BCTX_KEY, { type: Number(m.type), id: String(m.id), chars, subs, arts, lo: Core.apiLoadouts(resp) }); BNG_CACHE = null; }
+// what is equipped right now, before Equip build compares against it (gear can change in game after the last load).
+// Loads the vault like Refresh does, without messages; a CSV vault or one of another account is left alone. Throws Bungie's error.
+async function bungieNow() {
+  const m = bctx(), pid = PROF.active; const resp = await BG.profile(m.type, m.id);
+  if (PROF.active !== pid) return false;
+  const got = Core.apiToItems(resp, window.VS_APIDEFS), all = [...got.weapons, ...got.armor];
+  if (!all.length || !S.items.some(i => i.src === 'api') || all.filter(it => S.byId.has(it.id)).length < all.length * 0.3) return true;
+  saveBctx(m, got, resp);
+  await applyParsed([{ kind: 'weapon', items: got.weapons }, { kind: 'armor', items: got.armor }], null);
+  return true;
 }
 // back from Bungie's sign-in page: check state, swap the code for a token, clean the address bar, load the vault
 async function bungieReturn() {
@@ -1267,8 +1279,8 @@ async function applyParsed(parsed, msgs) {
   setVault(w, a);
   const synced = clearSyncedEdits();
   refreshEffective(); applyRatings(); closeModal(); renderAll();
-  toast(msgs.join(' · ') + (synced ? ` · ${synced} edits now synced` : ''), 5000);
-  try { await saveVault(); noteProfileVault(); renderProfileButton(); toast(`Saved to ${activeProfile().name}.`); } catch (e) { toast('Vault loaded but not saved: ' + (e.message || e.code), 6000); }
+  if (msgs) toast(msgs.join(' · ') + (synced ? ` · ${synced} edits now synced` : ''), 5000);
+  try { await saveVault(); noteProfileVault(); renderProfileButton(); if (msgs) toast(`Saved to ${activeProfile().name}.`); } catch (e) { toast('Vault loaded but not saved: ' + (e.message || e.code), 6000); }
 }
 
 // ---------- export ----------
@@ -2842,14 +2854,14 @@ function bngLoadouts() {
 }
 function bngMatchOf(b) {
   const hit = bngLoadouts().find(x => Core.sameLoadout(b, x.b, D, S.byId));
-  return hit ? { label: `In game: loadout ${hit.lo.idx + 1}`, title: `Matches your in-game loadout ${hit.lo.idx + 1} on your ${hit.cls} exactly (subclass, items and mods)` } : null;
+  return hit ? { label: `In game: loadout ${hit.lo.idx + 1}`, title: `Matches your in-game loadout ${hit.lo.idx + 1} on your ${hit.cls} exactly (subclass, items, mods and artifact)` } : null;
 }
 function openBungieLoadouts() {
   const list = bngLoadouts();
   const row = x => { const ghost = BLD.list.find(b => Core.sameLoadout(b, x.b, D, S.byId)); const sc = scAll(x.b);
     const items = [...Core.W_SLOTS.map(s => S.byId.get(x.b.w?.[s]?.id)), ...Core.A_SLOTS.map(s => S.byId.get(x.b.a?.[s]?.id))].filter(Boolean);
     return `<div class="bglo"><span class="lemb" style="--ec:${EL_COL[x.b.el] || 'var(--accent)'}">${sc ? plugIcon(sc.n, 'sq', sc.i) : ''}</span><span class="lname"><b>Loadout ${x.lo.idx + 1}</b><small>${esc(x.cls)} · ${esc(sc?.n || 'no subclass')}</small></span>
-      <span class="lset">${items.map(it => iIcon(it, 34)).join('')}</span>${ghost ? `<span class="lsync" title="Same subclass choices, items and mods">Matches “${esc(ghost.name)}”</span>` : `<button class="btn" data-bga="${esc(x.lo.cid)}:${x.lo.idx}">Add as build</button>`}</div>`; };
+      <span class="lset">${items.map(it => iIcon(it, 34)).join('')}</span>${ghost ? `<span class="lsync" title="Same subclass choices, items, mods and artifact">Matches “${esc(ghost.name)}”</span>` : `<button class="btn" data-bga="${esc(x.lo.cid)}:${x.lo.idx}">Add as build</button>`}</div>`; };
   modal(`<h2>In-game loadouts</h2><p class="snote">Your loadout slots from Bungie (read only). Add one as a build; a build that matches one exactly shows “In game” in your list. Refresh from Bungie to pick up changes made in game.</p>
     <div class="bglist">${list.length ? list.map(row).join('') : '<p class="snote">No in-game loadouts found. Load your vault with Bungie sign-in first.</p>'}</div>
     <div class="msheet"><button class="btn" data-close>Close</button></div>`);
@@ -2935,8 +2947,8 @@ function renderBuilds() {
   const b = curBuild();
   if (!b) {
     v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Make a build</h1><p>Pick a subclass, weapons, armor and mods from your vault. Ghost reads every piece’s description and shows how they feed each other: what makes scorch, jolt or volatile, and what pays off on it.</p></div></div>${list}</div>
-      <div class="empty"><b>No builds yet</b><span>${S.items.length ? 'Start one with the button above.' : 'Load your vault first to pick weapons and armor; you can already plan the subclass.'}</span><button class="btn" id="bNew2">+ New build</button><button class="btn" id="bImp2">Import from DIM</button></div>`;
-    bindBuildList(v); $('#bNew2').onclick = () => newBuild(); $('#bImp2').onclick = importDimBuild; return;
+      <div class="empty"><b>No builds yet</b><span>${S.items.length ? 'Start one with the button above.' : 'Load your vault first to pick weapons and armor; you can already plan the subclass.'}</span><button class="btn" id="bNew2">+ New build</button><button class="btn" id="bImp2">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng2">Bungie loadouts</button>' : ''}</div>`;
+    bindBuildList(v); $('#bNew2').onclick = () => newBuild(); $('#bImp2').onclick = importDimBuild; const bb = $('#bBng2'); if (bb) bb.onclick = openBungieLoadouts; return;
   }
   if (BVIEW === 'list') return renderBuildList(v);
   Core.normBuild(b, D);
@@ -3942,9 +3954,13 @@ function equipBuildPlan(b, ch) {
   }
   return { steps, skipped };
 }
-function equipBuild(b) {
-  const chars = buildChar(b);
+let EQUIPPING = false;
+async function equipBuild(b) {
+  if (EQUIPPING) return;
   if (!BG?.signedIn?.() || !bctx()) return toast('Sign in with Bungie and load your vault from Bungie to equip builds.', 5000);
+  EQUIPPING = true; toast('Checking what you have equipped…', 20000);
+  try { if (!await bungieNow()) return; $('#toast').style.display = 'none'; } catch (e) { return toast(e?.message || 'Couldn’t check your gear with Bungie. Try again in a moment.', 7000); } finally { EQUIPPING = false; }
+  const chars = buildChar(b);
   if (!chars.length) return toast(`No ${B_CLASSES.find(c => c[0] === b.cls)?.[1] || b.cls} on this account.`, 5000);
   const go = ch => {
     const { steps, skipped } = equipBuildPlan(b, ch);

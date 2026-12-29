@@ -41,6 +41,15 @@ const profile = {
     reusablePlugs: { data: { '6917529000000000001': { plugs: { 3: [{ plugItemHash: 1955165503 }, { plugItemHash: 3418782618 }] } } } } },
 };
 
+// keep the fake account in step with the write actions, like the game does (Equip build reads it fresh)
+function applyWrite(kind, b) {
+  const own = profile.characterInventories.data[b.characterId].items, on = profile.characterEquipment.data[b.characterId].items, vault = profile.profileInventory.data.items;
+  const take = l => { const i = l.findIndex(x => x.itemInstanceId === b.itemId); return i < 0 ? null : l.splice(i, 1)[0]; };
+  if (kind === 'TransferItem') { const x = take(b.transferToVault ? own : vault); if (x) (b.transferToVault ? vault : own).push(x); }
+  if (kind === 'EquipItem') { const x = take(own); if (x) on.push(x); }
+  if (kind === 'InsertSocketPlugFree') { const s = profile.itemComponents.sockets.data[b.itemId]?.sockets[b.plug.socketIndex]; if (s) s.plugHash = b.plug.plugItemHash; }
+}
+
 srv.listen(8766, async () => {
   const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}) });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
@@ -61,6 +70,7 @@ srv.listen(8766, async () => {
     if (r.method() === 'POST' && /^\/Platform\/Destiny2\/Actions\/Items\/(InsertSocketPlugFree|EquipItem|TransferItem)\/$/.test(u.pathname)) {
       writes.push([u.pathname.split('/')[5], JSON.parse(r.postData() || 'null'), r.headers()]);
       if (WRITE_FAIL.on) { WRITE_FAIL.on = false; return route.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ErrorCode: 1634, ErrorStatus: 'DestinyCannotPerformActionAtThisLocation', Message: 'x' }) }); }
+      applyWrite(...writes[writes.length - 1]);
       return route.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ErrorCode: 1, Response: 0 }) });
     }
     return route.fulfill({ status: 404, body: '' });
@@ -144,7 +154,7 @@ srv.listen(8766, async () => {
   await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.getElementById('intro')?.remove());
   await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(600); await pg.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await pg.waitForTimeout(500);
   const be = await pg.$('#bEquip'); be ? ok('Builds shows "Equip build" when signed in') : fail('no Equip build button');
-  await be?.click(); await pg.waitForTimeout(300);
+  await be?.click(); await pg.waitForSelector('#modal.open .actsteps', { timeout: 8000 }).catch(() => {});
   const bsteps = await pg.$$eval('#modalBox .actsteps li', x => x.map(l => l.textContent));
   /Equip Gunslinger/.test(bsteps[0]) && bsteps.some(l => /Aspect: Gunpowder Gamble/.test(l)) && !writes.length ? ok('build confirm sheet lists ' + bsteps.length + ' steps, nothing sent yet') : fail('build steps ' + JSON.stringify(bsteps));
   await pg.click('#actGo'); await pg.waitForTimeout(6500);
@@ -157,11 +167,24 @@ srv.listen(8766, async () => {
     && JSON.stringify(got.slice(6)) === JSON.stringify([['EquipItem', ARTB], ...[[1, 3585856471], [5, 1319563991]].map(([si, h]) => ['InsertSocketPlugFree', { plug: { socketIndex: si, socketArrayType: 0, plugItemHash: h }, ...ARTB }])])
     ? ok('equip build: subclass, sockets, armor, mod, then the artifact and its perks, with exact bodies') : fail('equip build writes ' + JSON.stringify(got));
   await pg.waitForSelector('#modal.open', { state: 'detached', timeout: 5000 }).catch(() => {});
-  writes.length = 0; await pg.evaluate(() => document.querySelector('#bEquip')?.click()); await pg.waitForTimeout(300);
+  writes.length = 0; await pg.evaluate(() => document.querySelector('#bEquip')?.click()); await pg.waitForTimeout(2500);
   const again = await pg.evaluate(() => document.querySelector('#modal.open') ? [...document.querySelectorAll('#modalBox .actsteps li')].map(l => l.textContent) : []);
   !writes.length && !again.length ? ok('equipping the same build again has nothing to send') : fail('second equip still had steps ' + JSON.stringify(again));
+  // an artifact perk changed in game after that: Equip build sees it without a manual refresh
+  const ss = profile.itemComponents.sockets.data['6917529000000000006'].sockets, was = ss[5].plugHash; ss[5].plugHash = 1235188590;
+  await pg.evaluate(() => document.querySelector('#bEquip')?.click()); await pg.waitForSelector('#modal.open .actsteps', { timeout: 8000 }).catch(() => {});
+  const chg = await pg.$$eval('#modalBox .actsteps li', x => x.map(l => l.textContent));
+  chg.length === 1 && /Tablet of Ruin: add/.test(chg[0]) && !writes.length ? ok('a change made in game is seen by Equip build') : fail('in-game change not seen: ' + JSON.stringify(chg));
+  ss[5].plugHash = was; await pg.evaluate(() => document.querySelector('#modalBox [data-close]')?.click()); await pg.waitForTimeout(300);
   await pg.keyboard.press('Escape');
   await pg.evaluate(() => document.querySelector('nav.views [data-view=vault]').click()); await pg.waitForTimeout(300);
+  // no builds yet: in-game loadouts can still be added (the build is put back afterwards)
+  const kept = await pg.evaluate(() => localStorage.getItem('vs:builds'));
+  await pg.evaluate(() => localStorage.removeItem('vs:builds'));
+  await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.getElementById('intro')?.remove());
+  await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(500); await pg.click('#bBng2', { timeout: 3000 }).catch(() => {}); await pg.waitForTimeout(300);
+  /In-game loadouts/.test(await pg.evaluate(() => document.querySelector('#modal.open')?.textContent || '')) ? ok('empty Builds screen offers Bungie loadouts') : fail('no Bungie loadouts button without a build');
+  await pg.evaluate(k => localStorage.setItem('vs:builds', k), kept); await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.getElementById('intro')?.remove());
   // refreshing from Bungie and signing out never change what a saved build holds
   const held = () => pg.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('vs:builds')).list.map(b => [b.id, b.w, b.a, b.mods, b.sub, b.artA, b.art])));
   const held0 = await held(); await pg.click('#bBungie'); await pg.waitForTimeout(2000); held0 === await held() ? ok('a refresh from Bungie leaves saved builds as they were') : fail('refresh changed a build');
