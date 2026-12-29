@@ -12,7 +12,7 @@ Updated 2026-12-29. `CLAUDE.md` describes how everything works; this file is onl
 Own worktree and branch → `npm run gates` → pull request → green checks → squash merge → check the live page. Never edit the shared main checkout. The user's DIM exports are private and never committed.
 
 ## Open ideas (not approved; ask first)
-1. Subclasses phase 2 (the user said go on 2026-12-29; each part is its own pull request the user reviews before it goes live): pins, the draft, the Wanted list and the chain explorer are built. Next: *Finish this build* favoring the Wanted list.
+1. Subclasses phase 2 (the user said go on 2026-12-29; each part is its own pull request the user reviews before it goes live): pins, the draft, the Wanted list, the chain explorer and *Finish this build* putting the Wanted list first are all built.
 2. `GILT_EXOTICS`: which exotics get the gilt arch, chosen with the user.
 
 ## Not tested
