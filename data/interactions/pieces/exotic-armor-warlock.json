@@ -18,7 +18,8 @@
     "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "grants",
@@ -27,7 +28,8 @@
     "who": "allies",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "grants",
@@ -36,7 +38,8 @@
     "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "grants",
@@ -45,7 +48,8 @@
     "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "grants",
@@ -54,7 +58,8 @@
     "who": "team",
     "perk": "Insatiable",
     "q": "Immediately regenerate health, melee, grenade, and Rift energy for you and your nearby allies upon activating your Super.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "grants",
@@ -62,7 +67,8 @@
     "on": "after your Super ends",
     "perk": "Insatiable",
     "q": "After your Super ends, temporarily gain greatly increased melee and grenade regen.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "grants",
@@ -70,7 +76,8 @@
     "on": "after your Super ends",
     "perk": "Insatiable",
     "q": "After your Super ends, temporarily gain greatly increased melee and grenade regen.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    }
   ]
  },
@@ -124,7 +131,8 @@
     ],
     "perk": "Move to Survive",
     "q": "Using Blink or Dark Blink grants Volatile Rounds.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -140,7 +148,8 @@
     ],
     "perk": "Move to Survive",
     "q": "causes nearby targets to become volatile",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -156,7 +165,8 @@
     ],
     "perk": "Move to Survive",
     "q": "Movement is identical to Nova Warp's Dark Blink, which spawns 4 [2] Weakening Seekers that scale with the Super stat.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["airborne"]
    },
    {
     "do": "modifies",
@@ -179,7 +189,8 @@
     "t": "airborneeffectiveness",
     "perk": "Move to Survive",
     "q": "Provides a moderate benefit to airborne effectiveness for all weapons.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ],
   "note": "Compendium: the Dark Blink works with Blink on Void or Prismatic."
@@ -257,7 +268,8 @@
     ],
     "perk": "Hearts of Ice",
     "q": "Allies in range of your Winter's Wrath shockwave and Frostpulse gain Frost Armor and deal increased damage with Stasis weapons.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -281,7 +293,8 @@
     "perk": "Hearts of Ice",
     "q": "Allies in range of your Winter's Wrath shockwave and Frostpulse gain Frost Armor and deal increased damage with Stasis weapons.",
     "s": "bungie",
-    "note": "Stasis Weapon Surge."
+    "note": "Stasis Weapon Surge.",
+    "via": []
    },
    {
     "do": "grants",
@@ -303,7 +316,8 @@
     ],
     "perk": "Hearts of Ice",
     "q": "Granting these buffs to allies grants you Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "modifies",
@@ -332,7 +346,8 @@
     ],
     "perk": "Hearts of Ice",
     "q": "Grants maximum Frost Armor Stacks to you once Winter's Wrath ends.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    }
   ]
  },
@@ -354,7 +369,8 @@
     "on": "standing in your rift",
     "perk": "Blessing of Order",
     "q": "Standing in a rift creates Noble Seekers that seek out allies and heal them.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "creates",
@@ -370,7 +386,8 @@
     "perk": "Blessing of Order",
     "q": "Standing in a Rift or Well of Radiance creates Noble Seekers",
     "s": "clarity",
-    "note": "Well of Radiance seekers grant both the healing and the damage effect (Compendium)."
+    "note": "Well of Radiance seekers grant both the healing and the damage effect (Compendium).",
+    "via": ["rift"]
    },
    {
     "do": "grants",
@@ -387,7 +404,8 @@
     ],
     "perk": "Blessing of Order",
     "q": "Healing Rift Seeker: restores 70 Health, 60 Shields, and starts Health Regeneration",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["rift"]
    },
    {
     "do": "grants",
@@ -395,7 +413,8 @@
     "by": "nobleseeker",
     "perk": "Blessing of Order",
     "q": "When a Noble Seeker finds an ally, you gain class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
@@ -407,7 +426,8 @@
     ],
     "perk": "Blessing of Order",
     "q": "Increases the airborne effectiveness stat of the Hand Cannon Lumina.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ],
   "note": "Empowering Rift seekers grant a damage bonus (Clarity: 35% [15%] for 5 s) instead of healing; seekers also give Lumina Noble Rounds."
@@ -519,7 +539,8 @@
     ],
     "perk": "Crystalline Transistor",
     "q": "[Arc] Blinds targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "applies",
@@ -540,7 +561,8 @@
     ],
     "perk": "Crystalline Transistor",
     "q": "[Solar] Scorches targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "applies",
@@ -561,7 +583,8 @@
     ],
     "perk": "Crystalline Transistor",
     "q": "[Void] Weakens targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "applies",
@@ -580,7 +603,8 @@
     ],
     "perk": "Crystalline Transistor",
     "q": "[Stasis] Slows targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "applies",
@@ -599,7 +623,8 @@
     ],
     "perk": "Crystalline Transistor",
     "q": "[Strand] Severs targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    }
   ],
   "note": "The explosion element follows the equipped Super; elemental (non-Kinetic) final blows grow its radius."
@@ -633,7 +658,8 @@
     "on": "powered melee final blow",
     "perk": "The Whispers",
     "q": "Powered melee final blows spawn an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    }
   ]
  },
@@ -850,7 +876,8 @@
     ],
     "perk": "Conduction Tines",
     "q": "167.5%|335%|502.5% additional Base Grenade, Melee, and Super Regeneration Rate",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["arcability", "jolt"]
    },
    {
     "do": "grants",
@@ -888,7 +915,8 @@
     ],
     "perk": "Conduction Tines",
     "q": "167.5%|335%|502.5% additional Base Grenade, Melee, and Super Regeneration Rate",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["arcability", "jolt"]
    },
    {
     "do": "grants",
@@ -926,7 +954,8 @@
     ],
     "perk": "Conduction Tines",
     "q": "167.5%|335%|502.5% additional Base Grenade, Melee, and Super Regeneration Rate",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["arcability", "jolt"]
    },
    {
     "do": "modifies",
@@ -992,7 +1021,8 @@
     ],
     "perk": "Rites of Ember",
     "q": "Your Daybreak projectiles ignite targets on impact.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "modifies",
@@ -1025,7 +1055,8 @@
     "on": "Scorch or Ignition damage",
     "perk": "Rites of Ember",
     "q": "Dealing damage with Scorch or Ignitions grants melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["scorch", "ignition"]
    }
   ]
  },
@@ -1063,7 +1094,8 @@
     ],
     "perk": "Malevolent Grasp",
     "q": "casting Rift will suspend nearby combatants",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "modifies",
@@ -1094,7 +1126,8 @@
     ],
     "perk": "Malevolent Grasp",
     "q": "Suspend deals damage over time, which heals you in the process.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["suspend", "rift"]
    },
    {
     "do": "uses",
@@ -1208,7 +1241,8 @@
     "by": "ionictrace",
     "perk": "Ionic Conductor",
     "q": "Grenade: 25% | Melee: 25% | Class Ability: 30%",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["ionictrace"]
    },
    {
     "do": "grants",
@@ -1216,7 +1250,8 @@
     "by": "ionictrace",
     "perk": "Ionic Conductor",
     "q": "Grenade: 25% | Melee: 25% | Class Ability: 30%",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["ionictrace"]
    },
    {
     "do": "grants",
@@ -1224,7 +1259,8 @@
     "by": "ionictrace",
     "perk": "Ionic Conductor",
     "q": "Grenade: 25% | Melee: 25% | Class Ability: 30%",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["ionictrace"]
    },
    {
     "do": "grants",
@@ -1233,7 +1269,8 @@
     "who": "allies",
     "perk": "Ionic Conductor",
     "q": "Ionic Trace pickups grant 10% Grenade, Melee, and Class Ability energy to allies within 15 meters.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["ionictrace"]
    }
   ]
  },
@@ -1258,7 +1295,8 @@
     "on": "powered melee hit",
     "perk": "Warlord's End",
     "q": "Powered melee hits weaken targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "applies",
@@ -1266,7 +1304,8 @@
     "on": "powered melee final blow or finisher",
     "perk": "Warlord's End",
     "q": "Powered melee final blows create a burst of energy that dramatically weakens nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "finisher"]
    },
    {
     "do": "uses",
@@ -1281,7 +1320,8 @@
     "t": "disorient",
     "perk": "Warlord's End",
     "q": "Powered Melee and Finisher Kills disorient and apply a stronger (30%) Weaken debuff to enemies in a given radius around the target.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["melee", "finisher"]
    }
   ],
   "note": "Clarity/Compendium: does not work with Grapple melee or Song of Flame melees."
@@ -1336,7 +1376,8 @@
     ],
     "perk": "Close Enough",
     "q": "Collecting Ionic Traces grants you energy for Chaos Reach.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["ionictrace"]
    },
    {
     "do": "uses",
@@ -1360,7 +1401,8 @@
     "on": "sprinting at 5+ Bolt Charge stacks",
     "perk": "Close Enough",
     "q": "Sprinting while near max Bolt Charge will grant stacks over time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting", "boltcharge"]
    }
   ]
  },
@@ -1406,7 +1448,8 @@
     ],
     "perk": "Dynamic Duo",
     "q": "Convert your Arc grenade into a Arc Soul and become amplified.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
@@ -1425,7 +1468,8 @@
     ],
     "perk": "Dynamic Duo",
     "q": "Convert your Arc grenade into a Arc Soul and become amplified.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "counts",
@@ -1466,7 +1510,8 @@
     "perk": "Dynamic Duo",
     "q": "Grants 5% Grenade Energy once per burst if it damages an enemy",
     "s": "clarity",
-    "note": "Not while Devour is active."
+    "note": "Not while Devour is active.",
+    "via": ["grenade"]
    },
    {
     "do": "modifies",
@@ -1513,7 +1558,8 @@
     "on": "melee or finisher final blow",
     "perk": "Vampire's Caress",
     "q": "Melee and finisher final blows instantly grant cure and provide restoration for a short duration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "finisher"]
    },
    {
     "do": "grants",
@@ -1521,7 +1567,8 @@
     "on": "melee or finisher final blow",
     "perk": "Vampire's Caress",
     "q": "Melee and finisher final blows instantly grant cure and provide restoration for a short duration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "finisher"]
    }
   ]
  },
@@ -1602,7 +1649,8 @@
     "on": "Super-matching weapon kills or damage",
     "perk": "Absorption Cells",
     "q": "Final blows or sustained damage with weapons matching your equipped Super damage type grant you Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "grants",
@@ -1610,7 +1658,8 @@
     "on": "matching weapon kills while Super is full",
     "perk": "Absorption Cells",
     "q": "When your Super energy is full, you instead gain a temporary bonus to weapon damage of that type.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon", "super"]
    },
    {
     "do": "uses",
@@ -1626,7 +1675,8 @@
     "perk": "Absorption Cells",
     "q": "After casting your Super Ability, gain x4 Arc, Solar, Void, Stasis, and Strand Weapon Surge for 10 seconds",
     "s": "clarity",
-    "note": "Compendium places this on Super end."
+    "note": "Compendium places this on Super end.",
+    "via": ["super"]
    }
   ],
   "note": "Needs weapons whose element matches the equipped Super."
@@ -1668,7 +1718,8 @@
     "dmg": [
      "melee"
     ],
-    "note": "Compendium: the Arcane Needle Suspending Burst deals Strand Melee Ability Damage"
+    "note": "Compendium: the Arcane Needle Suspending Burst deals Strand Melee Ability Damage",
+    "via": []
    },
    {
     "do": "modifies",
@@ -1700,7 +1751,8 @@
     "on": "defeating suspended targets or Arcane Needle kills",
     "perk": "Stylostixis",
     "q": "Defeating suspended targets grants melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["suspend"]
    },
    {
     "do": "applies",
@@ -1720,7 +1772,8 @@
     ],
     "q": "Deals 5,040 [?] Strand Super Ability Damage and inflicts Suspension to enemies within 10 meters.",
     "s": "compendium",
-    "note": "Clarity: this blast inherits Super damage buffs"
+    "note": "Clarity: this blast inherits Super damage buffs",
+    "via": []
    }
   ],
   "note": "Arcane Needles also become Shield-Piercing (anti-Barrier). Any Suspend source pays out melee energy."
@@ -1746,7 +1799,8 @@
     "on": "melee hit",
     "perk": "Grasp of the Devourer",
     "q": "Damaging a target with a melee inflicts potent corruption that deals increasing damage over time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "applies",
@@ -1754,7 +1808,8 @@
     "on": "corrupted target dies",
     "perk": "Grasp of the Devourer",
     "q": "Defeating targets afflicted by corruption spreads the condition.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "applies",
@@ -1782,7 +1837,8 @@
     ],
     "perk": "Grasp of the Devourer",
     "q": "Kills with the following also spread the Potent Corruption:",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
@@ -1810,7 +1866,8 @@
     ],
     "perk": "Grasp of the Devourer",
     "q": "Provides a moderate benefit to the airborne effectiveness stat of all Weapons of Sorrow.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -1824,7 +1881,8 @@
     "on": "Void final blows",
     "perk": "Abyssal Extractors",
     "q": "Void final blows increase ability energy recharge rate.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -1832,7 +1890,8 @@
     "on": "Void final blows",
     "perk": "Abyssal Extractors",
     "q": "Void final blows increase ability energy recharge rate.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -1840,7 +1899,8 @@
     "on": "Void final blows",
     "perk": "Abyssal Extractors",
     "q": "Void final blows increase ability energy recharge rate.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -1848,7 +1908,8 @@
     "on": "Void final blows",
     "perk": "Abyssal Extractors",
     "q": "Void final blows increase ability energy recharge rate.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -1860,7 +1921,8 @@
     ],
     "perk": "Abyssal Extractors",
     "q": "Combatants affected by Soul Siphon are suppressed.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2022,7 +2084,8 @@
     ],
     "perk": "Battle-Hearth",
     "q": "Kills and assists you make while standing in your Well of Radiance return Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    }
   ],
   "note": "Clarity/Compendium: only while below 50% Super energy; ally kills count."
@@ -2068,7 +2131,8 @@
     ],
     "perk": "Embers of Light",
     "q": "While a Solar Super is equipped, weapon final blows grant class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "uses",
@@ -2115,7 +2179,8 @@
     ],
     "perk": "Embers of Light",
     "q": "Defeating targets with your weapon while standing in a healing rift creates a pulse that grants Radiant to you and nearby allies",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift", "weapon"]
    },
    {
     "do": "grants",
@@ -2139,7 +2204,8 @@
     ],
     "perk": "Embers of Light",
     "q": "an empowering rift instead grants Cure to you and nearby allies",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift", "weapon"]
    },
    {
     "do": "grants",
@@ -2163,7 +2229,8 @@
     ],
     "perk": "Embers of Light",
     "q": "an empowering rift instead grants Cure to you and nearby allies",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift", "weapon"]
    },
    {
     "do": "grants",
@@ -2179,7 +2246,8 @@
     ],
     "perk": "Embers of Light",
     "q": "Daybreak final blows grant both effects.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -2195,7 +2263,8 @@
     ],
     "perk": "Embers of Light",
     "q": "Daybreak final blows grant both effects.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -2211,7 +2280,8 @@
     ],
     "perk": "Embers of Light",
     "q": "Daybreak final blows grant both effects.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ],
   "note": "Compendium adds that Well of Radiance kills also grant Radiant and Cure."
@@ -2239,7 +2309,8 @@
     "perk": "Soaring Fusilier",
     "q": "Air dodge reloads all of your weapons",
     "s": "bungie",
-    "note": "Clarity: air dodges include Icarus Dash and Weavewalk."
+    "note": "Clarity: air dodges include Icarus Dash and Weavewalk.",
+    "via": ["airborne"]
    },
    {
     "do": "uses",
@@ -2255,14 +2326,16 @@
     "on": "Fusion or Linear Fusion Rifle final blows",
     "perk": "Soaring Fusilier",
     "q": "final blows with these weapons make you radiant",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "airborneeffectiveness",
     "perk": "Soaring Fusilier",
     "q": "Provides a moderate benefit to the airborne effectiveness stat of Fusion Rifles and Linear Fusion Rifles.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -2345,7 +2418,8 @@
     "on": "standing in a rift",
     "perk": "Blood Magic",
     "q": "gain additional bonus damage with weapons that have a damage type matching your equipped Super",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "modifies",
@@ -2428,7 +2502,8 @@
     ],
     "perk": "Devouring Rift",
     "q": "While using a Void Super, casting an Empowering Rift will grant you Devour.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "uses",
@@ -2444,7 +2519,8 @@
     "on": "kills while Devour is active",
     "perk": "Devouring Rift",
     "q": "Defeating a target while Devour is active grants you class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["devour"]
    }
   ],
   "note": "Bungie text mentions disrupting combatants; Clarity/Compendium say that part (Overload Shot) no longer functions."
@@ -2506,7 +2582,8 @@
      "all"
     ],
     "on": "while casting Nova Bomb",
-    "note": "drops from 99.5% to 75% over the cast"
+    "note": "drops from 99.5% to 75% over the cast",
+    "via": []
    },
    {
     "do": "grants",
@@ -2514,7 +2591,8 @@
     "on": "Nova Bomb kills, or weapon kills with Devour",
     "perk": "Actual Grandeur",
     "q": "Nova Bomb final blows and weapon final blows while you have Devour grant Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["devour"]
    },
    {
     "do": "uses",
@@ -2548,7 +2626,8 @@
     "on": "melee hit",
     "perk": "Spirit of the Necrotic",
     "q": "Damaging a target with a melee inflicts potent corruption.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "applies",
@@ -2556,7 +2635,8 @@
     "on": "corrupted target dies",
     "perk": "Spirit of the Necrotic",
     "q": "Defeating targets afflicted by corruption spreads the condition.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -2572,7 +2652,8 @@
     "on": "destroying a Tangle",
     "perk": "Spirit of the Swarm",
     "q": "Destroying a Tangle spawns Threadlings.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["tangle"]
    }
   ],
   "note": "Prismatic exotic that combines two chosen Spirits; these are its Warlock-sourced Spirits (Necrotic Grip, Swarmers)."
@@ -2610,7 +2691,8 @@
     ],
     "perk": "The Lost Voice",
     "q": "Healing grenades spawn a Restorative Turret.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -2627,7 +2709,8 @@
     ],
     "perk": "The Lost Voice",
     "q": "Healing Seekers apply Cure x1 and Restoration x1",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
@@ -2644,7 +2727,8 @@
     ],
     "perk": "The Lost Voice",
     "q": "Healing Seekers apply Cure x1 and Restoration x1",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
@@ -2661,7 +2745,8 @@
     ],
     "perk": "The Lost Voice",
     "q": "Healing Seekers apply Cure x1 and Restoration x1",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "uses",
@@ -2677,7 +2762,8 @@
     "on": "healing allies (10 s cooldown)",
     "perk": "The Lost Voice",
     "q": "Healing allies occasionally spawns an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["healallies"]
    }
   ],
   "note": "Clarity: with Touch of Flame the turret's Cure and Restoration are x2 for the wearer."
@@ -2775,7 +2861,8 @@
     ],
     "perk": "Fusion Harness",
     "q": "recharge from empowered weapon damage, with empowered weapon final blows granting more energy",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon", "radiant", "rift"]
    },
    {
     "do": "grants",
@@ -2791,7 +2878,8 @@
     ],
     "perk": "Fusion Harness",
     "q": "Defeating targets with Fusion Grenades grant Rift energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -2828,7 +2916,8 @@
     ],
     "perk": "Ascending Amplitude",
     "q": "Refunds Super energy when it ends.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -2843,7 +2932,8 @@
     ],
     "perk": "Ascending Amplitude",
     "q": "Casting your Super grants Amplified.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "uses",
@@ -2876,7 +2966,8 @@
     ],
     "perk": "Ascending Amplitude",
     "q": "While Stormtrance is equipped, ability damage while amplified grants Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["amplified"]
    }
   ]
  },
@@ -2934,7 +3025,8 @@
     ],
     "perk": "Helium Spirals",
     "q": "Solar melee kills grant unlimited Solar Grenade energy for a brief time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    }
   ],
   "note": "Clarity/Compendium: any Powered Melee kill arms it (not only Solar), and only the grenade named Solar Grenade benefits."
@@ -2958,7 +3050,8 @@
     "perk": "Swarmers",
     "q": "Destroying a Tangle spawns a Threadling.",
     "s": "bungie",
-    "note": "Clarity/Compendium: 2 Threadlings."
+    "note": "Clarity/Compendium: 2 Threadlings.",
+    "via": ["tangle"]
    },
    {
     "do": "modifies",
@@ -2974,7 +3067,8 @@
     "by": "threadling",
     "perk": "Swarmers",
     "q": "Your Threadlings unravel targets that they damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["tangle"]
    }
   ]
  },
@@ -3003,7 +3097,8 @@
      "all"
     ],
     "on": "standing in your Rift",
-    "note": "you and allies inside your Rift; not Well of Radiance"
+    "note": "you and allies inside your Rift; not Well of Radiance",
+    "via": []
    },
    {
     "do": "uses",
@@ -3019,7 +3114,8 @@
     "on": "reaching critical health",
     "perk": "Dearly Departed",
     "q": "Grants Rift energy when you are critically wounded.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["criticalhealth"]
    },
    {
     "do": "grants",
@@ -3034,7 +3130,8 @@
     ],
     "q": "Grants 25% [5%] Damage Resistance (Resist x2) to you and allies inside Rifts you create.",
     "s": "clarity",
-    "note": "PvP value"
+    "note": "PvP value",
+    "via": []
    }
   ],
   "note": "On death it leaves a Healing Rift on your corpse. Well of Radiance does not get the resist (Clarity)."
@@ -3057,7 +3154,8 @@
     "on": "sprinting 1.5 s",
     "perk": "Strange Protractor",
     "q": "After a short time sprinting, your currently equipped weapon is automatically reloaded.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting"]
    }
   ]
  },
@@ -3083,7 +3181,8 @@
     "on": "grenade-matching weapon final blows",
     "perk": "The Fourth Magic",
     "q": "Weapon final blows with a damage type matching your grenade grant Death Throes, which provide a grenade damage bonus and grant you grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "modifies",
@@ -3100,7 +3199,8 @@
     "by": "deaththroes",
     "perk": "The Fourth Magic",
     "q": "Weapon final blows with a damage type matching your grenade grant Death Throes, which provide a grenade damage bonus and grant you grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "uses",
@@ -3117,7 +3217,8 @@
     "who": "allies",
     "perk": "The Fourth Magic",
     "q": "When you have Death Throes and throw a grenade, nearby allies gain greatly increased grenade regeneration for a short time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    }
   ]
  },
@@ -3155,7 +3256,8 @@
     ],
     "perk": "Planetary Torrent",
     "q": "While an Arc Super is equipped, the shockwaves and subsequent explosions blind nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
@@ -3163,7 +3265,8 @@
     "on": "3+ enemies within 15 m",
     "perk": "Planetary Torrent",
     "q": "Rift energy recharges faster when you are surrounded by targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -3209,7 +3312,8 @@
     "vs": [
      "all"
     ],
-    "on": "while suspended midair by Tome of Dawn"
+    "on": "while suspended midair by Tome of Dawn",
+    "via": ["airborne"]
    },
    {
     "do": "grants",
@@ -3230,7 +3334,8 @@
     ],
     "perk": "Tome of Dawn",
     "q": "weapon final blows provide Restoration and reload your other weapons from reserves",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["airborne"]
    },
    {
     "do": "grants",
@@ -3251,7 +3356,8 @@
     ],
     "perk": "Tome of Dawn",
     "q": "weapon final blows provide Restoration and reload your other weapons from reserves",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["airborne"]
    },
    {
     "do": "grants",
@@ -3259,7 +3365,8 @@
     "perk": "Tome of Dawn",
     "q": "Provides a large benefit to the airborne effectiveness stat of all weapons.",
     "s": "bungie",
-    "note": "Clarity: only with a Solar Super equipped, while airborne."
+    "note": "Clarity: only with a Solar Super equipped, while airborne.",
+    "via": []
    }
   ],
   "note": "Clarity says any weapon kill during Tome of Dawn grants Restoration and refills; Bungie/Compendium say Solar weapon kills."
@@ -3293,7 +3400,8 @@
     "on": "melee or finisher final blows (stacks)",
     "perk": "Warlord's Sigil",
     "q": "Melee and finisher final blows increase melee damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "finisher"]
    },
    {
     "do": "grants",
@@ -3301,7 +3409,8 @@
     "on": "using a melee at 10 stacks",
     "perk": "Warlord's Sigil",
     "q": "With maximum stacks, you gain vastly increased melee regeneration speed for a short time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    }
   ],
   "note": "Clarity: reaching 10 stacks also gives a melee charge; Glaive melee kills count."

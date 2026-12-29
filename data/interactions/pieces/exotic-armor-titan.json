@@ -27,7 +27,8 @@
      }
     ],
     "q": "These projectiles track targets more aggressively, travel farther, and suspend stronger.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -43,7 +44,8 @@
     "perk": "Puppeteer's Control",
     "on": "suspending a target",
     "q": "Gain Woven Mail when you suspend a target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["suspend"]
    },
    {
     "do": "applies",
@@ -62,7 +64,8 @@
     ],
     "q": "Created Strand Knot is launched towards nearby enemies with some tracking. Detonates and Suspends nearby targets on contact.",
     "s": "clarity",
-    "note": "Thruster version of Drengr's Lash: the Strand knot seeks enemies."
+    "note": "Thruster version of Drengr's Lash: the Strand knot seeks enemies.",
+    "via": []
    }
   ],
   "note": "Built around Drengr's Lash; Woven Mail comes from any suspend you apply."
@@ -88,7 +91,8 @@
     "perk": "Fury Conductors",
     "on": "melee hits",
     "q": "Melee hits grant Armor Charge",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -114,7 +118,7 @@
     "amt": 23.3,
     "vs": [
      "melee"
-    ]
+    ], "via": ["armorcharge"]
    },
    {
     "do": "consumes",
@@ -130,7 +134,8 @@
     "t": "jolt",
     "perk": "Fury Conductors",
     "q": "Taking melee damage causes you to emit a burst of damaging Arc energy that jolts targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["armorcharge"]
    }
   ]
  },
@@ -159,7 +164,8 @@
     "t": "reload",
     "perk": "Auto-Loading Link",
     "q": "Steadily reloads a portion of your equipped Auto Rifle or Machine Gun's magazine from reserves.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["autorifle", "machinegun"]
    },
    {
     "do": "grants",
@@ -167,7 +173,8 @@
     "perk": "Auto-Loading Link",
     "on": "Auto Rifle or Machine Gun final blows",
     "q": "Final blows with Auto Rifles or Machine Guns boost their stability, ammo generation, and damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["autorifle", "machinegun"]
    },
    {
     "do": "grants",
@@ -175,7 +182,8 @@
     "perk": "Auto-Loading Link",
     "q": "Provides a moderate benefit to their airborne effectiveness.",
     "s": "bungie",
-    "note": "Auto Rifles and Machine Guns only."
+    "note": "Auto Rifles and Machine Guns only.",
+    "via": []
    }
   ]
  },
@@ -221,7 +229,8 @@
      }
     ],
     "q": "Final blows with Arc melees trigger health regeneration and fully restore a melee charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "grants",
@@ -239,7 +248,8 @@
      }
     ],
     "q": "Final blows with Arc melees trigger health regeneration and fully restore a melee charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "grants",
@@ -247,7 +257,8 @@
     "perk": "Transfusion Matrix",
     "on": "melee hits",
     "q": "Melee hits grant Arc melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -350,7 +361,8 @@
     "t": "disorient",
     "perk": "Barri-nade",
     "q": "Enemies that are within 5 metres of impact are disoriented.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["classability"]
    },
    {
     "do": "grants",
@@ -366,7 +378,8 @@
      }
     ],
     "q": "Passively grants 45% faster Base Class Ability Regeneration (does not function with Thruster).",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    }
   ]
  },
@@ -399,7 +412,8 @@
     "perk": "And Another Thing",
     "on": "grenade final blows",
     "q": "Grenade final blows spawn an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
@@ -407,7 +421,8 @@
     "perk": "And Another Thing",
     "on": "weapon final blows",
     "q": "Weapon final blows grant grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -415,7 +430,8 @@
     "perk": "And Another Thing",
     "on": "using your grenade",
     "q": "Activating your grenade ability reloads your equipped weapon from reserves.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    }
   ],
   "note": "Clarity/Compendium: includes a passive copy of the Firepower mod (the grenade-kill Orb)."
@@ -473,7 +489,7 @@
     "amt": 75,
     "vs": [
      "explosive"
-    ]
+    ], "via": []
    },
    {
     "do": "uses",
@@ -505,7 +521,8 @@
     "t": "freeze",
     "perk": "Blastwave Striders",
     "q": "The wave freezes combatants and slows Guardians.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "applies",
@@ -513,21 +530,24 @@
     "perk": "Blastwave Striders",
     "q": "The wave freezes combatants and slows Guardians.",
     "s": "bungie",
-    "note": "Guardians only (PvP)."
+    "note": "Guardians only (PvP).",
+    "via": ["melee"]
    },
    {
     "do": "grants",
     "t": "frostarmor",
     "perk": "Blastwave Striders",
     "q": "Charged rocket jumps grant Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "creates",
     "t": "stasiscrystal",
     "perk": "Blastwave Striders",
     "q": "Each Projectile deals 623 [?] damage and spawns a Stasis Crystal on impact.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["melee"]
    }
   ]
  },
@@ -562,7 +582,8 @@
     ],
     "q": "While a Stasis Super is equipped, rapid Stasis weapon damage or damage from behind your Rally Barricade will create a Diamond Lance near you.",
     "s": "bungie",
-    "note": "Works without the Diamond Lance aspect but shares its cooldown."
+    "note": "Works without the Diamond Lance aspect but shares its cooldown.",
+    "via": ["barricade"]
    },
    {
     "do": "uses",
@@ -600,7 +621,8 @@
     "perk": "Lancer's Vigil",
     "by": "diamondlance",
     "q": "Thrown Diamond Lances create Stasis crystals.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "uses",
@@ -653,7 +675,8 @@
     "perk": "Survival Well",
     "on": "casting your Super",
     "q": "Generates an additional Orb of Power from Supers.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    },
    {
     "do": "uses",
@@ -678,7 +701,8 @@
      }
     ],
     "q": "Generating a Barricade, or dealing sustained damage or defeating targets from behind one creates a healing pulse.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "grants",
@@ -695,7 +719,8 @@
      }
     ],
     "q": "Generating a Barricade, or dealing sustained damage or defeating targets from behind one creates a healing pulse.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "grants",
@@ -710,7 +735,8 @@
      }
     ],
     "q": "Using Thruster restores 60 Health.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
@@ -726,7 +752,8 @@
     ],
     "q": "Using Thruster restores 60 Health.",
     "s": "clarity",
-    "who": "allies"
+    "who": "allies",
+    "via": []
    },
    {
     "do": "grants",
@@ -734,7 +761,8 @@
     "perk": "Survival Well",
     "on": "healing allies",
     "q": "Healing your allies grants Barricade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ],
   "note": "Clarity: Ward of Dawn makes 4 Orbs; roaming Supers make the extra Orb on the first kill."
@@ -772,7 +800,8 @@
      }
     ],
     "q": "Greatly increases your Thundercrash damage",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -792,7 +821,7 @@
     "amt": 50,
     "vs": [
      "all"
-    ]
+    ], "via": []
    },
    {
     "do": "uses",
@@ -825,7 +854,8 @@
     ],
     "q": "Melee final blows while amplified grant you Super energy.",
     "s": "bungie",
-    "note": "Compendium: works with any Super."
+    "note": "Compendium: works with any Super.",
+    "via": ["amplified", "melee"]
    },
    {
     "do": "grants",
@@ -846,7 +876,8 @@
     ],
     "q": "50% [10%] Damage Resist (Resist x4) for 5 seconds.",
     "s": "compendium",
-    "note": "PvP value"
+    "note": "PvP value",
+    "via": []
    }
   ]
  },
@@ -861,7 +892,8 @@
     "on": "Void final blows",
     "q": "Defeating targets with Void damage has a chance to grant an escalating bonus to damage with Void weapons.",
     "s": "bungie",
-    "note": "Void Weapon Surge (Void weapons)."
+    "note": "Void Weapon Surge (Void weapons).",
+    "via": []
    },
    {
     "do": "uses",
@@ -899,7 +931,8 @@
      }
     ],
     "q": "Defeating targets with Void melee grants Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "grants",
@@ -916,7 +949,8 @@
      }
     ],
     "q": "All 4 Stacks of Void Weapon Surge",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["melee"]
    },
    {
     "do": "modifies",
@@ -967,7 +1001,8 @@
     "perk": "Linear Actuators",
     "on": "each target hit by the chain",
     "q": "Gain Bolt Charge per target hit by the chain.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting", "melee"]
    }
   ]
  },
@@ -1070,7 +1105,8 @@
      }
     ],
     "q": "While your Solar Super is charged, ability final blows cure you and give stacks of Sunfire Furnace.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["superenergy"]
    },
    {
     "do": "uses",
@@ -1108,7 +1144,8 @@
     ],
     "q": "While Sunfire Furnace is active, grenade and Shieldburst final blows trigger an ignition.",
     "s": "bungie",
-    "note": "Compendium: grenade element doesn't matter."
+    "note": "Compendium: grenade element doesn't matter.",
+    "via": ["grenade", "superenergy"]
    },
    {
     "do": "applies",
@@ -1128,7 +1165,8 @@
      }
     ],
     "q": "While Sunfire Furnace is active, grenade and Shieldburst final blows trigger an ignition.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade", "superenergy"]
    },
    {
     "do": "grants",
@@ -1144,7 +1182,8 @@
      }
     ],
     "q": "Each stack increases grenade regeneration, class ability regeneration, and Super damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["superenergy"]
    },
    {
     "do": "grants",
@@ -1160,7 +1199,8 @@
      }
     ],
     "q": "Each stack increases grenade regeneration, class ability regeneration, and Super damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["superenergy"]
    },
    {
     "do": "grants",
@@ -1176,7 +1216,8 @@
      }
     ],
     "q": "Each stack increases grenade regeneration, class ability regeneration, and Super damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["superenergy"]
    },
    {
     "do": "grants",
@@ -1192,7 +1233,8 @@
      }
     ],
     "q": "Upon exiting your Super, all stacks are converted into Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["superenergy"]
    }
   ],
   "note": "Clarity: unpowered melee kills count as ability kills here; glaive melees do not."
@@ -1223,7 +1265,8 @@
     "perk": "Danger Close",
     "q": "Damaging targets with Exodus micro-missiles temporarily increases the damage you deal with other micro-missiles and Rocket Launchers.",
     "s": "bungie",
-    "note": "Rocket Launchers and other rocket/micro-missile weapons only."
+    "note": "Rocket Launchers and other rocket/micro-missile weapons only.",
+    "via": ["classability", "weapon"]
    },
    {
     "do": "uses",
@@ -1280,7 +1323,8 @@
     "perk": "Overflowing Light",
     "on": "using your melee or class ability",
     "q": "Empowered means abilities have faster regen, melees and grenades do more damage, and Barricades have more hit points.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade", "melee", "barricade"]
    },
    {
     "do": "grants",
@@ -1288,7 +1332,8 @@
     "perk": "Overflowing Light",
     "on": "using your grenade or class ability",
     "q": "Empowered means abilities have faster regen, melees and grenades do more damage, and Barricades have more hit points.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade", "melee", "barricade"]
    },
    {
     "do": "grants",
@@ -1296,14 +1341,16 @@
     "perk": "Overflowing Light",
     "on": "using your grenade or melee",
     "q": "Empowered means abilities have faster regen, melees and grenades do more damage, and Barricades have more hit points.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade", "melee", "barricade"]
    },
    {
     "do": "grants",
     "t": "meleedamage",
     "perk": "Overflowing Light",
     "q": "Empowered means abilities have faster regen, melees and grenades do more damage, and Barricades have more hit points.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade", "melee", "barricade"]
    }
   ],
   "note": "Clarity: the melee must deal elemental (powered) damage; any class ability counts; Super cast clears all stacks; the Barricade HP bonus is not measurable."
@@ -1501,7 +1548,8 @@
      }
     ],
     "q": "While you have a Stasis Super equipped, rapid Stasis final blows grant Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1533,7 +1581,8 @@
      }
     ],
     "q": "You heal a small amount whenever you gain Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frostarmor"]
    },
    {
     "do": "modifies",
@@ -1579,7 +1628,8 @@
      }
     ],
     "q": "Replaces your class ability with a burst of Stasis energy that freezes nearby combatants, slows nearby opponents, and grants you increased Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -1602,7 +1652,8 @@
     ],
     "q": "Replaces your class ability with a burst of Stasis energy that freezes nearby combatants, slows nearby opponents, and grants you increased Frost Armor.",
     "s": "bungie",
-    "note": "Bungie: slows opponents (PvP); Clarity/Compendium list Slow on all enemies."
+    "note": "Bungie: slows opponents (PvP); Clarity/Compendium list Slow on all enemies.",
+    "via": []
    },
    {
     "do": "grants",
@@ -1625,7 +1676,8 @@
      }
     ],
     "q": "Replaces your class ability with a burst of Stasis energy that freezes nearby combatants, slows nearby opponents, and grants you increased Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -1639,7 +1691,8 @@
     "perk": "Solar Rampart",
     "on": "Solar final blows",
     "q": "Solar final blows recharge your Barricade.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1686,7 +1739,8 @@
      }
     ],
     "q": "casting your Barricade unleashes waves of Solar energy that damage and scorch targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "creates",
@@ -1709,7 +1763,8 @@
      }
     ],
     "q": "Combatants damaged and Guardians defeated by these waves are enveloped in a Sunspot.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    }
   ],
   "note": "Clarity/Compendium: the waves neither trigger nor benefit from Roaring Flames; Ember of Ashes raises their scorch."
@@ -1750,7 +1805,8 @@
     "t": "airborneeffectiveness",
     "perk": "Jump Jets",
     "q": "Increases the airborne effectiveness stat of all weapons.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -1773,7 +1829,8 @@
      }
     ],
     "q": "While you have a Solar Super equipped, casting your Barricade or becoming critically wounded with full class ability energy creates a Sunspot at your location.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade", "criticalhealth", "classenergy"]
    },
    {
     "do": "uses",
@@ -1846,7 +1903,8 @@
     "perk": "Dreaded Visage",
     "on": "taking damage",
     "q": "Grants 5% Grenade, Melee, and Class Ability Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -1854,7 +1912,8 @@
     "perk": "Dreaded Visage",
     "on": "taking damage",
     "q": "Grants 5% Grenade, Melee, and Class Ability Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -1862,7 +1921,8 @@
     "perk": "Dreaded Visage",
     "on": "taking damage",
     "q": "Grants 5% Grenade, Melee, and Class Ability Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -1879,7 +1939,8 @@
      }
     ],
     "q": "While you have a Void super equipped, rapid final blows and final blows while critically wounded grant Devour.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["criticalhealth"]
    },
    {
     "do": "uses",
@@ -1950,7 +2011,8 @@
      }
     ],
     "q": "Recalling your Throwing Hammer guarantees a full refund of the ability, regardless of your Melee Stat.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["firesprite"]
    },
    {
     "do": "uses",
@@ -1998,7 +2060,8 @@
      }
     ],
     "q": "While your Juggernaut shield is active, you slowly gain Bolt Charge stacks over time and increased weapon ready speed.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frontalshield"]
    },
    {
     "do": "grants",
@@ -2010,7 +2073,8 @@
      }
     ],
     "q": "While your Juggernaut shield is active, you slowly gain Bolt Charge stacks over time and increased weapon ready speed.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["frontalshield"]
    },
    {
     "do": "uses",
@@ -2039,7 +2103,8 @@
      }
     ],
     "q": "Creates an area behind the user that grants allies Speed Booster.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["amplified", "sprinting"]
    }
   ]
  },
@@ -2075,7 +2140,8 @@
     "perk": "Force Multiplier",
     "on": "Shotgun or melee final blows",
     "q": "Shotgun and melee final blows start your health regeneration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["shotgun", "melee"]
    },
    {
     "do": "uses",
@@ -2149,7 +2215,8 @@
     ],
     "q": "your Shotguns and melees deal additional damage and final blows with either extend the duration of those buffs.",
     "s": "bungie",
-    "note": "Shotguns only."
+    "note": "Shotguns only.",
+    "via": ["overshield", "amplified", "restoration", "frostarmor", "wovenmail"]
    },
    {
     "do": "grants",
@@ -2178,7 +2245,8 @@
     ],
     "q": "your Shotguns and melees deal additional damage and final blows with either extend the duration of those buffs.",
     "s": "bungie",
-    "note": "Clarity: also Super light attacks (Fists of Havoc, Hammer of Sol shrapnel, Sentinel Shield, Glacial Quake)."
+    "note": "Clarity: also Super light attacks (Fists of Havoc, Hammer of Sol shrapnel, Sentinel Shield, Glacial Quake).",
+    "via": ["overshield", "amplified", "restoration", "frostarmor", "wovenmail"]
    },
    {
     "do": "grants",
@@ -2186,7 +2254,8 @@
     "perk": "Force Multiplier",
     "q": "Provides a moderate benefit to Shotgun airborne effectiveness and reload speed.",
     "s": "bungie",
-    "note": "Shotguns only."
+    "note": "Shotguns only.",
+    "via": []
    }
   ],
   "note": "Shotgun or melee kills extend whichever of those defensive buffs is active by 5 s (a Void Overshield also gains HP)."
@@ -2222,14 +2291,16 @@
     "t": "handling",
     "perk": "Mecha Holster",
     "q": "While wielding a Submachine Gun, handling, airborne effectiveness, and movement are all improved",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["submachinegun"]
    },
    {
     "do": "grants",
     "t": "airborneeffectiveness",
     "perk": "Mecha Holster",
     "q": "While wielding a Submachine Gun, handling, airborne effectiveness, and movement are all improved",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["submachinegun"]
    },
    {
     "do": "grants",
@@ -2237,14 +2308,16 @@
     "perk": "Mecha Holster",
     "q": "damage against combatants will increase the longer you remain on target.",
     "s": "bungie",
-    "note": "SMGs only."
+    "note": "SMGs only.",
+    "via": ["submachinegun"]
    },
    {
     "do": "grants",
     "t": "reload",
     "perk": "Mecha Holster",
     "q": "Submachine Guns are reloaded when stowed.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["submachinegun"]
    }
   ]
  },
@@ -2322,14 +2395,16 @@
      }
     ],
     "q": "Damaging mini-bosses, Tormentors, or Champions with your shoulder charge refunds your melee.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "airborneeffectiveness",
     "perk": "Peregrine Strike",
     "q": "Provides a small benefit to the airborne effectiveness stat of all weapons.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ],
   "note": "Clarity: no bonus against frozen targets."
@@ -2361,7 +2436,8 @@
     "by": "sunspot",
     "who": "allies",
     "q": "Allies who pass through your Sunspot are granted Sol Invictus and Restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sunspot"]
    },
    {
     "do": "modifies",
@@ -2384,7 +2460,8 @@
     "on": "granting Solar buffs to allies",
     "q": "Applying Solar buffs to allies has a chance to create a Sunspot at your feet.",
     "s": "bungie",
-    "note": "Clarity: every 3-5 Solar buffs (Cure, Restoration, Radiant...) given to allies."
+    "note": "Clarity: every 3-5 Solar buffs (Cure, Restoration, Radiant...) given to allies.",
+    "via": []
    }
   ],
   "note": "Sources: sustained Solar damage extending Sunspots seems not to work without the aspect (Clarity/Compendium)."
@@ -2422,7 +2499,8 @@
      }
     ],
     "q": "Targets near you when you use your Thunderclap suffer lightning strikes and become jolted",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2453,7 +2531,8 @@
      }
     ],
     "q": "Defeating targets with your Thunderclap melee restores melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -2491,7 +2570,8 @@
     "dmg": [
      "melee"
     ],
-    "note": "Clarity: colliding triggers a Melee Strike; Compendium: Praxic Knee benefits from Melee Damage Buffs"
+    "note": "Clarity: colliding triggers a Melee Strike; Compendium: Praxic Knee benefits from Melee Damage Buffs",
+    "via": ["melee"]
    }
   ],
   "note": "Compendium: the collision (Praxic Knee) benefits from melee damage buffs; activation also inflicts Exhaust."
@@ -2507,7 +2587,8 @@
     "on": "weapon final blows matching your Super's element",
     "who": "allies",
     "q": "Final blows from weapons with a damage type matching your Super create a burst of healing around you that grants allies restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "grants",
@@ -2516,7 +2597,8 @@
     "on": "weapon final blows matching your Super's element",
     "who": "allies",
     "q": "Final blows from weapons with a damage type matching your Super create a burst of healing around you that grants allies restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "grants",
@@ -2525,7 +2607,8 @@
     "on": "weapon final blows matching your Super's element",
     "who": "allies",
     "q": "Final blows from weapons with a damage type matching your Super create a burst of healing around you that grants allies restoration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "grants",
@@ -2533,7 +2616,8 @@
     "perk": "Kintsugi",
     "who": "team",
     "q": "After reviving or being revived, you gain an aura that provides overshields to you and nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2650,7 +2734,8 @@
      }
     ],
     "q": "Your Shield Throws now weaken targets, create a Void Breach on final blows, and become shield-piercing",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "creates",
@@ -2667,7 +2752,8 @@
     ],
     "q": "Your Shield Throws now weaken targets, create a Void Breach on final blows, and become shield-piercing",
     "s": "bungie",
-    "note": "Clarity: ignores the global Void Breach cooldown."
+    "note": "Clarity: ignores the global Void Breach cooldown.",
+    "via": []
    },
    {
     "do": "uses",
@@ -2698,7 +2784,8 @@
      }
     ],
     "q": "Picking up a Void Breach grants you Shield Throw energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["voidbreach"]
    }
   ]
  },
@@ -2730,7 +2817,8 @@
     "t": "disorient",
     "perk": "Spheromatik Trigger",
     "q": "knocking nearby enemies into the air and Disorienting them.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["melee", "finisher"]
    }
   ],
   "note": "Kinetic explosion; kills from it chain weaker explosions."
@@ -2774,7 +2862,8 @@
     "t": "jolt",
     "perk": "Spirit of Contact",
     "q": "Damaging a target with a powered melee causes all nearby targets to suffer lightning strikes and become jolted.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    }
   ],
   "note": "Exotic class item; these two perks echo Severance Enclosure and Point-Contact Cannon Brace."
@@ -2801,14 +2890,15 @@
     "amt": 50,
     "vs": [
      "blocked"
-    ]
+    ], "via": ["sword"]
    },
    {
     "do": "grants",
     "t": "restoration",
     "perk": "Clenched Fist",
     "q": "Rapidly damaging targets after blocking shots with a Sword grants Restoration for a duration determined by the number of shots blocked.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sword"]
    },
    {
     "do": "grants",
@@ -2821,7 +2911,8 @@
     ],
     "q": "Grants 50% [10%] Damage Resistance (Stacks multiplicatively with the Damage Resistance provided by Sword Guard against blocked attacks)",
     "s": "clarity",
-    "note": "PvP value"
+    "note": "PvP value",
+    "via": ["sword"]
    }
   ],
   "note": "Clarity: Ember of Solace extends the Restoration by 50%."
@@ -2895,7 +2986,8 @@
     ],
     "q": "Increase the damage of Solar weapons and Solar Ignitions based on the amount of Roaring Flames stacks you have.",
     "s": "bungie",
-    "note": "Solar weapons only; scales with Roaring Flames stacks."
+    "note": "Solar weapons only; scales with Roaring Flames stacks.",
+    "via": ["solarweapon"]
    },
    {
     "do": "modifies",
@@ -3051,7 +3143,8 @@
     ],
     "q": "Pulses from your Banner of War return melee energy based on the number of allies healed.",
     "s": "bungie",
-    "note": "Compendium: Frenzied Blade energy; the wearer counts as an ally."
+    "note": "Compendium: Frenzied Blade energy; the wearer counts as an ally.",
+    "via": ["bannerofwar"]
    }
   ]
  },
@@ -3084,7 +3177,8 @@
     "perk": "Burning Fists",
     "on": "melee or finisher final blows",
     "q": "Defeating a target with melee or a finisher grants escalating melee damage, which decays over time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "finisher"]
    },
    {
     "do": "grants",
@@ -3092,7 +3186,8 @@
     "perk": "Burning Fists",
     "q": "Higher levels of Burning Fists grant increased weapon damage.",
     "s": "bungie",
-    "note": "From 2 stacks."
+    "note": "From 2 stacks.",
+    "via": ["melee", "finisher"]
    }
   ],
   "note": "Clarity: glaive melee kills also build stacks."

@@ -38,7 +38,8 @@
     "t": "cure",
     "on": "Protective Wish expires",
     "q": "On Protective Wish expiry:\nGrants Cure x1.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["protectivewish"]
    }
   ]
  },
@@ -58,7 +59,8 @@
     "t": "invisibility",
     "on": "shields broken after an Elite+ final blow",
     "q": "Invisibility for 5.5+2.75 seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["criticalhealth"]
    }
   ]
  },
@@ -93,7 +95,8 @@
     "on": "grenade detonation",
     "note": "does not work on Grapple or Young Ahamkara's Spine tripmines",
     "q": "Disorients enemies within 9 meters for 2.7 [4] seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["grenade"]
    }
   ]
  },
@@ -113,7 +116,8 @@
     "t": "disorient",
     "on": "powered melee final blow",
     "q": "Disorienting Pulse inflicts Disorient for 2.5 [4?] seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["poweredmelee"]
    }
   ]
  },
@@ -214,7 +218,8 @@
     "t": "orbofpower",
     "on": "killing subclass-debuffed targets",
     "q": "Upon scoring 3 Elementally-Debuffed Enemy Kills:\nSpawns an Orb of Power",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["scorch", "jolt", "blind", "weaken", "suppress", "volatile", "slow", "freeze", "sever", "suspend", "unravel"]
    }
   ]
  },
@@ -248,7 +253,8 @@
     "t": "exhaust",
     "on": "sword, glaive or melee damage",
     "q": "Inflicts Exhaustion for 5 seconds, reducing Combatant Damage Output by 25%.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["melee", "sword", "glaive"]
    }
   ]
  },
@@ -322,7 +328,8 @@
     "on": "stowing a weapon with Built Bitter stacks",
     "note": "Compendium: also starts critical health regeneration",
     "q": "When you stow a weapon, restore health",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["builtbitter"]
    }
   ]
  },
@@ -343,7 +350,8 @@
     "on": "guarding 1.25 s, then landing a sword hit",
     "note": "removed when you guard again or stow the sword; raises Combat Meditation (4-piece) energy to 5% grenade and 10% class ability per hit",
     "q": "Swinging while it is active AND scoring a hit consumes Blade Focus Ready to grant Blade Focus for 7 seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["sword"]
    }
   ]
  },
@@ -420,7 +428,8 @@
      }
     ],
     "q": "6% | 12% | 18% | 24% | 30% Prismatic Grenade Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["grenade", "transcendence"]
    }
   ]
  },
@@ -448,7 +457,8 @@
     "on": "rapid Solar final blows",
     "note": "3 Solar kills in quick succession; 1 s cooldown",
     "q": "Restores 30 HP.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["solarweapon", "solarability"]
    }
   ]
  },
@@ -542,7 +552,8 @@
     "on": "sustained damage while you have a subclass buff",
     "note": "5 hits, counted at most once per 0.8 s; damage to immune enemies counts",
     "q": "While you have a subclass buff, dealing sustained damage creates an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["amplified", "boltcharge", "cure", "radiant", "restoration", "devour", "invisibility", "overshield", "frostarmor", "wovenmail"]
    }
   ]
  },
@@ -562,14 +573,16 @@
     "t": "grenadeenergy",
     "on": "sword hits",
     "q": "3% Grenade and 7% Class Ability Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["sword"]
    },
    {
     "do": "grants",
     "t": "classenergy",
     "on": "sword hits",
     "q": "3% Grenade and 7% Class Ability Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["sword"]
    },
    {
     "do": "uses",
@@ -610,7 +623,8 @@
     "t": "healing",
     "on": "picking up an ammo brick",
     "q": "Restores 70 HP.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["ammobrick"]
    }
   ]
  },
@@ -651,7 +665,8 @@
     "t": "jolt",
     "on": "sliding while Speed Booster is active",
     "q": "Sliding inflicts Jolt to Combatants within 10 meters in a frontal cone.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["speedbooster", "sliding"]
    }
   ]
  },
@@ -731,7 +746,8 @@
     "t": "devour",
     "on": "finisher on a powerful combatant",
     "q": "Devour for 6+3 seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["finisher"]
    },
    {
     "do": "uses",
@@ -749,7 +765,8 @@
     ],
     "on": "while Devour is active",
     "q": "20% Damage Resist against Combatants.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["devour"]
    }
   ]
  },
@@ -824,7 +841,8 @@
     "on": "after a Rocket Launcher, Grenade Launcher or micro-missile final blow",
     "note": "16 s; also 60% resistance to your own explosive damage",
     "q": "20% [5%] Area-of-Effect Damage Resist and 60% Explosive Self-Damage Resist for 16 seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["rocketlauncher"]
    }
   ]
  },
@@ -852,7 +870,8 @@
     "t": "speedbooster",
     "on": "sprinting after a Rocket Launcher, Grenade Launcher or micro-missile final blow",
     "q": "Upon sprinting for 1.2 seconds while Force Converter is active:",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["rocketlauncher", "sprinting"]
    }
   ]
  },
@@ -886,7 +905,8 @@
     "t": "voidbreach",
     "on": "3 rapid Void final blows",
     "q": "Spawns a Void Breach.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["voiddamage"]
    }
   ]
  },
@@ -937,7 +957,8 @@
     "on": "using your class ability while you have Initiative",
     "note": "7 m aura, pulses every 2 s",
     "q": "Healing Drone restores 10 HP per Initiative stack per pulse up to 5 times per Class Ability Usage.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["initiative", "classability"]
    },
    {
     "do": "grants",
@@ -946,7 +967,8 @@
     "on": "using your class ability while you have Initiative",
     "note": "7 m aura, pulses every 2 s",
     "q": "Healing Drone restores 10 HP per Initiative stack per pulse up to 5 times per Class Ability Usage.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["initiative", "classability"]
    }
   ]
  },
@@ -1013,7 +1035,8 @@
     "on": "after your shields break",
     "note": "only combatants within 10 m; kills refresh the duration",
     "q": "15% Damage Resist against Combatants within 10 meters for 7 seconds",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["criticalhealth"]
    }
   ]
  },
@@ -1042,7 +1065,8 @@
     "on": "Threadling hits after your shields break",
     "note": "5 s cooldown",
     "q": "The next 3 Threadling hits within 10 seconds of reaching Critical Health restore 50? HP.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["threadling", "criticalhealth"]
    }
   ]
  },
@@ -1062,7 +1086,8 @@
     "t": "grenadeenergy",
     "on": "defeating unraveled targets",
     "q": "10% Grenade Ability Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["unravel"]
    }
   ]
  },
@@ -1087,7 +1112,8 @@
     "on": "using your grenade (enemies within 5 m)",
     "note": "first stack 11.3%, rising to 30% at 10 stacks; 15 s, refreshed on retrigger; also triggered by Nanotech Tracer Missiles / Quicksilver Storm",
     "q": "11.3% [1.9%] Damage Resist against enemies within <5 metres, increasing per stack afterwards, up to 30% [5%] Damage Resist at 10 stacks.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
@@ -1099,7 +1125,8 @@
     "on": "using your grenade (enemies within 5 m)",
     "note": "PvP: 1.9% rising to 5% at 10 stacks",
     "q": "11.3% [1.9%] Damage Resist against enemies within <5 metres, increasing per stack afterwards, up to 30% [5%] Damage Resist at 10 stacks.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["grenade"]
    }
   ]
  },
@@ -1161,7 +1188,8 @@
     "on": "Arc moth impact",
     "note": "moth damage is generic Arc damage, not ability damage",
     "q": "dealing up to 180 Arc Damage and inflicting blind for 8 seconds",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["ceremony", "grenade", "melee", "classability", "super"]
    }
   ]
  },
@@ -1181,7 +1209,8 @@
     "t": "healing",
     "on": "finisher on a powerful combatant",
     "q": "Performing a finisher on powerful combatants heals you",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["finisher"]
    },
    {
     "do": "grants",
@@ -1189,7 +1218,8 @@
     "who": "team",
     "on": "finisher on a powerful combatant",
     "q": "spawns 3 Loyal Void Moths that each grant 22.5HP Void Overshield to the user and their allies on impact.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["finisher"]
    }
   ]
  },
@@ -1217,7 +1247,8 @@
     "on": "finisher or 2 powered melee kills",
     "note": "matches your Super element (Firesprite, Ionic Trace or Void Breach); does nothing with a Stasis or Strand Super",
     "q": "Generates a Light-Subclass Super-Matching Elemental Pickup.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["finisher", "poweredmelee"]
    }
   ]
  },
@@ -1245,7 +1276,8 @@
     "on": "reaching critical health or healing an ally at critical health",
     "note": "Auto Rifles, Scout Rifles and Sidearms only",
     "q": "+20 Range, +20 Stability, +30 Reload Speed, and 0.9x Reload Duration Multiplier for 11 seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["criticalhealth", "healallies"]
    }
   ]
  },
@@ -1287,7 +1319,8 @@
     "t": "scorch",
     "on": "melee hits while Radiant, Restoration or Cure",
     "q": "inflicting x20+10 Scorch over 6.5 meters.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["radiant", "restoration", "cure", "melee"]
    }
   ]
  },
@@ -1366,7 +1399,8 @@
     "on": "rapid weapon damage while you have Unstable Essence",
     "note": "8 weapon hits within 5 s each; 2 s cooldown",
     "q": "Begins Critical Health Regeneration and restores 20 HP.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["unstableessence"]
    }
   ]
  },

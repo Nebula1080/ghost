@@ -9,7 +9,8 @@
     "on": "first breaking a combatant's shield with the matching damage type",
     "q": "The first time you break a combatant's shield, you create an Orb of Power if you break the shield with the matching damage type.",
     "s": "bungie",
-    "note": "once per enemy"
+    "note": "once per enemy",
+    "via": []
    },
    {
     "do": "uses",
@@ -23,7 +24,8 @@
     "t": "orbofpower",
     "on": "finishing a combatant that didn't trigger the shield-break orb",
     "q": "Performing a Finisher on a Combatant that didn't trigger the effect will also spawn an Orb of Power.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["finisher"]
    }
   ]
  },
@@ -87,7 +89,8 @@
     "on": "while you have Woven Mail, Frost Armor or a Void Overshield",
     "q": "50% [5%] Increased Powered Melee Damage.",
     "s": "compendium",
-    "note": "also boosts Super melee and Ignition damage; Grapple Melee gets 12% per half instead"
+    "note": "also boosts Super melee and Ignition damage; Grapple Melee gets 12% per half instead",
+    "via": ["wovenmail", "frostarmor", "overshield"]
    }
   ]
  },
@@ -123,7 +126,8 @@
     "on": "Arc final blows while Amplified",
     "q": "Arc final blows while you are amplified summon a burst of lightning that damages and jolts targets.",
     "s": "bungie",
-    "note": "8 m burst; 5 second cooldown; needs an Arc or Prismatic subclass (Compendium)"
+    "note": "8 m burst; 5 second cooldown; needs an Arc or Prismatic subclass (Compendium)",
+    "via": ["amplified"]
    }
   ]
  },
@@ -200,7 +204,8 @@
     "on": "performing a finisher while you have Amplified",
     "q": "Performing a finisher while you are amplified grants Amplified to nearby allies.",
     "s": "bungie",
-    "note": "only one buff is shared: Amplified, then Devour, then Woven Mail"
+    "note": "only one buff is shared: Amplified, then Devour, then Woven Mail",
+    "via": ["finisher", "amplified"]
    },
    {
     "do": "uses",
@@ -221,7 +226,8 @@
     "on": "performing a finisher while you have Woven Mail",
     "q": "Performing a finisher while you have Woven Mail grants Woven Mail to nearby allies.",
     "s": "bungie",
-    "note": "only one buff is shared: Amplified, then Devour, then Woven Mail"
+    "note": "only one buff is shared: Amplified, then Devour, then Woven Mail",
+    "via": ["finisher", "wovenmail"]
    },
    {
     "do": "uses",
@@ -242,7 +248,8 @@
     "on": "performing a finisher while you have Devour",
     "q": "Performing a finisher while you have Devour grants Devour to nearby allies.",
     "s": "bungie",
-    "note": "only one buff is shared: Amplified, then Devour, then Woven Mail"
+    "note": "only one buff is shared: Amplified, then Devour, then Woven Mail",
+    "via": ["finisher", "devour"]
    }
   ]
  },
@@ -277,7 +284,8 @@
     ],
     "on": "gaining Woven Mail",
     "q": "Your Strand weapons gain Unraveling Rounds whenever you gain Woven Mail while your Strand or Prismatic subclass is equipped.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["wovenmail"]
    }
   ]
  },
@@ -297,7 +305,8 @@
     "t": "weaken",
     "on": "the next Void damage after picking up a Void Breach",
     "q": "Picking up a Void Breach causes your next source of Void damage to create a large weakening pulse.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["voidbreach"]
    }
   ]
  },
@@ -365,7 +374,8 @@
     "t": "suspend",
     "on": "creating a Tangle by killing a Strand-debuffed target",
     "q": "Creating a Tangle by defeating a [Strand]Strand debuffed target suspends nearby combatants.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sever", "suspend", "unravel"]
    }
   ]
  },
@@ -439,7 +449,8 @@
     "on": "casting an Arc Super while Amplified or critically wounded",
     "q": "30% increased Arc Super Damage.",
     "s": "compendium",
-    "note": "only damage during the Super animation; weaker for Thundercrash and Gathering Storm"
+    "note": "only damage during the Super animation; weaker for Thundercrash and Gathering Storm",
+    "via": ["amplified", "criticalhealth"]
    }
   ]
  },
@@ -510,7 +521,8 @@
     ],
     "on": "6 weapon damage instances on a severed target",
     "q": "Dealing sustained damage to severed targets unravels them.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sever"]
    },
    {
     "do": "grants",
@@ -519,7 +531,8 @@
     "on": "killing a severed target",
     "q": "granting Woven Mail to nearby allies for a short duration",
     "s": "bungie",
-    "note": "you and allies within 10 m; pulses every 2 s, 3 times"
+    "note": "you and allies within 10 m; pulses every 2 s, 3 times",
+    "via": ["sever"]
    },
    {
     "do": "grants",
@@ -527,7 +540,8 @@
     "who": "allies",
     "on": "killing a severed target",
     "q": "Pulses restore 15 HP",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["sever"]
    },
    {
     "do": "grants",
@@ -535,7 +549,8 @@
     "who": "allies",
     "on": "killing a severed target",
     "q": "Pulses restore 15 HP and grant Woven Mail for 10 seconds to the user and allies",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["sever"]
    }
   ]
  },
@@ -555,7 +570,8 @@
     "t": "healing",
     "on": "finishing a powerful combatant",
     "q": "Restores 100 HP.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["finisher"]
    },
    {
     "do": "grants",
@@ -566,7 +582,8 @@
     ],
     "on": "finishing a powerful combatant",
     "q": "25% Damage Resist (Resist x2) for 11 seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["finisher"]
    }
   ]
  },
@@ -594,7 +611,8 @@
     "on": "rapid precision hits or kills on jolted or blinded targets",
     "q": "Rapid precision hits or rapid final blows on targets affected by Jolt or Blind will generate Ionic Traces.",
     "s": "bungie",
-    "note": "5 second cooldown"
+    "note": "5 second cooldown",
+    "via": ["jolt", "blind"]
    },
    {
     "do": "grants",
@@ -602,7 +620,8 @@
     "by": "ionictrace",
     "on": "picking up an Ionic Trace",
     "q": "Picking up an Ionic Trace grants an Armor Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["jolt", "blind"]
    }
   ]
  },
@@ -623,7 +642,8 @@
     "on": "while Transcendent",
     "q": "10% Increased Grenade and Melee Damage.",
     "s": "compendium",
-    "note": "grenades get the same 10%"
+    "note": "grenades get the same 10%",
+    "via": ["transcendence"]
    },
    {
     "do": "grants",
@@ -631,7 +651,8 @@
     "on": "weapon kills while Transcendent, paid out when it ends",
     "q": "Weapon final blows while transcendent refund Light and Dark energy after Transcendence ends.",
     "s": "bungie",
-    "note": "4.17% per kill, up to 50% after 12 kills"
+    "note": "4.17% per kill, up to 50% after 12 kills",
+    "via": ["transcendence"]
    }
   ]
  },
@@ -664,7 +685,8 @@
     ],
     "on": "picking up an Orb of Power or a Tangle",
     "q": "Picking up an Orb of Power or a Tangle grants [Strand]Strand weapons Unraveling Rounds.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower", "tangle"]
    }
   ]
  },
@@ -710,7 +732,8 @@
     ],
     "on": "killing a Void-debuffed target",
     "q": "Defeating a Void debuffed target creates a Void Breach while your Void or Prismatic subclass is equipped.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weaken", "volatile", "suppress"]
    }
   ]
  },
@@ -757,7 +780,8 @@
     "on": "Void weapon kills on weakened targets",
     "q": "Defeating weakened targets with a [Void] Void weapon applies Volatile to nearby targets.",
     "s": "bungie",
-    "note": "bigger radius from powerful targets"
+    "note": "bigger radius from powerful targets",
+    "via": ["weaken"]
    }
   ]
  },
@@ -789,7 +813,8 @@
     ],
     "on": "killing weakened targets",
     "q": "While you have a Void or Prismatic subclass equipped, defeating weakened targets provides a small Void Overshield.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weaken"]
    }
   ]
  },
@@ -818,7 +843,8 @@
     "on": "Void weapon kills while Devour is active",
     "q": "While Devour is active, [Void] Void weapon final blows have a chance to generate a Void Breach.",
     "s": "bungie",
-    "note": "Compendium: a counter (16.7% per minor kill, 50% per miniboss)"
+    "note": "Compendium: a counter (16.7% per minor kill, 50% per miniboss)",
+    "via": ["devour"]
    },
    {
     "do": "uses",
@@ -832,7 +858,8 @@
     "t": "handling",
     "on": "picking up a Void Breach",
     "q": "Picking up a Void Breach increases weapon reload and handling",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["voidbreach"]
    },
    {
     "do": "grants",
@@ -840,7 +867,8 @@
     "on": "picking up a Void Breach",
     "q": "Shotguns and Grenade Launchers are also reloaded from reserves.",
     "s": "bungie",
-    "note": "only Shotguns and Grenade Launchers"
+    "note": "only Shotguns and Grenade Launchers",
+    "via": ["voidbreach"]
    }
   ]
  },
@@ -893,7 +921,8 @@
     "on": "picking up an Orb of Power or Void Breach",
     "q": "Picking up an Orb of Power grants your Void weapons Volatile rounds.",
     "s": "bungie",
-    "note": "Void Breach pickup per Compendium only"
+    "note": "Void Breach pickup per Compendium only",
+    "via": ["orbofpower", "voidbreach"]
    }
   ]
  },
@@ -911,7 +940,8 @@
     ],
     "on": "rapid Void weapon precision hits or kills",
     "q": "Rapid [Void]Void weapon precision hits and rapid Void weapon final blows grant Volatile Rounds.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -925,7 +955,8 @@
     "t": "classenergy",
     "on": "triggering a Volatile detonation",
     "q": "Volatile detonations grant class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["volatile"]
    }
   ]
  },
@@ -965,7 +996,8 @@
     ],
     "on": "rapid Stasis weapon hits",
     "q": "Rapid [Stasis] Stasis weapon hits grant you a stack of Frost Armor",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -991,7 +1023,8 @@
     ],
     "on": "rapid Stasis weapon hits on slowed or frozen targets",
     "q": "hits against slowed or frozen targets also create a Stasis Shard",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["slow", "freeze"]
    }
   ]
  },

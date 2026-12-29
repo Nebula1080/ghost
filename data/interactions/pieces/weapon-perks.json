@@ -224,7 +224,8 @@
     "t": "scorch",
     "note": "Guidance Ring seekers scorch and deal weapon-element-matching explosive damage; any bow firing through the ring benefits.",
     "q": "which scorch targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -259,7 +260,8 @@
     "do": "applies",
     "t": "jolt",
     "q": "enable hip-fired Starlight Beam to apply Jolt to any targets damaged for a short time",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["arcdamage"]
    },
    {
     "do": "uses",
@@ -281,7 +283,8 @@
     "t": "blind",
     "on": "killing an Arc-debuffed target",
     "q": "inflicting blind over 8 meters",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["jolt", "blind"]
    },
    {
     "do": "uses",
@@ -496,7 +499,8 @@
     "t": "scorch",
     "note": "Catalyst only (also grants Incandescent).",
     "q": "Direct Hits with charged shots inflict x20 Scorch per Charge Level.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "uses",
@@ -519,7 +523,7 @@
     "s": "bungie",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "uses",
@@ -684,7 +688,8 @@
     "do": "grants",
     "t": "grenadeenergy",
     "q": "grants this weapon a stacking period of grenade energy generation on hit",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["firesprite", "voidbreach", "ionictrace", "stasisshard", "tangle"]
    }
   ]
  },
@@ -736,7 +741,8 @@
     "do": "grants",
     "t": "meleeenergy",
     "q": "grants this weapon a stacking period of melee energy generation on hit",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["firesprite", "voidbreach", "ionictrace", "stasisshard", "tangle"]
    }
   ]
  },
@@ -809,7 +815,8 @@
     ],
     "q": "Grants x1 Bolt Charge",
     "s": "clarity",
-    "note": "Requires Impact Core; the effect follows your subclass element."
+    "note": "Requires Impact Core; the effect follows your subclass element.",
+    "via": []
    },
    {
     "do": "applies",
@@ -821,7 +828,8 @@
     ],
     "q": "25? Scorch",
     "s": "clarity",
-    "note": "Requires Impact Core; the effect follows your subclass element."
+    "note": "Requires Impact Core; the effect follows your subclass element.",
+    "via": []
    },
    {
     "do": "applies",
@@ -833,7 +841,8 @@
     ],
     "q": "Weakens for 6 seconds",
     "s": "clarity",
-    "note": "Requires Impact Core; the effect follows your subclass element."
+    "note": "Requires Impact Core; the effect follows your subclass element.",
+    "via": []
    },
    {
     "do": "applies",
@@ -845,7 +854,8 @@
     ],
     "q": "40 Slow for 1? second",
     "s": "clarity",
-    "note": "Requires Impact Core; the effect follows your subclass element."
+    "note": "Requires Impact Core; the effect follows your subclass element.",
+    "via": []
    },
    {
     "do": "applies",
@@ -857,7 +867,8 @@
     ],
     "q": "Severs for 10 seconds",
     "s": "clarity",
-    "note": "Requires Impact Core; the effect follows your subclass element."
+    "note": "Requires Impact Core; the effect follows your subclass element.",
+    "via": []
    },
    {
     "do": "consumes",
@@ -1047,7 +1058,8 @@
     "do": "grants",
     "t": "grenadeenergy",
     "q": "Kills with this weapon generate grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1103,7 +1115,8 @@
     "do": "grants",
     "t": "overshield",
     "q": "Collecting a Void Breach causes final blows to provide a Void Overshield.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["voidbreach"]
    }
   ]
  },
@@ -1115,7 +1128,8 @@
     "do": "grants",
     "t": "boltcharge",
     "q": "Charged Arc Seeker hits grant, and can spend, Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "consumes",
@@ -1166,13 +1180,15 @@
     "t": "suppress",
     "on": "sphere heavy attack",
     "q": "Suppress enemies in a 5 meter radius",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "applies",
     "t": "disorient",
     "q": "disorient combatants",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "uses",
@@ -1191,7 +1207,8 @@
     ],
     "on": "while guarding with a Transmutation sphere",
     "q": "grants 80% [50%] damage resistance along with knockback immunity",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
@@ -1203,7 +1220,8 @@
     "on": "while guarding with a Transmutation sphere",
     "note": "PvP value",
     "q": "grants 80% [50%] damage resistance along with knockback immunity",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    }
   ]
  },
@@ -1353,20 +1371,23 @@
     "do": "applies",
     "t": "freeze",
     "q": "Direct hits with Stasis arrows freeze combatants",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
     "t": "slow",
     "note": "PvP only; combatants are frozen instead.",
     "q": "slow opposing Guardians",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "creates",
     "t": "stasiscrystal",
     "q": "Stasis arrows that impact the environment create Stasis crystals.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1459,7 +1480,8 @@
     "t": "weaken",
     "note": "Only while Nightsworn Sight is active.",
     "q": "Submunition inflict Weaken",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["voidbreach"]
    }
   ]
  },
@@ -1497,14 +1519,16 @@
     "do": "applies",
     "t": "scorch",
     "q": "Incendiary Pools deal 41 [74] damage and inflicts x40+20 Scorch",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "creates",
     "t": "firesprite",
     "note": "Catalyst (Pyromancer) only.",
     "q": "Kills spawn Firesprites without any cooldown between each pickup.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -1516,7 +1540,8 @@
     "do": "applies",
     "t": "ignition",
     "q": "Precision final blows or shattering a frozen target instead triggers an ignition.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze", "shatter"]
    },
    {
     "do": "uses",
@@ -1645,7 +1670,8 @@
     "do": "applies",
     "t": "jolt",
     "q": "Dealing repeated damage with this weapon inflicts Jolt.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1769,7 +1795,8 @@
     "do": "creates",
     "t": "ionictrace",
     "q": "Periodically generates Ionic Traces while in its high-damage state.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1824,7 +1851,8 @@
     "do": "grants",
     "t": "meleeenergy",
     "q": "Hits grant 2% Melee Energy.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "uses",
@@ -1999,7 +2027,8 @@
     "do": "grants",
     "t": "superenergy",
     "q": "Final blows with this weapon grant Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2058,7 +2087,8 @@
     "t": "overshield",
     "on": "glaive melee kills while overshielded",
     "q": "fully refill Void Overshield Health",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["overshieldgeneric"]
    },
    {
     "do": "grants",
@@ -2066,7 +2096,8 @@
     "who": "team",
     "note": "Glaive intrinsic: blocking with weapon energy.",
     "q": "Gradually grants Void Overshield at a rate of 14 Overshield HP per second to the user and allies within 15 metres.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -2238,13 +2269,15 @@
     "do": "grants",
     "t": "grenadeenergy",
     "q": "Kills grant 20% Grenade Energy",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
     "t": "transcendenceenergy",
     "q": "an additional 2.5% Light Transcendent Energy and 2.5% Dark Transcendent Energy",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "applies",
@@ -2265,7 +2298,8 @@
     ],
     "q": "Arc = Blind",
     "s": "compendium",
-    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element."
+    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element.",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -2287,7 +2321,8 @@
     ],
     "q": "Solar = x70+10 Scorch",
     "s": "compendium",
-    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element."
+    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element.",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -2308,7 +2343,8 @@
     ],
     "q": "Void = Weaken for 6 [2.5] seconds",
     "s": "compendium",
-    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element."
+    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element.",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -2326,7 +2362,8 @@
     ],
     "q": "Stasis = x80 Slow",
     "s": "compendium",
-    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element."
+    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element.",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -2344,7 +2381,8 @@
     ],
     "q": "Strand = Sever for 5+2.5",
     "s": "compendium",
-    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element."
+    "note": "Catalyst (Property: Unavoidable): the debuff follows your grenade's element.",
+    "via": ["grenade"]
    }
   ]
  },
@@ -2356,7 +2394,8 @@
     "do": "grants",
     "t": "meleeenergy",
     "q": "Final blows with this weapon generate melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2378,19 +2417,22 @@
     "do": "applies",
     "t": "scorch",
     "q": "Solar laser scorches targets hit",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["firesprite", "suspend"]
    },
    {
     "do": "applies",
     "t": "ignition",
     "q": "and ignites them when defeated",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["firesprite", "suspend"]
    },
    {
     "do": "creates",
     "t": "firesprite",
     "q": "Non-Suspended Regular Mode Enemy Kills spawn a Firesprite.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "uses",
@@ -2445,7 +2487,8 @@
     "do": "applies",
     "t": "slow",
     "q": "Kills trigger a Stasis Burst, inflicting x100 [x50] Slow Stacks to enemies within 10 meters.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -2458,7 +2501,8 @@
     "t": "blind",
     "on": "kills at 40%+ charge",
     "q": "blind enemies for 10 seconds in a 7 meter radius",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "uses",
@@ -2539,7 +2583,8 @@
     "do": "grants",
     "t": "overshield",
     "q": "Kills against Void Debuffed enemies grant a 45 HP Void Overshield",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["volatile", "weaken", "suppress"]
    }
   ]
  },
@@ -2624,7 +2669,8 @@
     "do": "grants",
     "t": "frostarmor",
     "q": "Destroying a Stasis crystal or defeating a frozen target with this weapon grants you Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasiscrystal", "freeze"]
    },
    {
     "do": "uses",
@@ -2650,7 +2696,8 @@
     "do": "grants",
     "t": "boltcharge",
     "q": "Final blows grant Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2698,7 +2745,8 @@
     "t": "stasiscrystal",
     "note": "Weapon intrinsic (charged shots).",
     "q": "Charged Shots create Stasis Crystals",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -2750,13 +2798,15 @@
     "do": "applies",
     "t": "weaken",
     "q": "weakens them",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["invisibility"]
    },
    {
     "do": "grants",
     "t": "invisibility",
     "q": "turns you invisible once more",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["invisibility"]
    }
   ]
  },
@@ -2784,7 +2834,8 @@
     "t": "suspend",
     "note": "Weapon intrinsic (Snareweaver arrows).",
     "q": "Hitting an enemy directly releases a snare underneath them and inflicts suspend.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -2803,7 +2854,8 @@
     "do": "applies",
     "t": "sever",
     "q": "Casting your class ability allows this weapon to sever targets on hit",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    }
   ]
  },
@@ -2824,7 +2876,8 @@
     "t": "threadling",
     "note": "Weapon intrinsic.",
     "q": "Scoring 6 hits within 3 seconds of each spawns 3 Threadlings.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -2836,7 +2889,8 @@
     "do": "grants",
     "t": "classenergy",
     "q": "Final blows with this weapon generate class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -2887,7 +2941,8 @@
     "do": "applies",
     "t": "suppress",
     "q": "Sustained fire in this mode suppresses targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -2954,7 +3009,8 @@
     "t": "overshield",
     "note": "Catalyst (Flying Monster): airborne kills.",
     "q": "refills 12 Manticore Ammo and grants a 15HP Void Overshield for 6 seconds",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["airborne"]
    }
   ]
  },
@@ -2999,13 +3055,15 @@
     "do": "applies",
     "t": "jolt",
     "q": "jolting targets on hit",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["ionictrace"]
    },
    {
     "do": "creates",
     "t": "ionictrace",
     "q": "Kills have a chance to spawn an Ionic Trace.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -3018,7 +3076,8 @@
     "t": "stasiscrystal",
     "note": "Only while Stasis mode is overcharged.",
     "q": "Stasis mode creates an explosion and a formation of Stasis crystals.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -3050,7 +3109,8 @@
     "do": "applies",
     "t": "volatile",
     "q": "cause a volatile detonation",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -3085,7 +3145,8 @@
     "do": "grants",
     "t": "superenergy",
     "q": "Final blows with this weapon grant bonus Super energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -3106,7 +3167,8 @@
     "t": "stasisshard",
     "note": "Only while Creeping Attrition is active.",
     "q": "destroying Stasis crystals or landing precision final blows creates a Stasis shard",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["stasiscrystal"]
    },
    {
     "do": "uses",
@@ -3127,7 +3189,8 @@
     "do": "applies",
     "t": "slow",
     "q": "Precision Hits inflict x40 [x20] Slow for 4+4 [4+2] seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -3162,7 +3225,8 @@
     "do": "grants",
     "t": "transcendenceenergy",
     "q": "Kills grant an additional 2.5% energy to both Light and Dark Transcendence bars.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "modifies",
@@ -3266,19 +3330,22 @@
     "do": "applies",
     "t": "volatile",
     "q": "Hits will inflict the Void Debuffs that were leeched",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["volatile"]
    },
    {
     "do": "applies",
     "t": "weaken",
     "q": "Hits will inflict the Void Debuffs that were leeched",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["weaken"]
    },
    {
     "do": "applies",
     "t": "suppress",
     "q": "Hits will inflict the Void Debuffs that were leeched",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["suppress"]
    }
   ]
  },
@@ -3368,13 +3435,15 @@
     "do": "applies",
     "t": "sever",
     "q": "Dealing sustained damage severs the target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "wovenmail",
     "q": "grants you Woven Mail for 10 seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "uses",

@@ -9,7 +9,8 @@
     "perk": "Ager's Call",
     "on": "final blows",
     "q": "Final blows with this weapon generate a slowing burst around the defeated target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -17,7 +18,8 @@
     "perk": "Ager's Scepter Catalyst",
     "on": "beam hits during Will Given Form",
     "q": "20 [0] slow stacks per hit",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["superenergy"]
    },
    {
     "do": "applies",
@@ -25,7 +27,8 @@
     "perk": "Ager's Scepter Catalyst",
     "on": "beam hits during Will Given Form",
     "q": "empowering the beam with bonus damage and the ability to slow and freeze targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["superenergy"]
    },
    {
     "do": "consumes",
@@ -59,7 +62,8 @@
     "on": "repeated hits",
     "q": "Dealing repeated damage with this weapon inflicts Jolt.",
     "s": "bungie",
-    "note": "Clarity: every 3 hits within 3 s"
+    "note": "Clarity: every 3 hits within 3 s",
+    "via": []
    },
    {
     "do": "uses",
@@ -134,7 +138,8 @@
     "perk": "Crow's Wings",
     "on": "heavy projectile hits",
     "q": "Fire a Heavy projectile attack that suppresses targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -253,7 +258,8 @@
     "perk": "Borealis Catalyst",
     "on": "breaking a matching elemental shield",
     "q": "Explosion disorients enemies within 7 meters for 5 seconds.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {"do": "uses", "t": "cure", "perk": "The Fundamentals", "on": "applying or gaining a buff/debuff matching the selected element", "q": "Grants this weapon temporarily increased damage when you apply or gain an elemental buff or debuff that matches this weapon's damage type.", "s": "bungie", "pay": "this weapon deals more damage for a short time (element must match the weapon's mode)", "note": "only when the weapon is set to the matching element (Arc, Solar or Void); any matching elemental buff or debuff counts"},
    {"do": "uses", "t": "restoration", "perk": "The Fundamentals", "on": "applying or gaining a buff/debuff matching the selected element", "q": "Grants this weapon temporarily increased damage when you apply or gain an elemental buff or debuff that matches this weapon's damage type.", "s": "bungie", "pay": "this weapon deals more damage for a short time (element must match the weapon's mode)", "note": "only when the weapon is set to the matching element (Arc, Solar or Void); any matching elemental buff or debuff counts"},
@@ -275,7 +281,8 @@
     "perk": "Hungering Quarrel",
     "on": "bolt hits",
     "q": "Landing bolts leeches health from the target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -283,7 +290,8 @@
     "perk": "Violent Reanimation",
     "on": "multiple final blows",
     "q": "Multiple final blows with this weapon grant Devour to the wielder.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -296,7 +304,8 @@
     ],
     "q": "While Devour is active, this weapon weakens on hit.",
     "s": "bungie",
-    "note": "Clarity: Weaken lasts 6 s"
+    "note": "Clarity: Weaken lasts 6 s",
+    "via": ["devour"]
    },
    {
     "do": "uses",
@@ -320,7 +329,8 @@
     "on": "kills at high charge",
     "q": "Final blows with high charge cause explosions, and maximum charge explosions blind targets.",
     "s": "bungie",
-    "note": "Clarity/Compendium: blinding explosions already from 40% charge"
+    "note": "Clarity/Compendium: blinding explosions already from 40% charge",
+    "via": []
    },
    {
     "do": "uses",
@@ -365,7 +375,8 @@
     "perk": "Longest Winter",
     "on": "hits at maximum beam energy",
     "q": "Periodically generates Ionic Traces while in its high-damage state.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -430,7 +441,8 @@
     "on": "hits in Void Leech mode",
     "q": "Void Leech mode grants 20% increased damage and appplies all stored Void Debuffs on hit.",
     "s": "clarity",
-    "note": "applies whichever Void debuffs were stored (volatile, weaken, suppression)"
+    "note": "applies whichever Void debuffs were stored (volatile, weaken, suppression)",
+    "via": ["volatile"]
    },
    {
     "do": "applies",
@@ -438,7 +450,8 @@
     "perk": "Void Leech",
     "on": "hits in Void Leech mode",
     "q": "Void Leech mode grants 20% increased damage and appplies all stored Void Debuffs on hit.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["weaken"]
    },
    {
     "do": "applies",
@@ -446,7 +459,8 @@
     "perk": "Void Leech",
     "on": "hits in Void Leech mode",
     "q": "Void Leech mode grants 20% increased damage and appplies all stored Void Debuffs on hit.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["suppress"]
    },
    {
     "do": "uses",
@@ -506,7 +520,8 @@
     "perk": "Collective Obligation Catalyst",
     "on": "defeating a Void-debuffed target",
     "q": "Defeating a Void-debuffed target grants an overshield.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["volatile", "weaken", "suppress"]
    }
   ]
  },
@@ -520,7 +535,8 @@
     "perk": "Paracausal Pellets",
     "on": "landing nearly all Stasis pellets",
     "q": "landing nearly all Stasis pellets will freeze targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -528,7 +544,8 @@
     "perk": "Paracausal Pellets",
     "on": "landing nearly all Solar pellets",
     "q": "landing nearly all Solar pellets will ignite targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -536,7 +553,8 @@
     "perk": "Conditional Finality Catalyst",
     "on": "reloading shortly after a final blow",
     "q": "Reloading shortly after dealing a final blow grants Cure to you and your nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -546,7 +564,8 @@
     "on": "reloading shortly after a final blow",
     "q": "Reloading shortly after dealing a final blow grants Cure to you and your nearby allies.",
     "s": "bungie",
-    "note": "Clarity: Cure x2 for you, Cure x1 for allies within 15 m"
+    "note": "Clarity: Cure x2 for you, Cure x1 for allies within 15 m",
+    "via": []
    },
    {
     "do": "grants",
@@ -554,7 +573,8 @@
     "perk": "Conditional Finality Catalyst",
     "on": "shattering a Stasis crystal or killing a frozen target",
     "q": "Destroying a Stasis crystal or defeating a frozen target with this weapon grants you Frost Armor.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze", "stasiscrystal"]
    },
    {
     "do": "uses",
@@ -598,7 +618,8 @@
     "perk": "Liquid Cooling",
     "on": "charged shot hits",
     "q": "Direct hits by a charged shot instantly freeze the target. Indirect hits freeze combatants and slow opposing Guardians.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -745,7 +766,8 @@
     "perk": "Turnabout",
     "on": "breaking a combatant's shield or a Super-using Guardian's shield",
     "q": "Grants a 30 HP Overshield for 10 seconds.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {"do": "uses", "t": "cure", "perk": "The Fundamentals", "on": "applying or gaining a buff/debuff matching the selected element", "q": "Grants this weapon temporarily increased damage when you apply or gain an elemental buff or debuff that matches this weapon's damage type.", "s": "bungie", "pay": "this weapon deals more damage for a short time (element must match the weapon's mode)", "note": "only when the weapon is set to the matching element (Arc, Solar or Void); any matching elemental buff or debuff counts"},
    {"do": "uses", "t": "restoration", "perk": "The Fundamentals", "on": "applying or gaining a buff/debuff matching the selected element", "q": "Grants this weapon temporarily increased damage when you apply or gain an elemental buff or debuff that matches this weapon's damage type.", "s": "bungie", "pay": "this weapon deals more damage for a short time (element must match the weapon's mode)", "note": "only when the weapon is set to the matching element (Arc, Solar or Void); any matching elemental buff or debuff counts"},
@@ -767,7 +789,8 @@
     "perk": "Traitor's Vessel",
     "on": "final blows (always on powerful foes)",
     "q": "Final blows with this weapon have a chance to generate Ionic Traces. Powerful foes and opposing Guardians always generate Ionic Traces.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -785,7 +808,8 @@
     "perk": "Tempest Cascade",
     "on": "overcharged shot hits",
     "q": "Collecting an Ionic Trace overcharges this weapon's next shot, jolting targets on hit.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["ionictrace"]
    },
    {
     "do": "uses",
@@ -832,7 +856,8 @@
     "perk": "Close the Gap",
     "on": "final blows",
     "q": "Final blows create Firesprites.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -849,7 +874,8 @@
     "perk": "Pyrogenesis",
     "on": "laser hits",
     "q": "Solar laser scorches targets hit and ignites them when defeated.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["firesprite", "suspend"]
    },
    {
     "do": "applies",
@@ -857,7 +883,8 @@
     "perk": "Pyrogenesis",
     "on": "laser kills",
     "q": "Solar laser scorches targets hit and ignites them when defeated.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["firesprite"]
    },
    {
     "do": "uses",
@@ -879,7 +906,8 @@
      }
     ],
     "q": "Hits against Suspended enemies inflicts 20 Scorch (30 with Ember of Ashes).",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["suspend"]
    },
    {
     "do": "uses",
@@ -937,7 +965,8 @@
     "on": "sustained damage",
     "q": "Sustained damage with this weapon envelops the target in a field that weakens and stuns them.",
     "s": "bungie",
-    "note": "the cage turns hits from other precision-capable weapons into precision hits"
+    "note": "the cage turns hits from other precision-capable weapons into precision hits",
+    "via": []
    },
    {
     "do": "applies",
@@ -946,7 +975,8 @@
     "on": "repeated hits",
     "q": "Dealing repeated damage with this weapon inflicts Jolt.",
     "s": "bungie",
-    "note": "Clarity: every 18 hits within 3 s"
+    "note": "Clarity: every 18 hits within 3 s",
+    "via": []
    },
    {
     "do": "uses",
@@ -968,7 +998,8 @@
     "perk": "Composite Propellant",
     "on": "embedded rocket fuel",
     "q": "periodically eject incendiary fuel that inflicts Scorch",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -987,7 +1018,8 @@
     "on": "kills",
     "q": "Defeating targets with this weapon causes them to periodically drop Firesprites.",
     "s": "bungie",
-    "note": "Clarity: these kills ignore the global Firesprite cooldown"
+    "note": "Clarity: these kills ignore the global Firesprite cooldown",
+    "via": []
    }
   ]
  },
@@ -1001,7 +1033,8 @@
     "perk": "Edge of Action",
     "on": "projectile kills",
     "q": "Weapon Kills apply Volatile to enemies in a 7 meter radius around the target and grant Volatile Rounds for 3 seconds.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
@@ -1009,7 +1042,8 @@
     "perk": "Edge of Action",
     "on": "projectile final blows",
     "q": "Projectile final blows create a volatile detonation and grant Volatile Rounds.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -1018,7 +1052,8 @@
     "who": "allies",
     "perk": "Remote Shield",
     "q": "Passing through the protective shield provides a Void Overshield",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "applies",
@@ -1031,7 +1066,8 @@
     ],
     "q": "Helm of Saint-14 Interaction | Remote Shield allows triggering The Saint's Suppression Burst with the same conditionals.",
     "s": "compendium",
-    "note": "the dome lets Helm of Saint-14 trigger its suppressing burst"
+    "note": "the dome lets Helm of Saint-14 trigger its suppressing burst",
+    "via": []
    },
    {
     "do": "uses",
@@ -1064,7 +1100,8 @@
     "perk": "Edge of Action Catalyst",
     "on": "defeating a Void-debuffed target",
     "q": "Kills against Void Debuffed enemies grant a 45 HP Void Overshield for 8 seconds",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["volatile", "weaken", "suppress"]
    }
   ]
  },
@@ -1078,7 +1115,8 @@
     "perk": "Edge of Concurrence",
     "on": "sustained projectile damage",
     "q": "Sustained projectile damage causes targets to become jolted.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1095,7 +1133,8 @@
     "perk": "Lightning Seeker",
     "on": "charged Lightning Seeker shot",
     "q": "jolting them and unleashing chain lightning on impact",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1191,7 +1230,8 @@
     "perk": "Gathering Light",
     "on": "stowing / consuming Gathering Light stacks",
     "q": "Stowing this weapon consumes all stacks, granting melee, grenade, and class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -1199,7 +1239,8 @@
     "perk": "Gathering Light",
     "on": "stowing / consuming Gathering Light stacks",
     "q": "Stowing this weapon consumes all stacks, granting melee, grenade, and class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
@@ -1207,7 +1248,8 @@
     "perk": "Gathering Light",
     "on": "stowing / consuming Gathering Light stacks",
     "q": "Stowing this weapon consumes all stacks, granting melee, grenade, and class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1224,7 +1266,8 @@
     "perk": "Transcendent Duelist",
     "q": "Kills grant an additional 2.5% energy to both Light and Dark Transcendence bars.",
     "s": "clarity",
-    "note": "Transcendent Duelist is one rolled Ergo Sum trait"
+    "note": "Transcendent Duelist is one rolled Ergo Sum trait",
+    "via": []
    },
    {
     "do": "uses",
@@ -1261,7 +1304,8 @@
     "perk": "Unwound",
     "on": "sustained damage and precision kills",
     "q": "Dealing sustained damage with this weapon spawns Threadlings at your target's location.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1288,7 +1332,7 @@
     "s": "bungie",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "grants",
@@ -1302,7 +1346,8 @@
     ],
     "q": "Wearing Mothkeeper's Wraps spawns an additional Hive Moth that grants 22.5 HP Void Overshield to the nearest ally.",
     "s": "clarity",
-    "note": "an extra Void moth gives the nearest ally a Void overshield"
+    "note": "an extra Void moth gives the nearest ally a Void overshield",
+    "via": []
    },
    {
     "do": "grants",
@@ -1311,7 +1356,8 @@
     "on": "kills",
     "q": "Final blows with this weapon make you amplified.",
     "s": "bungie",
-    "note": "Clarity: Amplified for 15 s"
+    "note": "Clarity: Amplified for 15 s",
+    "via": []
    },
    {
     "do": "uses",
@@ -1334,7 +1380,8 @@
     "on": "weapon kills",
     "q": "Kills with this weapon generate grenade energy.",
     "s": "bungie",
-    "note": "Clarity: 10% grenade energy per kill"
+    "note": "Clarity: 10% grenade energy per kill",
+    "via": []
    },
    {
     "do": "uses",
@@ -1353,7 +1400,8 @@
     "on": "dealing splash damage",
     "q": "Dealing splash damage grants a bonus to Grenade stat.",
     "s": "bungie",
-    "note": "Clarity: +10 Grenade per stack for 5 s, up to 5 stacks"
+    "note": "Clarity: +10 Grenade per stack for 5 s, up to 5 stacks",
+    "via": []
    }
   ]
  },
@@ -1382,7 +1430,8 @@
     "perk": "Thin the Herd",
     "on": "direct hits",
     "q": "Direct Hits apply Volatile to the target and enemies in a 7.5 meter radius.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "uses",
@@ -1441,7 +1490,8 @@
     "perk": "Wolfpack Rounds",
     "on": "rocket detonation",
     "q": "Rounds fired split into tracking micro-missiles upon detonation.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "creates",
@@ -1450,7 +1500,8 @@
     "perk": "Pack Hunter",
     "on": "firing this weapon near allies",
     "q": "Firing this weapon also grants Wolfpack Rounds to nearby allies wielding non-Exotic Rocket Launchers.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1501,7 +1552,8 @@
     "perk": "Temporal Anomaly",
     "on": "kills/precision hits in Stasis mode while overcharged",
     "q": "Stasis mode creates an explosion and a formation of Stasis crystals.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1635,7 +1687,8 @@
     "perk": "Exhumation",
     "on": "full-energy heavy attacks",
     "q": "Heavy attacks made with full Sword energy turn you invisible and fire exploding Void projectiles.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -1652,7 +1705,8 @@
     "perk": "Shot in the Dark",
     "on": "projectile hits during Shot in the Dark",
     "q": "Hitting a target with this weapon's projectiles while Shot in the Dark is active weakens them.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["invisibility"]
    },
    {
     "do": "grants",
@@ -1660,7 +1714,8 @@
     "perk": "Shot in the Dark",
     "on": "kills during Shot in the Dark",
     "q": "Defeating a target with this weapon while Shot in the Dark is active turns you invisible once more.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["invisibility"]
    },
    {
     "do": "uses",
@@ -1718,7 +1773,8 @@
     "on": "charged shot direct hits",
     "q": "Direct hits with charged shots scorch the target.",
     "s": "bungie",
-    "note": "Clarity: 20/40/60 stacks by charge level"
+    "note": "Clarity: 20/40/60 stacks by charge level",
+    "via": []
    },
    {
     "do": "uses",
@@ -1735,7 +1791,8 @@
     "perk": "Heirloom Catalyst",
     "on": "weapon kills (Incandescent)",
     "q": "Defeating a target spreads scorch to those nearby.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    }
   ]
  },
@@ -1752,7 +1809,7 @@
     "s": "bungie",
     "dmg": [
      "weapon"
-    ]
+    ], "via": []
    },
    {
     "do": "uses",
@@ -1805,7 +1862,8 @@
     "perk": "Ice Breaker",
     "on": "precision kills or shattering a frozen target",
     "q": "Precision final blows or shattering a frozen target instead triggers an ignition.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["freeze", "shatter"]
    },
    {
     "do": "uses",
@@ -1906,7 +1964,8 @@
     "on": "sustained damage",
     "q": "Dealing sustained damage creates an Orb of Power.",
     "s": "bungie",
-    "note": "Clarity: 25 hits within 5 s of each other"
+    "note": "Clarity: 25 hits within 5 s of each other",
+    "via": []
    }
   ]
  },
@@ -1949,7 +2008,8 @@
     "on": "hip-fire hits during Arc Alignment",
     "perk": "Arc Alignment",
     "q": "enable hip-fired Starlight Beam to apply Jolt to any targets damaged for a short time",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["arcdamage"]
    },
    {
     "do": "uses",
@@ -1984,7 +2044,8 @@
     "perk": "Starlight Beam",
     "on": "killing Arc-debuffed targets",
     "q": "Killing an Arc-Debuffed Enemy causes them to explode on death, dealing up to 100 [?] Arc Damage, down to 0% damage, and inflicting blind over 8 meters.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["jolt", "blind"]
    },
    {
     "do": "uses",
@@ -2033,7 +2094,8 @@
     "who": "allies",
     "perk": "Blessing of the Sky",
     "q": "Using a Noble Round on an ally heals them",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "uses",

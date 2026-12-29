@@ -100,18 +100,19 @@ list skipped ids in a final `{ "id": "_skipped", "ids": [...] }` record).
 { "id": "sub:childoftheoldgods", "n": "Child of the Old Gods",
   "fx": [
     { "do": "creates", "t": "voidsoul", "on": "when you cast your rift",
-      "q": "Cast your rift to create a Void Soul.", "s": "bungie" },
-    { "do": "applies", "t": "weaken", "by": "voidsoul", "q": "doing damage and weakening them", "s": "bungie" },
-    { "do": "applies", "t": "suppress", "by": "voidsoul", "q": "Combatants affected by the Soul are also briefly suppressed.", "s": "bungie" },
+      "q": "Cast your rift to create a Void Soul.", "s": "bungie", "via": ["rift"] },
+    { "do": "applies", "t": "weaken", "by": "voidsoul", "q": "doing damage and weakening them", "s": "bungie", "via": ["rift", "weapon"] },
+    { "do": "applies", "t": "suppress", "by": "voidsoul", "q": "Combatants affected by the Soul are also briefly suppressed.", "s": "bungie", "via": ["rift", "weapon"] },
     { "do": "grants", "t": "grenadeenergy", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Healing Rift"] }],
-      "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie" },
+      "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie", "via": ["rift", "weapon"] },
     { "do": "grants", "t": "meleeenergy", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Healing Rift"] }],
-      "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie" },
+      "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie", "via": ["rift", "weapon"] },
     { "do": "grants", "t": "healing", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Empowering Rift"] }],
-      "q": "or health (if running Empowering Rift)", "s": "bungie" },
+      "q": "or health (if running Empowering Rift)", "s": "bungie", "via": ["rift", "weapon"] },
     { "do": "grants", "t": "classenergy", "on": "defeating a target the Void Soul is draining",
-      "q": "Defeating a target who is being drained by your Void Soul grants class ability energy.", "s": "bungie" },
+      "q": "Defeating a target who is being drained by your Void Soul grants class ability energy.", "s": "bungie", "via": ["rift", "weapon"] },
     { "do": "uses", "t": "rift", "q": "Cast your rift to create a Void Soul.", "s": "bungie" },
+    { "do": "uses", "t": "weapon", "pay": "sends the Void Soul at the target", "q": "When you damage a target with a weapon, your Void Soul flies to them", "s": "bungie" },
     { "do": "counts", "t": "voidsoul", "as": "grenade",
       "q": "Void Soul counts as a Grenade Ability and is buffed by, and triggers, grenade-specific effects.", "s": "clarity" }
   ] }
@@ -130,6 +131,11 @@ For exotic weapons and armor, add `"perk": "<perk name>"` to an effect when it c
 | `counts` | `t` counts as `as` for other effects (Void Soul counts as `grenade`) | anything that uses/modifies `as` |
 
 - `t`: a glossary term id. `by`: the term that does it, when an object does the work (`voidsoul`).
+- `via` (required on `creates` / `applies` / `grants` when the piece `uses` or `consumes` anything): which of those needs
+  cause this effect, as a list of their `t` (Ember of Searing: `meleeenergy` `via` `["scorch"]`). List every need that takes
+  part, whether any one of them is enough or they work together. `[]` means it was checked and happens without any of them
+  (a weapon that applies scorch by itself and deals more damage to scorched targets). A need that only makes the effect
+  stronger or longer isn't a cause. The chain explorer follows an effect only from a cause named here.
 - `on`: short trigger in our words (optional). `who`: `self` / `allies` (not you) / `team` (you and allies, when the quote names both) / `enemies` (optional).
 - `if`: conditions that must hold for this effect, all of them. Forms:
   - `{ "slot": "super"|"classAbility"|"movement"|"melee"|"grenade", "is": ["<exact piece name>", …] }`

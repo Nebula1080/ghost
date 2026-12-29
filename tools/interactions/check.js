@@ -151,6 +151,7 @@ function check(only) {
       if (s.group !== g) err(w, 'belongs in pieces/' + s.group + '.json');
       if (seen.has(r.id)) err(w, 'duplicate record'); seen.add(r.id); covered[g]++;
       if (!Array.isArray(r.fx)) { err(w, 'fx must be an array'); continue; }
+      const needs = new Set(r.fx.filter(e => ['uses', 'consumes'].includes(e.do)).map(e => e.t));
       r.fx.forEach((e, i) => {
         const we = `${w} fx[${i}]`;
         if (!VERBS.has(e.do)) err(we, 'bad verb ' + e.do);
@@ -179,6 +180,11 @@ function check(only) {
           else if (c.weapon) { if (c.ty != null && (typeof c.ty !== 'string' || !/^[A-Z][a-z]+( [A-Z][a-z]+)*$/.test(c.ty) || !ELS.has(c.weapon))) err(we, 'bad weapon type ' + c.ty); if (!(ELS.has(c.weapon) || ['super', 'grenade', 'melee'].includes(c.weapon)) || !c.weapon) err(we, 'bad weapon element ' + c.weapon); }
           else err(we, 'unknown condition ' + JSON.stringify(c));
         }
+        // via: which of the piece's own needs cause this effect ([] = none of them); required once the piece needs anything
+        if (['creates', 'applies', 'grants'].includes(e.do) && needs.size) {
+          if (!Array.isArray(e.via)) err(we, 'missing via (which of its needs cause it; [] = none of them)');
+          else { for (const x of e.via) if (!needs.has(x)) err(we, `via names ${x}, which the piece does not use or consume`); if (new Set(e.via).size !== e.via.length) err(we, 'via names a term twice'); }
+        } else if (e.via != null) err(we, 'via only on creates / applies / grants of a piece that uses or consumes something');
         if (['uses', 'modifies', 'consumes'].includes(e.do) && !(typeof e.pay === 'string' && e.pay.trim().length >= 4)) err(we, 'missing pay (what the payoff does)');
         if (e.pq != null) { const hay2 = sourceText(s, e.s, e.perk); if (!hay2.includes(flat(e.pq))) err(we, `pq not in ${e.s}: "${String(e.pq).slice(0, 90)}"`); }
         if (!SRCS.has(e.s)) err(we, 'bad s ' + e.s);

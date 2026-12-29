@@ -16,7 +16,8 @@
     "on": "when you cast your rift",
     "who": "self",
     "q": "Cast your Rift to create an Arc Soul that fires at targets in front of you.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "creates",
@@ -24,14 +25,16 @@
     "on": "allies pass through your rift",
     "who": "allies",
     "q": "Allies can pass through your Rift to get an Arc Soul.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "grants",
     "t": "classenergy",
     "on": "while allies are near",
     "q": "Your Rift charges faster when allies are near.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "uses",
@@ -157,13 +160,15 @@
     "t": "amplified",
     "who": "team",
     "q": "while granting Amplified to you and all allies within that same radius.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["airborne", "classenergy"]
    },
    {
     "do": "applies",
     "t": "jolt",
     "q": "Ascension deals damage and Jolts enemies within a 10 meter radius of the cast",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["airborne", "classenergy"]
    }
   ]
  },
@@ -205,14 +210,16 @@
     "t": "superenergy",
     "on": "per target hit",
     "q": "Gain Super energy and stacks of Bolt Charge based on number of targets hit by Ballistic Slam.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting", "airborne"]
    },
    {
     "do": "grants",
     "t": "boltcharge",
     "on": "per target hit",
     "q": "Gain Super energy and stacks of Bolt Charge based on number of targets hit by Ballistic Slam.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting", "airborne"]
    }
   ]
  },
@@ -230,7 +237,8 @@
     "do": "applies",
     "t": "jolt",
     "q": "An extended range melee that jolts your target and chains lightning to nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -364,7 +372,8 @@
     "do": "creates",
     "t": "ionictrace",
     "q": "Defeating targets with Arc abilities or defeating jolted or blinded targets creates an Ionic Trace.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["arcability", "jolt", "blind"]
    },
    {
     "do": "uses",
@@ -395,7 +404,8 @@
     "t": "amplified",
     "by": "ionictrace",
     "q": "Collecting an Ionic Trace makes you amplified.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["arcability", "jolt", "blind"]
    },
    {
     "do": "modifies",
@@ -470,7 +480,8 @@
     "t": "amplified",
     "on": "defeating a jolted target",
     "q": "Defeating a jolted target makes you amplified.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["jolt"]
    },
    {
     "do": "uses",
@@ -489,7 +500,8 @@
     ],
     "note": "faster dodge regeneration",
     "q": "While you are amplified, your dodge recharges more quickly, you are more resilient while dodging, and your reload speed is greatly increased.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["amplified"]
    },
    {
     "do": "grants",
@@ -505,7 +517,8 @@
      "all"
     ],
     "q": "66% [32%] Damage Resistance during your Dodge animation",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["amplified", "dodge"]
    },
    {
     "do": "grants",
@@ -516,7 +529,8 @@
      }
     ],
     "q": "While you are amplified, your dodge recharges more quickly, you are more resilient while dodging, and your reload speed is greatly increased.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["amplified"]
    },
    {
     "do": "uses",
@@ -539,7 +553,8 @@
      }
     ],
     "q": "66% [32%] Damage Resistance during your Dodge animation",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["amplified", "dodge"]
    }
   ]
  },
@@ -591,7 +606,8 @@
     "do": "creates",
     "t": "ionicsentry",
     "q": "charge up an Arc turret that periodically chains lightning between nearby targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["arcability", "weapon"]
    },
    {
     "do": "uses",
@@ -616,14 +632,16 @@
     "t": "blind",
     "by": "ionicsentry",
     "q": "Deploy the Ionic Sentry, blinding nearby targets on initial impact.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["arcability", "weapon"]
    },
    {
     "do": "grants",
     "t": "boltcharge",
     "by": "ionicsentry",
     "q": "granting a stack of Bolt Charge with each hit.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["arcability", "weapon"]
    },
    {
     "do": "counts",
@@ -689,7 +707,8 @@
     "do": "grants",
     "t": "frontalshield",
     "q": "With full class ability energy and after sprinting for a short time, you gain a frontal shield that blocks incoming damage.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting", "classenergy"]
    },
    {
     "do": "consumes",
@@ -704,7 +723,8 @@
     "t": "boltcharge",
     "by": "frontalshield",
     "q": "When the frontal shield takes damage, you gain a stack of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting", "classenergy"]
    },
    {
     "do": "uses",
@@ -724,7 +744,8 @@
     "on": "while the frontal shield is active",
     "note": "The extra 33% while amplified is for the shield itself, not you.",
     "q": "60% [10%] Splash Damage Resist, and 10% Damage Resist against Combatants while active.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["sprinting", "classenergy"]
    },
    {
     "do": "grants",
@@ -735,7 +756,8 @@
     ],
     "on": "while the frontal shield is active",
     "q": "This overshield grants 60% [10%] Splash Damage Resistance",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["sprinting", "classenergy"]
    },
    {
     "do": "grants",
@@ -746,7 +768,8 @@
     ],
     "on": "while the frontal shield is active (splash)",
     "q": "This overshield grants 60% [10%] Splash Damage Resistance",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["sprinting", "classenergy"]
    }
   ],
   "note": "Stacks with other overshields (Clarity)."
@@ -760,14 +783,16 @@
     "t": "knockout",
     "on": "critically wounding a target or breaking a shield",
     "q": "Breaking a combatant or player shield, or dealing damage to a target below 30% HP, grants 'Knockout' for 6 seconds.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": []
    },
    {
     "do": "grants",
     "t": "meleedamage",
     "by": "knockout",
     "q": "Critically wounding a target or breaking their shield infuses your melee attacks with Arc energy and increases your melee range against combatants and melee damage against combatants and Guardians for a short time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "counts",
@@ -796,14 +821,16 @@
     "t": "amplified",
     "on": "melee kills",
     "q": "Defeating targets with melee attacks makes you amplified and restores a portion of your health.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "grants",
     "t": "healing",
     "on": "melee kills",
     "q": "Defeating targets with melee attacks makes you amplified and restores a portion of your health.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "counts",
@@ -835,7 +862,8 @@
     "t": "lethalcurrent",
     "on": "casting your class ability",
     "q": "Casting your Class Ability grants 'Lethal Current' for 10 seconds, which is consumed on your next melee hit.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["dodge"]
    },
    {
     "do": "modifies",
@@ -854,7 +882,8 @@
     "t": "jolt",
     "by": "lethalcurrent",
     "q": "After dodging, your next melee attack has increased lunge range, jolts the target, and creates a damaging aftershock.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["dodge"]
    },
    {
     "do": "uses",
@@ -868,7 +897,8 @@
     "t": "blind",
     "on": "melee damage to jolted targets",
     "q": "Damaging any jolted target with melee attacks also blinds them.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["jolt"]
    },
    {
     "do": "uses",
@@ -918,20 +948,23 @@
     "do": "applies",
     "t": "jolt",
     "q": "calling down lightning strikes that jolt targets as you rematerialize",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sliding", "melee"]
    },
    {
     "do": "grants",
     "t": "amplified",
     "q": "This ability also makes you amplified and grants Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sliding", "melee"]
    },
    {
     "do": "grants",
     "t": "boltcharge",
     "note": "x1 per enemy hit (Clarity)",
     "q": "This ability also makes you amplified and grants Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sliding", "melee"]
    },
    {
     "do": "grants",
@@ -942,7 +975,8 @@
     "on": "briefly after casting",
     "note": "Amount unknown in Clarity and the Compendium.",
     "q": "Grants ? damage resistance against Combatants for ? seconds upon use.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["sliding", "melee"]
    }
   ],
   "note": "Firing your weapon during the slide disables it."
@@ -969,7 +1003,8 @@
     "do": "applies",
     "t": "blind",
     "q": "damaging and blinding targets in an area around them.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting"]
    },
    {
     "do": "uses",
@@ -1007,7 +1042,8 @@
     ],
     "on": "2 kills within 4 seconds",
     "q": "Rapidly defeating targets while you are amplified creates an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["amplified"]
    }
   ],
   "note": "The kill that makes you amplified counts; 10 second cooldown (Clarity)."
@@ -1036,7 +1072,8 @@
     ],
     "on": "Arc Special or Heavy weapon kills",
     "q": "While you are amplified, your Arc Special or Heavy ammo weapon final blows create a blinding explosion.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["amplified"]
    }
   ]
  },
@@ -1056,7 +1093,8 @@
     "t": "blind",
     "on": "precision kills on blinded targets",
     "q": "Defeating a blinded target with precision damage creates a blinding explosion.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["blind"]
    }
   ]
  },
@@ -1073,14 +1111,16 @@
      }
     ],
     "q": "Arc weapon final blows have a chance to create an Ionic Trace.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "grants",
     "t": "boltcharge",
     "by": "ionictrace",
     "q": "Collecting an Ionic Trace grants you a stack of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["weapon"]
    },
    {
     "do": "modifies",
@@ -1136,7 +1176,8 @@
     "do": "grants",
     "t": "classenergy",
     "q": "After sprinting for a short time, your class ability regeneration is increased.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting"]
    }
   ],
   "note": "Turns off once you have a class ability charge."
@@ -1157,7 +1198,8 @@
     "t": "reloadspeed",
     "on": "melee hits",
     "q": "Melee hits increase your equipped weapon's reload speed and stability for a short duration.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    },
    {
     "do": "uses",
@@ -1196,7 +1238,8 @@
     "do": "grants",
     "t": "healthstat",
     "q": "While sprinting, you have greatly increased health stat.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sprinting"]
    }
   ]
  },
@@ -1215,7 +1258,8 @@
     "do": "applies",
     "t": "jolt",
     "q": "While critically wounded, taking damage emits a burst of damaging Arc energy that jolts targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["criticalhealth"]
    }
   ],
   "note": "15 second cooldown (Clarity)."
@@ -1228,7 +1272,8 @@
     "do": "creates",
     "t": "ionictrace",
     "q": "Defeating a jolted target or defeating a target with Bolt Charge creates an Ionic Trace.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["jolt", "boltcharge"]
    },
    {
     "do": "uses",
@@ -1311,13 +1356,15 @@
     "t": "reload",
     "note": "instant magazine refill from reserves",
     "q": "Sliding over ammo bricks reloads your equipped weapon and grants you a small amount of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sliding", "ammobrick"]
    },
    {
     "do": "grants",
     "t": "boltcharge",
     "q": "Sliding over ammo bricks reloads your equipped weapon and grants you a small amount of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sliding", "ammobrick"]
    }
   ]
  },
@@ -1336,13 +1383,15 @@
     "do": "grants",
     "t": "grenadeenergy",
     "q": "While critically wounded, your melee and grenade energy regenerates more quickly.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["criticalhealth"]
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "q": "While critically wounded, your melee and grenade energy regenerates more quickly.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["criticalhealth"]
    }
   ]
  },
@@ -1390,7 +1439,8 @@
     "t": "jolt",
     "on": "Arc grenade hits",
     "q": "Your Arc grenades jolt targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    }
   ]
  },
@@ -1409,13 +1459,15 @@
     "do": "grants",
     "t": "amplified",
     "q": "Finishers make you amplified and grant you a stack of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["finisher"]
    },
    {
     "do": "grants",
     "t": "boltcharge",
     "q": "Finishers make you amplified and grant you a stack of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["finisher"]
    }
   ]
  },
@@ -1471,7 +1523,8 @@
     "who": "team",
     "on": "casting your class ability",
     "q": "Cast your class ability to grant a moderate amount of Bolt Charge stacks to you and nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "grants",
@@ -1485,7 +1538,8 @@
      }
     ],
     "q": "Casting Thruster grants x6 Bolt Charge.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability"]
    },
    {
     "do": "uses",
@@ -1509,7 +1563,8 @@
     "who": "team",
     "on": "standing behind your barricade",
     "q": "While behind your Barricade, you and allies gain stacks of Bolt Charge over time and your weapons can discharge max stacks of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "modifies",
@@ -1589,7 +1644,8 @@
     "do": "applies",
     "t": "jolt",
     "q": "damaging and jolting targets it hits.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["sliding", "melee"]
    },
    {
     "do": "uses",
@@ -1603,7 +1659,8 @@
     "t": "boltcharge",
     "on": "defeating jolted targets",
     "q": "Defeating jolted targets grants a stack of Bolt Charge.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["jolt"]
    },
    {
     "do": "grants",
@@ -1614,7 +1671,8 @@
     ],
     "on": "for 4 seconds after casting",
     "q": "Grants 75% damage resistance against Combatants for 4 seconds after cast.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["sliding", "melee"]
    },
    {
     "do": "uses",

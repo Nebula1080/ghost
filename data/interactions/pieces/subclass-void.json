@@ -1,14 +1,14 @@
 [
  { "id": "sub:childoftheoldgods", "n": "Child of the Old Gods",
   "fx": [
-   { "do": "creates", "t": "voidsoul", "on": "when you cast your rift", "q": "Cast your rift to create a Void Soul.", "s": "bungie" },
+   { "do": "creates", "t": "voidsoul", "on": "when you cast your rift", "q": "Cast your rift to create a Void Soul.", "s": "bungie", "via": ["rift"] },
    { "do": "uses", "t": "rift", "pay": "casting your rift creates a Void Soul", "q": "Cast your rift to create a Void Soul.", "s": "bungie" },
-   { "do": "applies", "t": "weaken", "by": "voidsoul", "dmg": ["grenade", "voidability"], "q": "doing damage and weakening them", "s": "bungie" },
-   { "do": "applies", "t": "suppress", "by": "voidsoul", "q": "Combatants affected by the Soul are also briefly suppressed.", "s": "bungie" },
-   { "do": "grants", "t": "grenadeenergy", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Healing Rift"] }], "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie" },
-   { "do": "grants", "t": "meleeenergy", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Healing Rift"] }], "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie" },
-   { "do": "grants", "t": "healing", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Empowering Rift"] }], "q": "or health (if running Empowering Rift)", "s": "bungie" },
-   { "do": "grants", "t": "classenergy", "on": "defeating a target the Void Soul is draining", "q": "Defeating a target who is being drained by your Void Soul grants class ability energy.", "s": "bungie" },
+   { "do": "applies", "t": "weaken", "by": "voidsoul", "dmg": ["grenade", "voidability"], "q": "doing damage and weakening them", "s": "bungie", "via": ["rift", "weapon"] },
+   { "do": "applies", "t": "suppress", "by": "voidsoul", "q": "Combatants affected by the Soul are also briefly suppressed.", "s": "bungie", "via": ["rift", "weapon"] },
+   { "do": "grants", "t": "grenadeenergy", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Healing Rift"] }], "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie", "via": ["rift", "weapon"] },
+   { "do": "grants", "t": "meleeenergy", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Healing Rift"] }], "q": "you are granted grenade and melee energy (if running Healing Rift)", "s": "bungie", "via": ["rift", "weapon"] },
+   { "do": "grants", "t": "healing", "by": "voidsoul", "if": [{ "slot": "classAbility", "is": ["Empowering Rift"] }], "q": "or health (if running Empowering Rift)", "s": "bungie", "via": ["rift", "weapon"] },
+   { "do": "grants", "t": "classenergy", "on": "defeating a target the Void Soul is draining", "q": "Defeating a target who is being drained by your Void Soul grants class ability energy.", "s": "bungie", "via": ["rift", "weapon"] },
    { "do": "counts", "t": "voidsoul", "as": "grenade", "q": "Void Soul counts as a Grenade Ability and is buffed by, and triggers, grenade-specific effects.", "s": "clarity" },
    { "do": "uses", "t": "weapon", "on": "weapon hits send the soul", "pay": "weapon hits send your Void Soul to drain and weaken the target", "q": "When you damage a target with a weapon, your Void Soul flies to them", "s": "bungie" },
    { "do": "counts", "t": "voidsoul", "as": "voidability", "q": "Void Grenade Ability Damage", "s": "compendium" }
@@ -35,9 +35,9 @@
  { "id": "sub:bastion", "n": "Bastion",
   "fx": [
    { "do": "uses", "t": "super", "pay": "casting your Super gives nearby allies an Overshield", "q": "Cast your Super to grant Overshield to nearby allies.", "s": "bungie" },
-   { "do": "grants", "t": "overshield", "who": "allies", "on": "when you cast your Super", "note": "Void subclass Overshield: Clarity/Compendium call it a Void Overshield.", "q": "Cast your Super to grant Overshield to nearby allies.", "s": "bungie" },
+   { "do": "grants", "t": "overshield", "who": "allies", "on": "when you cast your Super", "note": "Void subclass Overshield: Clarity/Compendium call it a Void Overshield.", "q": "Cast your Super to grant Overshield to nearby allies.", "s": "bungie", "via": ["super"] },
    { "do": "uses", "t": "barricade", "pay": "casting your Barricade overshields you and nearby allies", "q": "Casting your Barricade grants Overshield to yourself and nearby allies", "s": "bungie" },
-   { "do": "grants", "t": "overshield", "on": "when you cast your Barricade", "note": "Void subclass Overshield: Clarity/Compendium call it a Void Overshield.", "q": "Casting your Barricade grants Overshield to yourself and nearby allies", "s": "bungie" },
+   { "do": "grants", "t": "overshield", "on": "when you cast your Barricade", "note": "Void subclass Overshield: Clarity/Compendium call it a Void Overshield.", "q": "Casting your Barricade grants Overshield to yourself and nearby allies", "s": "bungie", "via": ["barricade"] },
    { "do": "modifies", "t": "barricade", "pay": "the Barricade slowly regenerates and extends the Overshield of allies behind it", "q": "empowers it, enabling it to slowly regenerate the Overshield of allies bunkering behind it and extend their Overshield duration", "s": "bungie" }
   ],
   "note": "PvP only: overrides Towering Barricade cooldown to 100s and Rally Barricade to 80s." },
@@ -49,18 +49,18 @@
    { "do": "modifies", "t": "grenade", "if": [{ "slot": "grenade", "is": ["Vortex Grenade"] }], "pay": "bigger, longer-lasting vortex with a stronger pull", "q": "Vortex Grenade: Increases the size, linger duration, and pull of the vortex.", "s": "bungie" },
    { "do": "modifies", "t": "grenade", "if": [{ "slot": "grenade", "is": ["Axion Bolt"] }], "pay": "Axion Bolt detonates twice with better seekers", "q": "Axion Bolt: Detonates twice and has enhanced seekers.", "s": "bungie" },
    { "do": "modifies", "t": "grenade", "if": [{ "slot": "grenade", "is": ["Scatter Grenade"] }], "pay": "submunitions track nearby targets", "q": "Scatter Grenade: Submunitions track to nearby targets.", "s": "bungie" },
-   { "do": "applies", "t": "volatile", "if": [{ "slot": "grenade", "is": ["Magnetic Grenade", "Void Spike", "Void Wall", "Suppressor Grenade"] }], "q": "release a short-range blast of 9 high damage projectiles. Projectiles travel up to 12.5 meters away and apply Volatile on hit.", "s": "clarity" },
-   { "do": "grants", "t": "grenadeenergy", "q": "Cooldown is reduced. Grants an additional grenade charge.", "s": "bungie" }
+   { "do": "applies", "t": "volatile", "if": [{ "slot": "grenade", "is": ["Magnetic Grenade", "Void Spike", "Void Wall", "Suppressor Grenade"] }], "q": "release a short-range blast of 9 high damage projectiles. Projectiles travel up to 12.5 meters away and apply Volatile on hit.", "s": "clarity", "via": ["grenade"] },
+   { "do": "grants", "t": "grenadeenergy", "q": "Cooldown is reduced. Grants an additional grenade charge.", "s": "bungie", "via": [] }
   ],
   "note": "Magnetic, Void Spike, Void Wall and Suppressor become a short-range 'Handheld Supernova' (loses their normal effect, e.g. Suppressor's suppress, per the Bungie text)." },
 
  { "id": "sub:controlleddemolition", "n": "Controlled Demolition",
   "fx": [
    { "do": "uses", "t": "voidability", "from": ["voidability"], "pay": "Void ability hits make targets volatile", "q": "Hitting a target with a Void ability or Volatile explosion makes them volatile.", "s": "bungie" },
-   { "do": "applies", "t": "volatile", "on": "Void ability or Volatile explosion damage", "q": "Hitting a target with a Void ability or Volatile explosion makes them volatile.", "s": "bungie" },
+   { "do": "applies", "t": "volatile", "on": "Void ability or Volatile explosion damage", "q": "Hitting a target with a Void ability or Volatile explosion makes them volatile.", "s": "bungie", "via": ["voidability", "volatile"] },
    { "do": "uses", "t": "volatile", "pay": "volatile explosions heal you and nearby allies", "q": "Grants you and nearby allies health when volatile targets explode near you.", "s": "bungie" },
-   { "do": "grants", "t": "healing", "on": "when volatile targets explode near you", "q": "Grants you and nearby allies health when volatile targets explode near you.", "s": "bungie" },
-   { "do": "grants", "t": "healallies", "who": "allies", "on": "when volatile targets explode near you", "q": "Grants you and nearby allies health when volatile targets explode near you.", "s": "bungie" },
+   { "do": "grants", "t": "healing", "on": "when volatile targets explode near you", "q": "Grants you and nearby allies health when volatile targets explode near you.", "s": "bungie", "via": ["volatile"] },
+   { "do": "grants", "t": "healallies", "who": "allies", "on": "when volatile targets explode near you", "q": "Grants you and nearby allies health when volatile targets explode near you.", "s": "bungie", "via": ["volatile"] },
    { "do": "counts", "t": "volatile", "as": "voidability", "q": "Volatile Explosions also count as Void Ability Damage.", "s": "compendium" }
   ],
   "note": "Volatile explosions re-apply Volatile, so it chains. Heals you and allies within 40 m (Clarity)." },
@@ -68,14 +68,14 @@
  { "id": "sub:feedthevoid", "n": "Feed the Void",
   "fx": [
    { "do": "uses", "t": "voidability", "from": ["voidability"], "pay": "Void ability kills grant Devour", "q": "Defeat a target with a Void ability to activate Devour.", "s": "bungie" },
-   { "do": "grants", "t": "devour", "on": "Void ability final blows", "q": "Defeat a target with a Void ability to activate Devour.", "s": "bungie" },
+   { "do": "grants", "t": "devour", "on": "Void ability final blows", "q": "Defeat a target with a Void ability to activate Devour.", "s": "bungie", "via": ["voidability"] },
    { "do": "modifies", "t": "devour", "pay": "Devour restores more health and grenade energy", "q": "Your Devour effects are improved, restoring additional health and grenade energy.", "s": "bungie" },
-   { "do": "grants", "t": "healing", "by": "devour", "q": "Your Devour effects are improved, restoring additional health and grenade energy.", "s": "bungie" },
-   { "do": "grants", "t": "grenadeenergy", "by": "devour", "q": "Your Devour effects are improved, restoring additional health and grenade energy.", "s": "bungie" },
+   { "do": "grants", "t": "healing", "by": "devour", "q": "Your Devour effects are improved, restoring additional health and grenade energy.", "s": "bungie", "via": ["voidability", "shatter", "volatile", "tangle"] },
+   { "do": "grants", "t": "grenadeenergy", "by": "devour", "q": "Your Devour effects are improved, restoring additional health and grenade energy.", "s": "bungie", "via": ["voidability", "shatter", "volatile", "tangle"] },
    { "do": "uses", "t": "shatter", "if": [{ "subclass": "prismatic" }], "pay": "shatter kills also grant Devour (Prismatic)", "q": "(Prismatic Only: Kills with Shatter, Volatile Explosions, and Tangles also grant Devour)", "s": "clarity" },
    { "do": "uses", "t": "volatile", "if": [{ "subclass": "prismatic" }], "pay": "volatile explosion kills also grant Devour (Prismatic)", "q": "(Prismatic Only: Kills with Shatter, Volatile Explosions, and Tangles also grant Devour)", "s": "clarity" },
    { "do": "uses", "t": "tangle", "if": [{ "subclass": "prismatic" }], "pay": "tangle kills also grant Devour (Prismatic)", "q": "(Prismatic Only: Kills with Shatter, Volatile Explosions, and Tangles also grant Devour)", "s": "clarity" },
-   { "do": "grants", "t": "devour", "on": "Shatter, Volatile explosion and Tangle kills", "if": [{ "subclass": "prismatic" }], "q": "(Prismatic Only: Kills with Shatter, Volatile Explosions, and Tangles also grant Devour)", "s": "clarity" }
+   { "do": "grants", "t": "devour", "on": "Shatter, Volatile explosion and Tangle kills", "if": [{ "subclass": "prismatic" }], "q": "(Prismatic Only: Kills with Shatter, Volatile Explosions, and Tangles also grant Devour)", "s": "clarity", "via": ["shatter", "volatile", "tangle"] }
   ],
   "note": "Enhances Devour from any source (Echo of Starvation, Trapper's Ambush, Unbreakable)." },
 
@@ -83,10 +83,10 @@
   "fx": [
    { "do": "uses", "t": "overshield", "pay": "final blows give grenade and melee energy; more melee range and damage", "note": "Bungie says \"an Overshield\"; Clarity/Compendium require a Void Overshield.", "q": "While you have an Overshield or are inside Ward of Dawn, final blows grant grenade and melee energy", "s": "bungie" },
    { "do": "uses", "t": "super", "if": [{ "slot": "super", "is": ["Ward of Dawn"] }], "pay": "final blows give grenade and melee energy; more melee range and damage", "q": "While you have an Overshield or are inside Ward of Dawn, final blows grant grenade and melee energy", "s": "bungie" },
-   { "do": "grants", "t": "grenadeenergy", "on": "final blows while you have an Overshield or are inside Ward of Dawn", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "q": "While you have an Overshield or are inside Ward of Dawn, final blows grant grenade and melee energy", "s": "bungie" },
-   { "do": "grants", "t": "meleeenergy", "on": "final blows while you have an Overshield or are inside Ward of Dawn", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "q": "While you have an Overshield or are inside Ward of Dawn, final blows grant grenade and melee energy", "s": "bungie" },
+   { "do": "grants", "t": "grenadeenergy", "on": "final blows while you have an Overshield or are inside Ward of Dawn", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "q": "While you have an Overshield or are inside Ward of Dawn, final blows grant grenade and melee energy", "s": "bungie", "via": ["overshield", "super"] },
+   { "do": "grants", "t": "meleeenergy", "on": "final blows while you have an Overshield or are inside Ward of Dawn", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "q": "While you have an Overshield or are inside Ward of Dawn, final blows grant grenade and melee energy", "s": "bungie", "via": ["overshield", "super"] },
    { "do": "modifies", "t": "melee", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "pay": "more melee range and damage", "q": "you have increased melee range and damage", "s": "bungie" },
-   { "do": "grants", "t": "overshield", "on": "melee final blows while overshielded", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "note": "Clarity/Compendium: melee kills give 10 HP of Void Overshield.", "q": "melee final blows restore a small portion of your Overshield and extend its duration", "s": "bungie" },
+   { "do": "grants", "t": "overshield", "on": "melee final blows while overshielded", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "note": "Clarity/Compendium: melee kills give 10 HP of Void Overshield.", "q": "melee final blows restore a small portion of your Overshield and extend its duration", "s": "bungie", "via": ["overshield"] },
    { "do": "modifies", "t": "super", "if": [{ "slot": "super", "is": ["Sentinel Shield"] }], "pay": "one extra Shield Throw during Sentinel Shield", "q": "You gain an additional Shield Throw while in Sentinel Shield.", "s": "bungie" },
    { "do": "counts", "t": "melee", "as": "voidability", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "q": "Unpowered Melees count as Void-Powered Melee Abilities", "s": "clarity" },
    { "do": "counts", "t": "melee", "as": "poweredmelee", "if": [{ "any": [{ "has": "overshield" }, { "slot": "super", "is": ["Ward of Dawn"] }] }], "note": "Not for Doomfang Pauldrons or Severance Enclosure.", "q": "Basic Melee Hits count as Void Powered Melee Hits.", "s": "compendium" }
@@ -95,17 +95,17 @@
 
  { "id": "sub:ontheprowl", "n": "On the Prowl",
   "fx": [
-   { "do": "applies", "t": "prioritytarget", "q": "Periodically marks a nearby combatant as a priority target for you and your team.", "s": "bungie" },
+   { "do": "applies", "t": "prioritytarget", "q": "Periodically marks a nearby combatant as a priority target for you and your team.", "s": "bungie", "via": ["invisibility"] },
    { "do": "uses", "t": "invisibility", "pay": "becoming invisible marks a priority target right away", "q": "Entering invisibility immediately marks a target.", "s": "bungie" },
    { "do": "uses", "t": "prioritytarget", "pay": "their death leaves a weakening smoke cloud; you and allies get reload, stability and ability energy", "pq": "you and nearby allies gain increased weapon reload speed and stability for a short duration and are granted grenade, melee, and class ability energy", "q": "Defeating priority targets creates a weakening cloud of smoke", "s": "bungie" },
-   { "do": "creates", "t": "voidsmoke", "on": "defeating a priority target", "q": "Defeating priority targets creates a weakening cloud of smoke that makes you and allies invisible when passing through it.", "s": "bungie" },
-   { "do": "applies", "t": "weaken", "by": "voidsmoke", "dmg": ["melee"], "q": "creates a weakening cloud of smoke", "s": "bungie" },
-   { "do": "applies", "t": "disorient", "by": "voidsmoke", "q": "Enemies within are Disoriented and Weakened", "s": "clarity" },
-   { "do": "grants", "t": "invisibility", "by": "voidsmoke", "who": "team", "q": "makes you and allies invisible when passing through it", "s": "bungie" },
-   { "do": "grants", "t": "reload", "who": "team", "on": "defeating a priority target", "q": "you and nearby allies gain increased weapon reload speed and stability for a short duration", "s": "bungie" },
-   { "do": "grants", "t": "grenadeenergy", "who": "allies", "on": "defeating a priority target", "q": "are granted grenade, melee, and class ability energy", "s": "bungie" },
-   { "do": "grants", "t": "meleeenergy", "who": "allies", "on": "defeating a priority target", "q": "are granted grenade, melee, and class ability energy", "s": "bungie" },
-   { "do": "grants", "t": "classenergy", "who": "allies", "on": "defeating a priority target", "q": "are granted grenade, melee, and class ability energy", "s": "bungie" },
+   { "do": "creates", "t": "voidsmoke", "on": "defeating a priority target", "q": "Defeating priority targets creates a weakening cloud of smoke that makes you and allies invisible when passing through it.", "s": "bungie", "via": ["prioritytarget"] },
+   { "do": "applies", "t": "weaken", "by": "voidsmoke", "dmg": ["melee"], "q": "creates a weakening cloud of smoke", "s": "bungie", "via": ["prioritytarget"] },
+   { "do": "applies", "t": "disorient", "by": "voidsmoke", "q": "Enemies within are Disoriented and Weakened", "s": "clarity", "via": ["prioritytarget"] },
+   { "do": "grants", "t": "invisibility", "by": "voidsmoke", "who": "team", "q": "makes you and allies invisible when passing through it", "s": "bungie", "via": ["prioritytarget"] },
+   { "do": "grants", "t": "reload", "who": "team", "on": "defeating a priority target", "q": "you and nearby allies gain increased weapon reload speed and stability for a short duration", "s": "bungie", "via": ["prioritytarget"] },
+   { "do": "grants", "t": "grenadeenergy", "who": "allies", "on": "defeating a priority target", "q": "are granted grenade, melee, and class ability energy", "s": "bungie", "via": ["prioritytarget"] },
+   { "do": "grants", "t": "meleeenergy", "who": "allies", "on": "defeating a priority target", "q": "are granted grenade, melee, and class ability energy", "s": "bungie", "via": ["prioritytarget"] },
+   { "do": "grants", "t": "classenergy", "who": "allies", "on": "defeating a priority target", "q": "are granted grenade, melee, and class ability energy", "s": "bungie", "via": ["prioritytarget"] },
    { "do": "counts", "t": "voidsmoke", "as": "melee", "q": "Void Smoke lasts for 7 seconds, deals damage over time, and can trigger melee-associated effects.", "s": "clarity" }
   ],
   "note": "Invisibility sources (Vanishing Step, Stylish Executioner, Snare Bomb, Echo of Obscurity) mark a target instantly. The smoke is functionally a detonated Snare Bomb (Compendium)." },
@@ -114,8 +114,8 @@
   "fx": [
    { "do": "uses", "t": "melee", "pay": "powered melee hits ready Soul Siphon", "q": "Ready this aspect by striking a foe with your powered melee ability.", "s": "bungie" },
    { "do": "modifies", "t": "melee", "dmg": ["melee"], "pay": "melee becomes Soul Siphon: drains targets for Void Overshield and class ability energy", "pq": "granting 15 HP of Void Overshield", "q": "replacing your melee ability with Soul Siphon", "s": "clarity" },
-   { "do": "grants", "t": "overshield", "on": "each Soul Siphon damage tick", "note": "Clarity/Compendium: 15 HP Void Overshield per tick.", "q": "gathering Overshield and class ability energy from each target", "s": "bungie" },
-   { "do": "grants", "t": "classenergy", "on": "each Soul Siphon damage tick", "q": "gathering Overshield and class ability energy from each target", "s": "bungie" }
+   { "do": "grants", "t": "overshield", "on": "each Soul Siphon damage tick", "note": "Clarity/Compendium: 15 HP Void Overshield per tick.", "q": "gathering Overshield and class ability energy from each target", "s": "bungie", "via": ["melee"] },
+   { "do": "grants", "t": "classenergy", "on": "each Soul Siphon damage tick", "q": "gathering Overshield and class ability energy from each target", "s": "bungie", "via": ["melee"] }
   ],
   "note": "Clarity names Pocket Singularity as the readying melee (Void Warlock's only melee); Bungie says any powered melee, which matters on Prismatic. Soul Siphon deals melee damage." },
 
@@ -124,10 +124,10 @@
    { "do": "uses", "t": "weaken", "pay": "kills grant Invisibility and Truesight", "q": "Defeating a weakened, suppressed, or volatile target grants Invisibility and Truesight.", "s": "bungie" },
    { "do": "uses", "t": "suppress", "pay": "kills grant Invisibility and Truesight", "q": "Defeating a weakened, suppressed, or volatile target grants Invisibility and Truesight.", "s": "bungie" },
    { "do": "uses", "t": "volatile", "pay": "kills grant Invisibility and Truesight", "q": "Defeating a weakened, suppressed, or volatile target grants Invisibility and Truesight.", "s": "bungie" },
-   { "do": "grants", "t": "invisibility", "on": "defeating a Void-debuffed target", "q": "Defeating a weakened, suppressed, or volatile target grants Invisibility and Truesight.", "s": "bungie" },
-   { "do": "grants", "t": "truesight", "on": "defeating a Void-debuffed target", "q": "Defeating a weakened, suppressed, or volatile target grants Invisibility and Truesight.", "s": "bungie" },
+   { "do": "grants", "t": "invisibility", "on": "defeating a Void-debuffed target", "q": "Defeating a weakened, suppressed, or volatile target grants Invisibility and Truesight.", "s": "bungie", "via": ["weaken", "suppress", "volatile", "scorch", "jolt", "blind", "slow", "freeze", "sever", "suspend", "unravel"] },
+   { "do": "grants", "t": "truesight", "on": "defeating a Void-debuffed target", "q": "Defeating a weakened, suppressed, or volatile target grants Invisibility and Truesight.", "s": "bungie", "via": ["weaken", "suppress", "volatile", "scorch", "jolt", "blind", "slow", "freeze", "sever", "suspend", "unravel"] },
    { "do": "uses", "t": "melee", "pay": "your next melee from that invisibility weakens targets", "q": "your next melee attack while invisible weakens targets", "s": "bungie" },
-   { "do": "applies", "t": "weaken", "on": "your next melee while invisible from a Stylish Execution", "q": "your next melee attack while invisible weakens targets", "s": "bungie" },
+   { "do": "applies", "t": "weaken", "on": "your next melee while invisible from a Stylish Execution", "q": "your next melee attack while invisible weakens targets", "s": "bungie", "via": ["melee", "weaken", "suppress", "volatile", "scorch", "jolt", "blind", "slow", "freeze", "sever", "suspend", "unravel"] },
    { "do": "uses", "t": "scorch", "if": [{ "subclass": "prismatic" }], "pay": "kills grant Invisibility and Truesight (Prismatic)", "pq": "Defeating a Void-Debuffed (Prismatic Only: Any Elementally Debuffed) target grants Void Invisibility for 8 seconds", "q": "(Prismatic Only: Any Elementally Debuffed)", "s": "clarity" },
    { "do": "uses", "t": "jolt", "if": [{ "subclass": "prismatic" }], "pay": "kills grant Invisibility and Truesight (Prismatic)", "pq": "Defeating a Void-Debuffed (Prismatic Only: Any Elementally Debuffed) target grants Void Invisibility for 8 seconds", "q": "(Prismatic Only: Any Elementally Debuffed)", "s": "clarity" },
    { "do": "uses", "t": "blind", "if": [{ "subclass": "prismatic" }], "pay": "kills grant Invisibility and Truesight (Prismatic)", "pq": "Defeating a Void-Debuffed (Prismatic Only: Any Elementally Debuffed) target grants Void Invisibility for 8 seconds", "q": "(Prismatic Only: Any Elementally Debuffed)", "s": "clarity" },
@@ -148,29 +148,29 @@
    { "do": "uses", "t": "devour", "pay": "50% more slam damage in a bigger radius", "q": "Deals 50% increased damage in a 33?% bigger radius if you have a Void Buff (Devour, Overshield, Invisibility) active.", "s": "clarity" },
    { "do": "uses", "t": "overshield", "pay": "50% more slam damage in a bigger radius", "q": "Deals 50% increased damage in a 33?% bigger radius if you have a Void Buff (Devour, Overshield, Invisibility) active.", "s": "clarity" },
    { "do": "uses", "t": "invisibility", "pay": "50% more slam damage in a bigger radius", "q": "Deals 50% increased damage in a 33?% bigger radius if you have a Void Buff (Devour, Overshield, Invisibility) active.", "s": "clarity" },
-   { "do": "grants", "t": "healing", "q": "Damaging opponents with this ability heals you.", "s": "bungie" },
-   { "do": "grants", "t": "devour", "on": "Trapper's Ambush final blows", "q": "Defeating combatants with this ability grants Devour.", "s": "bungie" },
-   { "do": "grants", "t": "invisibility", "if": [{ "has": "invisibility" }], "q": "Grants 5 seconds (7 with Echo of Persistence) of Void Invisibility if cast while already Invisible.", "s": "clarity" },
-   { "do": "creates", "t": "voidsmoke", "if": [{ "piece": "Vanishing Step" }], "q": "drops a Void Smoke Cloud upon landing", "s": "clarity" },
-   { "do": "applies", "t": "weaken", "by": "voidsmoke", "if": [{ "piece": "Vanishing Step" }], "q": "Enemies hit by the detonation of the Smoke Cloud are Weakened for 10 [5] seconds", "s": "clarity" },
-   { "do": "grants", "t": "invisibility", "by": "voidsmoke", "who": "allies", "if": [{ "piece": "Vanishing Step" }], "q": "while allies are granted Void Invisibility for 6.5 seconds", "s": "clarity" },
-   { "do": "applies", "t": "disorient", "if": [{ "piece": "Vanishing Step" }], "q": "Quickfall inflicts disorient and weaken to enemies and grants invisibility to the user and allies within 10 meters.", "s": "compendium" }
+   { "do": "grants", "t": "healing", "q": "Damaging opponents with this ability heals you.", "s": "bungie", "via": ["movement", "airborne", "classenergy"] },
+   { "do": "grants", "t": "devour", "on": "Trapper's Ambush final blows", "q": "Defeating combatants with this ability grants Devour.", "s": "bungie", "via": ["movement", "airborne", "classenergy"] },
+   { "do": "grants", "t": "invisibility", "if": [{ "has": "invisibility" }], "q": "Grants 5 seconds (7 with Echo of Persistence) of Void Invisibility if cast while already Invisible.", "s": "clarity", "via": ["invisibility", "movement", "airborne", "classenergy"] },
+   { "do": "creates", "t": "voidsmoke", "if": [{ "piece": "Vanishing Step" }], "q": "drops a Void Smoke Cloud upon landing", "s": "clarity", "via": ["movement", "airborne", "classenergy"] },
+   { "do": "applies", "t": "weaken", "by": "voidsmoke", "if": [{ "piece": "Vanishing Step" }], "q": "Enemies hit by the detonation of the Smoke Cloud are Weakened for 10 [5] seconds", "s": "clarity", "via": ["movement", "airborne", "classenergy"] },
+   { "do": "grants", "t": "invisibility", "by": "voidsmoke", "who": "allies", "if": [{ "piece": "Vanishing Step" }], "q": "while allies are granted Void Invisibility for 6.5 seconds", "s": "clarity", "via": ["movement", "airborne", "classenergy"] },
+   { "do": "applies", "t": "disorient", "if": [{ "piece": "Vanishing Step" }], "q": "Quickfall inflicts disorient and weaken to enemies and grants invisibility to the user and allies within 10 meters.", "s": "compendium", "via": ["movement", "airborne", "classenergy"] }
   ],
   "note": "Needs full class ability energy (a dodge charge). Spectral Blades allows unlimited uses for Super energy (Compendium). Damage scales with Class stat above 100." },
 
  { "id": "sub:vanishingstep", "n": "Vanishing Step",
   "fx": [
    { "do": "uses", "t": "dodge", "pay": "dodging makes you invisible", "q": "Dodging makes you invisible.", "s": "bungie" },
-   { "do": "grants", "t": "invisibility", "on": "when you dodge", "q": "Dodging makes you invisible.", "s": "bungie" }
+   { "do": "grants", "t": "invisibility", "on": "when you dodge", "q": "Dodging makes you invisible.", "s": "bungie", "via": ["dodge"] }
   ],
   "note": "Paired with Trapper's Ambush, the air-move slam also drops a weakening smoke cloud that makes allies invisible." },
 
  { "id": "sub:echoofcessation", "n": "Echo of Cessation",
   "fx": [
    { "do": "uses", "t": "finisher", "pay": "finisher kills make nearby targets volatile", "q": "Finisher final blows create a burst of Void damage that causes nearby combatants to become volatile.", "s": "bungie" },
-   { "do": "applies", "t": "volatile", "on": "finisher final blows", "q": "Finisher final blows create a burst of Void damage that causes nearby combatants to become volatile.", "s": "bungie" },
+   { "do": "applies", "t": "volatile", "on": "finisher final blows", "q": "Finisher final blows create a burst of Void damage that causes nearby combatants to become volatile.", "s": "bungie", "via": ["finisher"] },
    { "do": "uses", "t": "volatile", "pay": "volatile kills create a Void Breach", "q": "Defeating volatile targets creates a Void Breach.", "s": "bungie" },
-   { "do": "creates", "t": "voidbreach", "on": "defeating volatile targets", "q": "Defeating volatile targets creates a Void Breach.", "s": "bungie" }
+   { "do": "creates", "t": "voidbreach", "on": "defeating volatile targets", "q": "Defeating volatile targets creates a Void Breach.", "s": "bungie", "via": ["volatile"] }
   ] },
 
  { "id": "sub:echoofdilation", "n": "Echo of Dilation", "fx": [],
@@ -179,15 +179,15 @@
  { "id": "sub:echoofdomineering", "n": "Echo of Domineering",
   "fx": [
    { "do": "uses", "t": "suppress", "pay": "more weapons stat and a reload from reserves", "q": "After suppressing a target, you gain increased weapon stat for a short duration, and your equipped weapon is reloaded from reserves.", "s": "bungie" },
-   { "do": "grants", "t": "reload", "on": "suppressing a target", "q": "your equipped weapon is reloaded from reserves", "s": "bungie" },
-   { "do": "creates", "t": "voidbreach", "on": "defeating suppressed targets", "q": "Defeating suppressed targets creates a Void Breach.", "s": "bungie" }
+   { "do": "grants", "t": "reload", "on": "suppressing a target", "q": "your equipped weapon is reloaded from reserves", "s": "bungie", "via": ["suppress"] },
+   { "do": "creates", "t": "voidbreach", "on": "defeating suppressed targets", "q": "Defeating suppressed targets creates a Void Breach.", "s": "bungie", "via": ["suppress"] }
   ],
   "note": "Also +30 Weapons stat and 4% move speed for 10 s; 10 s cooldown (Clarity)." },
 
  { "id": "sub:echoofexchange", "n": "Echo of Exchange",
   "fx": [
    { "do": "uses", "t": "melee", "from": ["melee"], "pay": "grenade energy on melee kills", "q": "Melee final blows grant grenade energy.", "s": "bungie" },
-   { "do": "grants", "t": "grenadeenergy", "on": "melee final blows", "q": "Melee final blows grant grenade energy.", "s": "bungie" }
+   { "do": "grants", "t": "grenadeenergy", "on": "melee final blows", "q": "Melee final blows grant grenade energy.", "s": "bungie", "via": ["melee"] }
   ] },
 
  { "id": "sub:echoofexpulsion", "n": "Echo of Expulsion",
@@ -199,30 +199,30 @@
  { "id": "sub:echoofharvest", "n": "Echo of Harvest",
   "fx": [
    { "do": "uses", "t": "weaken", "pay": "weakened kills create an Orb of Power and a Void Breach", "q": "Defeating weakened targets creates an Orb of Power and a Void Breach.", "s": "bungie" },
-   { "do": "creates", "t": "orbofpower", "on": "defeating weakened targets", "q": "Defeating weakened targets creates an Orb of Power and a Void Breach.", "s": "bungie" },
-   { "do": "creates", "t": "voidbreach", "on": "defeating weakened targets", "q": "Defeating weakened targets creates an Orb of Power and a Void Breach.", "s": "bungie" }
+   { "do": "creates", "t": "orbofpower", "on": "defeating weakened targets", "q": "Defeating weakened targets creates an Orb of Power and a Void Breach.", "s": "bungie", "via": ["weaken"] },
+   { "do": "creates", "t": "voidbreach", "on": "defeating weakened targets", "q": "Defeating weakened targets creates an Orb of Power and a Void Breach.", "s": "bungie", "via": ["weaken"] }
   ],
   "note": "10 s cooldown (Clarity)." },
 
  { "id": "sub:echoofinstability", "n": "Echo of Instability",
   "fx": [
    { "do": "uses", "t": "grenade", "from": ["grenade"], "pay": "grenade kills give your Void weapons Volatile Rounds", "q": "Defeating targets with grenades grants Volatile Rounds to your Void weapons.", "s": "bungie" },
-   { "do": "grants", "t": "volatilerounds", "on": "grenade final blows", "if": [{ "weapon": "void" }], "q": "Defeating targets with grenades grants Volatile Rounds to your Void weapons.", "s": "bungie" },
-   { "do": "applies", "t": "volatile", "by": "volatilerounds", "if": [{ "weapon": "void" }], "note": "These volatile explosions do not count as weapon damage (Clarity).", "q": "making Void Weapons apply Volatile on Hit", "s": "clarity" }
+   { "do": "grants", "t": "volatilerounds", "on": "grenade final blows", "if": [{ "weapon": "void" }], "q": "Defeating targets with grenades grants Volatile Rounds to your Void weapons.", "s": "bungie", "via": ["grenade"] },
+   { "do": "applies", "t": "volatile", "by": "volatilerounds", "if": [{ "weapon": "void" }], "note": "These volatile explosions do not count as weapon damage (Clarity).", "q": "making Void Weapons apply Volatile on Hit", "s": "clarity", "via": ["grenade"] }
   ],
   "note": "Any grenade kill counts, not just Void grenades (Clarity)." },
 
  { "id": "sub:echoofleeching", "n": "Echo of Leeching",
   "fx": [
    { "do": "uses", "t": "melee", "from": ["melee"], "pay": "melee kills start health regeneration for you and nearby allies", "q": "Melee final blows start health regeneration for you and nearby allies.", "s": "bungie" },
-   { "do": "grants", "t": "healing", "on": "melee final blows", "q": "Melee final blows start health regeneration for you and nearby allies.", "s": "bungie" },
-   { "do": "grants", "t": "healallies", "who": "allies", "on": "melee final blows", "q": "Melee final blows start health regeneration for you and nearby allies.", "s": "bungie" }
+   { "do": "grants", "t": "healing", "on": "melee final blows", "q": "Melee final blows start health regeneration for you and nearby allies.", "s": "bungie", "via": ["melee"] },
+   { "do": "grants", "t": "healallies", "who": "allies", "on": "melee final blows", "q": "Melee final blows start health regeneration for you and nearby allies.", "s": "bungie", "via": ["melee"] }
   ] },
 
  { "id": "sub:echoofobscurity", "n": "Echo of Obscurity",
   "fx": [
    { "do": "uses", "t": "finisher", "pay": "finisher kills grant Invisibility", "q": "Finisher final blows grant Invisibility.", "s": "bungie" },
-   { "do": "grants", "t": "invisibility", "on": "finisher final blows", "q": "Finisher final blows grant Invisibility.", "s": "bungie" }
+   { "do": "grants", "t": "invisibility", "on": "finisher final blows", "q": "Finisher final blows grant Invisibility.", "s": "bungie", "via": ["finisher"] }
   ] },
 
  { "id": "sub:echoofpersistence", "n": "Echo of Persistence",
@@ -236,7 +236,7 @@
  { "id": "sub:echoofprovision", "n": "Echo of Provision",
   "fx": [
    { "do": "uses", "t": "grenade", "from": ["grenade"], "pay": "grenade damage grants melee energy", "q": "Damaging targets with grenades grants melee energy.", "s": "bungie" },
-   { "do": "grants", "t": "meleeenergy", "on": "grenade damage", "q": "Damaging targets with grenades grants melee energy.", "s": "bungie" }
+   { "do": "grants", "t": "meleeenergy", "on": "grenade damage", "q": "Damaging targets with grenades grants melee energy.", "s": "bungie", "via": ["grenade"] }
   ],
   "note": "Does not work with Unbreakable (Clarity). Void Soul counts as grenade damage, so it triggers this." },
 
@@ -256,13 +256,13 @@
   "fx": [
    { "do": "uses", "t": "voidbreach", "pay": "picking one up grants Devour", "q": "Picking up a Void Breach or an Orb of Power grants Devour.", "s": "bungie" },
    { "do": "uses", "t": "orbofpower", "pay": "picking one up grants Devour", "q": "Picking up a Void Breach or an Orb of Power grants Devour.", "s": "bungie" },
-   { "do": "grants", "t": "devour", "on": "picking up a Void Breach or Orb of Power", "q": "Picking up a Void Breach or an Orb of Power grants Devour.", "s": "bungie" }
+   { "do": "grants", "t": "devour", "on": "picking up a Void Breach or Orb of Power", "q": "Picking up a Void Breach or an Orb of Power grants Devour.", "s": "bungie", "via": ["voidbreach", "orbofpower"] }
   ] },
 
  { "id": "sub:echoofundermining", "n": "Echo of Undermining",
   "fx": [
    { "do": "uses", "t": "grenade", "pay": "Void grenades weaken targets", "q": "Your Void grenades weaken targets.", "s": "bungie" },
-   { "do": "applies", "t": "weaken", "on": "Void grenade hits", "q": "Your Void grenades weaken targets.", "s": "bungie" }
+   { "do": "applies", "t": "weaken", "on": "Void grenade hits", "q": "Your Void grenades weaken targets.", "s": "bungie", "via": ["grenade"] }
   ] },
 
  { "id": "sub:echoofvigilance", "n": "Echo of Vigilance",
@@ -277,8 +277,8 @@
    { "do": "uses", "t": "suppress", "pay": "the dash deals much more damage to them", "q": "Deals significantly increased damage to Void-debuffed targets, or targets marked by On The Prowl.", "s": "bungie" },
    { "do": "uses", "t": "volatile", "pay": "the dash deals much more damage to them", "q": "Deals significantly increased damage to Void-debuffed targets, or targets marked by On The Prowl.", "s": "bungie" },
    { "do": "uses", "t": "prioritytarget", "pay": "the dash deals much more damage to them", "q": "Deals significantly increased damage to Void-debuffed targets, or targets marked by On The Prowl.", "s": "bungie" },
-   { "do": "grants", "t": "overshield", "on": "each combatant hit", "q": "Generate Void Overshield for each combatant hit.", "s": "bungie" },
-   { "do": "grants", "t": "meleeenergy", "on": "defeating at least one combatant", "q": "Defeating at least one combatant grants additional Overshield and refunds melee ability energy.", "s": "bungie" }
+   { "do": "grants", "t": "overshield", "on": "each combatant hit", "q": "Generate Void Overshield for each combatant hit.", "s": "bungie", "via": [] },
+   { "do": "grants", "t": "meleeenergy", "on": "defeating at least one combatant", "q": "Defeating at least one combatant grants additional Overshield and refunds melee ability energy.", "s": "bungie", "via": [] }
   ],
   "note": "'Void-debuffed' read as weaken, suppress or volatile." },
 
@@ -371,16 +371,16 @@
 
  { "id": "sub:wardofdawn", "n": "Ward of Dawn",
   "fx": [
-   { "do": "grants", "t": "overshield", "who": "allies", "on": "while inside the Ward", "q": "While inside Ward of Dawn, allies gain Void overshield and increased weapon damage", "s": "bungie" },
-   { "do": "applies", "t": "weaken", "on": "enemies inside the Ward", "q": "while targets inside the Ward are weakened", "s": "bungie" },
-   { "do": "grants", "t": "grenadeenergy", "on": "Super cast", "q": "Grants 1 Grenade Ability Charge and creates 3 Orbs of Power", "s": "compendium" },
-   { "do": "creates", "t": "orbofpower", "on": "Super cast", "q": "Grants 1 Grenade Ability Charge and creates 3 Orbs of Power", "s": "compendium" },
+   { "do": "grants", "t": "overshield", "who": "allies", "on": "while inside the Ward", "q": "While inside Ward of Dawn, allies gain Void overshield and increased weapon damage", "s": "bungie", "via": [] },
+   { "do": "applies", "t": "weaken", "on": "enemies inside the Ward", "q": "while targets inside the Ward are weakened", "s": "bungie", "via": [] },
+   { "do": "grants", "t": "grenadeenergy", "on": "Super cast", "q": "Grants 1 Grenade Ability Charge and creates 3 Orbs of Power", "s": "compendium", "via": [] },
+   { "do": "creates", "t": "orbofpower", "on": "Super cast", "q": "Grants 1 Grenade Ability Charge and creates 3 Orbs of Power", "s": "compendium", "via": [] },
    { "do": "uses", "t": "melee", "pay": "the caster's melee kills inside make Orbs of Power (up to 5 per Super)", "q": "Scoring a Melee Kill as the Caster generates an Orb of Power up to 5 times per Super cast.", "s": "compendium" },
-   { "do": "creates", "t": "orbofpower", "on": "caster melee final blows inside the Ward", "q": "Scoring a Melee Kill as the Caster generates an Orb of Power up to 5 times per Super cast.", "s": "compendium" },
+   { "do": "creates", "t": "orbofpower", "on": "caster melee final blows inside the Ward", "q": "Scoring a Melee Kill as the Caster generates an Orb of Power up to 5 times per Super cast.", "s": "compendium", "via": ["melee"] },
    { "do": "modifies", "t": "melee", "pay": "more melee damage for the owner inside the Ward", "q": "The Ward's owner also gains increased melee damage while inside", "s": "bungie" },
-   { "do": "grants", "t": "weapondamage", "on": "while inside the Ward", "q": "allies gain Void overshield and increased weapon damage", "s": "bungie" },
-   { "do": "grants", "t": "damageresistance", "amt": 26.5, "vs": ["players"], "on": "during the Super cast animation", "note": "PvE value unknown.", "q": "Damage Resistance while in Cast Animation: ?% [26.5%]", "s": "compendium" },
-   { "do": "grants", "t": "damageresistance", "amt": 40, "vs": ["all"], "who": "allies", "on": "while inside Ward of Dawn (Armor of Light)", "q": "Armor of Light | Constantly generates 15 Void Overshield/s and grants 40% [?%] Damage Resist", "s": "compendium" }
+   { "do": "grants", "t": "weapondamage", "on": "while inside the Ward", "q": "allies gain Void overshield and increased weapon damage", "s": "bungie", "via": [] },
+   { "do": "grants", "t": "damageresistance", "amt": 26.5, "vs": ["players"], "on": "during the Super cast animation", "note": "PvE value unknown.", "q": "Damage Resistance while in Cast Animation: ?% [26.5%]", "s": "compendium", "via": [] },
+   { "do": "grants", "t": "damageresistance", "amt": 40, "vs": ["all"], "who": "allies", "on": "while inside Ward of Dawn (Armor of Light)", "q": "Armor of Light | Constantly generates 15 Void Overshield/s and grants 40% [?%] Damage Resist", "s": "compendium", "via": [] }
   ],
   "note": "Offensive Bulwark treats being inside the Ward like having an Overshield." },
 
@@ -389,13 +389,13 @@
    { "do": "uses", "t": "grenade", "pay": "your grenade becomes a held Void shield that blocks damage", "q": "Hold to summon a [Void] Void shield", "s": "bungie" },
    { "do": "modifies", "t": "grenade", "pay": "held shield draws fire and blocks damage; releasing it blasts for more damage the more you blocked", "pq": "Releasing the grenade input or running out of energy releases a frontal blast from your shield that disorients combatants and deals increased damage based on how much damage was blocked", "q": "Hold to summon a [Void] Void shield that draws hostile fire and blocks a portion of incoming damage", "s": "bungie" },
    { "do": "consumes", "t": "grenadeenergy", "pay": "drains grenade energy over time while granting an Overshield", "q": "gradually draining your grenade energy and granting an Overshield over time", "s": "bungie" },
-   { "do": "grants", "t": "overshield", "on": "while holding the shield", "note": "Void subclass Overshield: Clarity/Compendium call it a Void Overshield.", "q": "gradually draining your grenade energy and granting an Overshield over time", "s": "bungie" },
-   { "do": "grants", "t": "grenadeenergy", "on": "blocking damage", "q": "grants ?% Grenade Energy per hit absorbed", "s": "clarity" },
-   { "do": "applies", "t": "disorient", "dmg": ["grenade"], "q": "releases a frontal blast from your shield that disorients combatants", "s": "bungie" },
-   { "do": "grants", "t": "devour", "on": "frontal blast final blows", "q": "Final blows with the frontal blast grant you Devour.", "s": "bungie" },
-   { "do": "creates", "t": "orbofpower", "if": [{ "slot": "super", "is": ["Sentinel Shield"] }], "q": "If you have Sentinel Shield equipped, blocking damage also spawns an Orb of Power for your allies every 4.5 seconds.", "s": "clarity" },
-   { "do": "grants", "t": "damageresistance", "amt": 95, "vs": ["blocked"], "on": "while holding the Void shield", "q": "grants 95% [75%?] Damage Resistance against blocked shots", "s": "clarity" },
-   { "do": "grants", "t": "damageresistance", "amt": 64, "vs": ["players"], "on": "while holding the Void shield (blocked damage)", "note": "PvP value; Clarity says 75%?.", "q": "Grants 95?% [64%] Damage Resist against blocked damage", "s": "compendium" }
+   { "do": "grants", "t": "overshield", "on": "while holding the shield", "note": "Void subclass Overshield: Clarity/Compendium call it a Void Overshield.", "q": "gradually draining your grenade energy and granting an Overshield over time", "s": "bungie", "via": ["grenade", "grenadeenergy"] },
+   { "do": "grants", "t": "grenadeenergy", "on": "blocking damage", "q": "grants ?% Grenade Energy per hit absorbed", "s": "clarity", "via": ["grenade"] },
+   { "do": "applies", "t": "disorient", "dmg": ["grenade"], "q": "releases a frontal blast from your shield that disorients combatants", "s": "bungie", "via": ["grenade"] },
+   { "do": "grants", "t": "devour", "on": "frontal blast final blows", "q": "Final blows with the frontal blast grant you Devour.", "s": "bungie", "via": ["grenade"] },
+   { "do": "creates", "t": "orbofpower", "if": [{ "slot": "super", "is": ["Sentinel Shield"] }], "q": "If you have Sentinel Shield equipped, blocking damage also spawns an Orb of Power for your allies every 4.5 seconds.", "s": "clarity", "via": ["grenade"] },
+   { "do": "grants", "t": "damageresistance", "amt": 95, "vs": ["blocked"], "on": "while holding the Void shield", "q": "grants 95% [75%?] Damage Resistance against blocked shots", "s": "clarity", "via": ["grenade"] },
+   { "do": "grants", "t": "damageresistance", "amt": 64, "vs": ["players"], "on": "while holding the Void shield (blocked damage)", "note": "PvP value; Clarity says 75%?.", "q": "Grants 95?% [64%] Damage Resist against blocked damage", "s": "compendium", "via": ["grenade"] }
   ],
   "note": "Replaces your grenade throw; base grenade cooldown becomes 152 s. Does not trigger Echo of Provision (Clarity)." }
 ]

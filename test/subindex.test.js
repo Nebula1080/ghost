@@ -80,5 +80,14 @@ t('every non-Prismatic subclass has icons of its own element, all in the sprite 
   assert.deepStrictEqual(bad, []);
 });
 
+t('causes (via): every effect of a piece that needs something says which need causes it', () => {
+  const via = (id, term) => ix.p[id].filter(e => ['creates', 'applies', 'grants'].includes(e.do) && e.t === term).map(e => (e.via || []).slice().sort().join());
+  assert.deepStrictEqual(via('sub:emberofsearing', 'meleeenergy'), ['scorch']);
+  assert.deepStrictEqual(via('sub:frostpulse', 'classenergy'), ['freeze']);          // freezing gives it, not the rift cast
+  assert.deepStrictEqual(via('xw:heirloom', 'scorch'), ['', '']);                    // the weapon scorches by itself
+  assert.deepStrictEqual(via('art:servedcold', 'meleeenergy'), ['voidbreach']);      // two pickups, two different payoffs
+  const { check } = require('../tools/interactions/check.js'); assert.deepStrictEqual(check().errors, []);
+});
+
 console.log(`\nsubindex: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

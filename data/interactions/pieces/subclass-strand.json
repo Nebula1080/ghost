@@ -70,7 +70,8 @@
     "t": "grenadeenergy",
     "on": "grappling to a Tangle",
     "q": "Grappling to a Tangle immediately recharges your grenade energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["tangle"]
    },
    {
     "do": "uses",
@@ -85,7 +86,8 @@
     "t": "unravel",
     "by": "grapplemelee",
     "q": "During and shortly after grappling, your melee attack deals area damage and unravels targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "counts",
@@ -148,7 +150,8 @@
     "do": "applies",
     "t": "sever",
     "q": "Perform a leaping slash towards nearby targets, severing them on hit",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "uses",
@@ -163,14 +166,16 @@
     "t": "suspend",
     "on": "heavy attack",
     "q": "creating two suspending projectiles that seek out targets",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "meleeenergy",
     "on": "super ends",
     "q": "Grants 3 Melee Ability Charges on Super End.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -181,7 +186,8 @@
      "combatants"
     ],
     "q": "Damage Resistance: 90% [50%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -192,7 +198,8 @@
      "players"
     ],
     "q": "Damage Resistance: 90% [50%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -204,7 +211,8 @@
     "do": "creates",
     "t": "threadling",
     "q": "the needles will re-weave into a host of Threadlings",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "modifies",
@@ -217,7 +225,8 @@
     "do": "creates",
     "t": "perchedthreadling",
     "q": "Threadlings you create will return to you and perch if they can't find any nearby targets.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "consumes",
@@ -237,7 +246,8 @@
     ],
     "q": "Damage Resistance: ?% [53%]",
     "s": "compendium",
-    "note": "Compendium gives only the PvP value; the PvE value is unknown."
+    "note": "Compendium gives only the PvP value; the PvE value is unknown.",
+    "via": []
    }
   ],
   "note": "The perch behaviour applies to all Threadlings you create, not only the Super's."
@@ -251,7 +261,8 @@
     "t": "grapple",
     "on": "grenade input during the Super",
     "q": "Use the grapple to move forward quickly.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "modifies",
@@ -283,7 +294,8 @@
      "combatants"
     ],
     "q": "Damage Resistance: 90% [45%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    },
    {
     "do": "grants",
@@ -294,7 +306,8 @@
      "players"
     ],
     "q": "Damage Resistance: 90% [45%]",
-    "s": "compendium"
+    "s": "compendium",
+    "via": []
    }
   ]
  },
@@ -357,14 +370,16 @@
     "t": "bannerofwar",
     "who": "allies",
     "q": "raise a Banner of War that pulses with energy, periodically healing nearby allies and increasing melee and Sword damage",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "finisher", "sword", "glaive"]
    },
    {
     "do": "grants",
     "t": "healing",
     "by": "bannerofwar",
     "q": "Periodically restores 20 HP every 2.5 seconds.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["melee", "finisher", "sword", "glaive"]
    },
    {
     "do": "grants",
@@ -372,7 +387,8 @@
     "by": "bannerofwar",
     "who": "allies",
     "q": "periodically healing nearby allies",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "finisher", "sword", "glaive"]
    },
    {
     "do": "modifies",
@@ -425,7 +441,8 @@
     "t": "suspend",
     "on": "casting your Barricade",
     "q": "suspending and damaging the targets it hits",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["barricade"]
    },
    {
     "do": "uses",
@@ -453,7 +470,8 @@
     "t": "classenergy",
     "on": "final blows on Strand-debuffed targets",
     "q": "Final blows on targets affected by Suspend, Unravel, or Sever grant class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["suspend", "unravel", "sever"]
    }
   ],
   "note": "Clarity says any elementally-debuffed target counts, not only Strand debuffs."
@@ -489,7 +507,8 @@
     "do": "applies",
     "t": "unravel",
     "q": "activate your charged melee again to launch a cluster of damaging, unraveling projectiles",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee", "sliding"]
    },
    {
     "do": "grants",
@@ -501,7 +520,8 @@
     ],
     "q": "Grants 25% Damage Resistance against non-melee combatant attacks during this animation.",
     "s": "clarity",
-    "note": "Combatant non-melee attacks only (Clarity); Compendium: \"25% Damage Resist against Non-Melee while in the Melee Animation\"."
+    "note": "Combatant non-melee attacks only (Clarity); Compendium: \"25% Damage Resist against Non-Melee while in the Melee Animation\".",
+    "via": ["melee", "sliding"]
    }
   ]
  },
@@ -529,14 +549,16 @@
     "who": "allies",
     "on": "destroying a Tangle or casting your Super",
     "q": "Destroying a Tangle or casting your Super grants Woven Mail for nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["tangle", "super"]
    },
    {
     "do": "grants",
     "t": "healing",
     "on": "destroying a Tangle",
     "q": "restoring 15 HP and granting Woven Mail to the user and allies",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["tangle"]
    },
    {
     "do": "grants",
@@ -544,7 +566,8 @@
     "on": "destroying a Tangle",
     "who": "allies",
     "q": "Allies within this radius are healed for 15 HP",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["tangle"]
    },
    {
     "do": "uses",
@@ -562,7 +585,8 @@
      }
     ],
     "q": "While you have Woven Mail, your melee regeneration rate is increased.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["wovenmail"]
    }
   ]
  },
@@ -598,7 +622,8 @@
      }
     ],
     "q": "Your grapple melee spawns three Threadlings.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grapplemelee"]
    },
    {
     "do": "consumes",
@@ -628,7 +653,8 @@
      }
     ],
     "q": "Hold to consume your Shackle Grenade and activate Weaver's Trance.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "applies",
@@ -643,7 +669,8 @@
      }
     ],
     "q": "Final blows while Weaver's Trance is active create a suspending detonation.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "creates",
@@ -657,7 +684,8 @@
      }
     ],
     "q": "causing it to weave a Threadling Nest at the impact location that repeatedly spawns Threadlings",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "creates",
@@ -672,7 +700,8 @@
     ],
     "note": "Ignores the global Tangle cooldown (Clarity).",
     "q": "The grenade's final detonation will launch submunitions and leave a Tangle in its wake.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "modifies",
@@ -710,7 +739,8 @@
     "t": "suspend",
     "by": "tangle",
     "q": "Tangles you throw attach to targets and detonate into a suspending burst. Destroying a Tangle creates a suspending burst after a short delay.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["threadling"]
    },
    {
     "do": "uses",
@@ -724,7 +754,8 @@
     "t": "tangle",
     "by": "threadling",
     "q": "Threadling final blows create Tangles or reduce your current Tangle cooldown.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["threadling"]
    }
   ]
  },
@@ -744,7 +775,8 @@
     "t": "threadling",
     "on": "casting your class ability",
     "q": "Activate your class ability to weave three Threadlings and deploy any Threadlings you have perched.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability", "perchedthreadling"]
    },
    {
     "do": "consumes",
@@ -757,14 +789,16 @@
     "do": "creates",
     "t": "perchedthreadling",
     "q": "Dealing damage and defeating targets generates perched Threadlings.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": []
    },
    {
     "do": "grants",
     "t": "classenergy",
     "by": "threadling",
     "q": "Threadlings grant 10% Class Ability Energy per hit.",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["classability", "perchedthreadling"]
    }
   ]
  },
@@ -807,14 +841,16 @@
     ],
     "q": "Weavewalk grants 90% Damage Resistance against Combatants and Players",
     "s": "clarity",
-    "note": "Compendium: 60% in PvP while carrying a Spark."
+    "note": "Compendium: 60% in PvP while carrying a Spark.",
+    "via": ["movement", "airborne", "meleeenergy"]
    },
    {
     "do": "grants",
     "t": "invisibility",
     "note": "Compendium: Threadlings deal 50% less damage and you cannot pick up Orbs of Power while in the weave.",
     "q": "functionally grants the effects of Void Invisibility",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["movement", "airborne", "meleeenergy"]
    },
    {
     "do": "uses",
@@ -829,13 +865,15 @@
     "who": "team",
     "on": "exiting the weave",
     "q": "Reactivate your air dodge or cast your Rift to exit the weave, generating Woven Mail for you and nearby allies.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["rift"]
    },
    {
     "do": "creates",
     "t": "perchedthreadling",
     "q": "While in the weave, your melee energy is drained and you generate perched Threadlings over time.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["movement", "airborne", "meleeenergy"]
    }
   ],
   "note": "\"Threadling hits generate ability energy\" (Bungie) does not say which ability."
@@ -863,13 +901,15 @@
     "do": "applies",
     "t": "suspend",
     "q": "suspending all nearby targets on impact",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["movement", "classenergy"]
    },
    {
     "do": "grants",
     "t": "wovenmail",
     "q": "Suspending combatants with this ability grants you Woven Mail.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["movement", "classenergy"]
    },
    {
     "do": "uses",
@@ -889,7 +929,8 @@
     ],
     "on": "Ensnaring Slam with Threaded Specter",
     "q": "Triggers the effects of the equipped Class Ability, as well as Threaded Specter if equipped.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["classability"]
    }
   ]
  },
@@ -909,14 +950,16 @@
     "do": "creates",
     "t": "specterdecoy",
     "q": "Activating your class ability leaves behind a decoy woven from [Strand] Strand matter that draws the attention of nearby combatants.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    },
    {
     "do": "creates",
     "t": "threadling",
     "by": "specterdecoy",
     "q": "the decoy detonates, dealing damage and releasing Threadlings that seek out and attack nearby foes",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["classability"]
    }
   ],
   "note": "Clarity: class ability regeneration is 40% slower while equipped; the decoy triggers no on-kill effects (Compendium)."
@@ -936,14 +979,16 @@
     "do": "creates",
     "t": "whirlingtangle",
     "q": "Destroying a Tangle will weave a violent, writhing mass of [Strand] Strand fibers.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["tangle"]
    },
    {
     "do": "applies",
     "t": "unravel",
     "by": "whirlingtangle",
     "q": "emitting Unraveling projectiles when it defeats them",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["tangle"]
    },
    {
     "do": "counts",
@@ -994,7 +1039,8 @@
     ],
     "note": "Not created when the grapple attaches to an enemy or ally.",
     "q": "Your Grappling Hook creates a Grapple Tangle at the grapple point.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grapple"]
    },
    {
     "do": "creates",
@@ -1009,7 +1055,8 @@
      }
     ],
     "q": "Scoring a Grapple Melee hit creates a Grapple Tangle.",
-    "s": "compendium"
+    "s": "compendium",
+    "via": ["grapple"]
    }
   ]
  },
@@ -1029,21 +1076,24 @@
     "t": "reload",
     "on": "activating your grenade",
     "q": "Activating your grenade ability reloads your equipped weapon",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
     "t": "handling",
     "on": "activating your grenade",
     "q": "grants bonus airborne effectiveness and handling for a short duration",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["grenade"]
    },
    {
     "do": "grants",
     "t": "reloadspeed",
     "on": "activating your grenade",
     "q": "40 Reload Speed",
-    "s": "clarity"
+    "s": "clarity",
+    "via": ["grenade"]
    }
   ]
  },
@@ -1063,7 +1113,8 @@
     "t": "suspend",
     "on": "Super final blows",
     "q": "Super final blows emit a suspending burst from the target.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["super"]
    }
   ]
  },
@@ -1123,7 +1174,8 @@
     "t": "threadling",
     "on": "finisher final blows",
     "q": "Finisher final blows create Threadlings.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["finisher"]
    }
   ]
  },
@@ -1143,7 +1195,8 @@
     "t": "meleeenergy",
     "by": "tangle",
     "q": "Damaging targets with a Tangle grants melee energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["tangle"]
    }
   ]
  },
@@ -1189,7 +1242,8 @@
     "t": "classenergy",
     "on": "defeating suspended targets",
     "q": "Defeating suspended targets grants class ability energy.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["suspend"]
    }
   ]
  },
@@ -1214,7 +1268,8 @@
     ],
     "on": "powered melee final blows",
     "q": "Powered melee final blows grant your [Strand] Strand weapons Unraveling Rounds.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["melee"]
    }
   ]
  },
@@ -1264,7 +1319,8 @@
     ],
     "on": "weapon final blows",
     "q": "While you have Woven Mail, weapon final blows create a Tangle.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["wovenmail", "weapon"]
    }
   ]
  },
@@ -1284,7 +1340,8 @@
     "t": "wovenmail",
     "on": "picking up an Orb of Power",
     "q": "Picking up an Orb of Power grants Woven Mail.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["orbofpower"]
    }
   ]
  },
@@ -1304,7 +1361,8 @@
     "t": "orbofpower",
     "on": "defeating suspended targets",
     "q": "Defeating suspended targets creates an Orb of Power.",
-    "s": "bungie"
+    "s": "bungie",
+    "via": ["suspend"]
    }
   ]
  }
