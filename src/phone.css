@@ -54,10 +54,10 @@
   .pm>span+span:not(.pmi)::before{content:"·";margin-right:5px;color:var(--faint)}
   .pm .pmi+span::before{content:none!important}
   .pmi{display:inline-flex}.pmi img,.pmi svg{width:16px;height:16px;margin:0}
-  /* what the search matched is lit like on a PC: a tint rising from a line in that search's colour, perks in a box with
-     their icon. The dots are the other searches the item is in. */
-  .vrow .hit,.ph .phtop .hit,.ph .phname .hit,.ph .phr .hit,.ph .phst .hit,.ph .kv .hit{padding:1px 5px;border-radius:0;outline:0;color:var(--text);font-weight:600;background:linear-gradient(0deg,color-mix(in srgb,var(--pc) 42%,transparent),color-mix(in srgb,var(--pc) 10%,transparent));box-shadow:inset 0 -2px 0 var(--pc)}
-  .vrow .pmi.hit{padding:3px 4px}
+  /* what the search matched is lit like on a PC: a tint rising from a line in that search's colour, a perk by its
+     icon and lit name, never a box (user rule). The dots are the other searches the item is in. */
+  .vrow .hit,.ph .phtop .hit,.ph .phname .hit,.ph .phr .hit,.ph .phc .dsk .nm2.hit,.ph .phst .hit,.ph .kv .hit{padding:1px 5px;border-radius:0;outline:0;color:var(--text);font-weight:600;background:linear-gradient(0deg,color-mix(in srgb,var(--pc) 42%,transparent),color-mix(in srgb,var(--pc) 10%,transparent));box-shadow:inset 0 -2px 0 var(--pc)}
+  .vrow .pmi.hit{padding:3px 4px}.ph .phr b.hit{width:fit-content}
   .vrow span.hit::before,.phtop span.hit::before{content:none!important}.pr small span+span.hit{margin-left:5px}
   .card.vrow:hover{background:none}.card.vrow:hover .nm{color:var(--text)}
   .vrow .others,.ptl .others{flex:none;gap:4px}.vrow .others i,.ptl .others i{width:9px;height:9px}
@@ -65,7 +65,7 @@
   .phalso{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 12px;font-size:13.5px;color:var(--dim)}
   .phalso button{display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:0 12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:500 14px/1.2 var(--ui)}.phalso i{flex:none;width:9px;height:9px;border-radius:50%}
   .pwhy{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:6px;font-size:13px;line-height:1.35;color:var(--dim)}.pwhy>span{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%}.pwhy>span>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pkh{padding:3px 8px 3px 4px;border:1.5px solid var(--pc);background:color-mix(in srgb,var(--pc) 32%,transparent);color:var(--text);font-weight:600}.pkh .ic{flex:none;width:24px;height:24px}
+  .pkh .ic{flex:none;width:28px;height:28px}
   .pr{flex:none;text-align:right;font-size:13px;color:var(--dim)}
   .vrow .pr .rate{display:block;position:relative;min-width:0;font:600 18px/1.25 var(--ui);font-variant-numeric:tabular-nums}
   .vrow .pr .rate.hit,.phn .rate.hit{width:fit-content;margin-left:auto}
@@ -124,7 +124,7 @@
   .ph .phc .dsk .ic.lg{width:44px;height:44px;border:2px solid var(--line);background:var(--well);opacity:.6;box-shadow:none}
   .ph .phc .dsk.sel{color:var(--text)}.ph .phc .dsk.sel .ic.lg{opacity:1;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 45%,var(--well))}
   .ph .phc .dsk .nm2{font-size:12.5px;line-height:1.2}.ph .phc .dsk.sel .nm2{font-weight:600}.ph .phc .dsk .pct{position:static;font-size:11.5px;color:var(--faint);background:none;padding:0}
-  .ph .phc .dsk:has(.nm2.hit){padding:5px 2px;background:color-mix(in srgb,var(--pc) 32%,transparent);box-shadow:0 0 0 1.5px var(--pc)}.ph .phc .dsk .nm2.hit{color:var(--text);background:none;box-shadow:none}
+  .ph .phc .dsk .nm2.hit{color:var(--text)}
   .ph .dsk.on{outline:0}.ph .phc .dsk.on .ic.lg{opacity:1;border-color:var(--light)}.ph .phc .dsk.on .nm2{color:var(--light)}
   .phr,.ph .phr.dsk{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:54px;padding:7px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--text);text-align:left;opacity:1}
   .phs>.phr:last-child{border-bottom:0}
