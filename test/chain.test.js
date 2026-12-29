@@ -11,7 +11,7 @@ const wix = read(path.join(__dirname, '../data/weapon-index.json')), defs = read
 const CLS = ['warlock', 'titan', 'hunter'], EL = ['solar', 'arc', 'void', 'stasis', 'strand', 'prism'];
 const all = {}; for (const c of CLS) for (const e of EL) all[c + '.' + e] = C.chainGraph(ix, wix, c, e, defs);
 const g = all['warlock.solar'], id = n => Object.values(g.P).find(p => p.n === n).id;
-const snap = id('Incinerator Snap'), sear = id('Ember of Searing'), ids = s => s.groups.flatMap(x => x.rows.map(r => r.id)), side = (tr, at, out, o) => C.chainSide(g, tr, at, out, { ix, ...o });
+const snap = id('Incinerator Snap'), sear = id('Ember of Searing'), add = (x, tr, at, out, i, k) => C.chainPut(x, tr, out ? at + 1 : at - 1, i, k, out), ids = s => s.groups.flatMap(x => x.rows.map(r => r.id)), side = (tr, at, out, o) => C.chainSide(g, tr, at, out, { ix, ...o });
 
 t('every class and subclass has a graph with its own kit only', () => {
   for (const [k, x] of Object.entries(all)) { const [c, e] = k.split('.'), P = Object.values(x.P); assert(P.length > 200, k + ' ' + P.length);
@@ -35,13 +35,13 @@ t('Snap → Searing closes through melee energy', () => {
 });
 t('every piece said to close the loop does, everywhere', () => {
   let n = 0; for (const x of Object.values(all)) for (const p of Object.values(x.P)) for (const out of [true, false]) { const tr = [{ id: p.id }];
-    for (const gr of C.chainSide(x, tr, 0, out, { ix, fit: true, extra: true }).groups) for (const r of gr.rows) { const a = C.chainAdd(tr, 0, out, r.id, gr.t); assert.strictEqual(!!C.chainLoop(x, a.tr), !!r.closes, `${p.id} ${out} ${gr.t} ${r.id}`); n += !!r.closes; } }
+    for (const gr of C.chainSide(x, tr, 0, out, { ix, fit: true, extra: true }).groups) for (const r of gr.rows) { const a = add(x, tr, 0, out, r.id, gr.t); assert.strictEqual(!!C.chainLoop(x, a.tr), !!r.closes, `${p.id} ${out} ${gr.t} ${r.id}`); n += !!r.closes; } }
   assert(n > 500, n);
 });
 t('three steps: closing marks agree with the loop check', () => {
   let n = 0; for (const k of ['warlock.solar', 'titan.prism', 'hunter.void']) { const x = all[k], first = Object.values(x.P).filter(p => p.sec === 'melee' || p.sec === 'grenade').slice(0, 5);
-    for (const p of first) for (const gr of C.chainSide(x, [{ id: p.id }], 0, true, { ix, fit: true }).groups) for (const r of gr.rows.slice(0, 4)) { const a = C.chainAdd([{ id: p.id }], 0, true, r.id, gr.t);
-      for (const [at, out] of [[1, true], [0, false]]) for (const g2 of C.chainSide(x, a.tr, at, out, { ix, fit: true, extra: true }).groups) for (const r2 of g2.rows) if (!r2.here) { const b = C.chainAdd(a.tr, at, out, r2.id, g2.t); assert.strictEqual(!!C.chainLoop(x, b.tr), !!r2.closes, [k, p.id, r.id, out, g2.t, r2.id].join(' ')); n++; } } }
+    for (const p of first) for (const gr of C.chainSide(x, [{ id: p.id }], 0, true, { ix, fit: true }).groups) for (const r of gr.rows.slice(0, 4)) { const a = add(x, [{ id: p.id }], 0, true, r.id, gr.t);
+      for (const [at, out] of [[1, true], [0, false]]) for (const g2 of C.chainSide(x, a.tr, at, out, { ix, fit: true, extra: true }).groups) for (const r2 of g2.rows) if (!r2.here) { const b = add(x, a.tr, at, out, r2.id, g2.t); assert.strictEqual(!!C.chainLoop(x, b.tr), !!r2.closes, [k, p.id, r.id, out, g2.t, r2.id].join(' ')); n++; } } }
   assert(n > 1000, n);
 });
 t('effects without the step before wait behind their own list', () => {
@@ -58,15 +58,32 @@ t('search and the loop filter', () => {
   const s = side([{ id: snap }], 0, true, { q: 'searing' }); assert(ids(s).length && ids(s).every(i => /searing/i.test(g.P[i].n))); assert(side([{ id: snap }], 0, true, { q: 'scorch' }).groups[0].rows.length > 3); assert(!side([{ id: snap }], 0, true, { q: 'zzz' }).groups.length);
   const l = side([{ id: snap }], 0, true, { only: true }).groups.flatMap(x => x.rows); assert(l.length && l.every(r => r.closes || r.shuts));
 });
-t('adding and removing steps', () => {
-  const a = C.chainAdd([{ id: snap }], 0, true, sear, 'scorch'); assert.deepStrictEqual(a, { tr: [{ id: snap }, { id: sear, t: 'scorch' }], at: 1 });
-  const b = C.chainAdd([{ id: sear }], 0, false, snap, 'scorch'); assert.deepStrictEqual(b, { tr: a.tr, at: 0 });
-  assert.deepStrictEqual(C.chainCut(a.tr, 0), [{ id: sear }]); assert.deepStrictEqual(C.chainCut(a.tr, 1), [{ id: snap }]);
+t('filling slots: only the chosen slot changes', () => {
+  const a = add(g, [{ id: snap }], 0, true, sear, 'scorch'); assert.deepStrictEqual(a, { tr: [{ id: snap }, { id: sear, t: 'scorch' }], at: 1 });
+  const b = add(g, [{ id: sear }], 0, false, snap, 'scorch'); assert.deepStrictEqual(b, { tr: a.tr, at: 0 });
+  assert.deepStrictEqual(C.chainDrop(a.tr, 0), [null, { id: sear }]); assert.deepStrictEqual(C.chainDrop(a.tr, 1), [{ id: snap }]);
+  // a gap, then the piece that bridges it: both links are found, nothing else moves
+  const gap = C.chainPut(g, a.tr, 3, id('Celestial Fire'), '', null).tr; assert.deepStrictEqual(gap, [{ id: snap }, { id: sear, t: 'scorch' }, null, { id: id('Celestial Fire') }]); assert.strictEqual(C.chainWhole(gap), null);
+  let n = 0; for (const p of Object.values(g.P).slice(0, 80)) for (const k of [0, 1, 2, 3, 4, 5]) { if (gap.some(x => x?.id === p.id)) continue; const r = C.chainPut(g, gap, k, p.id, '', null).tr; n++;
+    for (let j = 0; j < 6; j++) if (j !== k) assert.strictEqual(r[j]?.id, gap[j]?.id); assert.deepStrictEqual(C.chainClean(g, { tr: r, at: k }).tr, r, p.id + ' ' + k); }
+  assert(n > 400); assert.strictEqual(gap.length, 4);
+});
+t('slots: five to start with, six at most, a new first step uses up an empty one', () => {
+  assert.deepStrictEqual([1, 4, 5, 6].map(n => C.chainRoom(Array(n).fill({ id: snap }))), [5, 5, 6, 6]); const l = Object.keys(g.P).slice(0, 7).map(i => ({ id: i }));
+  assert.strictEqual(C.chainPut(g, l.slice(0, 6), -1, l[6].id, '', null), null); assert.strictEqual(C.chainPut(g, l.slice(0, 6), 6, l[6].id, '', null), null); assert(C.chainAim(l.slice(0, 6), 5, true).full && C.chainAim(l.slice(0, 6), 0, false).full);
+  const h = [...l.slice(0, 3), null, ...l.slice(4, 6)], r = C.chainPut(g, h, -1, l[6].id, '', null).tr; assert.deepStrictEqual(r.map(x => x.id), [6, 0, 1, 2, 4, 5].map(i => l[i].id));
+});
+t('an empty slot is filled from both neighbours, and says what links to both', () => {
+  const S = [{ id: snap }, null, { id: sear }], out = C.chainSlot(g, S, 1, true, { ix }), back = C.chainSlot(g, S, 1, false, { ix }); assert(out.from === 0 && out.to === 1 && out.far === sear && back.from === 2 && back.far === snap);
+  let n = 0; for (const [s, o] of [[out, true], [back, false]]) for (const gr of s.groups) for (const r of gr.rows) { if (r.here) { assert(S.some(x => x?.id === r.id)); continue; } const p = C.chainPut(g, S, 1, r.id, gr.t, o).tr, w = C.chainWhole(p); if (r.links) { n++; assert(w && C.chainCause(g, r.id, p[1].t, p[2].t), r.id); } assert.strictEqual(!!w && !!C.chainLoop(g, w), !!r.closes); }
+  assert(n > 5, n); assert.strictEqual(C.chainSlot(g, [{ id: snap }], 3, true, { ix }), null);
+  const any = C.chainAny(g, [{ id: snap }], { fit: true }); assert(any.length > 8 && !any.some(x => x.sec === 'melee')); assert(C.chainAny(g, [], { q: 'searing' }).flatMap(x => x.rows).some(r => r.id === sear));
 });
 t('stored chains: only real pieces and links', () => {
   const tr = [{ id: snap }, { id: sear, t: 'scorch' }]; assert.deepStrictEqual(C.chainClean(g, { tr, at: 0 }), { tr, at: 0 });
   for (const v of [null, 5, {}, { tr: 'x' }, { tr: [null] }, { tr: [{ id: '__proto__' }] }, { tr: [{ id: 'constructor' }] }, { tr: [{ id: '<img src=x>' }] }]) assert.strictEqual(C.chainClean(g, v), null);
-  assert.deepStrictEqual(C.chainClean(g, { tr: [{ id: snap, t: 'x' }, { id: sear, t: 'constructor' }], at: 9 }), { tr: [{ id: snap }], at: 0 });
+  assert.deepStrictEqual(C.chainClean(g, { tr: [{ id: snap, t: 'x' }, { id: sear, t: 'constructor' }], at: 9 }), { tr: [{ id: snap }, { id: sear }], at: 1 });
+  assert.deepStrictEqual(C.chainClean(g, { tr: [null, { id: sear, t: 'scorch' }, { id: 'x' }], at: 4 }), { tr: [null, { id: sear }], at: 4 });
   assert.strictEqual(C.chainClean(g, { tr: Array.from({ length: 50 }, (_, i) => i % 2 ? { id: sear, t: 'scorch' } : { id: snap, t: 'meleeenergy' }) }).tr.length, 2);
 });
 console.log(`${pass} passed, ${fail} failed`); if (fail) process.exit(1);

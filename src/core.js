@@ -3175,10 +3175,11 @@ const Core = (() => {
   }
 
   // ---------- chain explorer: what a piece feeds, and what feeds it ----------
-  // A chain is [{ id, t }]: pieces in playing order, t = the keyword the step before gives it (none on the first).
+  // A chain is a row of slots: { id, t } or null (empty). t = the keyword the slot before gives it; a piece without t isn't
+  // linked to the slot before. The loop checks take a chain without gaps: [{ id }, { id, t }, …].
   // Only checked causes count: `via` on a curated effect names which of the piece's needs lead to it. An ability's own
   // energy is a cause of everything it does, and using the ability is something it gives.
-  const CHAIN_MAX = 6;   // a build's gameplay loop holds six steps
+  const CHAIN_MAX = 6, CHAIN_SLOTS = 5;   // a build's gameplay loop holds six steps; five slots show from the start
   const CH_MAKE = new Set(['creates', 'applies', 'grants']), CH_NEED = new Set(['uses', 'consumes', 'modifies']);
   const CH_USE = { super: 'super', classAbility: 'classability', melee: 'melee', grenade: 'grenade' }, CH_EN = { super: 'superenergy', classAbility: 'classenergy', melee: 'meleeenergy', grenade: 'grenadeenergy' };
   const CH_ORDER = ['melee', 'grenade', 'aspects', 'fragments', 'classAbility', 'super', 'movement', 'transcendence', 'xa', 'xw', 'wl', 'wo', 'mod', 'set', 'art'];
@@ -3248,6 +3249,8 @@ const Core = (() => {
   // One side of step `at`. out: what it feeds (else what feeds it). -> { via, main, extra, groups: [{ t, on, if, own, rows: [{ id, here, prev, shuts, closes }] }] }
   // main = groups that belong to this chain; own = the piece does this without the step before (or it doesn't lead to the
   // next step), listed only with opt.extra or when there is nothing else. opt: fit, only (loops), q, extra, rank(id).
+  // Slots (chainSlot): all = ids elsewhere in the chain, clash = steps to fit with, loop(id, t) = does it close the loop,
+  // links(id, t) = does it also link to the filled slot on its other side.
   function chainSide(g, tr, at, out, opt = {}) {
     const me = tr[at], P = g.P[me.id], pre = out ? me.t : tr[at + 1]?.t || '', q = String(opt.q || '').trim().toLowerCase(), ix = opt.ix;
     const uniq = l => l.filter((x, k) => l.findIndex(y => y.t === x.t) === k);
@@ -3255,18 +3258,18 @@ const Core = (() => {
     const pool = t => ((out ? g.users : g.makers)[t] || []).filter(id => id !== me.id);
     const rest = uniq((out ? P.outs : P.ins).filter(x => !main.some(y => y.t === x.t))).filter(x => pool(x.t).length);
     const kept = out ? tr.slice(0, at + 1) : tr.slice(at), first = kept[0], last = kept[kept.length - 1], ok = chainSound(g, kept);
-    const inTr = id => kept.some(s => s.id === id);
+    const away = (opt.all || []).filter(id => !kept.some(s => s.id === id)), inTr = id => away.includes(id) || kept.some(s => s.id === id);
     const rows = (x, own) => {
       const sound = ok && !own, prev = !out && at > 0 && me.t === x.t ? tr[at - 1].id : '';
-      const closes = id => sound && !inTr(id) && (out ? g.P[id].outs.some(o => o.via.includes(x.t) && chainCause(g, first.id, o.t, kept[1] ? kept[1].t : x.t))
+      const closes = id => sound && !inTr(id) && (opt.loop ? opt.loop(id, x.t) : out ? g.P[id].outs.some(o => o.via.includes(x.t) && chainCause(g, first.id, o.t, kept[1] ? kept[1].t : x.t))
         : g.P[id].ins.some(i => chainCause(g, id, i.t, x.t) && chainCause(g, last.id, kept[1] ? last.t : x.t, i.t)));
-      const shuts = id => { const k = kept.findIndex(s => s.id === id); return sound && k >= 0 && (out ? chainCause(g, id, x.t, kept[k + 1] ? kept[k + 1].t : x.t) : chainCause(g, id, kept[k].t || x.t, x.t)); };
-      let ids = pool(x.t); if (opt.fit) ids = ids.filter(id => inTr(id) || id === prev || !chainClash(g, kept, id));
-      const by = {}; for (const id of ids) if (!inTr(id) && id !== prev) (by[g.P[id].sec] ||= []).push({ id, closes: closes(id), r: opt.rank?.(id) || 0 });
-      for (const l of Object.values(by)) l.sort((a, b) => b.closes - a.closes || b.r - a.r || g.P[a.id].n.localeCompare(g.P[b.id].n));
+      const shuts = id => { const k = kept.findIndex(s => s.id === id); return sound && k >= 0 && !away.length && (out ? chainCause(g, id, x.t, kept[k + 1] ? kept[k + 1].t : x.t) : chainCause(g, id, kept[k].t || x.t, x.t)); };
+      let ids = pool(x.t); if (opt.fit) ids = ids.filter(id => inTr(id) || id === prev || !chainClash(g, opt.clash || kept, id));
+      const by = {}; for (const id of ids) if (!inTr(id) && id !== prev) (by[g.P[id].sec] ||= []).push({ id, closes: closes(id), ...(opt.links ? { links: !own && opt.links(id, x.t) } : {}), r: opt.rank?.(id) || 0 });
+      for (const l of Object.values(by)) l.sort((a, b) => b.closes - a.closes || !!b.links - !!a.links || b.r - a.r || g.P[a.id].n.localeCompare(g.P[b.id].n));
       // one of each kind in turn, so exotics and perks aren't buried under the kit; loops first
       const mix = []; for (let k = 0, more = true; more; k++) { more = false; for (const s of CH_ORDER) if (by[s]?.[k]) { mix.push(by[s][k]); more = true; } }
-      let l = [...kept.map(s => s.id).filter((id, k, a) => ids.includes(id) && a.indexOf(id) === k).map(id => ({ id, here: true, shuts: shuts(id) })), ...(prev && ids.includes(prev) ? [{ id: prev, prev: true }] : []), ...mix.filter(r => r.closes), ...mix.filter(r => !r.closes)];
+      let l = [...[...kept.map(s => s.id), ...away].filter((id, k, a) => id !== prev && ids.includes(id) && a.indexOf(id) === k).map(id => ({ id, here: true, shuts: shuts(id) })), ...(prev && ids.includes(prev) ? [{ id: prev, prev: true }] : []), ...mix.filter(r => r.closes), ...mix.filter(r => !r.closes && r.links), ...mix.filter(r => !r.closes && !r.links)];
       if (opt.only) l = l.filter(r => r.shuts || r.closes);
       if (q && !String(ix?.t?.[x.t]?.l || x.t).toLowerCase().includes(q)) l = l.filter(r => g.P[r.id].n.toLowerCase().includes(q));
       return l;
@@ -3276,28 +3279,76 @@ const Core = (() => {
     const groups = [...mains, ...(opt.extra || noMain || q ? rest.map(x => ({ t: x.t, on: x.on, if: x.if, own: true, rows: rows(x, true) })) : [])].filter(x => x.rows.length).sort((a, b) => w(b) - w(a));
     return { pre, extra: noMain ? 0 : rest.length, groups };
   }
-  // add a piece after (out) or before step `at`; what was on that side is replaced
-  function chainAdd(tr, at, out, id, t) {
-    if (out) { const l = [...tr.slice(0, at + 1), { id, t }]; return { tr: l, at: l.length - 1 }; }
-    return { tr: [{ id }, { ...tr[at], t }, ...tr.slice(at + 1)], at: 0 };
+  // ---- slots ----
+  const chainTrim = S => { const l = S.map(x => x ? { ...x } : null); while (l.length && !l[l.length - 1]) l.pop(); return l; };
+  // how many slots to show: five, and a sixth once the fifth is taken
+  const chainRoom = S => Math.min(CHAIN_MAX, Math.max(CHAIN_SLOTS, chainTrim(S).length + 1));
+  // the filled slots as one chain; null while there is a gap or a missing link between them
+  function chainWhole(S) {
+    const l = chainTrim(S); while (l.length && !l[0]) l.shift();
+    return l.length && l.every((x, k) => x && (!k || x.t)) ? l.map((x, k) => k ? x : { id: x.id }) : null;
   }
-  // take the first or the last step off
-  function chainCut(tr, k) { const l = (k === 0 ? tr.slice(1) : tr.slice(0, -1)).map((s, i) => i ? s : { id: s.id }); return l; }
-  // a stored chain: known pieces only, each link one the graph has
+  // the linked steps around filled slot k: { tr, at }
+  function chainRun(S, k) {
+    let a = k, z = k; while (a > 0 && S[a].t && S[a - 1]) a--; while (S[z + 1]?.t) z++;
+    return { tr: S.slice(a, z + 1).map((x, i) => i ? x : { id: x.id }), at: k - a };
+  }
+  // the keyword that links step a to piece id (which gives `next` to the step after it); '' = nothing does
+  function chainTie(g, a, id, next) {
+    const l = g.P[a.id].outs.filter(o => g.users[o.t]?.includes(id)).map(o => ({ t: o.t, w: (!a.t || o.via.includes(a.t) ? 2 : 0) + (!next || chainCause(g, id, o.t, next) ? 1 : 0) }));
+    return l.sort((x, y) => y.w - x.w)[0]?.t || '';
+  }
+  // Put a piece in slot k (-1 = a new first slot; the others move down). Only that slot changes; its links on both sides are
+  // worked out again. t = the keyword it was chosen for: from the slot before (out true) or to the slot after (out false).
+  function chainPut(g, S, k, id, t, out) {
+    const l = chainTrim(S);
+    if (k < 0) {
+      if (l.length >= CHAIN_MAX) { const e = l.lastIndexOf(null); if (e < 0) return null; l.splice(e, 1); if (l[e] && l[e - 1]) { const x = chainTie(g, l[e - 1], l[e].id, l[e + 1]?.t); if (x) l[e].t = x; } }
+      l.unshift(null); k = 0;
+    }
+    if (k >= CHAIN_MAX) return null; while (l.length <= k) l.push(null);
+    const me = l[k] = { id }, was = l[k - 1], next = l[k + 1], tie = (x, u) => { if (u) x.t = u; else delete x.t; };
+    if (next && t && out === false) next.t = t;
+    if (was) tie(me, t && out ? t : chainTie(g, was, id, next && t && out === false ? t : ''));
+    if (next && !(t && out === false)) tie(next, chainTie(g, me, next.id, l[k + 2]?.t));
+    return { tr: l, at: k };
+  }
+  // empty slot k; everything else stays where it is
+  function chainDrop(S, k) { const l = S.map(x => x ? { ...x } : null); l[k] = null; if (l[k + 1]) delete l[k + 1].t; return chainTrim(l); }
+  // Choices for one side of the selected slot. from = the filled slot they are read from, to = the slot a choice goes in
+  // (-1 = a new first one), had = the piece already there, far = the piece on the other side of it. Next to a filled slot
+  // that is the slot after (out) or before it; an empty slot is filled from its neighbours. null = nothing to read from.
+  function chainAim(S, at, out) {
+    const from = S[at] ? at : out ? at - 1 : at + 1; if (!S[from]) return null; const to = S[at] ? (out ? at + 1 : at - 1) : at;
+    const full = to >= CHAIN_MAX || (to < 0 && chainTrim(S).length >= CHAIN_MAX && !S.slice(0, CHAIN_MAX).includes(null));
+    return { from, to, full, had: S[to]?.id || '', far: S[out ? to + 1 : to - 1]?.id || '' };
+  }
+  function chainSlot(g, S, at, out, opt = {}) {
+    const m = chainAim(S, at, out); if (!m) return null; if (m.full) return { ...m, pre: '', extra: 0, groups: [] };
+    const run = chainRun(S, m.from), far = m.far && g.P[m.far], ft = far && (out ? S[m.to + 2]?.t : S[m.to - 1]?.t), others = S.filter((x, k) => x && k !== m.to);
+    const links = !far ? null : (id, t) => out ? far.ins.some(i => chainCause(g, id, t, i.t) && (!ft || chainCause(g, far.id, i.t, ft))) : far.outs.some(o => (!ft || o.via.includes(ft)) && chainCause(g, id, o.t, t));
+    const loop = (id, t) => { const p = chainPut(g, S, m.to, id, t, out), w = p && chainWhole(p.tr); return !!w && !!chainLoop(g, w); };
+    return { ...m, ...chainSide(g, run.tr, run.at, out, { ...opt, all: S.filter(Boolean).map(x => x.id), clash: others, loop, links }) };
+  }
+  // choices for an empty slot with nothing next to it: every piece, by kind
+  function chainAny(g, S, opt = {}) {
+    const have = S.filter(Boolean), q = String(opt.q || '').trim().toLowerCase(), by = {};
+    for (const p of Object.values(g.P)) if (!have.some(s => s.id === p.id) && (!q || p.n.toLowerCase().includes(q)) && (!opt.fit || !chainClash(g, have, p.id))) (by[p.sec] ||= []).push({ id: p.id, r: opt.rank?.(p.id) || 0 });
+    return CH_ORDER.filter(s => by[s]).map(sec => ({ sec, rows: by[sec].sort((a, b) => b.r - a.r || g.P[a.id].n.localeCompare(g.P[b.id].n)) }));
+  }
+  // a stored chain: known pieces only, each once, and only links the graph has
   function chainClean(g, v) {
     const l = Array.isArray(v?.tr) ? v.tr.slice(0, CHAIN_MAX) : [], tr = [];
     for (const s of l) {
-      if (!s || typeof s.id !== 'string' || !g.P[s.id]) break;
-      if (!tr.length) { tr.push({ id: s.id }); continue; }
-      if (typeof s.t !== 'string' || !g.users[s.t]?.includes(s.id) || !g.makers[s.t]?.includes(tr[tr.length - 1].id) || tr.some(x => x.id === s.id)) break;
-      tr.push({ id: s.id, t: s.t });
+      if (!s || typeof s.id !== 'string' || !g.P[s.id] || tr.some(x => x?.id === s.id)) { tr.push(null); continue; }
+      const was = tr[tr.length - 1]; tr.push(was && typeof s.t === 'string' && g.users[s.t]?.includes(s.id) && g.makers[s.t]?.includes(was.id) ? { id: s.id, t: s.t } : { id: s.id });
     }
-    return tr.length ? { tr, at: Number.isInteger(v.at) && v.at >= 0 && v.at < tr.length ? v.at : tr.length - 1 } : null;
+    const S = chainTrim(tr); return S.length ? { tr: S, at: Number.isInteger(v.at) && v.at >= 0 && v.at < chainRoom(S) ? v.at : S.length - 1 } : null;
   }
   // the chain as a build's gameplay loop: [{ n: piece, t: what it gives the next step }]
   const chainSteps = (g, tr, ix) => { const lp = chainLoop(g, tr), l = t => ix.t[t]?.l || ''; return tr.map((s, k) => ({ n: g.P[s.id].n, t: l(tr[k + 1] ? tr[k + 1].t : lp).slice(0, 32) })); };
 
-  return { catalystText, CHAIN_MAX, chainGraph, chainCause, chainLoop, chainNeeds, chainClash, chainSide, chainAdd, chainCut, chainClean, chainSteps, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  return { catalystText, CHAIN_MAX, chainGraph, chainCause, chainLoop, chainNeeds, chainClash, chainSide, chainRoom, chainWhole, chainPut, chainDrop, chainAim, chainSlot, chainAny, chainClean, chainSteps, RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();

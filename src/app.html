@@ -2683,18 +2683,18 @@ function svSheet(id, act) {
       const dxh = p.src === 'xw' ? D.dcx?.[Core.norm(p.n)] : '';
       const dx = dxh && !seenText(seen, dxh) ? `<span class="src2">Data Compendium · exotic weapon</span><div class="dctx">${SH(dxh)}</div>` : '';
       const ae = p.src === 'xw' && xh ? aegisWeaponHtml({ hash: String(xh), perks: [] }) : p.src === 'xa' ? aegisArmorHtml(p.n) : '';
-      const ph = perks.map(([n, r, bd]) => `<div class="sx-xp">${infoHtml(n, { kind: ROLE_L[r] || 'Perk', bd, quiet: true, seen, xName: p.n, ikind: p.src === 'xw' ? 'weapon' : 'armor' })}</div>`).join('');
+      const ph = perks.map(([n, r, bd]) => `<div class="sx-xp">${infoHtml(n, { kind: ROLE_L[r] || 'Perk', bd, icon: r === 'catalyst' ? catIcon(n) : undefined, quiet: true, seen, xName: p.n, ikind: p.src === 'xw' ? 'weapon' : 'armor' })}</div>`).join('');
       return dx + (ae ? `<span class="src2">${AE_CREDIT}</span>${ae}` : '') + (ph ? `<div class="sx-xps">${ph}</div>` : '');
     };
     svXHead = infoHtml(p.n, { kind: SV_SRC[p.src], iconHtml: svIcon(p, 56), hash: xh || undefined, quiet: true, extra });
   }
-  modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${isX ? svXHead : infoHtml(p.n, { kind: p.src === 'set' ? svSetSub(p.n) : svCata(p.n) ? 'Exotic catalyst perk' : SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), icon: p.src === 'set' ? setPerk(p.n)?.i : undefined, bd: p.src === 'set' ? setPerk(p.n)?.d : undefined, ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
+  modal(`<div class="sx-sheet"><div class="pdet" style="margin:0">${isX ? svXHead : infoHtml(p.n, { kind: p.src === 'set' ? svSetSub(p.n) : svCata(p.n) ? 'Exotic catalyst perk' : SV_SRC[p.src] + (p.src === 'kit' ? ' · ' + (D.sub[SV.cls]?.[SV.el]?.n || '') : ''), iconHtml: svIcon(p, 48), bd: p.src === 'set' ? setPerk(p.n)?.d : p.src === 'kit' ? svKitPiece(p.n)?.d : undefined, ikind: isPerk ? 'weapon' : undefined, hash: IX.m?.[id]?.[4] || undefined, sq: p.src === 'kit' || p.src === 'mod' })}</div>
     ${n !== null ? `<p class="sx-ownline">${n ? `In your vault: ${isPerk ? `${n} weapon roll${n === 1 ? '' : 's'} with it` : `${n} cop${n === 1 ? 'y' : 'ies'}`}` : 'Not in your vault.'}</p>` : ''}
     <div class="sx-h">Keywords</div><div class="sx-tags wrap">${kws}</div>
     ${does ? `<details class="sx-does" open><summary class="sx-h">Why these keywords (curated quotes)</summary><ul>${does}</ul></details>` : ''}
     ${works ? `<div class="sx-h">Works with, on ${esc(D.sub[SV.cls]?.[SV.el]?.n || '')}</div><div class="sx-works">${works}</div>` : ''}
     ${isPerk ? '<div id="svWeap"></div>' : ''}
-    <div class="msheet">${act ? `<button class="btn primary" id="svAct">Add ${act.out ? 'after' : 'before'} ${esc(chP(chNow().tr[chNow().at].id).n)}</button>` : followBtn(id)}${chPin(id) ? pinBtn(id, p.n, true) : ''}<button class="btn" data-close>Close</button></div></div>`);
+    <div class="msheet">${act ? `<button class="btn primary" id="svAct">${esc(chActL(act.out))}</button>` : followBtn(id)}${chPin(id) ? pinBtn(id, p.n, true) : ''}<button class="btn" data-close>Close</button></div></div>`);
   const box = $('#modalBox'); bindPins(box); bindFollow(box); const ab = $('#svAct'); if (ab) ab.onclick = () => { closeModal(); chPick(id, act.t, act.out); };
   box.querySelectorAll('[data-gokw]').forEach(b => b.onclick = () => { closeModal(); SV.chain = false; SV.tab = 'kw'; SV.kw = b.dataset.gokw; renderSub(); });
   if (isPerk) svWeapons(p.n);
@@ -2762,7 +2762,7 @@ const pinKind = p => p.sec ? SUB_L[p.sec] : { xa: 'Exotic armor', xw: 'Exotic we
 const draftPins = () => draftIds().map(id => Core.pinOf(id, SV.cls, SV.el, D, IX)).filter(Boolean);
 function renderDraftBar() {
   const h = $('#svDraft'); if (!h) return; const P = draftPins(), w = Core.pinClash(draftIds(), SV.cls, SV.el, D, IX, WIX).length;
-  if (SV.chain) chDraft(); const ch = SV.chain ? null : chNow(), steps = ch?.tr.length > 1 ? ch.tr.length : 0, phone = SV.chain && isMobile();
+  if (SV.chain) chDraft(); const ch = SV.chain ? null : chNow(), nCh = ch ? chHave(ch).length : 0, steps = nCh > 1 ? nCh : 0, phone = SV.chain && isMobile();
   $('#subv').classList.toggle('drafting', !!(P.length || steps || phone));
   if (!P.length && !steps && !phone) { h.innerHTML = ''; return; }
   h.innerHTML = `<div class="dbar" role="region" aria-label="Draft"><span class="dbt"><b>Draft</b><small>${P.length} pin${P.length === 1 ? '' : 's'}${w ? ` · <span class="warn">${w} to sort out</span>` : ''}</small></span><span class="dbi" aria-hidden="true">${P.slice(-9).map(p => pinIcon(p, 30)).join('')}</span>${steps ? `<button class="btn" id="svChainGo" aria-label="Open your chain, ${steps} steps">Chain · ${steps}</button>` : ''}${phone ? '<button class="btn" data-chpin data-short></button>' : ''}${P.length ? `<button class="btn primary" id="svDraftGo">${phone ? 'Review' : 'Review and send'}</button>` : ''}</div>`;
@@ -2777,8 +2777,8 @@ function openDraft() {
     const base = mine.find(b => b.id === to) || blank, r = Core.pinSend(base, ids, swap, D, S.items, S.byId, IX), clash = Core.pinClash(ids, cls, el, D, IX, WIX).filter(c => base === blank || c.k !== 'fragments');
     const nPut = r.rows.filter(x => x.to === 'put').length, nWant = r.rows.filter(x => x.to === 'want' || x.to === 'swap').length;
     // the chain these pins came from can become the build's gameplay loop, once all of it is in the draft or the build
-    const c = chNow(), chain = c && c.tr.length > 1 && c.tr.every(s => ids.includes(s.id) || Core.pinHas(base, s.id, D, S.byId)) ? Core.chainSteps(chGraph(), c.tr, IX) : null;
-    const hasLoop = base.loop?.length >= 2, loopOn = !!chain && (useLoop ?? (!hasLoop && !!Core.chainLoop(chGraph(), c.tr)));
+    const c = chNow(), whole = c && Core.chainWhole(c.tr), chain = whole?.length > 1 && whole.every(s => ids.includes(s.id) || Core.pinHas(base, s.id, D, S.byId)) ? Core.chainSteps(chGraph(), whole, IX) : null;
+    const hasLoop = base.loop?.length >= 2, loopOn = !!chain && (useLoop ?? (!hasLoop && !!Core.chainLoop(chGraph(), whole)));
     const at = x => W_LABEL[x.at] || A_LABEL[x.at] || '';
     const say = x => x.to === 'in' ? 'Already in this build' : x.to === 'want' ? `Wanted list: ${x.why}` : x.to === 'swap' ? `${x.was} has the slot. Wanted list, unless you replace it` : x.was ? `Replaces ${x.was}` : `Goes into the build${at(x) ? ` (${at(x).toLowerCase()})` : ''}`;
     const top = $('#modalBox').classList.contains('fill-box') ? $('#modalBox').scrollTop : 0;
@@ -2810,6 +2810,8 @@ function openDraft() {
 // ---------- chain explorer: follow a piece to what it feeds, and back to what feeds it (Core.chain*, 2026-12-29) ----------
 // One chain per class and subclass, kept on this device (PK('chain')). Opens from a piece (Follow the chain) or from the
 // draft bar. PC: chain | what it feeds | what feeds it (work backwards) | draft; phone: the chain as icons, one side at a time.
+// The chain is a row of slots (2026-12-29, user request): five to start with, six at most. A choice goes into the empty slot
+// next to the selected piece, or into the selected empty slot; a filled slot only changes after asking.
 const CH = { by: {}, g: null, gk: '', undo: [], uk: '', fit: true, side: 'out', q: { in: '', out: '' }, only: { in: false, out: false }, extra: {}, more: {} };
 function chGraph() { const k = pinKey(); if (CH.gk !== k) { CH.gk = k; CH.g = Core.chainGraph(IX, WIX, SV.cls, SV.el, D); } return CH.g; }
 function chNow() { const k = pinKey(); if (!IX?.m) return null; const v = CH.by[k]; if (!v) return null; if (!v.ok) { const c = Core.chainClean(chGraph(), v); if (!c) { delete CH.by[k]; return null; } CH.by[k] = { ...c, ok: true }; } return CH.by[k]; }
@@ -2826,9 +2828,15 @@ function chSet(v, keep) {
   if (was?.ok && JSON.stringify(was.tr) !== JSON.stringify(v.tr)) CH.undo = [...CH.undo, was].slice(-20);
   CH.by[k] = { tr: v.tr, at: v.at, ok: true }; if (!keep) { CH.q = { in: '', out: '' }; CH.extra = {}; CH.more = {}; } saveChains();
 }
+const chHave = c => c.tr.filter(Boolean);
+// what choosing on this side does, for the sheet's button (out null = any piece for the selected empty slot)
+function chActL(out) {
+  const c = chNow(), m = out === null ? { to: c.at, had: '' } : Core.chainAim(c.tr, c.at, out); if (!m || m.full) return 'All slots are full';
+  return m.to < 0 ? `Add before ${chP(c.tr[c.at].id).n}` : m.had ? `Replace ${chP(m.had).n} in slot ${m.to + 1}` : `Put in slot ${m.to + 1}`;
+}
 function openChain(id) {
-  const cur = chNow(), at = id && cur ? cur.tr.findIndex(s => s.id === id) : -1;
-  if (at >= 0) chSet({ tr: cur.tr, at }); else if (id) chSet({ tr: [{ id }], at: 0 }); if (!chNow()) return;
+  const cur = chNow(), at = id && cur ? cur.tr.findIndex(s => s?.id === id) : -1, had = cur ? chHave(cur).length : 0;
+  if (at >= 0) chSet({ tr: cur.tr, at }); else if (id) { chSet({ tr: [{ id }], at: 0 }); if (had > 1) toast('Started a new chain. Undo brings the last one back.'); } if (!chNow()) return;
   CH.side = 'out'; if (!SV.chain) CH.top = $('#subv').scrollTop; SV.chain = true; closeModal(); renderSub(); $('#subv').scrollTop = 0;
 }
 function closeChain() { SV.chain = false; renderSub(); $('#subv').scrollTop = CH.top || 0; }
@@ -2837,34 +2845,41 @@ const bindFollow = root => root.querySelectorAll('[data-follow]').forEach(b => b
 const chInfo = (id, a) => `<button type="button" class="ch-i" data-ci="${esc(id)}"${a || ''} aria-label="About ${esc(chP(id).n)}" title="What it does">${ICO.info}</button>`;
 function renderChain() {
   const v = $('#subv'), c = chNow(); if (!c) { SV.chain = false; return renderSub(); }
-  const g = chGraph(), { tr, at } = c, me = chP(tr[at].id), lp = Core.chainLoop(g, tr), n = tr.length, name = D.sub[SV.cls]?.[SV.el]?.n || '';
-  const col = t => IX_EL(t) || 'var(--dim)', back = CH.undo.length && CH.uk === pinKey();
-  const loose = k => k > 1 && !Core.chainCause(g, tr[k - 1].id, tr[k - 1].t, tr[k].t);
-  const stepsHtml = tr.map((s, k) => { const p = chP(s.id);
-    return `<li>${k ? `<div class="ch-link" style="--kc:${col(s.t)}"><i aria-hidden="true"></i><span>${esc(chL(s.t))}${loose(k) ? ' <small>not from the step before</small>' : ''}</span></div>` : ''}<div class="ch-step${k === at ? ' on' : ''}"><button type="button" class="ch-go" data-cat="${k}" aria-current="${k === at}">${svIcon(p)}<span><b>${esc(p.n)}</b><small>${k ? '' : 'Start · '}${esc(chKind(p))}</small></span></button>${chInfo(s.id)}${n > 1 && (!k || k === n - 1) ? `<button type="button" class="ch-i ch-x" data-cx="${k}" aria-label="Take ${esc(p.n)} off the chain" title="Take off">×</button>` : ''}</div></li>`; }).join('');
-  const need = Core.chainNeeds(g, tr).slice(0, 3).map(chL), first = chP(tr[0].id).n;
-  const loopHtml = lp ? `<p class="ch-loop y"><b>${ICO_LOOP} Loop closed.</b> ${esc(chP(tr[n - 1].id).n)} gives ${esc(chL(lp))}, which feeds ${esc(first)} again.</p>` : `<p class="ch-loop">${n < 2 ? 'Choose a piece from What it feeds to add the next step.' : need.length ? `Loop open. End on a piece that gives ${esc(need.join(' or '))} to feed ${esc(first)} again.` : `Loop open. Nothing in the data restarts ${esc(first)}.`}</p>`;
-  const pinAll = tr.every(s => !chPin(s.id) || draftIds().includes(s.id));
+  const g = chGraph(), at = c.at, S = Array.from({ length: Core.chainRoom(c.tr) }, (_, k) => c.tr[k] || null), have = chHave(c), n = have.length, me = S[at] && chP(S[at].id), name = D.sub[SV.cls]?.[SV.el]?.n || '';
+  const whole = Core.chainWhole(c.tr), lp = whole ? Core.chainLoop(g, whole) : '', col = t => IX_EL(t) || 'var(--dim)', back = CH.undo.length && CH.uk === pinKey(), nm = k => chP(S[k].id).n;
+  const loose = k => k > 1 && S[k - 1]?.t && !Core.chainCause(g, S[k - 1].id, S[k - 1].t, S[k].t), broken = k => k > 0 && S[k] && S[k - 1] && !S[k].t;
+  const stepsHtml = S.map((s, k) => { const p = s && chP(s.id), on = k === at, link = k && s && S[k - 1];
+    return `<li>${k ? `<div class="ch-link${link ? '' : ' e'}" style="--kc:${link && s.t ? col(s.t) : 'var(--line2)'}"><i aria-hidden="true"></i>${link ? `<span>${s.t ? esc(chL(s.t)) + (loose(k) ? ' <small>not from the step before</small>' : '') : '<small>Nothing links these two</small>'}</span>` : ''}</div>` : ''}<div class="ch-step${on ? ' on' : ''}${s ? '' : ' hole'}"><button type="button" class="ch-go" data-cat="${k}" aria-current="${on}">${s ? svIcon(p) : `<span class="ch-plus" aria-hidden="true">${ICO.plus}</span>`}<span><b>${s ? esc(p.n) : `Slot ${k + 1}`}</b><small>${s ? `Slot ${k + 1} · ${esc(chKind(p))}` : on ? 'Empty, choose a piece for it' : 'Empty'}</small></span></button>${s ? chInfo(s.id) + (n > 1 ? `<button type="button" class="ch-i ch-x" data-cx="${k}" aria-label="Empty slot ${k + 1}: ${esc(p.n)}" title="Empty this slot">×</button>` : '') : ''}</div></li>`; }).join('');
+  const first = whole && chP(whole[0].id).n, need = whole ? Core.chainNeeds(g, whole).slice(0, 3).map(chL) : [], bad = S.findIndex((_, k) => broken(k)), hole = S.findIndex((s, k) => !s && S.slice(0, k).some(Boolean) && S.slice(k).some(Boolean));
+  const loopHtml = lp ? `<p class="ch-loop y"><b>${ICO_LOOP} Loop closed.</b> ${esc(chP(whole[n - 1].id).n)} gives ${esc(chL(lp))}, which feeds ${esc(first)} again.</p>` : `<p class="ch-loop">${n < 2 ? 'Fill the next slot from What it feeds, or select any empty slot.' : bad > 0 ? `Loop open. Nothing links ${esc(nm(bad - 1))} to ${esc(nm(bad))}, so change one of them.` : hole > 0 ? `Loop open. Slot ${hole + 1} is still empty.` : need.length ? `Loop open. End on a piece that gives ${esc(need.join(' or '))} to feed ${esc(first)} again.` : `Loop open. Nothing in the data restarts ${esc(first)}.`}</p>`;
+  const pinAll = have.every(s => !chPin(s.id) || draftIds().includes(s.id));
   const chainHtml = `<ol class="ch-steps">${stepsHtml}</ol>${loopHtml}`;
   const pinB = `<button type="button" class="btn" data-chpin${pinAll ? ' disabled' : ''}>${pinAll ? 'Chain is in your draft' : n > 1 ? 'Pin the whole chain' : 'Pin to draft'}</button>`;
-  const panel = out => { const k = out ? 'out' : 'in', where = out ? (at < n - 1 ? `Replaces what comes after ${me.n}` : `Adds the step after ${me.n}`) : at > 0 ? `Replaces what comes before ${me.n}` : `Adds a step before ${me.n}`;
-    return `<section class="ch-pane ch-${k}" aria-label="${out ? 'What it feeds' : 'What feeds it'}"><div class="ch-h">${out ? '' : '<span class="ch-tag">Work backwards</span>'}<h2>${out ? `What it feeds ${ICO.next}` : `${ICO.prev} What feeds it`}</h2><p>${esc(where)}</p></div>
-      <input class="qin" type="search" data-cq="${k}" aria-label="Search ${out ? 'what it feeds' : 'what feeds it'}" placeholder="Search ${out ? 'what it feeds' : 'what feeds it'}…" value="${esc(CH.q[k])}">
-      <label class="check"><input type="checkbox" data-co="${k}"${CH.only[k] ? ' checked' : ''}> Only pieces that close the loop</label><div class="ch-list" data-cl="${k}"></div></section>`; };
+  // an empty slot shows the side(s) it has a neighbour on
+  const aim = { out: Core.chainAim(c.tr, at, true), in: Core.chainAim(c.tr, at, false) }, any = !aim.out && !aim.in;
+  if (!me) CH.side = aim[CH.side] || any && CH.side === 'out' ? CH.side : aim.out || any ? 'out' : 'in';
+  const panel = out => { const k = out ? 'out' : 'in', m = aim[k], src = m && nm(m.from);
+    const where = any ? (out ? `Any piece can go in slot ${at + 1}. Nothing is next to it yet.` : 'Fill the slot after this one to work backwards from it.') : !m ? `Slot ${out ? at : at + 2} is empty, so there is nothing to ${out ? 'follow' : 'work back'} from here.`
+      : m.full ? 'All six slots are full. Empty one to add a piece.' : m.to < 0 ? `Adds a step before ${src}. The others move down a slot.` : m.had ? `Slot ${m.to + 1} has ${chP(m.had).n}. Ghost asks before replacing it.` : `Fills slot ${m.to + 1}, ${out ? 'after' : 'before'} ${src}`;
+    const ti = any && out ? 'Any piece' : me || !m ? (out ? 'What it feeds' : 'What feeds it') : out ? `What ${src} feeds` : `What feeds ${src}`, ph = any && out ? 'every piece' : out ? 'what it feeds' : 'what feeds it', use = m ? !m.full : any && out;
+    return `<section class="ch-pane ch-${k}" aria-label="${esc(ti)}"><div class="ch-h">${out ? '' : '<span class="ch-tag">Work backwards</span>'}<h2>${out ? '' : ICO.prev + ' '}<span>${esc(ti)}</span>${out && !any ? ' ' + ICO.next : ''}</h2><p>${esc(where)}</p></div>
+      ${use ? `<input class="qin" type="search" data-cq="${k}" aria-label="Search ${ph}" placeholder="Search ${ph}…" value="${esc(CH.q[k])}">${any ? '' : `
+      <label class="check"><input type="checkbox" data-co="${k}"${CH.only[k] ? ' checked' : ''}> Only pieces that close the loop</label>`}<div class="ch-list" data-cl="${k}"></div>` : ''}</section>`; };
+  const sideL = me ? ['What it feeds', 'What feeds it'] : any ? ['Any piece', 'What feeds it'] : [`Follow slot ${at}`, `Lead to slot ${at + 2}`];
   v.innerHTML = `<div class="ch-head"><button type="button" class="btn ch-back" id="chBack" aria-label="Back to ${esc(name)}">${ICO.prev}<span>${esc(name)}</span></button><h1>Chain</h1><span class="grow"></span>
       <label class="check"><input type="checkbox" id="chFit"${CH.fit ? ' checked' : ''}> Only pieces that fit in one build</label>
-      <button type="button" class="btn" id="chUndo"${back ? '' : ' disabled'}>Undo</button><button type="button" class="btn" id="chNew"${n > 1 ? '' : ' disabled'} aria-label="Start over from ${esc(me.n)}">Start over here</button></div>
+      <button type="button" class="btn" id="chUndo"${back ? '' : ' disabled'}>Undo</button><button type="button" class="btn" id="chNew"${n > 1 && me ? '' : ' disabled'} aria-label="Start over${me ? ` from ${esc(me.n)}` : ''}">Start over here</button></div>
     <div class="ch-bar"><div class="ch-top"><button type="button" class="ch-ringh" id="chFull"><span>${n} step${n > 1 ? 's' : ''}, ${lp ? 'loop closed' : 'loop open'}</span><b>Full chain</b></button>
-      <div class="ch-ring">${tr.map((s, k) => `${k ? `<i style="--kc:${col(s.t)}" aria-hidden="true">${ICO.next}</i>` : ''}<button type="button" data-cat="${k}" class="${k === at ? 'on' : ''}" aria-current="${k === at}" aria-label="Step ${k + 1}: ${esc(chP(s.id).n)}">${svIcon(chP(s.id), 32)}</button>`).join('')}${lp ? `<span class="ch-ok">${ICO_LOOP} ${esc(chL(lp))}</span>` : ''}</div></div>
-    <div class="ch-side" role="group" aria-label="Which side"><button type="button" data-cs="out" aria-pressed="${CH.side === 'out'}">What it feeds ${ICO.next}</button><button type="button" data-cs="in" aria-pressed="${CH.side === 'in'}">${ICO.prev} What feeds it</button></div></div>
-    <div class="chx" data-side="${CH.side}"><section class="ch-chain" aria-label="Your chain"><div class="ch-h"><h2>Your chain</h2><p>Select a step to build on it</p></div>${chainHtml}${pinB}</section>
-      <div class="ch-me">${svIcon(me)}<span><b>${esc(me.n)}</b><small>Selected · ${esc(chKind(me))}</small></span>${chInfo(me.id)}</div>${panel(true)}${panel(false)}
+      <div class="ch-ring">${S.map((s, k) => `${k ? `<i style="--kc:${s?.t ? col(s.t) : 'var(--line2)'}" aria-hidden="true">${ICO.next}</i>` : ''}<button type="button" data-cat="${k}" class="${k === at ? 'on' : ''}${s ? '' : ' e'}" aria-current="${k === at}" aria-label="Slot ${k + 1}: ${s ? esc(chP(s.id).n) : 'empty'}">${s ? svIcon(chP(s.id), 32) : ICO.plus}</button>`).join('')}${lp ? `<span class="ch-ok">${ICO_LOOP} ${esc(chL(lp))}</span>` : ''}</div></div>
+    <div class="ch-side" role="group" aria-label="Which side"><button type="button" data-cs="out" aria-pressed="${CH.side === 'out'}"${me || aim.out || any ? '' : ' disabled'}>${sideL[0]} ${any ? '' : ICO.next}</button><button type="button" data-cs="in" aria-pressed="${CH.side === 'in'}"${me || aim.in ? '' : ' disabled'}>${ICO.prev} ${sideL[1]}</button></div></div>
+    <div class="chx" data-side="${CH.side}"><section class="ch-chain" aria-label="Your chain"><div class="ch-h"><h2>Your chain</h2><p>Select a slot to fill it or build on it</p></div>${chainHtml}${pinB}</section>
+      <div class="ch-me">${me ? `${svIcon(me)}<span><b>${esc(me.n)}</b><small>Selected · ${esc(chKind(me))}</small></span>${chInfo(me.id)}` : `<span class="ch-plus" aria-hidden="true">${ICO.plus}</span><span><b>Slot ${at + 1}</b><small>Empty, choose a piece for it</small></span>`}</div>${panel(true)}${panel(false)}
       <aside class="ch-draft" aria-label="Draft"></aside></div><div class="sv-draft" id="svDraft"></div>`;
   $('#chBack').onclick = closeChain;
   $('#chFit').onchange = e => { CH.fit = e.target.checked; chLists(); };
   $('#chUndo').onclick = () => { const u = CH.undo.pop(); if (!u) return; CH.by[pinKey()] = u; saveChains(); chGo('#chUndo'); };
   $('#chNew').onclick = () => { chSet({ tr: [{ id: me.id }], at: 0 }); chGo('.ch-go'); };
-  $('#chFull').onclick = () => { modal(`<div class="ch-full"><h2>Your chain</h2><p class="snote">Select a step to build on it.</p>${chainHtml}<div class="msheet">${pinB}<button class="btn" data-close>Close</button></div></div>`); chBind($('#modalBox')); };
+  $('#chFull').onclick = () => { modal(`<div class="ch-full"><h2>Your chain</h2><p class="snote">Select a slot to fill it or build on it.</p>${chainHtml}<div class="msheet">${pinB}<button class="btn" data-close>Close</button></div></div>`); chBind($('#modalBox')); };
   v.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { CH.side = b.dataset.cs; v.querySelector('.chx').dataset.side = CH.side; v.querySelectorAll('[data-cs]').forEach(x => x.setAttribute('aria-pressed', x === b)); chToTop(); });
   v.querySelectorAll('[data-cq]').forEach(i => { let h; i.oninput = () => { clearTimeout(h); h = setTimeout(() => { if (!i.isConnected) return; CH.q[i.dataset.cq] = i.value; chLists(i.dataset.cq); }, 150); }; });
   v.querySelectorAll('[data-co]').forEach(i => i.onchange = () => { CH.only[i.dataset.co] = i.checked; chLists(i.dataset.co); });
@@ -2876,30 +2891,35 @@ function chToTop() { const v = $('#subv'); if (isMobile()) v.scrollTop = Math.mi
 function chGo(focus) { const v = $('#subv'), top = v.scrollTop; renderChain(); v.scrollTop = top; chToTop(); v.querySelector('.ch-step.on')?.scrollIntoView({ block: 'nearest' }); if (KEYNAV) (v.querySelector(focus + ':not(:disabled)') || v.querySelector('.ch-step.on .ch-go'))?.focus({ preventScroll: true }); }
 function chBind(root) {
   root.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { closeModal(); chSet({ tr: chNow().tr, at: +b.dataset.cat }); chGo('[aria-current=true]'); });
-  root.querySelectorAll('[data-cx]').forEach(b => b.onclick = () => { const c = chNow(), k = +b.dataset.cx, l = Core.chainCut(c.tr, k); closeModal(); chSet({ tr: l, at: Math.max(0, Math.min(k ? c.at : c.at - 1, l.length - 1)) }); chGo('.ch-step.on .ch-go'); });
-  root.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => svSheet(b.dataset.ci, b.dataset.ct ? { out: b.dataset.cd === 'out', t: b.dataset.ct } : null));
-  root.querySelectorAll('[data-chpin]').forEach(b => b.onclick = () => { const l = draftIds(), add = chNow().tr.map(s => s.id).filter(id => chPin(id) && !l.includes(id)); if (l.length + add.length > Core.PIN_MAX) return toast(`A draft holds up to ${Core.PIN_MAX} pins.`); setDraft([...l, ...add]); closeModal(); toast(`${add.length} pinned to your draft.`); });
+  root.querySelectorAll('[data-cx]').forEach(b => b.onclick = () => { const k = +b.dataset.cx; closeModal(); chSet({ tr: Core.chainDrop(chNow().tr, k), at: k }); chGo('.ch-step.on .ch-go'); });
+  root.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => svSheet(b.dataset.ci, b.dataset.cd ? { out: b.dataset.cd === 'any' ? null : b.dataset.cd === 'out', t: b.dataset.ct } : null));
+  root.querySelectorAll('[data-chpin]').forEach(b => b.onclick = () => { const l = draftIds(), add = chHave(chNow()).map(s => s.id).filter(id => chPin(id) && !l.includes(id)); if (l.length + add.length > Core.PIN_MAX) return toast(`A draft holds up to ${Core.PIN_MAX} pins.`); setDraft([...l, ...add]); closeModal(); toast(`${add.length} pinned to your draft.`); });
 }
-function chPick(id, t, out) {
-  const c = chNow(), k = c.tr.findIndex(s => s.id === id), kept = out ? k <= c.at : k >= c.at;
-  if (k >= 0 && (kept || !out && k === c.at - 1 && c.tr[c.at].t === t)) { chSet({ tr: c.tr, at: k }); return chGo('.ch-step.on .ch-go'); }
-  const r = Core.chainAdd(c.tr, c.at, out, id, t);
-  if (r.tr.length > Core.CHAIN_MAX) return toast(`A chain holds up to ${Core.CHAIN_MAX} steps, like a build’s gameplay loop.`);
-  chSet(r); const lp = Core.chainLoop(chGraph(), r.tr); if (lp) say('Loop closed.'); chGo('.ch-step.on .ch-go');
+// put a piece in the slot this side fills (out null: the selected empty slot); a taken slot is only replaced after asking
+function chPick(id, t, out, sure) {
+  const c = chNow(), k = c.tr.findIndex(s => s?.id === id); if (k >= 0) { chSet({ tr: c.tr, at: k }); return chGo('.ch-step.on .ch-go'); }
+  const m = out === null ? { to: c.at, had: '' } : Core.chainAim(c.tr, c.at, out), r = m && !m.full && Core.chainPut(chGraph(), c.tr, m.to, id, t, out);
+  if (!r) return toast(`A chain holds up to ${Core.CHAIN_MAX} steps, like a build’s gameplay loop.`);
+  if (m.had && !sure) {
+    modal(`<div class="ch-full"><h2>Replace ${esc(chP(m.had).n)}?</h2><p class="snote">${esc(chP(id).n)} takes slot ${m.to + 1}. The other slots stay as they are, and Undo brings ${esc(chP(m.had).n)} back.</p><div class="msheet"><button class="btn primary" id="chSure">Replace</button><button class="btn" data-close>Keep ${esc(chP(m.had).n)}</button></div></div>`);
+    $('#chSure').onclick = () => { closeModal(); chPick(id, t, out, true); }; return;
+  }
+  chSet(r); const w = Core.chainWhole(r.tr); if (w && Core.chainLoop(chGraph(), w)) say('Loop closed.'); chGo('.ch-step.on .ch-go');
 }
 function chLists(only) {
-  const g = chGraph(), { tr, at } = chNow(), me = chP(tr[at].id), own = p => svOwnN(p) || 0;
+  const g = chGraph(), { tr, at } = chNow(), own = p => svOwnN(p) || 0, rank = id => own(g.P[id]) ? 1 : 0;
   for (const k of only ? [only] : ['out', 'in']) {
     const box = document.querySelector(`[data-cl=${k}]`); if (!box) continue; const out = k === 'out', q = CH.q[k].trim();
-    const r = Core.chainSide(g, tr, at, out, { ix: IX, fit: CH.fit, only: CH.only[k], q, extra: CH.extra[k], mine: svMine, rank: id => own(g.P[id]) ? 1 : 0 }), cap = q ? 8 : isMobile() ? 4 : 5;
+    const s = Core.chainSlot(g, tr, at, out, { ix: IX, fit: CH.fit, only: CH.only[k], q, extra: CH.extra[k], mine: svMine, rank }), far = s?.far && g.P[s.far].n;
+    const r = s || { pre: '', extra: 0, groups: Core.chainAny(g, tr, { fit: CH.fit, q, rank }).map(x => ({ t: '', sec: x.sec, rows: x.rows })) }, cd = s ? k : 'any', cap = q ? 8 : isMobile() ? 4 : 5;
     const why = x => [x.own ? (out ? `Without the ${chL(r.pre)} step` : `Doesn’t lead to ${chL(r.pre)}`) : '', x.on ? (out ? `When: ${x.on}` : `Gets: ${x.on}`) : out ? (r.pre && !x.own ? `Comes from the ${chL(r.pre)} step` : 'It gives this directly') : 'It needs this', x.if ? `only with ${x.if}` : ''].filter(Boolean).join(' · ');
     const row = (x, w) => { const p = g.P[w.id], n = own(p), perk = p.src === 'wl' || p.src === 'wo';
       const sub = w.prev ? 'The step before this in your chain' : w.here ? (w.shuts ? 'In your chain: this closes the loop' : 'In your chain already') : [chKind(p), n ? (perk ? `${n} roll${n > 1 ? 's' : ''} in your vault` : 'owned') : ''].filter(Boolean).join(' · ');
-      return `<div class="ch-row${w.shuts ? ' shut' : ''}"><button type="button" class="ch-go" data-cp="${esc(w.id)}" data-ct="${esc(x.t)}" aria-label="${w.here || w.prev ? 'Go to' : out ? 'Add after:' : 'Add before:'} ${esc(p.n)}${w.closes ? ', can close the loop' : ''}">${svIcon(p)}<span><b>${esc(p.n)}</b><small>${esc(sub)}</small>${w.closes || w.shuts ? `<small class="y">${ICO_LOOP} ${w.shuts ? 'Loop closed' : 'Closes the loop'}</small>` : ''}</span></button>${chInfo(w.id, w.here || w.prev ? '' : ` data-ct="${esc(x.t)}" data-cd="${k}"`)}${chPin(w.id) ? pinBtn(w.id, p.n) : ''}</div>`; };
-    const groups = r.groups.map(x => { const key = k + x.t, open = CH.more[key]; return `<section class="ch-grp${x.own ? ' own' : ''}" style="--kc:${IX_EL(x.t) || 'var(--dim)'}"><h3><i></i>${esc(chL(x.t))}<span>${x.rows.length}</span></h3><p>${esc(why(x))}</p>${x.rows.slice(0, open ? 999 : cap).map(w => row(x, w)).join('')}${x.rows.length > cap ? `<button type="button" class="sx-more" data-cm="${esc(key)}">${open ? 'Show fewer' : `Show all ${x.rows.length}`}</button>` : ''}</section>`; }).join('');
-    const none = q || CH.only[k] ? 'Nothing here matches. Clear the search or the loop filter.' : out ? 'Nothing in the data builds on what this piece gives. It is an end point.' : 'Nothing has to feed this piece. It is a good place to start a chain.';
+      return `<div class="ch-row${w.shuts ? ' shut' : ''}"><button type="button" class="ch-go" data-cp="${esc(w.id)}" data-ct="${esc(x.t)}" aria-label="${w.here || w.prev ? 'Go to' : cd === 'any' ? 'Add' : out ? 'Add after:' : 'Add before:'} ${esc(p.n)}${w.closes ? ', can close the loop' : ''}">${svIcon(p)}<span><b>${esc(p.n)}</b><small>${esc(sub)}</small>${w.closes || w.shuts ? `<small class="y">${ICO_LOOP} ${w.shuts ? 'Loop closed' : 'Closes the loop'}</small>` : w.links ? `<small class="y">${ICO.check} ${out ? `Also feeds ${esc(far)}` : `${esc(far)} feeds it too`}</small>` : ''}</span></button>${chInfo(w.id, w.here || w.prev ? '' : ` data-ct="${esc(x.t)}" data-cd="${cd}"`)}${chPin(w.id) ? pinBtn(w.id, p.n) : ''}</div>`; };
+    const groups = r.groups.map(x => { const key = k + (x.sec || x.t), open = CH.more[key]; return `<section class="ch-grp${x.own ? ' own' : ''}" style="--kc:${IX_EL(x.t) || 'var(--dim)'}"><h3>${x.sec ? esc(chKind(g.P[x.rows[0].id])) : `<i></i>${esc(chL(x.t))}`}<span>${x.rows.length}</span></h3>${x.sec ? '' : `<p>${esc(why(x))}</p>`}${x.rows.slice(0, open ? 999 : cap).map(w => row(x, w)).join('')}${x.rows.length > cap ? `<button type="button" class="sx-more" data-cm="${esc(key)}">${open ? 'Show fewer' : `Show all ${x.rows.length}`}</button>` : ''}</section>`; }).join('');
+    const none = q || CH.only[k] && s ? 'Nothing here matches. Clear the search or the loop filter.' : out ? 'Nothing in the data builds on what this piece gives. It is an end point.' : 'Nothing has to feed this piece. It is a good place to start a chain.';
     box.innerHTML = (groups || `<p class="ch-none">${none}</p>`) + (r.extra && !q ? `<button type="button" class="btn ch-extra" data-ce>${CH.extra[k] ? 'Hide what isn’t part of this chain' : out ? `It also gives ${r.extra} thing${r.extra > 1 ? 's' : ''} without the ${esc(chL(r.pre))} step` : `It has ${r.extra} other need${r.extra > 1 ? 's' : ''} that ${r.extra > 1 ? 'don’t' : 'doesn’t'} lead to ${esc(chL(r.pre))}`}</button>` : '');
-    box.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => chPick(b.dataset.cp, b.dataset.ct, out));
+    box.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => chPick(b.dataset.cp, b.dataset.ct, s ? out : null));
     box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { CH.more[b.dataset.cm] = !CH.more[b.dataset.cm]; chLists(k); if (KEYNAV) document.querySelector(`[data-cm="${CSS.escape(b.dataset.cm)}"]`)?.focus({ preventScroll: true }); });
     const ex = box.querySelector('[data-ce]'); if (ex) ex.onclick = () => { CH.extra[k] = !CH.extra[k]; chLists(k); if (KEYNAV) box.querySelector('[data-ce]')?.focus({ preventScroll: true }); };
     chBind(box); bindPins(box);
@@ -2910,7 +2930,7 @@ function chDraft() {
   const h = document.querySelector('#subv .ch-draft'); if (!h) return; const P = draftPins(), w = Core.pinClash(draftIds(), SV.cls, SV.el, D, IX, WIX);
   h.innerHTML = `<div class="ch-h"><h2>Draft · ${P.length}</h2></div>${P.length ? `<ul>${P.map(p => `<li>${pinIcon(p, 30)}<span><b>${esc(p.n)}</b><small>${esc(pinKind(p))}</small></span><button type="button" class="ch-i" data-cu="${esc(p.id)}" aria-label="Unpin ${esc(p.n)}" title="Unpin">×</button></li>`).join('')}</ul>${w.map(c => `<p class="warn">${esc(c.msg)}</p>`).join('')}<button type="button" class="btn primary" data-cdgo>Review and send</button>` : '<p>Nothing pinned yet. Press + on a piece, or pin the whole chain.</p>'}`;
   h.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => pinToggle(b.dataset.cu)); const go = h.querySelector('[data-cdgo]'); if (go) go.onclick = openDraft;
-  const all = chNow()?.tr.every(s => !chPin(s.id) || draftIds().includes(s.id)); document.querySelectorAll('#subv [data-chpin]').forEach(b => { b.disabled = all; b.textContent = b.dataset.short !== undefined ? (all ? 'Chain pinned' : 'Pin the chain') : all ? 'Chain is in your draft' : chNow().tr.length > 1 ? 'Pin the whole chain' : 'Pin to draft'; });
+  const cn = chNow(), all = cn && chHave(cn).every(s => !chPin(s.id) || draftIds().includes(s.id)); document.querySelectorAll('#subv [data-chpin]').forEach(b => { b.disabled = all; b.textContent = b.dataset.short !== undefined ? (all ? 'Chain pinned' : 'Pin the chain') : all ? 'Chain is in your draft' : cn && chHave(cn).length > 1 ? 'Pin the whole chain' : 'Pin to draft'; });
 }
 // ---------- Wanted: pins the build doesn't hold yet (b.want), each with the next step ----------
 const wantOf = b => IX?.m ? Core.wantLeft(b, D, S.byId, IX).map(id => Core.pinOf(id, b.cls, b.el, D, IX)) : [];
