@@ -118,6 +118,7 @@ list skipped ids in a final `{ "id": "_skipped", "ids": [...] }` record).
   ] }
 ```
 For exotic weapons and armor, add `"perk": "<perk name>"` to an effect when it comes from one of the item's perks.
+Exotic class items (Solipsism, Stoicism, Relativism) need it on every effect: a build only counts the Spirits its own copy rolled.
 
 ### Effect verbs (`do`)
 | do | meaning | links to |
