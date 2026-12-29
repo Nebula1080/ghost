@@ -2730,7 +2730,7 @@ const Core = (() => {
   // `want`, goes first) and set bonuses; then artifact perks and mods, inside the game's limits. With all of that in place the
   // earlier picks are tried again: a swap stays when the whole build, finished anew around it, comes out better.
   // Items tagged junk or infuse cost points (FILL.tagged), so one is only picked when it is clearly better.
-  const FILL = { beam: 6, jobMore: { damage: 1.5 }, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 10 }, exo: 12, link: 0.6, mod: 0.5, tagged: { weapon: 6, exotic: 6, armor: 2 }, plan: 18, rounds: 3, tries: 14, close: 35 };
+  const FILL = { beam: 6, jobMore: { damage: 1.5 }, jobNeed: 20, jobLight: 8, jobExtra: 2, note: 6, fight: { boss: 14, '': 10 }, exo: 12, link: 0.6, mod: 0.5, tagged: { weapon: 6, exotic: 6, armor: 2 }, plan: 18, rounds: 3, tries: 14, close: 35, want: 80 };
   const isTagged = it => it?.tag === 'junk' || it?.tag === 'infuse';
   const tagCost = it => isTagged(it) ? FILL.tagged[isExo(it) ? 'exotic' : it.kind] || 0 : 0;
   const isExo = it => /exotic/i.test(it?.rarity || '');
@@ -2799,10 +2799,16 @@ const Core = (() => {
     let steps = 0; const total = 9; const tick = () => ({ done: ++steps, total });
     // the artifact is fitted to the build, never the build to the artifact: perks this search added give no credit to the pieces
     // they work with (else a weapon and the perks picked for it hold each other up). Perks the user chose do count.
-    const grade = b => fillGrade({ ...b, art: base.art }, defs, byId, ix, like).v;
+    // the Wanted list comes first: each pin a draft holds is worth more than any job. Half of a fragment pin's worth is
+    // the slot for it, so aspects that open enough slots win before the fragments are picked
+    const pins = wantLeft(base, defs, byId, ix), pinT = f => pins.filter(f), pinFr = pinT(id => pinOf(id, base.cls, base.el, defs, ix).sec === 'fragments'), pinGo = pinT(id => /^(sub|xa|xw|wp):/.test(id) && !pinFr.includes(id));
+    const wantPts = b => { if (!pins.length) return 0; const fr = pinFr.filter(id => pinHas(b, id, defs, byId)).length;
+      return FILL.want * (pinGo.filter(id => pinHas(b, id, defs, byId)).length + fr / 2 + Math.min(pinFr.length, Math.max(fr, fragSlots(b, defs) - base.sub.fragments.length)) / 2); };
+    const held = b => pins.filter(id => pinHas(b, id, defs, byId)).length;
+    const grade = b => fillGrade({ ...b, art: base.art }, defs, byId, ix, like).v + wantPts(b);
     // ---- candidates
     // every owned weapon, ranked by what it adds to the build as it stands: [{ it, v }], best first
-    const near = (s, it) => weaponLike(like[s], it).v >= 9 && (like[s][4] || !isExo(it));
+    const near = (s, it) => pinGo.some(id => pinItem(id, it)) || weaponLike(like[s], it).v >= 9 && (like[s][4] || !isExo(it));
     const wAll = {}, wPool = {};
     for (const s of W_SLOTS) { wAll[s] = []; wPool[s] = []; if (base.w[s]) continue;
       let l = usable.filter(it => it.kind === 'weapon' && weaponSlot(it) === s); if (like?.[s] && l.some(it => near(s, it))) l = l.filter(it => near(s, it));
@@ -2877,7 +2883,8 @@ const Core = (() => {
       const st0 = [0, 0, 0, 0, 0, 0], n0 = {};
       for (const s of A_SLOTS) { const it = byId.get(b.a[s]?.id), o = it && (opt.get(it.id) || optPiece(it, defs)); if (o) o.st.forEach((v, i) => { st0[i] += v; }); if (it && setOf(it) != null) n0[setOf(it)] = (n0[setOf(it)] || 0) + 1; }
       for (const h of b.sub.fragments) for (const [k, v] of Object.entries(findSub(sc, 'fragments', h)?.st || {})) { const i = ARMOR3.indexOf(k); if (i >= 0) st0[i] += v; }
-      const val = d => { let n = statVal(d.st); for (const si in d.n) n += setVal(si, d.n[si]); return n - (d.tag || 0); };
+      const wSet = {}; for (const id of pinT(id => id.startsWith('set:'))) for (const [si, x] of Object.entries(defs?.sets || {})) for (const p of x.p) if ('set:' + norm(p.n) === id) (wSet[si] ||= []).push(p.c);
+      const val = d => { let n = statVal(d.st); for (const si in d.n) { n += setVal(si, d.n[si]); for (const c of wSet[si] || []) n += FILL.want / statPt * Math.min(d.n[si], c) / c; } return n - (d.tag || 0); };
       let ds = [{ st: st0, n: n0, ids: [] }];
       for (const s of openA) {
         const l = mine.filter(it => !isExo(it) && armorSlot(it) === s && opt.has(it.id)).map(it => [it, pieceVal(it) - tagCost(it) / statPt]).sort((x, y) => y[1] - x[1]); const per = {};
@@ -2893,8 +2900,8 @@ const Core = (() => {
       const P = pcs(); let best = null;
       // an artifact perk that works against a piece already here (ph.clash) is left out
       const fights = (n, ps) => (ph?.clash || []).some(c => [[c.a, c.b], [c.b, c.a]].some(([x, y]) => typeof x === 'string' && x === norm(n) && ps.some(p => isPiece(p, y))));
-      for (const a of b.artA ? [artOf(b, defs)].filter(Boolean) : defs.artp) { const keep = b.art.map(h => a.p.find(p => p[0] === h)).filter(Boolean), r = artBest(a, P, ix, defs, role, b.size || ''); const l = keep.slice(); let n = 0;
-        for (const x of r.perks.filter(x => x.score > 0).sort((p, q) => q.score - p.score || p.p[2] - q.p[2])) if (!l.includes(x.p) && artFits([...l, x.p]) && !fights(x.p[1], P)) { l.push(x.p); n += x.score; }
+      for (const a of b.artA ? [artOf(b, defs)].filter(Boolean) : defs.artp) { const keep = b.art.map(h => a.p.find(p => p[0] === h)).filter(Boolean), r = artBest(a, P, ix, defs, role, b.size || ''); const l = keep.slice(); let n = 0; const pin = x => pins.includes('art:' + norm(x.p[1]));
+        for (const x of r.perks.map(x => pin(x) ? { ...x, score: Math.max(0, x.score) + FILL.want } : x).filter(x => x.score > 0).sort((p, q) => q.score - p.score || p.p[2] - q.p[2])) if (!l.includes(x.p) && artFits([...l, x.p]) && (pin(x) || !fights(x.p[1], P))) { l.push(x.p); n += x.score; }
         if (n && (!best || n > best.n)) best = { a, l, n }; yield { done: steps, total }; }
       if (best) { b.artA = best.a.h; b.art = artValid(best.l.map(p => p[0]), best.a); }
     }
@@ -2903,6 +2910,10 @@ const Core = (() => {
     const gain = (st, m) => { const x = st.slice(); for (const [k, v] of Object.entries(m)) { const i = ARMOR3.indexOf(k); if (i >= 0) x[i] += v; } return statVal(x) - statVal(st); };
     const dead = n => modLocked(n, defs) || /deprecated|no longer functions/i.test(plugOf(n, defs, 'armor')?.[2] || '');
     const live = {}; const modsOf = (s, c) => live[c === 's' ? s : c] ||= modsFor(s, defs, c).filter(m => !/^empty|^default/i.test(m[0]) && !dead(m[0]));
+    // wanted mods take their sockets before Ghost's own choices, within the armor's energy
+    for (const id of pinT(id => id.startsWith('mod:'))) { if (pinHas(b, id, defs, byId)) continue; const n = String(ix.m[id][0]), used = s => (b.mods[s] || []).reduce((t, m) => t + (m && m !== MOD_NONE ? modCost(m, s, defs) : 0), 0);
+      const x = pinSockets(b, n, defs, byId, true).find(x => !b.mods[x.s]?.[x.i] && used(x.s) + modCost(n, x.s, defs) <= (x.it.energy ?? 10)); if (!x || dead(n)) continue;
+      const l = (b.mods[x.s] || []).slice(); while (l.length <= x.i) l.push(null); l[x.i] = n; b.mods[x.s] = l; }
     for (const s of A_SLOTS) {
       const it = byId.get(b.a[s]?.id); if (!it) continue;
       const pt = armorParts(it, defs, s), lay = pt.lay, cap = it.energy ?? 10; const cur2 = lay.map((_, i) => b.mods[s]?.[i] ?? null);
@@ -2920,11 +2931,11 @@ const Core = (() => {
       for (const [i] of lay.entries()) if (!cur2[i] && pt.inserted[i]) { const n = cost(pt.inserted[i]); if (n <= left) left -= n; else cur2[i] = MOD_NONE; }
     }
     normBuild(b, defs); yield { done: steps, total };
-    const st = buildStats(b, defs, byId).stats; return { core: d, b, jobs: need(b), v: grade(b) + statPt * statVal(ARMOR3.map(k => st[k].total)) };
+    const st = buildStats(b, defs, byId).stats; return { core: d, b, pins: held(b), jobs: need(b), v: grade(b) + statPt * statVal(ARMOR3.map(k => st[k].total)) };
     }
     const need = b => (fillGrade(b, defs, byId, ix, like).jobs?.jobs || []).filter(j => j.need && j.state === 'have').length;
     // a better build never covers fewer of the purpose's jobs
-    const beats = (x, y) => x.jobs > y.jobs ? x.v > y.v - FILL.jobNeed : x.jobs === y.jobs && x.v > y.v + 0.01;
+    const beats = (x, y) => x.pins !== y.pins ? x.pins > y.pins : x.jobs > y.jobs ? x.v > y.v - FILL.jobNeed : x.jobs === y.jobs && x.v > y.v + 0.01;
     // `lead` climbs by score alone, so it can pass through a build that covers fewer jobs; `best` is what counts in the end
     let lead = yield* finish(cur.b), best = lead;
     for (const d of fin.slice(1)) { const r = yield* finish(d.b); if (beats(r, best)) best = r; }
@@ -2945,7 +2956,7 @@ const Core = (() => {
       if (round < 2) yield tick(); if (lead === was) break;
     }
     const b = best.b; steps = total - 1; yield tick();
-    return { b, focus: ix?.focus || null, empty: fillOpen(b, defs).filter(k => k !== 'mods' && k !== 'art'), plan: Object.fromEntries(ARMOR3.map((k, i) => [k, tgt[i][0]])) };
+    return { b, wanted: pins.filter(id => pinHas(b, id, defs, byId)), focus: ix?.focus || null, empty: fillOpen(b, defs).filter(k => k !== 'mods' && k !== 'art'), plan: Object.fromEntries(ARMOR3.map((k, i) => [k, tgt[i][0]])) };
   }
   function fillBuild(b, items, defs, ix, like, want) { const g = fillSearch(b, items, defs, ix, like, want); let r; do r = g.next(); while (!r.done); return r.value; }
 

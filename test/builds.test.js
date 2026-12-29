@@ -876,6 +876,26 @@ t('finish this build: fills every slot, keeps what was chosen and stays inside t
     for (const s of C.A_SLOTS) { const p = FB.get(o.a[s].id); assert.ok(o.mods[s].reduce((n, m) => n + (m && m !== C.MOD_NONE ? C.modCost(m, s, FD) : 0), 0) <= p.energy, `${s} mods fit its energy`); assert.ok(o.mods[s].some(Boolean)); }
   }
 });
+t('finish this build: the Wanted list comes first, never over what was chosen', () => {
+  const m = {}; for (const f of fs.readdirSync(require('path').join(__dirname, '../data/interactions/src'))) if (f !== 'glossary-sources.json') for (const r of RD('interactions/src/' + f)) m[r.id] = [r.n, r.kind, Array.isArray(r.cls) ? r.cls : r.cls ? [r.cls] : [], r.subclasses || []];
+  const X = { ...PHX, m }, sc = FD.sub.titan.arc, id = n => 'sub:' + C.norm(n), names = (b, k) => [].concat(b.sub[k] || []).map(h => sc.s[k].find(a => a.h === h).n);
+  const V = [...FV.map(i => i.name === 'K1' ? { ...i, rating: 99 } : i), { ...FV[0], id: '7900', hash: '7900', name: 'K Wanted', rating: 20, perks: [{ n: 'Demolitionist', s: 1 }] }], by = new Map(V.map(i => [i.id, i])), run = (want, o = {}) => C.fillBuild({ ...C.normBuild({ cls: 'titan', el: 'arc', role: 'boss', ...o }, FD), want }, V, FD, X);
+  const free = run([]).b; assert.strictEqual(free.w.kinetic.name, 'K1'); assert.deepStrictEqual(run([]).wanted, []);
+  // every super, melee, grenade, aspect and fragment the free run did not choose wins its slot once it is wanted
+  for (const k of ['super', 'melee', 'grenade', 'aspects', 'fragments']) { const a = sc.s[k].find(a => !names(free, k).includes(a.n)), r = run([id(a.n)]); assert.ok(names(r.b, k).includes(a.n), k + ': ' + a.n); assert.deepStrictEqual(r.wanted, [id(a.n)]); assert.deepStrictEqual(r.b.want, [id(a.n)]); }
+  const other = Object.values(free.a).some(x => x.name === 'Helm of Saint-14') ? 'Cuirass of the Falling Star' : 'Helm of Saint-14', xa = run(['xa:' + C.norm(other), 'wp:demolitionist']);
+  assert.ok(Object.values(xa.b.a).some(x => x.name === other), 'the wanted exotic'); assert.strictEqual(xa.b.w.kinetic.name, 'K Wanted', 'the weapon that rolled the wanted perk');
+  // several fragments: the aspects open enough slots for them
+  const fr = sc.s.fragments.slice(-4).map(a => id(a.n)), most = Math.max(...sc.s.aspects.flatMap((a, i) => sc.s.aspects.slice(i + 1).map(b => (a.fc || 0) + (b.fc || 0)))); assert.strictEqual(run(fr).wanted.length, Math.min(4, most));
+  // artifact perk and mod, within the armor's energy
+  const free1 = C.artOf(free, FD), art = FD.artp.find(a => a.h !== free1.h), ap = art.p.find(p => 'art:' + C.norm(p[1]) in m && !free1.p.some(q => q[1] === p[1])); const a1 = run(['art:' + C.norm(ap[1])]); assert.ok(a1.wanted.length === 1, ap[1]);
+  const md = run(['mod:elementalcharge']); assert.ok(md.b.mods.legs.concat(...Object.values(md.b.mods)).includes('Elemental Charge')); for (const s of C.A_SLOTS) assert.ok(md.b.mods[s].reduce((n, x) => n + (x && x !== C.MOD_NONE ? C.modCost(x, s, FD) : 0), 0) <= 10, s);
+  // a chosen melee stays, two wanted melees give one, and what isn't owned stays wanted
+  const [x, y] = sc.s.melee; const kept = run([id(y.n)], { sub: { melee: x.h, aspects: [], fragments: [] } }); assert.strictEqual(kept.b.sub.melee, x.h); assert.deepStrictEqual(kept.wanted, []); assert.strictEqual(run([id(x.n), id(y.n)]).wanted.length, 1); assert.deepStrictEqual(run(['xw:thunderlord']).wanted, []);
+  // a wanted set bonus: enough pieces of the set
+  const si = Object.keys(FD.sets).find(k => FD.sets[k].p.some(p => 'set:' + C.norm(p.n) in m)), bon = FD.sets[si].p.find(p => 'set:' + C.norm(p.n) in m), as = {}, V2 = [...V, ...['Helmet', 'Gauntlets', 'Chest Armor', 'Leg Armor', 'Titan Mark'].map((ty, i) => ({ ...FV.find(z => z.type === ty), id: '79' + (10 + i), hash: '79' + (10 + i), name: 'Set ' + ty, set: FD.sets[si].n, base: { Class: 40 }, stats: { Class: 40 } }))]; for (const i of V2) if (i.set) as[i.hash] = +si;
+  const go = want => C.fillBuild({ ...C.normBuild({ cls: 'titan', el: 'arc', role: 'boss' }, FD), want }, V2, { ...FD, as }, X); assert.deepStrictEqual(go(['set:' + C.norm(bon.n)]).wanted, ['set:' + C.norm(bon.n)], bon.n);
+});
 t('finish this build: an exotic that fades in hard content is only picked where the content is easy', () => {
   const F = PHX.ph.exotics.fill; assert.deepStrictEqual(Object.keys(F).sort(), ['fades', 'swap']); for (const k in F) for (const r of ['', 'mech', 'boss', 'clear', 'surv']) assert.ok(F[k][r] >= 0, k + ' ' + r);
   assert.ok(F.fades[''] > 0 && F.fades.clear === 0 && F.swap.boss === 0);

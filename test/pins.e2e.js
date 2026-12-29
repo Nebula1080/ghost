@@ -60,6 +60,18 @@ async function flow(b, tag, opts) {
   bl = (await store(pg, 'builds')).list; check(bl.length === 1 && bl[0].sub.melee && bl[0].sub.melee !== melee, tag + ': it replaced the melee in the same build');
   check(!errs.length, tag + ': no page errors ' + errs.slice(0, 2).join(' | ')); await ctx.close();
 }
+// Finish this build: wanted pieces are picked first and say so; what can't be had stays on the list
+async function finish(b) {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }), pg = await ctx.newPage(), errs = []; pg.setDefaultTimeout(30000); pg.on('pageerror', e => errs.push(e.message));
+  await pg.addInitScript(() => { if (!localStorage.getItem('vs:builds')) localStorage.setItem('vs:builds', JSON.stringify({ list: [{ id: 'f1', name: 'Wanted first', cls: 'warlock', el: 'solar', want: ['sub:incineratorsnap', 'sub:emberofsearing', 'wp:demolitionist', 'xw:gjallarhorn'] }], cur: 'f1' })); });
+  await pg.goto(url); await pg.waitForTimeout(400); await pg.evaluate(() => document.getElementById('intro')?.remove()); await pg.setInputFiles('#file', fx); await pg.waitForTimeout(900); await pg.evaluate(() => document.querySelector('#modal').classList.remove('open'));
+  await pg.click('nav.views [data-view=builds]'); await pg.waitForTimeout(300); if (!await pg.isVisible('#bFill')) await pg.locator('[data-lb=f1][data-lact=edit]').first().click(); await pg.waitForSelector('#bFill');
+  check(/Wanted list first/.test(await pg.innerText('.bfill:not(.bprem)')), 'finish: the bar says the Wanted list comes first'); await pg.click('#bFill'); await pg.waitForSelector('#fUse');
+  if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, 'pins-finish.png') });
+  const rows = (await pg.$$eval('.fpk', x => x.map(e => e.innerText.replace(/\n/g, ' | ')))).filter(r => /On your Wanted list/.test(r));
+  check(['Incinerator Snap', 'Ember of Searing', 'On your Wanted list: Demolitionist'].every(n => rows.some(r => r.includes(n))), 'finish: wanted picks are named ' + rows.length); check(/Still on your Wanted list: Gjallarhorn/.test(await pg.innerText('.fwarn')), 'finish: what the vault lacks is said');
+  await pg.click('#fUse'); await pg.waitForTimeout(600); check(await pg.$$eval('#bWant .dpin', x => x.length) === 1 && /Gjallarhorn/.test(await pg.innerText('#bWant')) && !errs.length, 'finish: only the missing exotic is still wanted ' + errs.join('|')); await ctx.close();
+}
 async function hostile(b) {
   const ctx = await b.newContext({ viewport: { width: 1200, height: 800 } }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(() => { const x = '<img src=x onerror=window.__x=1>'; localStorage.setItem('vs:subv', '{"cls":"warlock","el":"solar","tab":"kit"}'); localStorage.setItem('vs:pins', JSON.stringify({ 'warlock.solar': [x, 'sub:' + x, 5, null, '__proto__', 'sub:hellion', 'sub:hammerstrike'], [x]: [x], __proto__: ['sub:hellion'], 'titan.solar': x }));
@@ -71,6 +83,6 @@ async function hostile(b) {
 }
 (async () => {
   const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}) });
-  try { await Promise.all([flow(b, 'desktop', { viewport: { width: 1440, height: 900 } }), flow(b, 'phone', { viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true }), hostile(b)]); } finally { await b.close(); }
+  try { await Promise.all([flow(b, 'desktop', { viewport: { width: 1440, height: 900 } }), flow(b, 'phone', { viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true }), finish(b), hostile(b)]); } finally { await b.close(); }
   console.log(fails.length ? `\npins e2e: ${fails.length} failure(s)` : '\npins e2e: all checks passed'); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
