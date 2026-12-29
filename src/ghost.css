@@ -1594,3 +1594,39 @@ button.pendlink{background:none;border:0;padding:0;font:inherit;color:inherit;cu
   .sx-row{min-height:46px;margin:0;padding:4px 0}.sx-own{min-width:0}.sx-more{min-height:44px;margin-left:0}.sx-none{padding:8px 0}
 }
 @media (max-width:760px) and (prefers-reduced-motion:reduce){.sx-kwbar .sx-chev{transition:none}}
+
+/* ---------- pins: + on Subclasses, the draft bar and sheet, a build's Wanted list (2026-12-29) ---------- */
+.sx-rw{display:flex;align-items:center;gap:4px}.sx-rw .sx-row{flex:1;min-width:0}
+.sx-pin{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;background:none;border:1px solid var(--line);color:var(--dim);cursor:pointer}
+.sx-pin svg{width:16px;height:16px}.sx-pin:hover{border-color:var(--ec,var(--light));color:var(--text)}
+.sx-pin[aria-pressed=true]{background:color-mix(in srgb,var(--ec,var(--accent)) 26%,var(--panel));border-color:var(--ec,var(--accent));color:var(--text)}
+.sx-pinb{display:inline-flex;align-items:center;justify-content:center;gap:8px}.sx-pinb svg{width:16px;height:16px}.sx-pinb[aria-pressed=true]{border-color:var(--ec,var(--accent))}
+.sv-pinrow{margin-bottom:12px}
+.sv-tile{position:relative}.sv-tile .sx-pin{position:absolute;top:0;right:0;width:26px;height:26px;background:color-mix(in srgb,var(--well) 82%,transparent);opacity:.5}
+.sv-tile:hover .sx-pin,.sv-tile .sx-pin:focus-visible,.sv-tile .sx-pin[aria-pressed=true]{opacity:1}.sv-tile .sx-pin[aria-pressed=true]{background:color-mix(in srgb,var(--ec,var(--accent)) 45%,var(--well))}
+.sv-draft:empty{display:none}.sv-draft{position:sticky;bottom:0;margin-top:auto;z-index:6}
+.dbar{display:flex;align-items:center;gap:18px;min-height:60px;padding:8px 40px;background:var(--bg2);border-top:1px solid var(--ec,var(--line2))}
+.dbt{display:grid;flex:none}.dbt b{font:600 14px var(--ins);letter-spacing:.08em}.dbt small{font-size:12.5px;color:var(--dim)}.dbar .warn,.dpin .warn{color:var(--bad)}
+.dbi{display:flex;flex:1;gap:6px;min-width:0;overflow:hidden}.dbi>*{flex:none;width:30px;height:30px}
+#subv.drafting .sx-aside,#subv.drafting .sv-det{max-height:calc(100dvh - 103px)}
+.dto{display:flex;align-items:center;gap:12px;margin:18px 0 6px;font-size:13.5px;color:var(--dim)}.dto select{flex:0 1 340px;min-width:0;min-height:40px}
+.dpins{display:grid;margin:8px 0;padding:0;list-style:none}
+.dpin{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 0;border-top:1px solid var(--line)}
+.dpin .bit{display:grid;gap:2px;flex:1;min-width:0}.dpin .bit>b{font-size:14.5px;color:var(--text)}.dpin small{font-size:12.5px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere}
+.dpin .dsay{color:var(--text)}.dpin.to-want .dsay,.dpin.to-swap .dsay{color:var(--accent)}.dpin .check{justify-self:start;margin-top:4px}
+.dpin>.ic,.dpin>.itm{flex:none;width:36px;height:36px}.dpin .btn{flex:none}.dpin .x{flex:none;min-width:36px;min-height:36px;background:none;border:1px solid var(--line);color:var(--dim)}
+.draftsheet .snote{margin:10px 0 0}
+.sx-cols .sx-n b{white-space:normal;overflow-wrap:anywhere}@media (min-width:761px){.sx-cols .sx-chev{display:none}}
+body:has(#subv.open.drafting) #toast{margin-bottom:64px}
+#bWant{border:1px solid var(--accent);background:var(--panel2);padding:16px 18px 6px}#bWant .snote{margin:4px 0 8px}
+.pwant{display:inline-block;color:var(--accent);font-weight:600}.prow .pt small .pslot{color:var(--text)}
+@media (hover:none){.sv-tile .sx-pin{pointer-events:none}}
+@media (max-width:760px){
+  .sx-pin{width:44px;height:44px}.sv-tile .sx-pin{width:22px;height:22px;pointer-events:none}.sv-tile .sx-pin[aria-pressed=false]{display:none}.sv-tile .sx-pin svg{width:13px;height:13px}
+  .sv-draft{bottom:calc(var(--bar) + env(safe-area-inset-bottom))}.dbar{gap:12px;padding:8px 16px}.dbar .btn{min-height:44px;flex:none}
+  #subv.drafting .sx-main,#subv.drafting .sx-lists,#subv.drafting .sv-main{padding-bottom:16px}
+  #subv.drafting .sv-draft{margin-bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
+  .dto{flex-wrap:wrap}.dto select{flex:1 1 100%;min-height:44px;font-size:16px}
+  .draftsheet .gfoot .btn{min-height:44px;padding:0 12px}.dpin .x{min-width:44px;min-height:44px}.dpin .check{min-height:44px}
+  #bWant{padding:14px 14px 4px}#bWant .dpin{flex-wrap:wrap}#bWant .dpin .btn{order:4;flex:1 1 100%;min-height:44px}
+}

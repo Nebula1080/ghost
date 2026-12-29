@@ -12,7 +12,7 @@ Updated 2026-12-29. `CLAUDE.md` describes how everything works; this file is onl
 Own worktree and branch → `npm run gates` → pull request → green checks → squash merge → check the live page. Never edit the shared main checkout. The user's DIM exports are private and never committed.
 
 ## Open ideas (not approved; ask first)
-1. Subclasses phase 2: chain explorer and pinning cards to Builds. The data is ready (2026-12-29): every effect of a piece that needs something names its cause (`via`, see `data/interactions/README.md`). The screens are a concept waiting for the user's go-ahead.
+1. Subclasses phase 2 (the user said go on 2026-12-29; each part is its own pull request the user reviews before it goes live): pins, the draft and the Wanted list are built. Next: the chain explorer for every class and subclass (start on the left, what it feeds in the middle, working backwards apart; it follows only effects whose `via` names the incoming keyword, see `data/interactions/README.md`), then *Finish this build* favoring the Wanted list.
 2. `GILT_EXOTICS`: which exotics get the gilt arch, chosen with the user.
 
 ## Not tested

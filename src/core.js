@@ -3016,7 +3016,128 @@ const Core = (() => {
     return { kind: e[0], now: e[1].map(row).filter(Boolean), old: e[2].map(row).filter(Boolean) };
   }
 
-  return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
+  // ---------- pins: a draft of pieces from Subclasses, and a build's Wanted list ----------
+  // A pin is a curated record id ('sub:incineratorsnap', 'wp:incandescent'…). A draft holds pins for one class and
+  // subclass; sending it to a build puts what fits into empty slots and keeps the rest in b.want until the build has it.
+  const PIN_RE = /^(sub|xa|xw|wp|mod|set|art):[a-z0-9]{1,60}$/, PIN_MAX = 40;
+  const pinIds = (l, ix) => [...new Set((Array.isArray(l) ? l : []).filter(id => typeof id === 'string' && PIN_RE.test(id) && (!ix?.m || Object.prototype.hasOwnProperty.call(ix.m, id))))].slice(0, PIN_MAX);
+  const plainItem = n => norm(String(n || '').replace(/ \((Adept|Timelost|Harrowed|Baroque)\)$/, ''));
+  const plainPerk = n => norm(String(n || '').replace(/^Enhanced\s+/i, ''));
+  // what a pin is for this class and subclass: { id, n, pre, sec?, a? (the subclass plug) }; null = another class's or subclass's
+  function pinOf(id, cls, el, defs, ix) {
+    const meta = ix?.m?.[id]; if (!meta || !PIN_RE.test(id)) return null;
+    const pre = id.split(':')[0], out = { id, n: String(meta[0]), pre };
+    if (pre === 'xa') return (meta[2] || []).includes(cls) ? out : null;
+    if (pre !== 'sub') return out;
+    const sc = defs?.sub?.[cls]?.[el]; if (!sc) return null;
+    for (const sec of [...SUB_SINGLE, 'aspects', 'fragments', 'transcendence']) { const a = subList(sc, sec).find(x => 'sub:' + norm(x.n) === id); if (a) return { ...out, sec, a }; }
+    return null;
+  }
+  // does this item carry the pinned perk (any option it rolled, selected or not), or is it the pinned exotic?
+  function pinItem(id, it) {
+    const [pre, key] = id.split(':');
+    if (pre === 'wp') return it?.kind === 'weapon' && (it.perks || []).some(p => !p.j && plainPerk(p.n) === key);
+    return (pre === 'xw' && it?.kind === 'weapon' || pre === 'xa' && it?.kind === 'armor') && isExoticArmor(it) && plainItem(it.name) === key;
+  }
+  // the vault's copies for a pin, best first
+  const CLS_NAME = { warlock: 'Warlock', titan: 'Titan', hunter: 'Hunter' };
+  const pinOwned = (id, items, cls) => (items || []).filter(it => pinItem(id, it) && (it.kind !== 'armor' || !it.equippable || it.equippable === 'Any' || it.equippable === CLS_NAME[cls]))
+    .sort((x, y) => (x.tag === 'junk') - (y.tag === 'junk') || (x.kind === 'weapon' ? (buildRating(y) ?? -1) - (buildRating(x) ?? -1) : (y.tier || 0) - (x.tier || 0) || (y.stats?.Total || 0) - (x.stats?.Total || 0)) || (y.power || 0) - (x.power || 0));
+  const pinSet = (id, defs) => { for (const s of Object.values(defs?.sets || {})) { const p = s.p.find(x => 'set:' + norm(x.n) === id); if (p) return { set: s.n, c: p.c }; } return null; };
+  // pins that can't all go into one build: [{ k, ids, msg }]
+  const PIN_ONE = { super: 'Supers', classAbility: 'class abilities', movement: 'jumps', melee: 'melees', grenade: 'grenades' };
+  function pinClash(ids, cls, el, defs, ix, wix) {
+    const out = [], P = ids.map(id => pinOf(id, cls, el, defs, ix)).filter(Boolean), of = f => P.filter(f), idl = l => l.map(p => p.id);
+    for (const [sec, l] of Object.entries(PIN_ONE)) { const x = of(p => p.sec === sec); if (x.length > 1) out.push({ k: sec, ids: idl(x), msg: `${x.length} ${l} pinned. A build has room for one.` }); }
+    const asp = of(p => p.sec === 'aspects'), fr = of(p => p.sec === 'fragments'), slots = asp.reduce((n, p) => n + (p.a.fc || 0), 0);
+    if (asp.length > 2) out.push({ k: 'aspects', ids: idl(asp), msg: `${asp.length} aspects pinned. A build has room for two.` });
+    if (fr.length && !asp.length) out.push({ k: 'fragments', ids: idl(fr), msg: 'Fragments need the slots an aspect opens. Pin an aspect too.' });
+    else if (fr.length > slots && asp.length <= 2) out.push({ k: 'fragments', ids: idl(fr), msg: `${fr.length} fragments pinned, but your pinned aspect${asp.length === 1 ? ' opens' : 's open'} ${slots} slot${slots === 1 ? '' : 's'}.` });
+    const xa = of(p => p.pre === 'xa'); if (xa.length > 1) out.push({ k: 'xa', ids: idl(xa), msg: `${xa.length} exotic armor pieces pinned. You can wear one.` });
+    // a perk only one exotic has counts as that exotic
+    const gun = p => p.pre === 'xw' ? p.n : p.pre === 'wp' && idxSource(p.id, ix.m[p.id], wix) === 'wx' ? [...new Set([...perkWeapons(wix, p.n).now, ...perkWeapons(wix, p.n).old].map(w => w.n))].join('|') : '';
+    const xw = of(gun); if (new Set(xw.map(gun)).size > 1) out.push({ k: 'xw', ids: idl(xw), msg: 'These need more than one exotic weapon. You can equip one.' });
+    const art = of(p => p.pre === 'art'); if (art.length > ART_MAX) out.push({ k: 'art', ids: idl(art), msg: `${art.length} artifact perks pinned. An artifact has ${ART_MAX} slots.` });
+    else if (art.length > 1 && !(defs?.artp || []).some(a => art.every(p => a.p.some(x => 'art:' + norm(x[1]) === p.id)))) out.push({ k: 'art', ids: idl(art), msg: 'No single artifact has all of these artifact perks.' });
+    return out;
+  }
+  // is the pin in the build already?
+  function pinHas(b, id, defs, byId) {
+    const [pre, key] = id.split(':');
+    if (pre === 'sub') { const sc = subOf(b, defs); return SUB_SINGLE.some(k => { const a = findSub(sc, k, b.sub?.[k]); return a && norm(a.n) === key; }) || ['aspects', 'fragments'].some(k => (b.sub?.[k] || []).some(h => norm(findSub(sc, k, h)?.n || '') === key)) || subList(sc, 'transcendence').some(a => norm(a.n) === key); }
+    if (pre === 'wp' || pre === 'xw') return W_SLOTS.some(s => pinItem(id, byId?.get(b.w?.[s]?.id)));
+    if (pre === 'xa') return A_SLOTS.some(s => pinItem(id, byId?.get(b.a?.[s]?.id)));
+    if (pre === 'mod') return A_SLOTS.some(s => (b.a?.[s] || b.mods?.[s]?.some(Boolean)) && modsIn(b, s, byId?.get(b.a?.[s]?.id), defs).some(m => m && norm(m) === key));
+    if (pre === 'set') return buildPieces(b, defs, byId, true).some(p => p.slot === 'set' && norm(p.n) === key);
+    if (pre === 'art') { const a = artOf(b, defs); return (b.art || []).some(h => norm(a?.p.find(p => p[0] === h)?.[1] || '') === key); }
+    return false;
+  }
+  // the Wanted list as shown: pins for this class and subclass that the build doesn't hold yet
+  const wantLeft = (b, defs, byId, ix) => (b.want || []).filter(id => pinOf(id, b.cls, b.el, defs, ix) && !pinHas(b, id, defs, byId));
+  // empty sockets of the build's armor that take this mod, within the piece's energy; all: also the taken ones
+  function pinSockets(b, n, defs, byId, all) {
+    const out = [];
+    for (const s of A_SLOTS) {
+      const it = byId?.get(b.a?.[s]?.id); if (!it) continue;
+      const lay = modLayout(it.hash, defs, tuneTier(it)), eff = modsIn(b, s, it, defs), used = eff.reduce((t, m) => t + (m ? modCost(m, s, defs) : 0), 0);
+      lay.forEach(([, c], i) => { if (!modFits(n, c, s, defs) || (c === 't' && !tuneFits(n, it))) return;
+        const over = it.energy ? used - (eff[i] ? modCost(eff[i], s, defs) : 0) + modCost(n, s, defs) > it.energy : false;
+        if (all || (!eff[i] && b.mods?.[s]?.[i] !== MOD_NONE && !over)) out.push({ s, i, c, cur: eff[i] || '', over, it }); });
+    }
+    return out;
+  }
+  // Put pins into a copy of the build. Empty slots only; a taken slot is replaced only when its pin is in `swap`.
+  // -> { b, rows: [{ id, n, to: 'in' already there | 'put' | 'swap' could replace `was` | 'want', at, was, why }], lost: [fragment names] }
+  function pinSend(b0, ids, swap, defs, items, byId, ix) {
+    const b = normBuild(JSON.parse(JSON.stringify(b0)), defs), rows = new Map(), lost = [], yes = id => !!swap?.has(id), mine = new Set();
+    const P = ids.map(id => pinOf(id, b.cls, b.el, defs, ix)).filter(p => p && p.sec !== 'transcendence'), row = (p, r) => rows.set(p.id, { id: p.id, n: p.n, ...r });
+    const sc = subOf(b, defs), nameOf = (k, h) => findSub(sc, k, h)?.n || '';
+    for (const p of P) if (pinHas(b, p.id, defs, byId)) { row(p, { to: 'in' }); if (p.a) mine.add(p.a.h); }
+    const todo = f => P.filter(p => !rows.has(p.id) && f(p));
+    for (const p of todo(p => PIN_ONE[p.sec])) {
+      const was = nameOf(p.sec, b.sub[p.sec]);
+      if (was && mine.has(b.sub[p.sec])) row(p, { to: 'want', why: `Another pin, ${was}, has this slot` });
+      else if (was && !yes(p.id)) row(p, { to: 'swap', was });
+      else { b.sub[p.sec] = p.a.h; mine.add(p.a.h); row(p, { to: 'put', was }); }
+    }
+    for (const p of todo(p => p.sec === 'aspects')) {
+      const l = b.sub.aspects;
+      if (l.length < 2) { l.push(p.a.h); mine.add(p.a.h); row(p, { to: 'put' }); continue; }
+      const i = l.findIndex(h => !mine.has(h)), was = nameOf('aspects', l[i]);
+      if (i < 0) row(p, { to: 'want', why: 'Other pins have both aspect slots' });
+      else if (!yes(p.id)) row(p, { to: 'swap', was });
+      else { l[i] = p.a.h; mine.add(p.a.h); row(p, { to: 'put', was }); }
+    }
+    // a swapped aspect may open fewer fragment slots: pinned fragments stay, the last others go
+    while (b.sub.fragments.length > fragSlots(b, defs)) { const l = b.sub.fragments; let i = l.length - 1; while (i > 0 && mine.has(l[i])) i--; lost.push(nameOf('fragments', l[i])); l.splice(i, 1); }
+    for (const p of todo(p => p.sec === 'fragments')) {
+      const n = fragSlots(b, defs);
+      if (b.sub.fragments.length < n) { b.sub.fragments.push(p.a.h); row(p, { to: 'put' }); } else row(p, { to: 'want', why: n ? 'All fragment slots are taken' : 'Needs an aspect with fragment slots' });
+    }
+    for (const p of todo(p => p.pre === 'xw' || p.pre === 'xa')) {
+      const g = p.pre === 'xw' ? 'w' : 'a', it = pinOwned(p.id, items, b.cls)[0], at = it && (g === 'w' ? weaponSlot(it) : armorSlot(it));
+      if (!at) { row(p, { to: 'want', why: 'Not in your vault' }); continue; }
+      const out = Object.entries(b[g]).filter(([s, r]) => r && (s === at || isExoticArmor(byId?.get(r.id)))), was = out.map(([, r]) => r.name).join(' and ');
+      if (out.some(([, r]) => mine.has(r.id))) row(p, { to: 'want', why: `Another pin, ${was}, is the build’s exotic` });
+      else if (out.length && !yes(p.id)) row(p, { to: 'swap', was, at });
+      else { for (const [s] of out) delete b[g][s]; b[g][at] = { id: it.id, hash: it.hash, name: it.name }; mine.add(it.id); row(p, { to: 'put', was, at }); }
+    }
+    normBuild(b, defs);
+    for (const p of todo(p => p.pre === 'mod')) {
+      const s = pinSockets(b, p.n, defs, byId)[0]; if (!s) { row(p, { to: 'want', why: Object.keys(b.a).length ? 'No free socket for it on this armor' : 'Needs armor in the build' }); continue; }
+      const l = (b.mods[s.s] || []).slice(); while (l.length <= s.i) l.push(null); l[s.i] = p.n; b.mods[s.s] = l; row(p, { to: 'put', at: s.s });
+    }
+    // no artifact yet: the one that has the most pinned perks
+    const arts = todo(p => p.pre === 'art'), hit = (a, p) => a?.p.find(x => 'art:' + norm(x[1]) === p.id);
+    if (arts.length && !artOf(b, defs)) { const best = (defs.artp || []).map(a => [a, arts.filter(p => hit(a, p)).length]).sort((x, y) => y[1] - x[1])[0]; if (best?.[1]) { b.artA = best[0].h; b.art = []; } }
+    for (const p of arts) { const a = artOf(b, defs), x = hit(a, p), l = x && artValid([...(b.art || []), x[0]], a); if (x && l.includes(x[0])) { b.art = l; row(p, { to: 'put' }); } else row(p, { to: 'want', why: x ? 'No free slot of its tier' : a ? `Not in ${a.n}` : 'Choose an artifact that has it' }); }
+    for (const p of todo(p => p.pre === 'set')) row(p, { to: 'want', why: 'Find armor can require it' });
+    for (const p of todo(p => p.pre === 'wp')) { const n = pinOwned(p.id, items, b.cls).length; row(p, { to: 'want', why: n ? `Choose one of your ${n === 1 ? 'weapons' : n + ' weapons'} with it` : 'No weapon in your vault has it' }); }
+    b.want = pinIds([...(b0.want || []).filter(id => !rows.has(id) || rows.get(id).to === 'want' || rows.get(id).to === 'swap'), ...P.map(p => rows.get(p.id)).filter(r => r.to === 'want' || r.to === 'swap').map(r => r.id)], ix);
+    return { b, rows: P.map(p => rows.get(p.id)), lost };
+  }
+
+  return { RATE_MODES, mainRating, buildRating, weaponLike, premadeNear, prepAegis, aegisArch, stripAllTags, decodeEntities, IDX_SRC, IDX_ROLE, idxSource, idxFits, subIndex, idxGroups, perkWeapons, PIN_MAX, pinIds, pinOf, pinItem, pinOwned, pinSet, pinClash, pinHas, wantLeft, pinSockets, pinSend, LIMITS, xferClean, XFER_MAX, sourceName, sanitizeHtml, sanitizeCss, parseCSV, toCSV, parseDimCsv, rowToItem, apiToItems, intrinsicHash, masterwork, catalyst, WL, wlTags, parseWishlist, wlNote, TIERS, TIER_SCORE, prepGhostRatings, prepUserRatings, DEFAULT_WEIGHTS, comboKey, perkTier, combos, rateGhost, ratingGrade, parseQuery, queryIssues, ratingRanks, runQuery, buildCtx, sortItems, groupKey, groupOrder, norm, findStat, applyDefs, perkInfo, breakerId, anyBreaker, sockets, descText, keywordRe, descHits, identifiers, plugOf, archetypeBreaker,
     SYN, SYN_BY, synTags, pieceText, buildPieces, synergy, ixEval, ixIds, DR_VS, synScore, subScore, modScore, fitScore, roleOf, modRule, modsIn, modWarnings, buildJobs, buildFights, buildFocus, focusUse, fightLine, exoticLabels, buildStats, STAT_ORDER, byStatOrder, normBuild, fragSlots, weaponSlot, armorSlot, W_SLOTS, A_SLOTS, ARMOR3, modsFor, modCost, modLayout, armorParts, statAt, abilityCooldown, activeHashes, CLASS_HASH, archetypeOf, lowest3, modSockLabel, modFits, modLocked, tuneTier, tuneFits, tuneAny, isExoticArmor, placeMods, subList, subclassPlan, artifactPlan, mergeBuilds, spiritsOf, artValid, artOf, artSlots, ART_MAX, ART_SLOTS, dimLoadout, dimLink, parseDimLoadout, fromDimLoadout, premadeIndex, premadePieces, premadeFill, premadeFit, armorUpgrade, statPlan, fontStats, buildLoops, buildBreakers, BREAKER_NAMES, apiLoadouts, fromBungieLoadout, loadoutSig, sameLoadout,
     MOD_NONE, artFits, artPerkScore, artBest, OPT_CAP, OPT_TABLE, optSolve, optPiece, optTunes, armorSearch, armorOptimize, optMods, buildTips, tipNotes, descHits, fillGrade, fillSearch, fillBuild, fillOpen, isTagged };
 })();

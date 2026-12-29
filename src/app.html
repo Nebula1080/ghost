@@ -660,7 +660,7 @@ function itemIcon(it, size = 48) {
 const GILT_EXOTICS = []; // item hashes; filled after the exotic review with the user
 const PANE_COLORS = ['#4da3ff','#f2a33a','#5bd17a','#e05fb7','#a67cff','#41d6c3','#e5624f','#d8d35a'];
 const TI = d => `<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const ICO = { up: TI('M12 19V5M6 11l6-6 6 6'), down: TI('M12 5v14M6 13l6 6 6-6'), more: TI('M5 12h.01M12 12h.01M19 12h.01').replace('stroke-width="1.6"', 'stroke-width="3"'), chev: TI('M6 9l6 6 6-6'), prev: TI('M15 6l-6 6 6 6'), next: TI('M9 6l6 6-6 6'), lock: TI('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'), info: TI('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01'), power: TI('M12 4 20 12 12 20 4 12Z') };
+const ICO = { plus: TI('M12 5v14M5 12h14'), check: TI('M5 12.5 10 17l9-10'), up: TI('M12 19V5M6 11l6-6 6 6'), down: TI('M12 5v14M6 13l6 6 6-6'), more: TI('M5 12h.01M12 12h.01M19 12h.01').replace('stroke-width="1.6"', 'stroke-width="3"'), chev: TI('M6 9l6 6 6-6'), prev: TI('M15 6l-6 6 6 6'), next: TI('M9 6l6 6-6 6'), lock: TI('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'), info: TI('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01'), power: TI('M12 4 20 12 12 20 4 12Z') };
 const TAGS = [['', 'None', TI('M8 12h8')], ['favorite', 'Favorite', TI('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z')], ['keep', 'Keep', TI('M5 12.5 10 17l9-10')], ['infuse', 'Infuse', TI('M12 3v14M6 11l6 6 6-6M5 21h14')], ['archive', 'Archive', TI('M3 5h18v4H3zM5 9v10h14V9M10 13h4')], ['junk', 'Junk', TI('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')]];
 const TAG_ICON = Object.fromEntries(TAGS.map(t => [t[0], t[2]]));
 const NOTE_MAX = 1024;
@@ -886,7 +886,7 @@ function resetProfileState() {
   editQueue.clear();
 }
 async function loadProfile() {
-  resetProfileState(); loadCompareState(); loadCleanState(); loadBuildState(); loadUserRatings(); loadRateMode();
+  resetProfileState(); loadCompareState(); loadCleanState(); loadBuildState(); loadPins(); loadUserRatings(); loadRateMode();
   if (!S.db) {
     const v = LS.get(PK('vault')); if (v) setVault(v.weapon || [], v.armor || []);
     S.edits = LS.get(PK('edits')) || {}; S.panes = freshPanes(LS.get(PK('panes')) || defaultPanes());
@@ -933,7 +933,7 @@ async function switchProfile(id) {
   toast(`Switched to ${activeProfile().name}.`);
 }
 async function deleteProfileData(pid) {
-  for (const k of ['vault', 'edits', 'panes', 'clean', 'compare', 'builds', 'looks', 'perkRatings', 'seen']) LS.del(pkey(pid, k));
+  for (const k of ['vault', 'edits', 'panes', 'clean', 'compare', 'builds', 'pins', 'looks', 'perkRatings', 'seen']) LS.del(pkey(pid, k));
   if (!S.db) return;
   const del = async path => { try { await S.db.doc(path).delete(); } catch {} };
   try {
@@ -2512,13 +2512,13 @@ function renderSub() {
       <span class="grow"></span><span class="stat-pill">Bungie · Clarity · Data Compendium · light.gg links</span><button class="btn" id="svClose">Close</button></div>
     <div class="sv-els"><div class="tabs">${SV_ELS.filter(([e]) => cdata[e]).map(([e, l]) => `<button class="tab${e === SV.el ? ' on' : ''}" data-el="${e}" aria-label="${esc(cdata[e].n)}" title="${esc(cdata[e].n)}">${plugIcon(cdata[e].n, 'sq', cdata[e].i)}<span class="svn">${esc(cdata[e].n)}</span></button>`).join('')}</div></div>
     <nav class="sx-tabs" role="tablist" aria-label="Subclass index">${tabs}</nav>
-    <div class="sv-body" id="svbody"></div>`;
+    <div class="sv-body" id="svbody"></div><div class="sv-draft" id="svDraft"></div>`;
   v.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { SV.cls = b.dataset.cls; SV.sel = null; SV.kw = null; SV.kwf = []; renderSub(); });
   v.querySelectorAll('[data-el]').forEach(b => b.onclick = () => { SV.el = b.dataset.el; SV.sel = null; SV.kw = null; SV.kwf = []; renderSub(); });
   v.querySelectorAll('[data-svtab]').forEach(b => b.onclick = () => { SV.tab = b.dataset.svtab; SV.q = ''; const top = v.scrollTop; renderSub(); v.scrollTop = isMobile() ? Math.min(top, svPin()) : 0; });
   const qi = $('#svq'); let tq; qi.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { SV.q = qi.value; renderSubBody(); }, 200); };
   $('#svClose').onclick = () => setView('vault');
-  renderSubBody();
+  renderSubBody(); renderDraftBar();
 }
 // how far down the section tabs reach the top of the view (the art header has scrolled away)
 const svPin = () => [...$('#subv').children].slice(0, 2).reduce((n, e) => n + e.offsetHeight, 0);
@@ -2549,17 +2549,17 @@ function svBindMain(body) {
   body.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { SV.more[b.dataset.more] = !SV.more[b.dataset.more]; renderSubBody(); });
   body.querySelectorAll('[data-kwf]').forEach(b => b.onclick = () => { const t = b.dataset.kwf; SV.kwf = SV.kwf.includes(t) ? SV.kwf.filter(x => x !== t) : [...SV.kwf, t]; renderSubBody(); });
   body.querySelectorAll('[data-kwf-clear]').forEach(b => b.onclick = () => { SV.kwf = []; renderSubBody(); });
-  body.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => svSheet(b.dataset.pid));
+  body.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => svSheet(b.dataset.pid)); bindPins(body);
   const own = body.querySelector('#svOwn'); if (own) own.onchange = () => { SV.own = own.checked; renderSubBody(); };
 }
 function renderKit(body) {
   const sc = D.sub[SV.cls]?.[SV.el];
   const q = SV.q.toLowerCase();
   const match = a => !q || (a.n + ' ' + a.d + ' ' + perkInfoText(a.n)).toLowerCase().includes(q);
-  const secs = SV_SECS.map(([k, l]) => { const list = (sc?.s?.[k] || []).filter(match); return list.length ? `<div class="sv-sec"><div class="h">${l} · ${list.length}</div><div class="sv-grid">${list.map(a => `<div class="sv-tile${SV.sel === a.h ? ' on' : ''}" data-h="${a.h}" title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}<span>${esc(a.n)}</span></div>`).join('')}</div></div>` : ''; }).join('');
+  const secs = SV_SECS.map(([k, l]) => { const list = (sc?.s?.[k] || []).filter(match); return list.length ? `<div class="sv-sec"><div class="h">${l} · ${list.length}</div><div class="sv-grid">${list.map(a => `<div class="sv-tile${SV.sel === a.h ? ' on' : ''}" data-h="${a.h}" title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}<span>${esc(a.n)}</span>${k === 'transcendence' ? '' : pinBtn(pinIdOf(a), a.n)}</div>`).join('')}</div></div>` : ''; }).join('');
   body.innerHTML = `<div class="sv-main">${secs || '<div class="empty">Nothing matches.</div>'}</div><div class="sv-det" id="svdet"></div>`;
   body.querySelectorAll('.sv-tile').forEach(t => t.onclick = () => { const h = +t.dataset.h; body.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); if (SV.sel === h) SV.sel = null; else { SV.sel = h; t.classList.add('on'); } showSubDetail(); });
-  showSubDetail();
+  bindPins(body); showSubDetail();
 }
 // a piece row: icon, name, what it does with the keywords in view, owned count
 function svRow(p, opt = {}) {
@@ -2568,7 +2568,7 @@ function svRow(p, opt = {}) {
   const tags = opt.noTags ? '' : terms.slice(0, opt.maxTags || 4).flatMap(([t, rs]) => [...rs].map(r => `<span class="sx-tag r-${r}">${SV_ROLE[r]} ${esc(IX.t[t].l || t)}</span>`)).join('') + (terms.length > (opt.maxTags || 4) ? `<span class="sx-tag">+${terms.length - (opt.maxTags || 4)}</span>` : '');
   const n = svOwnN(p);
   if (!opt.sub && p.src === 'set') opt = { ...opt, sub: svSetSub(p.n) };
-  return `<button class="sx-row" data-pid="${esc(p.id)}">${svIcon(p)}<span class="sx-n"><b>${esc(p.n)}${aeChip(p.n)}</b>${opt.sub ? `<small>${esc(opt.sub)}</small>` : ''}${tags ? `<span class="sx-tags">${tags}</span>` : ''}</span>${n === null ? '' : `<span class="sx-own${n ? ' y' : ''}">${n ? (['wl', 'wo', 'wx'].includes(p.src) ? `${n} roll${n === 1 ? '' : 's'}` : 'owned') : ''}</span>`}<span class="sx-chev" aria-hidden="true">${ICO.next}</span></button>`;
+  return `<div class="sx-rw"><button class="sx-row" data-pid="${esc(p.id)}">${svIcon(p)}<span class="sx-n"><b>${esc(p.n)}${aeChip(p.n)}</b>${opt.sub ? `<small>${esc(opt.sub)}</small>` : ''}${tags ? `<span class="sx-tags">${tags}</span>` : ''}</span>${n === null ? '' : `<span class="sx-own${n ? ' y' : ''}">${n ? (['wl', 'wo', 'wx'].includes(p.src) ? `${n} roll${n === 1 ? '' : 's'}` : 'owned') : ''}</span>`}<span class="sx-chev" aria-hidden="true">${ICO.next}</span></button>${pinBtn(p.id, p.n)}</div>`;
 }
 const SV_MIN = 5;
 // always open (when they reach SV_MIN): the everyday abilities and states
@@ -2680,8 +2680,8 @@ function svSheet(id) {
     ${does ? `<details class="sx-does" open><summary class="sx-h">Why these keywords (curated quotes)</summary><ul>${does}</ul></details>` : ''}
     ${works ? `<div class="sx-h">Works with, on ${esc(D.sub[SV.cls]?.[SV.el]?.n || '')}</div><div class="sx-works">${works}</div>` : ''}
     ${isPerk ? '<div id="svWeap"></div>' : ''}
-    <div class="msheet"><button class="btn" data-close>Close</button></div></div>`);
-  const box = $('#modalBox');
+    <div class="msheet">${pinBtn(id, p.n, true)}<button class="btn" data-close>Close</button></div></div>`);
+  const box = $('#modalBox'); bindPins(box);
   box.querySelectorAll('[data-gokw]').forEach(b => b.onclick = () => { closeModal(); SV.tab = 'kw'; SV.kw = b.dataset.gokw; renderSub(); });
   if (isPerk) svWeapons(p.n);
 }
@@ -2709,12 +2709,118 @@ function showSubDetail() {
   const det = $('#svdet'); if (!det) return;
   const sc = D.sub[SV.cls]?.[SV.el]; let a = null, sec = '';
   for (const [k, l] of SV_SECS) { const f = (sc?.s?.[k] || []).find(x => x.h === SV.sel); if (f) { a = f; sec = l; } }
+  const pin = a && sec !== 'Transcendence' ? pinBtn(pinIdOf(a), a.n, true) : '';
   if (isMobile() && a) {
-    modal(`<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div><div style="text-align:right;margin-top:8px"><button class="btn" data-close>Close</button></div>`);
+    modal(`<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div><div class="msheet">${pin}<button class="btn" data-close>Close</button></div>`); bindPins($('#modalBox'));
     const prevClose = $('#modalBox').querySelector('[data-close]'); prevClose.onclick = () => { closeModal(); SV.sel = null; document.querySelectorAll('.sv-tile.on').forEach(x => x.classList.remove('on')); };
   }
-  det.innerHTML = a ? `<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div>`
-    : `<div class="stat-pill">Pick an ability, aspect or fragment to read Bungie’s description, Clarity’s tested numbers and the Data Compendium notes. light.gg links open each item’s page there. The other tabs index every exotic, weapon perk, mod and artifact perk that works with this subclass’s keywords.</div>`;
+  det.innerHTML = a ? `${pin ? `<div class="sv-pinrow">${pin}</div>` : ''}<div class="pdet" style="margin:0">${infoHtml(a.n, { bd: a.d, hash: a.h, icon: a.i, sq: true, kind: `${sc.n} · ${sec}` })}</div>`
+    : `<div class="stat-pill">Pick an ability, aspect or fragment to read Bungie’s description, Clarity’s tested numbers and the Data Compendium notes. light.gg links open each item’s page there. The other tabs index every exotic, weapon perk, mod and artifact perk that works with this subclass’s keywords. Use + to pin pieces to a draft and send them to a build.</div>`;
+  bindPins(det);
+}
+// ---------- pins: collect pieces into a draft, then send it to a build (2026-12-29) ----------
+// One draft per class and subclass, kept on this device (PK('pins')) until it is sent. Core.pinSend decides what goes
+// where: empty slots are filled, a taken slot only changes when the player ticks it, the rest lands on b.want.
+const PINS = { by: {} };
+const pinKey = () => SV.cls + '.' + SV.el, draftIds = () => PINS.by[pinKey()] || [], pinIdOf = a => 'sub:' + Core.norm(a.n);
+function loadPins() {
+  const v = LS.get(PK('pins')); PINS.by = {}; if (!IX?.m) return;
+  for (const [c] of B_CLASSES) for (const [e] of SV_ELS) { const l = Core.pinIds(v?.[c + '.' + e], IX).filter(id => Core.pinOf(id, c, e, D, IX)); if (l.length) PINS.by[c + '.' + e] = l; }
+}
+const savePins = () => LS.set(PK('pins'), PINS.by);
+window.addEventListener('storage', e => { if (e.key !== 'vs:' + PK('pins')) return; loadPins(); if (VIEW === 'subv' && !$('#modal.open')) { paintPins(); renderDraftBar(); } });
+function pinBtn(id, n, big) {
+  if (!IX?.m?.[id]) return ''; const on = draftIds().includes(id);
+  return `<button type="button" class="${big ? 'btn sx-pinb' : 'sx-pin'}" data-pin="${esc(id)}" data-pn="${esc(n)}" aria-pressed="${on}" ${big ? '' : `aria-label="Pin ${esc(n)} to your draft" title="Pin to your draft"`}>${on ? ICO.check : ICO.plus}${big ? `<span>${on ? 'In your draft' : 'Pin to draft'}</span>` : ''}</button>`;
+}
+function bindPins(root) { root.querySelectorAll('[data-pin]').forEach(b => b.onclick = e => { e.stopPropagation(); pinToggle(b.dataset.pin); }); }
+function paintPins() { const on = new Set(draftIds()); document.querySelectorAll('[data-pin]').forEach(b => { const y = on.has(b.dataset.pin); b.setAttribute('aria-pressed', y); b.querySelector('svg').outerHTML = y ? ICO.check : ICO.plus; const l = b.querySelector('span'); if (l) l.textContent = y ? 'In your draft' : 'Pin to draft'; }); }
+function pinToggle(id) {
+  const l = draftIds(), has = l.includes(id);
+  if (!has && l.length >= Core.PIN_MAX) return toast(`A draft holds up to ${Core.PIN_MAX} pins.`);
+  setDraft(has ? l.filter(x => x !== id) : [...l, id]);
+}
+function setDraft(l) { if (l.length) PINS.by[pinKey()] = l; else delete PINS.by[pinKey()]; savePins(); paintPins(); renderDraftBar(); }
+const pinIcon = (p, size = 32) => p.a ? plugIcon(p.n, 'sq', p.a.i) : svIcon({ id: p.id, n: p.n, src: Core.idxSource(p.id, IX.m[p.id], WIX) }, size);
+const pinKind = p => p.sec ? SUB_L[p.sec] : { xa: 'Exotic armor', xw: 'Exotic weapon', wl: 'Weapon perk', wo: 'Origin trait', wx: 'Exotic weapon perk', mod: 'Armor mod', set: 'Set bonus', art: 'Artifact perk' }[Core.idxSource(p.id, IX.m[p.id], WIX)] || '';
+const draftPins = () => draftIds().map(id => Core.pinOf(id, SV.cls, SV.el, D, IX)).filter(Boolean);
+function renderDraftBar() {
+  const h = $('#svDraft'); if (!h) return; const P = draftPins(), w = Core.pinClash(draftIds(), SV.cls, SV.el, D, IX, WIX).length;
+  $('#subv').classList.toggle('drafting', !!P.length);
+  if (!P.length) { h.innerHTML = ''; return; }
+  h.innerHTML = `<div class="dbar" role="region" aria-label="Draft"><span class="dbt"><b>Draft</b><small>${P.length} pin${P.length === 1 ? '' : 's'}${w ? ` · <span class="warn">${w} to sort out</span>` : ''}</small></span><span class="dbi" aria-hidden="true">${P.slice(-9).map(p => pinIcon(p, 30)).join('')}</span><button class="btn primary" id="svDraftGo">Review and send</button></div>`;
+  $('#svDraftGo').onclick = openDraft;
+}
+function openDraft() {
+  const cls = SV.cls, el = SV.el, name = D.sub[cls]?.[el]?.n || '', mine = BLD.list.filter(b => b.cls === cls && b.el === el), full = BLD.list.length >= BLD_MAX;
+  let to = mine.some(b => b.id === BLD.cur) ? BLD.cur : full && mine.length ? mine[0].id : ''; const swap = new Set();
+  const blank = validBuild({ id: uid(), name: `${name} ${mine.length + 1}`, cls, el });
+  const draw = () => {
+    const ids = draftIds(); if (!ids.length) { MUP = null; return closeModal(); }
+    const base = mine.find(b => b.id === to) || blank, r = Core.pinSend(base, ids, swap, D, S.items, S.byId, IX), clash = Core.pinClash(ids, cls, el, D, IX, WIX).filter(c => base === blank || c.k !== 'fragments');
+    const nPut = r.rows.filter(x => x.to === 'put').length, nWant = r.rows.filter(x => x.to === 'want' || x.to === 'swap').length;
+    const at = x => W_LABEL[x.at] || A_LABEL[x.at] || '';
+    const say = x => x.to === 'in' ? 'Already in this build' : x.to === 'want' ? `Wanted list: ${x.why}` : x.to === 'swap' ? `${x.was} has the slot. Wanted list, unless you replace it` : x.was ? `Replaces ${x.was}` : `Goes into the build${at(x) ? ` (${at(x).toLowerCase()})` : ''}`;
+    const top = $('#modalBox').classList.contains('fill-box') ? $('#modalBox').scrollTop : 0;
+    modal(`<div class="fillsheet draftsheet">${sheetHead({ el }, 'Subclasses', `${name} draft`, 'Kept on this device until you send it.')}
+      ${clash.length ? `<div class="fnotes fwarn"><h4>Too much for one build</h4>${clash.map(c => `<p>${esc(c.msg)}</p>`).join('')}</div>` : ''}
+      <label class="dto"><span>Send to</span><select class="tsel" id="dTo">${full ? '' : `<option value="">New build: ${esc(blank.name)}</option>`}${mine.map(b => `<option value="${esc(b.id)}"${b.id === to ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
+      ${full && !mine.length ? `<p class="snote">You have ${BLD_MAX} builds, the most Ghost keeps. Delete one to send this draft.</p>` : ''}
+      <ul class="dpins">${r.rows.map(x => { const p = Core.pinOf(x.id, cls, el, D, IX), canSwap = x.to === 'swap' || (x.to === 'put' && x.was);
+        return `<li class="dpin to-${x.to}">${pinIcon(p, 36)}<span class="bit"><b>${esc(x.n)}</b><small>${esc(pinKind(p))}</small><small class="dsay">${esc(say(x))}</small>${canSwap ? `<label class="check${x.to === 'put' ? ' on' : ''}"><input type="checkbox" data-dsw="${esc(x.id)}"${x.to === 'put' ? ' checked' : ''}> Replace ${esc(x.was)}</label>` : ''}</span><button class="x" data-dx="${esc(x.id)}" aria-label="Unpin ${esc(x.n)}" title="Unpin">×</button></li>`; }).join('')}</ul>
+      ${r.lost.length ? `<p class="fnotes fwarn">Fewer fragment slots after that swap: ${esc(r.lost.join(', '))} ${r.lost.length === 1 ? 'comes' : 'come'} out.</p>` : ''}
+      <p class="snote">Empty slots get filled. Everything else waits on the build’s Wanted list, where you choose the weapon or armor for it.</p>
+      <div class="gfoot"><button class="btn" id="dClr">Clear draft</button><button class="btn" data-close>Close</button><button class="btn primary" id="dSend"${full && !mine.length ? ' disabled' : ''}>${nPut || !nWant ? 'Send to Builds' : 'Send to the Wanted list'}</button></div></div>`);
+    const box = $('#modalBox'); box.classList.add('fill-box'); box.scrollTop = top;
+    $('#dTo').onchange = e => { to = e.target.value; swap.clear(); draw(); $('#dTo')?.focus({ preventScroll: true }); };
+    box.querySelectorAll('[data-dsw]').forEach(c => c.onchange = () => { const id = c.dataset.dsw; c.checked ? swap.add(id) : swap.delete(id); draw(); $(`#modalBox [data-dsw="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); });
+    box.querySelectorAll('[data-dx]').forEach(x => x.onclick = () => { swap.delete(x.dataset.dx); setDraft(draftIds().filter(i => i !== x.dataset.dx)); draw(); if (KEYNAV) box.focus({ preventScroll: true }); });
+    $('#dClr').onclick = () => { const was = draftIds(); setDraft([]); closeModal(); toast(`Draft cleared (${was.length} pin${was.length === 1 ? '' : 's'}).`); };
+    $('#dSend').onclick = () => {
+      const own = BLD.list.find(b => b.id === base.id), nb = validBuild(r.b); if (!nb) return;
+      if (own) Object.assign(own, nb); else BLD.list.push(nb);
+      BLD.cur = nb.id; BVIEW = 'edit'; FOLD.id = null; saveBuilds(); closeModal(); setDraft([]); setView('builds'); $('#builds').scrollTop = 0;
+      toast(`“${nb.name}”: ${[nPut ? `${nPut} added` : '', nWant ? `${nWant} on the Wanted list` : ''].filter(Boolean).join(', ') || 'it had all of them already'}.`, 4000);
+    };
+  };
+  draw();
+}
+// ---------- Wanted: pins the build doesn't hold yet (b.want), each with the next step ----------
+const wantOf = b => IX?.m ? Core.wantLeft(b, D, S.byId, IX).map(id => Core.pinOf(id, b.cls, b.el, D, IX)) : [];
+// which wanted pins an item would bring: its exotic, its perks, its armor set
+const wantHits = (l, it) => l.filter(p => p.pre === 'set' ? it.kind === 'armor' && it.set && it.set === Core.pinSet(p.id, D)?.set : Core.pinItem(p.id, it));
+const wantTag = (l, it) => l.length ? ` · <span class="pwant">Wanted: ${esc(l.map(p => p.n + (p.pre === 'wp' && !it.perks.some(x => x.s && Core.norm(x.n.replace(/^Enhanced\s+/i, '')) === p.id.slice(3)) ? ' (rolled, not selected)' : '')).join(', '))}</span>` : '';
+function wantStep(b, p, pieces) {
+  const kind = pinKind(p), done = () => { Core.normBuild(b, D); saveBuilds(); renderBuilds(); }, nm = (sec, h) => subPick(b, sec, h)?.n || '';
+  if (PIN_SINGLE.includes(p.sec)) { const cur = nm(p.sec, b.sub[p.sec]); return { d: cur ? `${kind}. ${cur} has the slot.` : `${kind}.`, l: cur ? 'Swap it in' : 'Use it', go: () => { b.sub[p.sec] = p.a.h; done(); } }; }
+  if (p.sec === 'aspects' || p.sec === 'fragments') {
+    const l = b.sub[p.sec], max = p.sec === 'aspects' ? 2 : Core.fragSlots(b, D), one = p.sec === 'aspects' ? 'aspect' : 'fragment';
+    if (l.length < max) return { d: `${kind}.`, l: 'Use it', go: () => { l.push(p.a.h); done(); } };
+    if (!max) return { d: 'Fragment. Needs an aspect with fragment slots.' };
+    return { d: `${kind}. All ${max} slots are taken.`, l: `Swap ${p.sec === 'aspects' ? 'an' : 'a'} ${one}`, go: () => openPicker(`Replace which ${one} with ${p.n}?`, l.map(h => { const a = subPick(b, p.sec, h); return { k: String(h), n: a.n, icon: plugIcon(a.n, 'sq', a.i), sub: esc(a.d.replace(/\[[^\]]*\]\s*/g, '').slice(0, 140)), s: a.n }; }), k => { const i = l.indexOf(+k); if (i >= 0) l[i] = p.a.h; done(); }) };
+  }
+  if (p.pre === 'wp' || p.pre === 'xw' || p.pre === 'xa') {
+    const n = Core.pinOwned(p.id, S.items, b.cls).length; if (!n) return { d: `${kind}. ${S.items.length ? p.pre === 'wp' ? 'No weapon in your vault has it.' : 'Not in your vault.' : 'Load your vault to choose one.'}` };
+    return { d: `${kind}. ${p.pre === 'wp' ? `${n} of your weapons ${n === 1 ? 'has' : 'have'} it.` : `You own ${n === 1 ? 'one' : n + ' copies'}.`}`, l: p.pre === 'xa' ? 'Choose the armor' : 'Choose a weapon', go: () => pickItem(b, p.pre === 'xa' ? 'a' : 'w', null, pieces, p) };
+  }
+  if (p.pre === 'mod') {
+    const free = Core.pinSockets(b, p.n, D, S.byId)[0], all = Core.pinSockets(b, p.n, D, S.byId, true);
+    if (free) return { d: `Armor mod. Fits your ${A_LABEL[free.s].toLowerCase()}.`, l: 'Slot it', go: () => putMod(b, free, p.n) };
+    if (all.length) return { d: 'Armor mod. No free socket with enough energy.', l: 'Choose a socket', go: () => openPicker(`Where should ${p.n} go?`, all.map((x, i) => ({ k: String(i), n: `${A_LABEL[x.s]}: ${x.cur || 'empty socket'}`, icon: x.cur ? plugIcon(x.cur, 'sq', pIdx(x.cur, 'armor')) : '<span class="ic sq ph0">+</span>', sub: `${esc(x.it.name)}${x.over ? ' · <span class="warn">over the armor’s energy</span>' : ''}`, s: A_LABEL[x.s] + ' ' + x.cur })), k => putMod(b, all[+k], p.n)) };
+    const s = Core.A_SLOTS.find(k => !b.a[k] && Core.modFits(p.n, 's', k, D)) || Core.A_SLOTS.find(k => !b.a[k]);
+    return s ? { d: `Armor mod. The build’s ${A_LABEL[s].toLowerCase()} slot is still empty.`, l: `Choose ${A_LABEL[s].toLowerCase()}`, go: () => pickItem(b, 'a', s, pieces) } : { d: 'Armor mod. None of this armor has a socket for it.' };
+  }
+  if (p.pre === 'set') { const q = Core.pinSet(p.id, D), n = q ? optClassItems(b).filter(it => it.set === q.set).length : 0;
+    return { d: q ? `${q.set}, ${q.c} pieces. You own ${n}.` : 'Set bonus.', ...(q && n >= q.c ? { l: 'Find armor', go: () => { const c = optCfg(); c.set = q.set; c.setN = q.c === 4 ? 4 : 2; optSave(c); OPT.stale = !!OPT.res; openOptimizer(b); } } : {}) }; }
+  const art = Core.artOf(b, D), x = art?.p.find(y => 'art:' + Core.norm(y[1]) === p.id), l = x && Core.artValid([...(b.art || []), x[0]], art);
+  if (l?.includes(x?.[0])) return { d: 'Artifact perk.', l: 'Slot it', go: () => { b.art = l; done(); } };
+  return { d: `Artifact perk. ${x ? 'No free slot of its tier.' : art ? `Not in ${art.n}.` : 'No artifact chosen yet.'}`, l: art ? 'Open the artifact' : 'Choose an artifact', go: () => pickArtifact(b) };
+}
+const PIN_SINGLE = ['super', 'classAbility', 'movement', 'melee', 'grenade'];
+function putMod(b, x, n) { const l = (b.mods[x.s] || []).slice(); while (l.length <= x.i) l.push(null); l[x.i] = n; b.mods[x.s] = l; saveBuilds(); renderBuilds(); }
+function wantHtml(b, l, pieces) {
+  return l.length ? `<section class="bsec bwant" id="bWant"><h2 class="bh">Wanted <small>${l.length} pin${l.length === 1 ? '' : 's'} still need${l.length === 1 ? 's' : ''} a place</small></h2><p class="snote">Pinned on Subclasses. The pickers list what matches first.</p><ul class="dpins">${l.map((p, i) => { const st = wantStep(b, p, pieces);
+    return `<li class="dpin">${pinIcon(p, 36)}<span class="bit"><b>${esc(p.n)}</b><small>${esc(st.d)}</small></span>${st.l ? `<button class="btn" data-wgo="${i}">${esc(st.l)}</button>` : ''}<button class="x" data-wx="${i}" aria-label="Take ${esc(p.n)} off the list" title="Take off the list">×</button></li>`; }).join('')}</ul></section>` : '';
 }
 // ---------- Builds: subclass + weapons + armor + mods, with element keyword synergies ----------
 // A build stores references only (subclass plug hashes, item {id, hash, name}, mod names), per profile through
@@ -2753,7 +2859,7 @@ function validBuild(x) {
   const el = SV_ELS.some(e => e[0] === x.el) ? x.el : 'solar';
   const mem = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k]) => /^[a-z]{4,8}\.[a-z]{3,7}$/.test(k)).slice(0, 18).map(([k, v]) => [k, subOf(v)]));
   const amem = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k]) => B_CLASSES.some(c => c[0] === k)).map(([k, v]) => [k, { a: refs(v?.a, Core.A_SLOTS), mods: mods(v?.mods) }]));
-  return { id: String(x.id), name: str(x.name, 60) || 'Build', cls, el, sub: subOf(x.sub), w: refs(x.w, Core.W_SLOTS), a: refs(x.a, Core.A_SLOTS), mods: mods(x.mods), notes: str(x.notes, 1024), role: Core.roleOf(x.role, IX), size: ['3', '1'].includes(x.size) ? x.size : '', pre: PREM.b.some(p => p.id === x.pre) ? x.pre : '', artA: hash(x.artA) || 0, art: (Array.isArray(x.art) ? x.art : []).map(hash).filter(Boolean).slice(0, Core.ART_MAX), loop: (Array.isArray(x.loop) ? x.loop : []).slice(0, 6).map(v => ({ n: str(v?.n, 80), t: str(v?.t, 32) })).filter(v => v.n), subMem: mem(x.subMem), aMem: amem(x.aMem), updated: Number.isFinite(x.updated) ? x.updated : 0 };
+  return { want: Core.pinIds(x.want, IX), id: String(x.id), name: str(x.name, 60) || 'Build', cls, el, sub: subOf(x.sub), w: refs(x.w, Core.W_SLOTS), a: refs(x.a, Core.A_SLOTS), mods: mods(x.mods), notes: str(x.notes, 1024), role: Core.roleOf(x.role, IX), size: ['3', '1'].includes(x.size) ? x.size : '', pre: PREM.b.some(p => p.id === x.pre) ? x.pre : '', artA: hash(x.artA) || 0, art: (Array.isArray(x.art) ? x.art : []).map(hash).filter(Boolean).slice(0, Core.ART_MAX), loop: (Array.isArray(x.loop) ? x.loop : []).slice(0, 6).map(v => ({ n: str(v?.n, 80), t: str(v?.t, 32) })).filter(v => v.n), subMem: mem(x.subMem), aMem: amem(x.aMem), updated: Number.isFinite(x.updated) ? x.updated : 0 };
 }
 function loadBuildState() {
   const v = LS.get(PK('builds')) || {};
@@ -2958,7 +3064,7 @@ function renderBuilds() {
   const pieces = Core.buildPieces(b, D, S.byId);
   const syn = Core.synergy(pieces, IX, D, b.el);
   const st = Core.buildStats(b, D, S.byId);
-  const nLinks = syn.keys.length;
+  const nLinks = syn.keys.length, want = wantOf(b);
   // subclass
   const infoBtn = (attr, label) => `<button class="binfo" ${attr} title="Details" aria-label="Show ${esc(label)} details">${ICO.info}</button>`;
   const slot = (sec, i, a) => `<div class="bslotw"><button class="bslot${a ? ' on' : ''}" data-sub="${sec}" data-i="${i}" title="${a ? esc(a.n) : 'Choose ' + SUB_L[sec].toLowerCase()}">${a ? plugIcon(a.n, 'sq', a.i) : '<span class="ic sq ph0">+</span>'}<span class="bl">${SUB_L[sec]}</span><span class="bn">${a ? esc(a.n) : 'Choose'}</span>${a?.st ? `<span class="bsts">${statChips(a.st)}</span>` : ''}</button>${a ? infoBtn(`data-sinfo="${sec}|${a.h}"`, a.n) : ''}</div>`;
@@ -3099,9 +3205,10 @@ function renderBuilds() {
   const roleHtml = IX?.ph ? `<section class="bsec" id="bRole"><h2 class="bh">Purpose</h2><div class="seg broles" role="group" aria-label="What this build is for">${[{ id: '', l: 'General' }, ...IX.ph.purposes].map(p => `<button data-role="${esc(p.id)}" class="${p.id === (b.role || '') ? 'on' : ''}" aria-pressed="${p.id === (b.role || '')}">${esc(p.l)}</button>`).join('')}</div><p class="snote">${esc(role ? role.d : 'Suggestions rank strong all-round pieces first. Choose what the build is for to rank them for that job.')}</p>${IX.ph.fights?.sizes ? `<div class="bteam"><span class="blab" id="bTeamL">Team</span><div class="seg bsizes" role="group" aria-labelledby="bTeamL">${IX.ph.fights.sizes.map(z => `<button data-size="${esc(z.id)}" class="${z.id === (b.size || '') ? 'on' : ''}" aria-pressed="${z.id === (b.size || '')}">${esc(z.l)}</button>`).join('')}</div></div>` : ''}${fightHtml}${jobsHtml}</section>` : '';
   v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1><span id="bName" class="bname" tabindex="0" title="Rename">${esc(b.name)}</span></h1><p class="sum"><b style="color:${EL_COL[b.el]}">${esc(subName)}</b> · ${esc(B_CLASSES.find(c => c[0] === b.cls)?.[1] || '')} · <button class="linkbtn" id="bJump">${nLinks} interaction${nLinks === 1 ? '' : 's'}</button> · ${st.total} stat total</p></div>
       <div class="band-actions"><button class="btn" id="bBack">← Loadouts</button><button class="btn primary" id="bSynBtn" aria-expanded="${SYNOPEN}">Synergies</button>${BG?.signedIn?.() && buildChar(b).length ? '<button class="btn primary" id="bEquip">Equip build</button>' : ''}<button class="btn" id="bDim">Send to DIM</button><button class="btn" id="bShare">Share image</button><button class="btn" id="bRen">Rename</button><button class="btn" id="bDup">Duplicate</button><button class="btn" id="bDel">Delete</button></div></div>${list}</div>
-    <nav class="bjump" aria-label="Build sections">${[[IX?.ph && 'bRole', 'Purpose'], ['bSub', 'Subclass'], ['bWep', 'Weapons'], ['bArm', 'Armor'], ['bArtSec', 'Artifact'], ['bNoteSec', 'Notes'], ['bStats', 'Stats']].filter(x => x[0]).map(([k, l]) => `<button type="button" data-jump="${k}">${l}</button>`).join('')}</nav>
+    <nav class="bjump" aria-label="Build sections">${[[want.length && 'bWant', 'Wanted'], [IX?.ph && 'bRole', 'Purpose'], ['bSub', 'Subclass'], ['bWep', 'Weapons'], ['bArm', 'Armor'], ['bArtSec', 'Artifact'], ['bNoteSec', 'Notes'], ['bStats', 'Stats']].filter(x => x[0]).map(([k, l]) => `<button type="button" data-jump="${k}">${l}</button>`).join('')}</nav>
     <div class="bld-body"><div class="bld-main">
       ${preUsed(b) ? '' : premadeBar(b)}
+      ${wantHtml(b, want, pieces)}
       ${roleHtml}
       ${fillBar(b)}
       <section class="bsec" id="bSub"><h2 class="bh">Subclass</h2>${subHtml}</section>
@@ -3118,6 +3225,8 @@ function renderBuilds() {
       <section class="bsec" id="bDR"><h2 class="bh">Damage resistance</h2>${drHtml}<p class="snote">From Clarity / Data Compendium numbers on each reviewed piece. Different sources stack multiplicatively (two 15% sources = 27.75%); a source counts once. The “Resist x1–x4” buff is the exception: however many pieces grant it, only the highest counts.</p></section>
     </aside>`;
   bindBuildList(v); bindBuild(v, b, pieces, syn); foldBuild(v, b); bindJump(v);
+  v.querySelectorAll('[data-wgo]').forEach(x => x.onclick = () => wantStep(b, want[+x.dataset.wgo], pieces).go?.());
+  v.querySelectorAll('[data-wx]').forEach(x => x.onclick = () => { const p = want[+x.dataset.wx]; b.want = b.want.filter(id => id !== p.id); saveBuilds(); renderBuilds(); toast(`${p.n} is off the Wanted list.`); });
   const ob = v.querySelector('#bOpt'); if (ob) ob.onclick = () => openOptimizer(b);
   const fb = v.querySelector('#bFill'); if (fb) fb.onclick = () => openFill(b);
   const pb = v.querySelector('#bPrem'); if (pb) pb.onclick = () => openPremades(b);
@@ -4054,12 +4163,14 @@ function baseCd(b, sec, a) {
   if (!['super', 'classAbility', 'melee', 'grenade'].includes(sec)) return ''; const cd = Core.abilityCooldown(sec, a, 0, b, D); if (!cd) return '';
   return `<span class="bcd">Base ${sec === 'super' ? 'cooldown' : 'recharge'} <b>${cd.base} s</b>${cd.charges > 1 ? ` · ${cd.charges} charges` : ''}</span>`;
 }
+// picker rows a Wanted pin asks for go first and say so: keys = [[row key]]
+function wantTop(rows, keys) { const k = new Set(keys.map(x => x[0])); if (!k.size) return; for (const r of rows) if (k.has(r.k)) { r.sub = '<span class="pwant">Wanted</span> ' + r.sub; r.cls = 'pin'; } rows.sort((x, y) => k.has(y.k) - k.has(x.k)); }
 function pickSub(b, sec, i, pieces) {
   const list = Core.subList(scAll(b), sec); const many = sec === 'aspects' || sec === 'fragments';
   const cur = many ? b.sub[sec][i] : b.sub[sec];
   const rows = list.map(a => { const r = Core.subScore(b, D, sec, a.h, pieces, IX); const used = many && b.sub[sec].includes(a.h) && a.h !== cur;
     return { k: String(a.h), n: a.n, icon: plugIcon(a.n, 'sq', a.i), sub: `${esc(a.d.replace(/\[[^\]]*\]\s*/g, '').slice(0, 160))}${a.d.length > 160 ? '…' : ''}${baseCd(b, sec, a)}${a.fc ? ` <span class="bst">${a.fc} fragment slots</span>` : ''}${statChips(a.st)}${aeChip(a.n)}`, s: a.n + ' ' + a.d + ' ' + pieceEl(b, sec, a.n), score: r.score, fit: r.fit, why: r.why, on: a.h === cur, off: used }; })
-    .sort((x, y) => (y.score - x.score) || x.n.localeCompare(y.n));
+    .sort((x, y) => (y.score - x.score) || x.n.localeCompare(y.n)); wantTop(rows, wantOf(b).filter(p => p.sec === sec).map(p => [String(p.a.h)]));
   rows.forEach(r => { if (r.off) r.n += ' (in build)'; });
   openPicker(`${SUB_L[sec]}${many ? ` ${i + 1}` : ''} · ${scAll(b)?.n || ''}`, rows, k => {
     const h = k ? +k : null;
@@ -4074,18 +4185,20 @@ function topStats(it, slot) {
   const l = Core.STAT_ORDER.map(k => [k, (p.base[k] || 0) + (p.mw[k] || 0)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 2);
   return l.length ? `<span class="ptop" title="Its two highest stats, without mods">${l.map(([k, v]) => `<span><b>${v}</b> ${esc(k)}</span>`).join('')}</span>` : '';
 }
-function pickItem(b, g, slot, pieces) {
+// pin: only the items that have this wanted piece, from every slot; each goes into its own slot
+function pickItem(b, g, at, pieces, pin) {
   if (!S.items.length) return toast('Load your vault first (DIM CSVs or Bungie sign-in).');
   const cls = B_CLASSES.find(c => c[0] === b.cls)?.[1];
-  const pool = g === 'w' ? S.weapons.filter(it => Core.weaponSlot(it) === slot) : S.armor.filter(it => Core.armorSlot(it) === slot && (!it.equippable || it.equippable === 'Any' || it.equippable === cls));
+  const slotOf = it => at || (g === 'w' ? Core.weaponSlot(it) : Core.armorSlot(it)), slot = at, WL2 = wantOf(b), refs0 = g === 'w' ? b.w : b.a;
+  const pool = pin ? Core.pinOwned(pin.id, S.items, b.cls).filter(slotOf) : g === 'w' ? S.weapons.filter(it => Core.weaponSlot(it) === slot) : S.armor.filter(it => Core.armorSlot(it) === slot && (!it.equippable || it.equippable === 'Any' || it.equippable === cls));
   const cur = (g === 'w' ? b.w : b.a)[slot]?.id;
-  const rows = pool.map(it => { const r = Core.synScore(it, pieces, D, slot, IX, b.role);
-    const sub = (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '') + (g === 'w' ? aeWeaponChip(it) : aeArmorChip(it) + (Core.isExoticArmor(it) && xLabels(it.name).length ? ' ' + xLabelHtml(it.name) : ''));
+  const rows = pool.map(it => { const r = Core.synScore(it, pieces, D, slotOf(it), IX, b.role), hits = wantHits(WL2, it), old = pin && refs0[slotOf(it)]?.name;
+    const sub = (pin ? `<span class="pslot">${esc((g === 'w' ? W_LABEL : A_LABEL)[slotOf(it)])}${old ? `, replaces ${esc(old)}` : ''}</span> · ` : '') + (g === 'w' ? [it.type, it.element, it.power != null ? '◆ ' + it.power : '', Core.buildRating(it) != null ? 'PvE rating ' + Core.buildRating(it) : ''] : [it.type, it.frame, it.set ? '◈ ' + it.set : '', it.stats.Total != null ? 'Total ' + it.stats.Total : '', it.tertiary ? '+' + it.tertiary : '']).filter(Boolean).map(esc).join(' · ') + (it.tag === 'junk' ? ' · <span class="warn">junk</span>' : '') + wantTag(hits, it) + (g === 'w' ? aeWeaponChip(it) : aeArmorChip(it) + (Core.isExoticArmor(it) && xLabels(it.name).length ? ' ' + xLabelHtml(it.name) : ''));
     const sk = Core.sockets(it, D);
     const pk = it.kind === 'weapon' ? [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.cols.flatMap(c => c.perks.filter(p => p.s).map(p => [p, c.ty]))] : [...sk.intrinsic.slice(0, 1).map(p => [p, 'i']), ...sk.exotic.map(p => [p, 'x'])];
     const perks = pk.map(([p, ty]) => `<span class="ppk${ty === 't' || ty === 'o' || ty === 'x' ? ' key' : ''}" title="${esc(p.n)}">${plugIcon(p.n, ty === 'i' || ty === 'x' ? 'sq sm' : 'sm', pIdx(p.n, it.kind))}${esc(p.n)}</span>`).join('');
-    return { k: it.id, n: it.name, icon: iIcon(it, 40), sub, perks, s: [it.name, it.type, it.frame, it.element, it.set, ...it.perks.filter(p => p.s).map(p => p.n)].join(' '), score: r.score, fit: r.fit, why: r.why, on: it.id === cur, it, side: g === 'a' && !Core.isExoticArmor(it) ? topStats(it, slot) : '' }; })
-    .sort((x, y) => (y.score - x.score) || ((x.it.tag === 'junk') - (y.it.tag === 'junk')) || ((Core.buildRating(y.it) ?? y.it.stats.Total ?? -1) - (Core.buildRating(x.it) ?? x.it.stats.Total ?? -1)) || ((y.it.power ?? 0) - (x.it.power ?? 0))).slice(0, 400);
+    return { k: it.id, n: it.name, icon: iIcon(it, 40), sub, perks, hits: hits.length, cls: hits.length && !pin ? 'pin' : '', s: [it.name, it.type, it.frame, it.element, it.set, ...it.perks.filter(p => p.s).map(p => p.n)].join(' '), score: r.score, fit: r.fit, why: r.why, on: it.id === cur, it, side: g === 'a' && !Core.isExoticArmor(it) ? topStats(it, slot) : '' }; })
+    .sort((x, y) => (y.hits - x.hits) || (y.score - x.score) || ((x.it.tag === 'junk') - (y.it.tag === 'junk')) || ((Core.buildRating(y.it) ?? y.it.stats.Total ?? -1) - (Core.buildRating(x.it) ?? x.it.stats.Total ?? -1)) || ((y.it.power ?? 0) - (x.it.power ?? 0))).slice(0, 400);
   let qctx = null;
   const types = [...new Set((g === 'w' ? S.weapons : S.armor).map(it => it.type).filter(Boolean))].sort((x, y) => y.length - x.length);
   const asType = t => { let s = t; for (const ty of types) { const re = new RegExp(`(^|\\s)${ty.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')}s?(?=\\s|$)`, 'i'); s = s.replace(re, `$1exacttype:"${ty}"`); } return s; };
@@ -4105,14 +4218,14 @@ function pickItem(b, g, slot, pieces) {
       facet('perk', it => [...new Set([...it.perks.filter(p => p.n.toLowerCase().includes(w)).map(p => p.n), ...Core.descHits(it, re, D).filter(x => x.startsWith('perk:')).map(x => x.slice(5))].map(bare))], v => 'exactperk:' + qv(v), 10); }
     return [...out.map(x => [...x, `Perks about “${w}”`]), ...rest.filter(r => !out.some(o => o[0] === r[0]))];
   };
-  openPicker(`${g === 'w' ? W_LABEL[slot] + ' weapon' : A_LABEL[slot]}${g === 'a' ? ' · ' + cls : ''}`, rows, id => {
-    const refs = g === 'w' ? b.w : b.a;
+  openPicker(pin ? (pin.pre === 'wp' ? `Weapons with ${pin.n}` : pin.n) : `${g === 'w' ? W_LABEL[slot] + ' weapon' : A_LABEL[slot]}${g === 'a' ? ' · ' + cls : ''}`, rows, id => {
+    const refs = refs0, slot = id ? slotOf(S.byId.get(id) || {}) : at;
     if (!id) { delete refs[slot]; saveBuilds(); renderBuilds(); return; }
     const it = S.byId.get(id); if (!it) return;
     // one exotic weapon and one exotic armor piece: a new exotic replaces the other one
     if (/exotic/i.test(it.rarity)) for (const [s, r] of Object.entries(refs)) { const o = S.byId.get(r.id); if (s !== slot && o && /exotic/i.test(o.rarity)) { delete refs[s]; toast(`Only one exotic ${g === 'w' ? 'weapon' : 'armor piece'}: removed ${o.name}.`); } }
     refs[slot] = itemRef(it); saveBuilds(); renderBuilds();
-  }, { query, refine, placeholder: g === 'w' ? 'Search: name, type, perk or perk text' : 'Search: name, archetype, set or perk', clear: !!cur, note: pool.length ? `${pool.length} in your vault. Best fit for this build first.` : `No ${g === 'w' ? W_LABEL[slot].toLowerCase() + ' weapons' : cls + ' ' + A_LABEL[slot].toLowerCase()} in this vault.` });
+  }, { query, refine, placeholder: g === 'w' ? 'Search: name, type, perk or perk text' : 'Search: name, archetype, set or perk', clear: !!cur, note: pin ? `${pool.length} in your vault. Your pick goes into its own slot.` : pool.length ? `${pool.length} in your vault. Best fit for this build first.` : `No ${g === 'w' ? W_LABEL[slot].toLowerCase() + ' weapons' : cls + ' ' + A_LABEL[slot].toLowerCase()} in this vault.` });
 }
 // artifact sheet: pick one of the artifacts, then up to 7 perks (2 tier-1 slots, 3 for tier 1-2, 2 for any tier)
 // the artifact's 7 slots as the game shows them: one line, bracketed ◆ (2 slots: tier I perks), ◆◆ (3: tier I-II),
@@ -4137,6 +4250,7 @@ function pickArtifact(b) {
   const whyLine = w => { const by = new Map(); for (const x of w) { const k = (x.role === 'p' ? 'provides ' : x.role === 'u' ? 'uses ' : 'turns on ') + x.l; if (!by.has(k)) by.set(k, []); if (x.other && !by.get(k).includes(x.other)) by.get(k).push(x.other); }
     return [...by].slice(0, 2).map(([k, o]) => k + (o.length ? ` (${o.slice(0, 2).join(', ')}${o.length > 2 ? '…' : ''})` : '')).join(' · '); };
   const whyTxt = w => w.slice(0, 4).map(x => `${x.role === 'p' ? 'provides' : x.role === 'u' ? 'uses' : 'turns on'} ${x.l}${x.other ? ' · ' + x.other : ''}`).join('\n');
+  const wantA = new Set((b.want || []).filter(id => id.startsWith('art:')));
   const draw = () => {
     const art = Core.artOf(b, D); const sel = new Set(b.art || []); const rows = Core.artSlots(b.art, art);
     const free = rows.map(r => r.filter(x => !x).length);
@@ -4157,7 +4271,7 @@ function pickArtifact(b) {
       <div class="artboard">${artRowHtml(rows, 'ap')}<small>Like the in-game artifact: ◆ slots take Tier I perks, ◆◆ Tier I or II, ◆◆◆ any tier. Tap a perk to slot it; tap it again, or its slot, to take it out.</small></div>
       ${[1, 2, 3].map(t => `${sheetSec(`Tier ${'I'.repeat(t)}`, `${'◆'.repeat(t)} ${TIER_FIT[t]}`)}<div class="artg">${art.p.filter(p => p[2] === t).map(p => { const on = sel.has(p[0]); const ok = on || fits(t);
         const sc = fit.get(art.h).perks.find(x => x.p[0] === p[0]); const best = fit.get(art.h).picks.some(x => x.p[0] === p[0]);
-        return `<div class="artpw"><button class="artp t${t}${on ? ' on' : ''}${best ? ' best' : ''}" data-ap="${p[0]}" ${ok ? '' : 'disabled'} aria-pressed="${on}" title="${esc(ok ? p[3] : why(t))}">${plugIcon(p[1], 'sq', p[4])}<span><b>${esc(p[1])}${aeChip(p[1])}</b><small>${esc(ok ? (p[3] || '') : why(t))}</small>${fitLine(sc?.fit)}${sc?.score && sc.why.length ? `<small class="awhy">${esc(whyLine(sc.why))}</small>` : ''}</span>${on ? '<em>Slotted</em>' : ''}${sc?.score ? `<span class="pscore" title="${esc(whyTxt(sc.why))}">${sc.score}</span>` : ''}</button><button class="binfo" data-api="${p[0]}" title="Details" aria-label="Show ${esc(p[1])} details">${ICO.info}</button></div>`; }).join('')}</div>`).join('')}` : '<div class="empty"><b>No artifact chosen</b><span>Pick one above to see its perks.</span></div>'}
+        return `<div class="artpw"><button class="artp t${t}${on ? ' on' : ''}${best ? ' best' : ''}" data-ap="${p[0]}" ${ok ? '' : 'disabled'} aria-pressed="${on}" title="${esc(ok ? p[3] : why(t))}">${plugIcon(p[1], 'sq', p[4])}<span><b>${esc(p[1])}${aeChip(p[1])}</b>${wantA.has('art:' + Core.norm(p[1])) ? '<small class="pwant">Wanted</small>' : ''}<small>${esc(ok ? (p[3] || '') : why(t))}</small>${fitLine(sc?.fit)}${sc?.score && sc.why.length ? `<small class="awhy">${esc(whyLine(sc.why))}</small>` : ''}</span>${on ? '<em>Slotted</em>' : ''}${sc?.score ? `<span class="pscore" title="${esc(whyTxt(sc.why))}">${sc.score}</span>` : ''}</button><button class="binfo" data-api="${p[0]}" title="Details" aria-label="Show ${esc(p[1])} details">${ICO.info}</button></div>`; }).join('')}</div>`).join('')}` : '<div class="empty"><b>No artifact chosen</b><span>Pick one above to see its perks.</span></div>'}
       <div class="gfoot"><button class="btn" id="artClr">Clear</button><button class="btn primary" data-close>Done</button></div></div>`);
     $('#modalBox').classList.add('art-box'); $('#modalBox').scrollTop = top;
     $('#modalBox').querySelectorAll('[data-aa]').forEach(x => x.onclick = () => { b.artA = +x.dataset.aa; b.art = Core.artValid(b.art, Core.artOf(b, D)); saveBuilds(); draw(); });
@@ -4188,7 +4302,7 @@ function pickMod(b, slot, i, pieces) {
   const rows = Core.modsFor(slot, D, code).filter(([n]) => !/^empty|^default/i.test(n) && (n === cur || !deadMod(n)) && tunedOk(n)).map(([n, cost, st]) => { const r = Core.modScore(n, slot, D, pieces, IX, b.role, eff.filter((m, k) => k !== i && m === n).length); const bd = Core.plugOf(n, D, 'armor')?.[2] || '';
     const fluff = IX?.skip?.includes('mod:' + Core.norm(n));
     return { k: n, n, fluff, icon: plugIcon(n, 'sq', pIdx(n, 'armor')), sub: `${fluff ? '<span class="bst">weapon / stat only</span>' : ''}<span class="bst">${cost} energy</span>${statChips(st)} ${esc(bd.slice(0, 140))}${bd.length > 140 ? '…' : ''}`, s: n + ' ' + bd, score: r.score, fit: r.fit, why: r.why, on: n === cur }; })
-    .sort((x, y) => (y.score - x.score) || (x.fluff - y.fluff) || x.n.localeCompare(y.n));
+    .sort((x, y) => (y.score - x.score) || (x.fluff - y.fluff) || x.n.localeCompare(y.n)); wantTop(rows, wantOf(b).filter(p => p.pre === 'mod').map(p => [p.n]));
   // take the mod out: plan this socket empty (it shows the mod that's on the armor now, or the planned one)
   const onArmor = it ? Core.armorParts(it, D, slot)?.inserted?.[i] : null;
   const top = [];
