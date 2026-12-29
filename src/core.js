@@ -1400,6 +1400,9 @@ const Core = (() => {
     if (pc.g === 'armor' && pc.it) return /exotic/i.test(pc.it.rarity) ? ['xa:' + norm(pc.it.name)] : [];
     return [];
   }
+  // exotic class items roll two Spirits per copy, and their record covers several: an effect of a Spirit counts only on a
+  // copy that rolled it
+  const rolledSpirit = (pc, e) => !/^spirit of /i.test(e.perk || '') || pc.g !== 'armor' || !pc.it || (pc.it.perks || []).some(p => p.s && norm(p.n) === norm(e.perk));
   const tLabel = (ix, t) => ix?.t?.[t]?.l || t;
   function ixEval(pieces, ix, defs, subEl) {
     const slotName = {}; for (const pc of pieces) if (pc.g === 'subclass' && ABIL_TERM[pc.slot]) slotName[pc.slot] = pc.n;
@@ -1419,7 +1422,7 @@ const Core = (() => {
       pc.ixIds = ixIds(pc, defs);
       const recs = pc.ixIds.map(id => [id, ix?.p?.[id]]).filter(x => x[1]);
       pc.ixState = recs.length ? 'curated' : pc.ixIds.some(id => ix?.pending?.includes(id)) ? 'pending' : 'none';
-      for (const [id, list] of recs) list.forEach((e, k) => fx.push({ i, e, key: `${id}#${k}` }));
+      for (const [id, list] of recs) list.forEach((e, k) => { if (rolledSpirit(pc, e)) fx.push({ i, e, key: `${id}#${k}` }); });
       // the chosen abilities are themselves things other pieces use, and they spend their own energy
       if (pc.g === 'subclass' && ABIL_TERM[pc.slot]) {
         fx.push({ i, e: { do: 'creates', t: ABIL_TERM[pc.slot] }, implicit: 1 });
