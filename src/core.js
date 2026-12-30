@@ -2803,6 +2803,8 @@ const Core = (() => {
     v -= (jb?.notes.length || 0) * FILL.note;
     const fg = buildFights(P, ix, defs, size);
     if (fg) { const all = [...fg.cells.c, ...fg.cells.f, ...fg.cells.m]; v += all.reduce((n, x) => n + x.v, 0) / all.length * (FILL.fight[role] ?? 2); }
+    // Generate a build (src/describe.js) adds what the description asked for
+    if (ix.extra) v += ix.extra({ P, byI, fights: fg });
     for (const p of P) if (p.st) for (const [k, n] of Object.entries(p.st)) v += n * 0.05 * (ph.statPlan?.[role]?.[k]?.[1] || 0);
     return { v, pieces: P, ev, jobs: jb, fights: fg };
   }

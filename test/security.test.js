@@ -118,9 +118,9 @@ t('export: app uses Core.toCSV with every column guarded', () => {
 });
 
 // ---------- static checks of the source ----------
-const app = read('src/app.html'), core = read('src/core.js');
+const app = read('src/app.html'), core = read('src/core.js'), desc = read('src/describe.js');
 t('source: no eval / new Function / string timers / dynamic scripts / document.write', () => {
-  for (const [name, src] of [['app.html', app], ['core.js', core]]) {
+  for (const [name, src] of [['app.html', app], ['core.js', core], ['describe.js', desc]]) {
     assert.ok(!/\beval\s*\(/.test(src), name + ': eval');
     assert.ok(!/new\s+Function\s*\(/.test(src), name + ': new Function');
     assert.ok(!/set(Timeout|Interval)\s*\(\s*['"`]/.test(src), name + ': string timer');
