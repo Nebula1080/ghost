@@ -1,6 +1,6 @@
 // Pins (part of `npm run e2e`): + on Subclasses, the draft bar and sheet, sending to a new and an existing build, the
 // Wanted list and its pickers, reload, hostile stored drafts. Desktop and phone (44px targets, no sideways scroll).
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
@@ -10,7 +10,7 @@ const store = (pg, k) => pg.evaluate(k => JSON.parse(localStorage.getItem('vs:' 
 async function flow(b, tag, opts) {
   const phone = tag === 'phone', ctx = await b.newContext(opts), pg = await ctx.newPage(), errs = []; pg.setDefaultTimeout(10000); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => { errs.push('dialog'); d.dismiss(); });
   const shot = async n => { if (process.env.VSHOT) await pg.screenshot({ path: path.join(process.env.VSHOT, `pins-${tag}-${n}.png`) }); };
-  const view = async v => { await pg.click(`nav.views [data-view=${v}]`); await pg.waitForTimeout(300); }, tab = async t => { await pg.click(`[data-svtab=${t}]`); await pg.waitForTimeout(150); };
+  const view = async v => { await PB.nav(pg, v); await pg.waitForTimeout(300); }, tab = async t => { await pg.click(`[data-svtab=${t}]`); await pg.waitForTimeout(150); };
   const start = async () => { await pg.goto(url); await pg.waitForTimeout(400); await pg.evaluate(() => document.getElementById('intro')?.remove()); };
   // a piece found through the tab's search, pinned from its row or (kit on a phone) its sheet
   const pin = async (t, name) => {
@@ -42,9 +42,9 @@ async function flow(b, tag, opts) {
   check(!(await store(pg, 'pins'))['warlock.solar'] && await pg.$('#builds.open #bWant') && /Demolitionist[\s\S]*Elemental Charge|Elemental Charge[\s\S]*Demolitionist/.test(await pg.innerText('#bWant')), tag + ': the draft is empty and Builds shows Wanted'); await shot('wanted');
   if (phone) { const g = await pg.evaluate(() => ({ over: document.querySelector('#builds').scrollWidth - innerWidth, h: Math.min(...[...document.querySelectorAll('#bWant button')].map(e => e.getBoundingClientRect().height)) })); check(g.over <= 0 && g.h >= 44, 'phone: Wanted fits and has 44px buttons ' + JSON.stringify(g)); }
   // the slot's own picker lists the wanted weapon first
-  await pg.$eval('[data-w=energy]', e => e.click()); await pg.waitForSelector('#plist'); let first = await pg.$eval('#plist .prow[data-s]', e => e.innerText);
+  await PB.slot(pg, 'w', 'energy'); let first = await pg.$eval('#plist .prow[data-s]', e => e.innerText);
   const elsewhere = !/Wanted: Demolitionist/.test(first); await pg.click('#modal [data-close]');
-  if (elsewhere) { await pg.$eval('[data-w=kinetic]', e => e.click()); await pg.waitForSelector('#plist'); first = await pg.$eval('#plist .prow[data-s]', e => e.innerText); await pg.click('#modal [data-close]'); }
+  if (elsewhere) { await PB.slot(pg, 'w', 'kinetic'); first = await pg.$eval('#plist .prow[data-s]', e => e.innerText); await pg.click('#modal [data-close]'); }
   check(/Action Item/.test(first) && /Wanted: Demolitionist/.test(first), tag + ': the weapon picker puts the wanted perk first');
   // choose from the list: goes into its own slot
   const go = n => pg.locator('#bWant .dpin', { hasText: n }).locator('[data-wgo]');

@@ -2,7 +2,7 @@
 // loading while its script arrives, items open and close with the keyboard and focus comes back, pop-up messages reach a
 // live region, perk names never break inside a word, Clean up and Compare explain an empty page, and a build's sections can
 // be jumped to on phones.
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), http = require('http');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path'), http = require('http');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
@@ -57,14 +57,13 @@ const fails = []; const ok = m => console.log('  ok  ', m); const fail = m => { 
 
     // phone build
     const m = await open(390, 844); await load(m); await view(m, 'builds'); await m.waitForTimeout(300); await m.click('#bNew2'); await m.waitForTimeout(500);
-    const mk = await m.evaluate(() => !!document.querySelector('.bjump')); if (!mk) { await m.evaluate(() => document.querySelector('#modal.open .btn.primary, #modal.open [data-cls]')?.click()); await m.waitForTimeout(400); }
-    for (const [j, l] of [['bArm', 'Armor'], ['bStats', 'Stats'], ['bSub', 'Subclass']]) {
-      await m.click(`.bjump [data-jump=${j}]`); await m.waitForTimeout(900);
-      const r = await m.evaluate(x => { const n = document.querySelector('.bjump').getBoundingClientRect(), s = document.querySelector('#' + x).getBoundingClientRect(), v = document.querySelector('#builds'); return { bar: Math.round(n.top - v.getBoundingClientRect().top), top: Math.round(s.top - n.bottom), end: v.scrollTop + v.clientHeight >= v.scrollHeight - 2, on: document.querySelector('.bjump [aria-current]')?.textContent, h: n.height, wide: v.scrollWidth > v.clientWidth }; }, j);
-      is(Math.abs(r.bar) <= 1 && (r.end || (r.top >= 0 && r.top < 40)) && r.on === l && r.h >= 44 && !r.wide, `phone build: "${l}" jumps to its section and is marked`, r);
+    for (const [k, l] of [['s', 'Stats'], ['p', 'How it plays'], ['b', 'Build']]) {
+      await m.focus(`#builds [role=tab][data-btab=${k}]`); await m.keyboard.press('Enter'); await m.waitForTimeout(250);
+      const r = await m.evaluate(() => { const on = document.querySelector('#builds [role=tab][aria-selected=true]'), v = document.querySelector('.phm'); return { on: on.textContent, focus: document.activeElement === on, h: on.getBoundingClientRect().height, wide: v.scrollWidth > v.clientWidth, names: [...document.querySelectorAll('#builds button')].every(b => (b.getAttribute('aria-label') || b.textContent).trim()) }; });
+      is(r.on === l && r.focus && r.h >= 44 && !r.wide && r.names, `phone build: "${l}" opens from the keyboard, is marked, every button has a name`, r);
     }
     is(await m.evaluate(() => { const t = document.querySelector('#say'); return t.getAttribute('aria-live') === 'polite'; }), 'messages have a live region', 0);
-    await m.evaluate(() => document.querySelector('#bDup').click()); await m.waitForTimeout(250); w = await m.evaluate(() => [document.querySelector('#toast').textContent, document.querySelector('#say').textContent]); is(w[0] && w[0] === w[1], 'a pop-up message is announced', w);
+    await PB.act(m, 'dup'); await m.waitForTimeout(250); w = await m.evaluate(() => [document.querySelector('#toast').textContent, document.querySelector('#say').textContent]); is(w[0] && w[0] === w[1], 'a pop-up message is announced', w);
     await m.close();
   } catch (e) { fail(e.message); }
   errs.length ? fail('page errors: ' + errs.join(' | ')) : ok('no page errors'); await b.close();

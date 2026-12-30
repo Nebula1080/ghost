@@ -2,7 +2,7 @@
 // credit; the Perk ratings page opens from the desktop rail and the phone ⋯ menu, a personal tier changes the
 // score and survives a reload, weights rescale, reset works; phones get whole-page scrolling, no sideways
 // overflow and 44px targets; hostile stored ratings render as text.
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
@@ -142,7 +142,8 @@ const openReed = async pg => {
   await pp.fill('#rq', 'triple tap'); await pp.waitForTimeout(400);
   await pp.selectOption('#ratings .rrow[data-k="tripletap"] [data-pm="p"]', 'F'); await pp.waitForTimeout(500);
   await pp.click('#rClose'); await pp.waitForTimeout(400);
-  await pp.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001')?.scrollIntoView());
+  // the search that holds it: tap its card at the top
+  await pp.evaluate(() => { const c = [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001'), i = [...document.querySelectorAll('#panes .pane')].indexOf(c.closest('.pane')); document.querySelector(`.pchip[data-i="${i}"]`).click(); }); await pp.waitForTimeout(500);
   await openReed(pp);
   await pp.keyboard.press('Escape'); await pp.waitForTimeout(300);
   await pp.evaluate(() => [...document.querySelectorAll('#panes .card')].find(x => x.dataset.id === '6917529999000001').querySelector('.rate[data-rbd]')?.scrollIntoView({ block: 'center' }));
@@ -152,8 +153,9 @@ const openReed = async pg => {
   psheet.open && !psheet.drawer && psheet.bottom <= 2 ? ok('phone: tapping the rating opens the breakdown as a bottom sheet') : fail('phone breakdown ' + JSON.stringify(psheet));
   await pp.click('#modal [data-close]'); await pp.waitForTimeout(300);
   await openReed(pp);
-  const pv = await pp.evaluate(() => { const s = document.querySelector('#drawer .rsec'); return s ? { n: s.querySelectorAll('.rbox').length, w: s.getBoundingClientRect().width, vw: innerWidth } : null; });
-  pv && pv.n === 3 && pv.w <= pv.vw ? ok('phone: item panel shows the rating parts within the screen') : fail('phone panel ' + JSON.stringify(pv));
+  await pp.click('#drawer .rate[data-rbd]'); await pp.waitForTimeout(400);
+  const pv = await pp.evaluate(() => { const s = document.querySelector('#modalBox .rbd'); return s ? { n: s.querySelectorAll('.rbox').length, w: s.getBoundingClientRect().width, vw: innerWidth } : null; });
+  pv && pv.n === 3 && pv.w <= pv.vw ? ok('phone: the score in the item panel opens its parts within the screen') : fail('phone panel ' + JSON.stringify(pv));
   perrs.length ? fail('page errors (phone): ' + perrs.join(' | ')) : ok('no page errors (phone)');
   await b.close();
   console.log(fails.length ? `${fails.length} ratings UI checks failed` : 'ratings UI checks passed');

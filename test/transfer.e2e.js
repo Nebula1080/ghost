@@ -1,7 +1,7 @@
 // Send to another device, end to end (part of `npm run e2e`): on a "PC" (desktop context) make a build and a tag edit,
 // open Send, decode the QR code it draws (jsQR, dev-only) back into the link, open that link on a "phone" (separate
 // mobile context, so separate storage), check the preview and merge, and check that hostile or broken links are inert.
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const PB = require('./phone-builds');
 const jsQR = require('jsqr');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -57,7 +57,7 @@ srv.listen(8771, async () => {
     got.builds.includes(bname) ? ok('the build arrived on the phone') : fail('builds on phone: ' + JSON.stringify(got.builds) + ' want ' + bname);
     got.edit?.tag === 'infuse' && got.edit?.notes === 'fuel for later' ? ok('tag and notes arrived on the phone') : fail('edit on phone: ' + JSON.stringify(got.edit));
     await ph.click('nav.views [data-view=builds]'); await ph.waitForTimeout(500);
-    (await ph.evaluate(n => [...document.querySelectorAll('#builds .lrow .lname b, #builds h1')].some(e => e.textContent.includes(n)), bname)) ? ok('phone lists the build in Builds') : fail('build not shown in Builds on the phone');
+    (await ph.evaluate(n => [...document.querySelectorAll('#builds .phb-h b')].some(e => e.textContent.includes(n)), bname)) ? ok('phone lists the build in Builds') : fail('build not shown in Builds on the phone');
     // same link again: nothing new, the build isn't duplicated
     await ph.goto(url); await ph.waitForTimeout(1200); await ph.click('#xAdd'); await ph.waitForTimeout(800);
     const n2 = await ph.evaluate(() => (JSON.parse(localStorage.getItem('vs:builds') || '{}').list || []).length);

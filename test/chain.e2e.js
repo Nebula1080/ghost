@@ -1,6 +1,6 @@
 // Chain explorer (part of `npm run e2e`): opening it from a piece, both sides, info before adding, search, loops, undo,
 // pinning, the chain as a build's gameplay loop, reload, hostile stored chains, every subclass. Desktop, narrow, phone.
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const url = 'file://' + path.join(root, 'dist/index.html').split(path.sep).join('/');
@@ -70,7 +70,7 @@ async function flow(b, tag, opts) {
   // to a build, with the chain as its gameplay loop
   await pg.click('#subv #svDraftGo >> visible=true').catch(() => pg.click('[data-cdgo]')); await pg.waitForSelector('#dLoop'); check(await pg.isChecked('#dLoop'), tag + ': a closed chain is offered as the gameplay loop'); await shot('send'); await pg.click('#dSend'); await pg.waitForTimeout(700);
   const bl = (await store(pg, 'builds')).list[0]; check(JSON.stringify(bl.loop) === JSON.stringify([{ n: 'Incinerator Snap', t: 'Scorch' }, { n: 'Ember of Searing', t: 'Melee energy' }]), tag + ': the build has it ' + JSON.stringify(bl.loop));
-  await pg.click('nav.views [data-view=subv]'); await pg.waitForTimeout(200); await pg.click('#chBack'); check(await pg.isVisible('.sx-tabs') && await pg.isHidden('.chx').catch(() => true), tag + ': back to the subclass');
+  await PB.nav(pg, 'subv'); await pg.waitForTimeout(200); await pg.click('#chBack'); check(await pg.isVisible('.sx-tabs') && await pg.isHidden('.chx').catch(() => true), tag + ': back to the subclass');
   check(!errs.length, tag + ': no page errors ' + errs.slice(0, 2).join(' | ')); await ctx.close();
 }
 async function keys(b) {

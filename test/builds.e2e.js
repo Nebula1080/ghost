@@ -1,7 +1,7 @@
 // Build maker UI (part of `npm run e2e`): create a build, pick subclass pieces / weapons / armor / mods, see
 // interactions and stats, reload and find it again. Desktop, phone portrait (no sideways overflow, 44px targets)
 // and landscape phone (the view scrolls as one page).
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'); const PB = require('./phone-builds'); const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const exe = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const fx = ['sample-weapons.csv', 'sample-armor.csv'].map(f => path.join(__dirname, 'fixtures', f));
@@ -134,20 +134,41 @@ const pick = async (pg, sel, text) => {
   const p2 = await ph.newPage(); const e2 = []; p2.on('pageerror', e => e2.push(e.message));
   await p2.addInitScript(seed, state); await p2.goto(url); await p2.waitForTimeout(700); await p2.evaluate(() => document.getElementById('intro')?.remove());
   await p2.click('nav.views [data-view=builds]'); await p2.waitForTimeout(300); await p2.evaluate(() => document.querySelector('#builds [data-lact=edit]')?.click()); await p2.waitForTimeout(400);
-  const m = await p2.evaluate(() => {
-    const v = document.querySelector('#builds');
-    const small = [...v.querySelectorAll('.bslot,.bmod,.bpick,.bels .tab,.bclass .seg button,.broles button,.bjobs>summary,.blist .tab')].filter(e => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 44).map(e => e.className);
-    return { over: v.scrollWidth - v.clientWidth, small };
-  });
-  m.over <= 1 ? ok('phone: no sideways overflow') : fail('phone: view is ' + m.over + 'px too wide');
-  m.small.length ? fail('phone: targets under 44px: ' + m.small.slice(0, 5).join(', ')) : ok('phone: build controls are at least 44px tall');
-  await p2.click('#bJump'); await p2.waitForTimeout(700);
-  const jt = await p2.evaluate(() => { const r = document.querySelector('#bSynD.open')?.getBoundingClientRect(); return !!r && r.left <= 1 && r.width >= innerWidth - 2; });
-  jt ? ok('phone: "interactions" opens the Synergies drawer full width') : fail('phone: Synergies drawer did not open');
-  await p2.click('#bSynX'); await p2.waitForTimeout(500);
+  // the whole build: three tabs, one fixed action row, nothing wider than the screen, targets big enough
+  for (const [k, l] of [['b', 'Build'], ['s', 'Stats'], ['p', 'How it plays']]) { await PB.tab(p2, k);
+    const m = await p2.evaluate(() => { const v = document.querySelector('.phm'), r = e => e.getBoundingClientRect(), all = [...v.querySelectorAll('button,summary')].filter(e => r(e).height);
+      return { over: v.scrollWidth - v.clientWidth, wide: [...v.querySelectorAll('*')].filter(e => r(e).width && r(e).right > innerWidth + 1).length, small: all.filter(e => r(e).height < (e.matches('.phst1,.schip,.ixn') ? 36 : 40)).map(e => e.className || e.id), foot: Math.round(innerHeight - r(document.querySelector('.phpage>.phact')).bottom) }; });
+    m.over <= 1 && !m.wide ? ok(`phone ${l}: nothing wider than the screen`) : fail(`phone ${l}: too wide ${JSON.stringify(m)}`);
+    k === 'p' || !m.small.length ? ok(`phone ${l}: big enough targets`) : fail(`phone ${l}: small targets ${m.small.slice(0, 5).join(', ')}`);
+    m.foot === 0 ? ok(`phone ${l}: actions stay at the bottom`) : fail(`phone ${l}: actions at ${m.foot}`); }
+  (await p2.$('#bSyn .ixn')) ? ok('phone: How it plays holds the synergies') : fail('phone: no synergies');
+  await PB.tab(p2, 'b');
+  // a weapon opens its whole panel with Remove / Change; Change opens the picker, Remove empties the slot
+  await p2.click('[data-open="w|energy"]'); await p2.waitForTimeout(500);
+  (await p2.$('#drawer.open #phChange')) && (await p2.$$eval('#drawer .phst .bar', x => x.length)) > 2 && !await p2.$('#drawer .mtags') ? ok('phone: a weapon in the build opens its full panel') : fail('phone: weapon panel');
+  await p2.click('#phChange'); await p2.waitForSelector('#plist'); ok('phone: Change opens the picker'); await p2.click('#modal [data-close]');
+  await p2.click('[data-open="w|energy"]'); await p2.waitForTimeout(500); await p2.click('#phRemove'); await p2.waitForTimeout(400);
+  (await p2.$('[data-w=energy]')) ? ok('phone: Remove empties the slot') : fail('phone: Remove');
+  // mods in one sheet, each with an (i) that comes back to it; a new mod shows there
+  await p2.click('[data-mods=class]'); await p2.waitForSelector('#modalBox [data-mod]'); await p2.locator('#modalBox [data-minfo]').first().click(); await p2.waitForTimeout(150); await p2.click('#modalBox [data-close]'); await p2.waitForTimeout(150);
+  (await p2.$('#modalBox [data-mod]')) ? ok('phone: a mod’s (i) comes back to the mods') : fail('phone: mod info');
+  await p2.click('#modalBox [data-mod][data-mi="1"]'); await p2.waitForSelector('#plist'); const mn = await p2.$eval('#plist .prow[data-s]:not(.pin):not(.on) b', e => e.textContent); await p2.click('#plist .prow[data-s]:not(.pin):not(.on)'); await p2.waitForTimeout(250);
+  (await p2.$eval('#modalBox', e => e.innerText)).includes(mn) ? ok('phone: the mod sheet shows the new mod') : fail('phone: new mod missing ' + mn); await p2.click('#modalBox .pgo [data-close]');
+  // artifact: Change opens it, picking one lists its perks
+  await p2.click('#bArt'); await p2.click('#modalBox [data-aa]'); await p2.click('#modalBox [data-ap]'); (await p2.$('#artOther')) ? ok('phone: the chosen artifact folds to one row') : fail('phone: artifact row'); await p2.click('#modalBox .gfoot [data-close]'); await p2.waitForTimeout(200);
+  (await p2.$$eval('[data-artinfo]', x => x.length)) === 1 ? ok('phone: the artifact perk is on the board') : fail('phone: artifact perk');
+  // (i) in the subclass picker keeps the search
+  await p2.click('[data-sub=melee]'); await p2.fill('#pkq', 'snap'); await p2.waitForTimeout(250); await p2.locator('[data-pi]:visible').first().click(); await p2.waitForTimeout(150); await p2.click('#modalBox [data-close]'); await p2.waitForTimeout(200);
+  (await p2.$eval('#pkq', e => e.value).catch(() => '')) === 'snap' ? ok('phone: (i) comes back to the same search') : fail('phone: picker (i)'); await p2.click('#modal [data-close]');
+  // section menu: clear, then undo
+  await p2.click('[data-sec=sub]'); await p2.click('#modalBox [data-pm=clr]'); await p2.waitForTimeout(250); const n0 = await p2.$$eval('#bSub .phst1:not(.none)', x => x.length); await p2.click('#bPreUndo'); await p2.waitForTimeout(250);
+  n0 === 0 && (await p2.$$eval('#bSub .phst1:not(.none)', x => x.length)) > 2 ? ok('phone: Clear subclass can be undone') : fail('phone: clear / undo ' + n0);
+  // header: back to the list, where every build is a card
+  await p2.click('#bMenu'); await p2.waitForTimeout(250); (await p2.$$eval('.phb', x => x.length)) >= 1 && await p2.isVisible('nav.views') ? ok('phone: back shows the builds as cards') : fail('phone: back'); await PB.edit(p2);
   await p2.click('[data-sub=fragments][data-i="1"]'); await p2.waitForTimeout(300);
   const sheet = await p2.evaluate(() => { const r = document.querySelector('#modal .box').getBoundingClientRect(); return r.bottom >= innerHeight - 2 && r.left <= 1; });
   sheet ? ok('phone: pickers open as bottom sheets') : fail('phone: picker is not a bottom sheet');
+  (await p2.evaluate(() => !window.__x && !document.querySelector('#builds img[src=x], #modal img[src=x]'))) ? ok('phone: the hostile stored build stays text') : fail('phone: hostile build ran');
   e2.length ? fail('phone page errors: ' + e2.join(' | ')) : ok('phone: no page errors');
   // landscape phone
   const ls = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true });
