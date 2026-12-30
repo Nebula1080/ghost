@@ -600,6 +600,7 @@ nav.views svg{display:none}
 <script>
 /*__CORE__*/
 /*__QR__*/
+/*__DESCRIBE__*/
 /*__BUNGIE__*/
 </script>
 <script>
@@ -949,6 +950,7 @@ async function deleteProfileData(pid) {
 }
 
 function setVault(weapons, armor, fromDb) {
+  GEN.res = null; // generated builds belong to the vault they were made from
   const all = [...weapons, ...armor];
   all.forEach(it => {
     if (!fromDb || it.dimTag === undefined) { it.dimTag = it.dimTag ?? it.tag ?? ''; it.dimNotes = it.dimNotes ?? it.notes ?? ''; }
@@ -2548,7 +2550,7 @@ async function copyDimQuery(p) {
 }
 
 // ---------- modal / help ----------
-function modal(html) { MUP = null; $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box', 'side-box'); if (!$('#modal').classList.contains('open')) MBACK = document.activeElement;
+function modal(html) { MUP = null; $('#modalBox').classList.remove('rbd-box', 'opt-box', 'art-box', 'fill-box', 'gen-box', 'side-box'); if (!$('#modal').classList.contains('open')) MBACK = document.activeElement;
   $('#modalBox').innerHTML = html; $('#modal').classList.add('open'); $('#modalBox').setAttribute('aria-label', $('#modalBox').querySelector('h2,h3')?.textContent || 'Details'); if (KEYNAV) $('#modalBox').focus({ preventScroll: true }); $('#modalBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
 function closeModal() { if (MUP) { const up = MUP; MUP = null; return up(); } const was = $('#modal').classList.contains('open'); $('#modal').classList.remove('open'); if (was && KEYNAV && MBACK) (MBACK.isConnected ? MBACK : MBACK.id ? document.getElementById(MBACK.id) : null)?.focus(); MBACK = null; }
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
@@ -3398,7 +3400,7 @@ function renderBuildList(v) {
     return `<div class="lwrap open">${head}${body}</div>`;
   }).join('');
   v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Loadouts</h1><p>${BLD.list.length} build${BLD.list.length === 1 ? '' : 's'}. Tap one to unfold it; Edit opens the build maker.</p></div>
-      <div class="band-actions"><button class="btn primary" id="bNew">+ New build</button><button class="btn" id="bImp">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng">Bungie loadouts</button>' : ''}</div></div></div>
+      <div class="band-actions"><button class="btn primary" id="bNew">+ New build</button>${canGen() ? '<button class="btn primary" id="bGen">Generate a build</button>' : ''}<button class="btn" id="bImp">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng">Bungie loadouts</button>' : ''}</div></div></div>
     <div class="llist">${rows}</div>`;
   bindBuildList(v);
   const bb = v.querySelector('#bBng'); if (bb) bb.onclick = openBungieLoadouts;
@@ -3433,7 +3435,7 @@ function phBuildMenu(b, list) {
   phMenu(b.name, esc(subTitle(b)), [list && act('syn', 'How it plays'), !list && canEquip(b) && act('equip', 'Equip'), !list && IX?.ph && S.items.length && Core.fillOpen(b, D).length && act('fill', 'Finish this build'), !list && premadesFor(b).length && act('prem', 'Premade builds'),
     act('dim', 'Send to DIM'), act('share', 'Share image'), act('ren', 'Rename'), act('dup', 'Duplicate'), act('del', 'Delete', 'danger')]);
 }
-const phNewBuild = () => phMenu('Add a build', '', [['new', 'New build', '', () => newBuild()], ['imp', 'Import from DIM', '', importDimBuild], BG?.signedIn?.() && ['bng', 'Bungie loadouts', '', openBungieLoadouts]]);
+const phNewBuild = () => phMenu('Add a build', '', [['new', 'New build', '', () => newBuild()], canGen() && ['gen', 'Generate a build', '', openGenerate], ['imp', 'Import from DIM', '', importDimBuild], BG?.signedIn?.() && ['bng', 'Bungie loadouts', '', openBungieLoadouts]]);
 function phBuildList(v) {
   const px = Math.floor((innerWidth - 60) / 8), it = x => x ? iIcon(x, px) : `<span class="itm ph0" style="--is:${px}px"></span>`;
   v.innerHTML = `<div class="phb-list">${BLD.list.map(b => { const sc = scAll(b), st = Core.buildStats(b, D, S.byId), sync = bungieMatch(b), id = esc(b.id);
@@ -3568,13 +3570,13 @@ function renderBuilds() {
 }
 function drawBuilds() {
   const v = $('#builds');
-  const list = `<div class="blist" role="tablist">${BLD.list.map(x => `<button class="tab${x.id === BLD.cur ? ' on' : ''}" data-bid="${esc(x.id)}" role="tab">${esc(x.name)}</button>`).join('')}<button class="tab add" id="bNew">+ New build</button><button class="tab add" id="bImp" title="Import a loadout from DIM">Import from DIM</button></div>`;
+  const list = `<div class="blist" role="tablist">${BLD.list.map(x => `<button class="tab${x.id === BLD.cur ? ' on' : ''}" data-bid="${esc(x.id)}" role="tab">${esc(x.name)}</button>`).join('')}<button class="tab add" id="bNew">+ New build</button>${canGen() ? '<button class="tab add" id="bGen">Generate a build</button>' : ''}<button class="tab add" id="bImp" title="Import a loadout from DIM">Import from DIM</button></div>`;
   if (!D?.sub) { v.innerHTML = `<div class="band slim"><div class="eyebrow">Builds</div><h1>Builds</h1><p>Subclass data isn’t in this build of Ghost.</p></div>`; return; }
   const b = curBuild();
   if (!b) {
     v.innerHTML = `<div class="band slim"><div class="band-row"><div><div class="eyebrow">Builds</div><h1>Make a build</h1><p>Pick a subclass, weapons, armor and mods from your vault. Ghost reads every piece’s description and shows how they feed each other: what makes scorch, jolt or volatile, and what pays off on it.</p></div></div>${list}</div>
-      <div class="empty"><b>No builds yet</b><span>${S.items.length ? 'Start one with the button above.' : 'Load your vault first to pick weapons and armor; you can already plan the subclass.'}</span><button class="btn" id="bNew2">+ New build</button><button class="btn" id="bImp2">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng2">Bungie loadouts</button>' : ''}</div>`;
-    bindBuildList(v); $('#bNew2').onclick = () => newBuild(); $('#bImp2').onclick = importDimBuild; const bb = $('#bBng2'); if (bb) bb.onclick = openBungieLoadouts; return;
+      <div class="empty"><b>No builds yet</b><span>${S.items.length ? 'Start one with the button above.' : 'Load your vault first to pick weapons and armor; you can already plan the subclass.'}</span><button class="btn" id="bNew2">+ New build</button>${canGen() && S.items.length ? '<button class="btn" id="bGen2">Generate a build</button>' : ''}<button class="btn" id="bImp2">Import from DIM</button>${BG?.signedIn?.() ? '<button class="btn" id="bBng2">Bungie loadouts</button>' : ''}</div>`;
+    bindBuildList(v); $('#bNew2').onclick = () => newBuild(); if ($('#bGen2')) $('#bGen2').onclick = openGenerate; $('#bImp2').onclick = importDimBuild; const bb = $('#bBng2'); if (bb) bb.onclick = openBungieLoadouts; return;
   }
   if (BVIEW === 'list') return renderBuildList(v);
   Core.normBuild(b, D);
@@ -3938,6 +3940,98 @@ function reviewFill(b, res, head) {
     saveBuilds(); closeModal(); renderBuilds(); toast('Build finished. Undo is under Purpose.');
   };
 }
+// ---------- Generate a build (src/describe.js): describe it in your own words, get three from the vault ----------
+// What Ghost understood is always shown, with what it didn't. Nothing is saved until a result is opened.
+const canGen = () => !!IX?.ph && !!D?.sub;
+const GEN = { text: '', off: new Set(), ct: null, role: null, cls: null, res: null, read: null };
+const GEN_EX = ['Range play with high survivability and ability regen', 'Well lock that stays alive in raids', 'Turrets I can set and forget, playing solo', 'Freeze everything in a raid, no swords', 'Max burst damage for bosses', 'Full melee, up close'];
+const GEN_CT = [['', 'Any content', 'No preference'], ['raid', 'Raid', '6 players', '', 'boss'], ['dungeon', 'Dungeon', '3 players', '3', ''], ['pinnacle', 'Pinnacle Ops', '3 players', '3', 'surv'], ['fireteam', 'Fireteam Ops', '3 players', '3', 'clear'], ['arena', 'Arena Ops', '6 players', '', 'clear'], ['solo', 'Solo Ops', 'On your own', '1', 'surv'], ['world', 'Open world', 'Patrols, campaign', '1', 'clear']];
+const GEN_KIND = { theme: 'Built around', must: 'Must have', cls: 'Class', el: 'Subclass', wtype: 'Weapon', content: 'Content', size: 'Team', role: 'Purpose', pvp: 'Content', range: 'Range', dmg: 'Damage', champ: 'Champions' };
+const GEN_RANGE = { long: 'For long range Ghost prefers scout rifles, machine guns, sniper rifles, linear fusion rifles and bows, then the longest mid-range weapons. It avoids kit that only works next to an enemy.', mid: 'For mid range Ghost prefers auto rifles, hand cannons, pulse rifles and trace rifles.', close: 'For close range Ghost prefers shotguns, fusion rifles, sidearms, submachine guns, glaives and swords.' };
+const genRoles = () => [['', 'General'], ...IX.ph.purposes.map(p => [p.id, p.l])];
+const genKey = c => `${c.k}:${c.id}${c.neg ? ':no' : ''}`;
+// the chips of the text, with what was tapped away or chosen below it
+function genChips() {
+  GEN.read ||= Describe.makeReader(Describe.lexicon(IX)); const r = GEN.read(GEN.text); let l = r.chips.filter(c => !GEN.off.has(genKey(c)));
+  if (GEN.ct != null) { l = l.filter(c => c.k !== 'content'); const x = GEN_CT.find(c => c[0] === GEN.ct); if (x?.[0]) l.push({ k: 'content', id: x[0], l: x[1], size: x[3], role: x[4] }); }
+  if (GEN.role != null) { l = l.filter(c => c.k !== 'role'); l.push({ k: 'role', id: GEN.role, l: genRoles().find(x => x[0] === GEN.role)?.[1] || 'General' }); }
+  if (GEN.cls != null) { l = l.filter(c => c.k !== 'cls'); const x = B_CLASSES.find(c => c[0] === GEN.cls); if (x) l.unshift({ k: 'cls', id: x[0], l: x[1] }); }
+  return { chips: l, unk: r.unk, what: r.what };
+}
+function genUnderstood() {
+  const { chips, unk, what } = genChips(), has = k => chips.find(c => c.k === k && !c.neg), warn = [], inf = (s, b) => `<span class="gnc inf"><span><small>${esc(s)}</small><b>${esc(b)}</b></span></span>`;
+  let html = chips.map(c => `<span class="gnc${c.neg ? ' neg' : c.k === 'theme' ? ' th' : ''}"${c.k === 'el' && !c.neg ? ` style="--c:${EL_COL[c.id]}"` : ''}><span><small>${c.neg ? 'Leave out' : GEN_KIND[c.k]}${c.p > 1 ? ', high priority' : c.p ? ', low priority' : ''}</small><b>${esc(c.l)}</b></span><button type="button" data-goff="${esc(genKey(c))}" aria-label="Remove ${esc(c.l)}">${ICO.x}</button></span>`).join('');
+  const cand = chips.length ? Describe.candidates(chips, S.items, D, IX) : [], cs = [...new Set(cand.map(d => d.c))], cl = c => B_CLASSES.find(x => x[0] === c)?.[1] || '';
+  if (chips.length && !has('cls') && cs.length === 1) html += inf(chips.some(c => c.k === 'must' && !c.neg && /^(sub|xa):/.test(c.id)) ? 'Class, from the pieces you named' : 'Class, from your vault', cl(cs[0]));
+  const ct = has('content'), dm = has('dmg'), role = has('role') ? '' : dm && !(dm.p < 1) ? 'boss' : ct?.role || ''; if (role) html += inf(`Purpose, from ${dm && !(dm.p < 1) ? dm.l : ct.l}`, purposeOf(role)?.l || '');
+  const rg = has('range'); if (rg && GEN_RANGE[rg.id]) html += `<p class="gnr">${GEN_RANGE[rg.id]}</p>`;
+  const pvp = !!has('pvp'); if (pvp) warn.push('Ghost’s build scores are for PvE, so it can’t make a PvP build.');
+  if (chips.length && !cand.length) warn.push('No subclass fits everything you named. Take something away.');
+  else if (has('cls') && cs.length === 1) { const n = Describe.armorCount(S.items, cs[0]); if (n < 5) warn.push(`Your vault has ${n ? `only ${n}` : 'no'} ${cl(cs[0])} armor piece${n === 1 ? '' : 's'}, so some armor slots will stay open.`); }
+  if (what) warn.push('Output of what? Put a word before it, like damage, burst, grenade or Super.');
+  if (unk.length) warn.push(`Not understood, so not used: ${unk.slice(0, 12).map(x => `“${x}”`).join(', ')}.`);
+  return { chips, html: html || '<p class="gnr">Start typing, or tap an example. What Ghost understands shows up here.</p>', warn, ok: chips.length > 0 && cand.length > 0 && !pvp };
+}
+const genHead = (t, sub) => isMobile() ? phHead(t, sub) : sheetHead({}, 'Builds', t, sub);
+const genModal = html => { modal(`<div class="gensheet">${html}</div>`); const b = $('#modalBox'); b.classList.add('gen-box'); b.scrollTop = 0; };
+function openGenerate() {
+  if (!S.items.length) return toast('Load your vault first. Ghost makes the build from gear you own.', 4000);
+  FILLRUN = null; const opts = (l, at) => `<div class="gno${at === 'data-gct' ? '' : ' k'}">${l.map(([v, t, s]) => `<button type="button" ${at}="${esc(v)}"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</button>`).join('')}</div>`;
+  genModal(`${genHead('Generate a build', 'Say what the build should do. Ghost makes it from gear you own.')}
+    <textarea id="gText" class="gnt" maxlength="300" aria-label="Describe the build" placeholder="For example: range play with high survivability and ability regen"></textarea>
+    <div class="gnx">${GEN_EX.map((e, i) => `<button type="button" data-gex="${i}">${esc(e)}</button>`).join('')}</div>
+    ${sheetSec('What Ghost understood')}<div class="gncs" id="gUnd" aria-live="polite"></div><div id="gWarn"></div>
+    ${sheetSec('Content')}${opts(GEN_CT, 'data-gct')}${sheetSec('Class')}${opts([['', 'Any'], ...B_CLASSES], 'data-gcl')}${sheetSec('Purpose')}${opts(genRoles(), 'data-grl')}
+    <div class="gfoot"><small>Nothing is saved until you open a result.</small>${GEN.res ? '<button class="btn" id="gLast">Last results</button>' : ''}<button class="btn" data-close>Cancel</button><button class="btn primary" id="gGo">Generate</button></div>`);
+  const box = $('#modalBox'), t = $('#gText'), all = (s, f) => box.querySelectorAll(s).forEach(f);
+  const paint = () => {
+    const u = genUnderstood(), id = k => u.chips.find(c => c.k === k && !c.neg)?.id || ''; $('#gUnd').innerHTML = u.html; $('#gWarn').innerHTML = u.warn.map(x => `<p class="gnw">${esc(x)}</p>`).join(''); $('#gGo').disabled = !u.ok;
+    for (const [at, v] of [['gct', id('content')], ['gcl', id('cls')], ['grl', u.chips.some(c => c.k === 'role') ? id('role') : null]]) all(`[data-${at}]`, x => { const on = x.dataset[at] === v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    all('[data-gex]', x => x.classList.toggle('on', GEN_EX[x.dataset.gex] === GEN.text));
+    all('[data-goff]', x => x.onclick = () => { const k = x.dataset.goff, f = { content: 'ct', role: 'role', cls: 'cls' }[k.split(':')[0]]; GEN.off.add(k); if (f) GEN[f] = null; paint(); $('#gText').focus({ preventScroll: true }); });
+  };
+  const fresh = v => { Object.assign(GEN, { text: v, off: new Set() }); };
+  t.value = GEN.text; t.oninput = () => { fresh(t.value); paint(); }; t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$('#gGo').disabled) runGenerate(); } };
+  all('[data-gex]', x => x.onclick = () => { fresh(GEN_EX[x.dataset.gex]); GEN.ct = GEN.role = GEN.cls = null; t.value = GEN.text; paint(); });
+  // a choice below the text wins over the text; tapping it again gives the text its say back
+  const choice = (at, f) => all(`[data-${at}]`, x => x.onclick = () => { GEN[f] = GEN[f] === x.dataset[at] ? null : x.dataset[at]; paint(); }); choice('gct', 'ct'); choice('gcl', 'cls'); choice('grl', 'role');
+  $('#gGo').onclick = runGenerate; const last = $('#gLast'); if (last) last.onclick = () => genResults(GEN.res);
+  paint(); if (!isMobile()) t.focus({ preventScroll: true });
+}
+function runGenerate() {
+  const { chips } = genChips(), text = GEN.text.trim(), n = k => S.items.filter(it => it.kind === k).length;
+  genModal(`${genHead('Trying combinations from your vault', `${n('weapon')} weapons and ${n('armor')} armor pieces`)}<div class="fillrun" role="status"><p>${isMobile() ? 'This can take up to a minute on a phone. Keep this open.' : 'This takes a few seconds. Keep this open.'}</p><div class="optbar"><i id="gProg"></i></div></div><div class="gfoot"><button class="btn" id="gStop">Back</button></div>`);
+  $('#gStop').onclick = openGenerate; const run = FILLRUN = {}, g = Describe.generate(chips, S.items, D, IX);
+  const step = () => {
+    if (FILLRUN !== run || !$('#modal').classList.contains('open') || !$('#gProg')) return;
+    const until = performance.now() + 14; let r;
+    try { do r = g.next(); while (!r.done && performance.now() < until); }
+    catch (e) { console.error(e); FILLRUN = null; $('#modalBox .fillrun').innerHTML = '<p>Ghost couldn’t make a build from this. Nothing was changed.</p>'; return; }
+    if (!r.done) { $('#gProg').style.width = `${Math.round(r.value.done / r.value.total * 100)}%`; setTimeout(step, 0); return; }
+    FILLRUN = null; GEN.res = { ...r.value, text, label: chips.find(c => ['theme', 'dmg', 'range'].includes(c.k) && !c.neg)?.l || '' }; genResults(GEN.res);
+  };
+  setTimeout(step, 0);
+}
+function genResults(R) {
+  const and = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0] || '', num = ['No builds', 'One build', 'Two builds', 'Three builds'][R.res.length];
+  const card = ({ b, serve, miss }, i) => { const sc = scAll(b), xa = Core.A_SLOTS.map(s => S.byId.get(b.a[s]?.id)).find(it => /exotic/i.test(it?.rarity || '')), W = Core.W_SLOTS.map(s => S.byId.get(b.w[s]?.id)).filter(Boolean), open = Core.A_SLOTS.filter(s => !b.a[s]).length;
+    const subs = [...['super', 'classAbility', 'movement', 'melee', 'grenade'].map(k => subPick(b, k, b.sub[k])), ...b.sub.aspects.map(h => subPick(b, 'aspects', h)), ...b.sub.fragments.map(h => subPick(b, 'fragments', h))].filter(Boolean);
+    return `<article class="gnb" style="--ec:${EL_COL[b.el]}"><div class="gnh">${plugIcon(sc.n, 'sq', sc.i)}<div><h3>${esc(sc.n)}</h3><small>${esc(subPick(b, 'super', b.sub.super)?.n || '')}</small></div></div>
+      ${serve.length ? `<div><h4>How it answers you</h4><ul>${serve.map(([l, n]) => `<li><b>${esc(l)}:</b> ${n.length ? esc(and(n.length > 4 ? [...n.slice(0, 4), `${n.length - 4} more`] : n)) : 'nothing in this build'}</li>`).join('')}</ul></div>` : ''}
+      <div class="gns">${subs.map(a => `<span title="${esc(a.n)}">${plugIcon(a.n, 'sq', a.i)}</span>`).join('')}</div>
+      <div class="gng">${[xa && [xa, 'Exotic armor'], ...W.map(it => [it, [it.type, it.element].filter(Boolean).join(', ')])].filter(Boolean).map(([it, s]) => `<div>${iIcon(it, 40)}<span>${esc(it.name)}<small>${esc(s)}</small></span></div>`).join('')}</div>
+      <div><h4>What it covers</h4><p class="${miss.length || open ? 'no' : 'ok'}">${miss.length ? `Still missing: ${esc(and(miss.map(x => x.toLowerCase())))}.` : 'Everything Ghost checks for this purpose.'}${open ? ` ${open} armor slot${open === 1 ? ' stays' : 's stay'} open.` : ''}</p></div>
+      <button class="btn primary" type="button" data-guse="${i}">Open this build</button></article>`; };
+  genModal(`${genHead(num + ' for you', R.text ? `“${esc(R.text)}”` : '')}${R.lost.length ? `<p class="gnw">Not in your vault, or it doesn’t fit beside the rest: ${esc(and(R.lost))}. It waits on the build’s Wanted list.</p>` : ''}
+    ${R.res.length ? `<div class="gnbs">${R.res.map(card).join('')}</div>` : '<div class="empty"><b>Nothing fits</b><span>Ghost found no build for this. Take something away and try again.</span></div>'}
+    <div class="gfoot"><small>Subclass, weapons, armor, mods and artifact are filled in. You can change anything afterwards.</small><button class="btn" id="gBack">Change the description</button></div>`);
+  $('#gBack').onclick = openGenerate;
+  $('#modalBox').querySelectorAll('[data-guse]').forEach(x => x.onclick = () => {
+    if (BLD.list.length >= BLD_MAX) return toast(`Up to ${BLD_MAX} builds. Delete one first.`);
+    const r = R.res[x.dataset.guse], b = validBuild({ ...structuredClone(r.b), id: uid(), name: [scAll(r.b)?.n, R.label].filter(Boolean).join(': ').slice(0, 60), notes: R.text ? `Generated from: ${R.text}` : '' });
+    BLD.list.push(b); closeModal(); buildAct(b, 'edit'); toast('Saved to your builds. Change anything you like.');
+  });
+}
 // ---------- armor optimizer (Core.armorSearch; approach from D2ArmorPicker by Mijago, used with permission) ----------
 // Settings per profile in localStorage PK('optimizer'); the search only runs when "Find armor" is pressed, in small
 // steps so the page stays responsive, and can be cancelled. Results live in memory only.
@@ -4123,6 +4217,7 @@ function optUse(b, x) {
 function bindBuildList(v) {
   v.querySelectorAll('[data-bid]').forEach(t => t.onclick = () => { BLD.cur = t.dataset.bid; saveBuilds(); renderBuilds(); });
   const nb = v.querySelector('#bNew'); if (nb) nb.onclick = () => newBuild();
+  const gb = v.querySelector('#bGen'); if (gb) gb.onclick = openGenerate;
   const ib = v.querySelector('#bImp'); if (ib) ib.onclick = importDimBuild;
 }
 function renameBuild(b) {

@@ -40,6 +40,13 @@ for bad in ('</script', '<!--', '-->'):
     assert bad not in qr.lower(), f'qrcode.js must not contain "{bad}"'
 s = s.replace('/*__QR__*/', qr)
 
+# Generate a build (src/describe.js): reads a typed description and searches the vault for it, inlined like core
+ds = (root / 'src/describe.js').read_text(encoding='utf-8'); cut = ds.index("if (typeof module !== 'undefined')")
+assert '/*__DESCRIBE__*/' in s
+for bad in ('</script', '<!--', '-->'):
+    assert bad not in ds.lower(), f'describe.js must not contain "{bad}"'
+s = s.replace('/*__DESCRIBE__*/', ds[:cut])
+
 # ---- Ghost design: stylesheet, embedded fonts (OFL, data/fonts), art next to the page ----
 assert '/*__GHOST_CSS__*/' in s and '/*__FONTS__*/' in s
 ghost_css = (root / 'src/ghost.css').read_text(encoding='utf-8') + (root / 'src/phone.css').read_text(encoding='utf-8')
