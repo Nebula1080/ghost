@@ -64,6 +64,8 @@ function check(only) {
     // brk: the champion this debuff stuns (1 Barrier, 2 Overload, 3 Unstoppable), with the Compendium's line
     if (t.brk) { const d = t.brk; const tab = tabOf(d.src);
       if (![1, 2, 3].includes(d.b)) err(w, 'brk.b must be 1, 2 or 3');
+      // every weapon has an intrinsic breaker that nothing overrides, so Radiant and the like can't add one
+      if (t.kind === 'buff') err(w, 'a buff cannot have brk: it cannot change a weapon\'s intrinsic breaker');
       if (!tab || !flat(tab).includes(flat(d.q))) err(w, 'brk.q must be a quote from brk.src (compendium:<tab> or ingame)'); }
     if (!t.q || !t.src) err(w, 'missing q/src');
     else {

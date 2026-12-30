@@ -2046,8 +2046,9 @@ const Core = (() => {
   // ---------- champion breakers per build ----------
   // 1 Shield Piercing (Barrier), 2 Disruption (Overload), 3 Stagger (Unstoppable). Sources: every weapon's intrinsic
   // breaker; debuffs the build applies whose glossary term says they stun a champion (Compendium: Jolt, Slow and
-  // Suppression stun Overload; Ignition, Blind, Shatter and Suspend stun Unstoppable; in game: Radiant, Volatile and Unraveling Rounds stun Barrier); pieces whose own text says
-  // they stun one (ix.bk, data/interactions/breakers.json), when the build has what they need.
+  // Suppression stun Overload; Ignition, Blind, Shatter and Suspend stun Unstoppable); pieces whose own text says
+  // they stun one (ix.bk, data/interactions/breakers.json), when the build has what they need. A buff on
+  // your weapons (Radiant, Volatile or Unraveling Rounds) never counts: it can't replace the weapon's intrinsic breaker.
   const BRK_IDS = [1, 2, 3];
   function buildBreakers(pieces, ev, ix, defs) {
     const out = { 1: [], 2: [], 3: [] }; const seen = new Set();
