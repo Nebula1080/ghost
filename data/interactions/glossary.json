@@ -31,14 +31,13 @@
    "src": "compendium:solar"
   },
   "radiant": {
-   "brk": {"b": 1, "q": "While you are radiant, your weapons pierce the shields of Barrier Champions and stun them.", "src": "ingame"},
    "l": "Radiant",
    "kind": "buff",
    "el": "solar",
    "aka": [
     "radiance"
    ],
-   "def": "A Solar buff that increases your weapon damage (20% in PvE) for a short time.",
+   "def": "A Solar buff that increases your weapon damage (20% in PvE, 30% against Champions) for a short time.",
    "q": "Increases Weapon Damage by 20% [10%] for 10 seconds and can be extended up to 15 seconds by default.",
    "src": "compendium:solar"
   },
@@ -723,7 +722,6 @@
    "src": "sub:arcsoul"
   },
   "volatilerounds": {
-   "brk": {"b": 1, "q": "Volatile Rounds from your Void weapons pierce the shields of Barrier Champions and stun them.", "src": "ingame"},
    "l": "Volatile Rounds",
    "kind": "buff",
    "el": "void",
@@ -736,7 +734,6 @@
    "src": "compendium:void"
   },
   "unravelingrounds": {
-   "brk": {"b": 1, "q": "Unraveling Rounds from your Strand weapons pierce the shields of Barrier Champions and stun them.", "src": "ingame"},
    "l": "Unraveling Rounds",
    "kind": "buff",
    "el": "strand",

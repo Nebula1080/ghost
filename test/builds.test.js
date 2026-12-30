@@ -970,7 +970,8 @@ t('element rules: debuff kills make pickups, buffs feed energy, and champion stu
   const surge = got(mk(['Lightning Surge', 'Feed the Void'])), call = got(mk(["Weaver's Call", 'Feed the Void']));
   assert.ok(surge.t.has('unravel') && !surge.t.has('tangle'), 'no Tangles without a Strand ability or aspect'); assert.ok(call.t.has('tangle'));
   assert.ok(surge.ev.els.has('arc') && !call.ev.els.has('arc'), 'Amplified is reachable with an Arc aspect');
-  const terms = b => new Set(surge.bk[b].map(x => x.term)); for (const t of ['radiant', 'volatilerounds', 'unravelingrounds']) assert.ok(terms(1).has(t), t + ' stuns Barrier'); assert.ok(terms(3).has('shatter'), 'freezing leads to a shatter');
+  const terms = b => new Set(surge.bk[b].map(x => x.term)); for (const t of ['radiant', 'volatilerounds', 'unravelingrounds']) assert.ok(surge.t.has(t) && !terms(1).has(t), t + ' is there but can\'t override an intrinsic breaker');
+  assert.strictEqual(surge.bk[1].length, 0, 'no weapon with Shield Piercing: nothing stuns Barrier'); assert.ok(terms(3).has('shatter'), 'freezing leads to a shatter');
   assert.ok(!surge.ev.fx.some(f => f.build && f.ok && surge.bk[3].some(x => x.term === f.e.t && x.n === f.from)), 'Scorch alone is not an Unstoppable stun');
   // chains per element: Bolt Charge → melee energy, Devour → grenade energy, slow or freeze → Stasis Shards on Stasis only
   const one = (el, t) => C.ixEval([{ g: 'mod', slot: 'mods', n: 'X', label: '', parts: [] }], { t: PHX.t, p: { 'mod:x': [{ do: 'grants', t, q: 'q', s: 'bungie' }] }, ph: PHX.ph }, FD, el).fx.filter(f => f.lead && f.ok).map(f => f.e.t);
